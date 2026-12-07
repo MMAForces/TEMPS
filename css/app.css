@@ -23,3 +23,5 @@ input:focus-visible,.tombol:focus-visible{outline:2px solid var(--aksen);outline
 .hasil{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px;font-size:14px}
 .hasil dt{color:var(--redup)}.hasil dd{margin:0;word-break:break-word}
 code{font-size:12px}
+
+.tombol.google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border:1px solid #747775}[data-tema=gelap] .tombol.google{background:#131314;color:#e3e3e3;border-color:#8e918f}
