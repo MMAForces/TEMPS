@@ -554,8 +554,55 @@ function autoSyncBoleh() {
   return true;
 }
 setInterval(function () { if (autoSyncBoleh()) { sinkronManual(); } }, AUTO_SYNC_MS);
+/* CH-178 (Web 862): penggabungan bacaan LATAR. Pra-muat dan sinkron senyap yang terjadi bersamaan (jendela 30 ms) dikirim sebagai SATU aksi 'lot' (maks. 4):
+   lebih sedikit eksekusi Apps Script serentak (batas 30) dan token/konteks tidak diperiksa berulang. Permintaan dari layar yang dibuka pengguna TIDAK digabung
+   (tidak boleh menunggu bacaan latar yang lebih lambat). Gagal/ditolak/ditunda dalam bentuk apa pun = diulang satu per satu lewat jalur lama (hasil sama seperti sebelumnya).
+   Matikan: TEMPS_CONFIG.LOT = false di js/config.js. */
+var LOT = {q: [], tm: 0, maks: 4, jeda: 30, tolak: {}};
+function lotBoleh(aksi, opsi) {
+  return !!(opsi && opsi.senyap) && !opsi.publik && !opsi.tanpaUlang && !opsi.batasMs && !opsi.lot_ && !LOT.tolak[aksi]
+    && !(window.TEMPS_CONFIG && window.TEMPS_CONFIG.LOT === false) && CA_BACA.test(aksi) && !/(_gambar|_kecil)$/.test(aksi) && aksi !== 'siapa_saya';
+}
+function lotMasuk(aksi, data, opsi) {
+  return new Promise(function (ok, gagal) {
+    LOT.q.push({a: aksi, d: data || {}, m: MODE, o: opsi, ok: ok, gagal: gagal});
+    if (!LOT.tm) { LOT.tm = setTimeout(lotKirim, LOT.jeda); }
+  });
+}
+function lotSatu(b) { panggilInti(b.a, b.d, Object.assign({}, b.o, {lot_: true})).then(b.ok, b.gagal); }
+function lotKirim() {
+  LOT.tm = 0; var semua = LOT.q; LOT.q = [];
+  while (semua.length) {
+    var paket = semua.splice(0, LOT.maks);
+    if (paket.length === 1) { lotSatu(paket[0]); } else { lotJalan(paket); }
+  }
+}
+async function lotJalan(paket) {
+  var t0 = performance.now(), j = null, tm = 0;
+  try {
+    await segarkanToken(false);
+    var ac = window.AbortController ? new AbortController() : null; tm = ac ? setTimeout(function () { ac.abort(); }, 60000) : 0;
+    var r = await fetch(URL_A, {method: 'POST', redirect: 'follow', signal: ac ? ac.signal : undefined,
+      body: JSON.stringify({aksi: 'lot', token: TOKEN, versi_antarmuka: VERSI_ANTARMUKA, bahasa: BAHASA,
+        data: {permintaan: paket.map(function (b) { return {aksi: b.a, mode: b.m, data: b.d}; })}})});
+    j = await r.json();
+  } catch (e) { j = null; }
+  clearTimeout(tm);
+  var hs = j && j.kode_hasil === 'OK' && j.data && j.data.hasil;
+  if (!hs || hs.length !== paket.length) {
+    if (j && j.kode_hasil === 'DITOLAK') { paket.forEach(function (b) { LOT.tolak[b.a] = 1; }); }   // server menolak gabungan: aksi ini tidak digabung lagi
+    paket.forEach(lotSatu); return;
+  }
+  var ms = Math.round(performance.now() - t0);
+  paket.forEach(function (b, i) {
+    var h = hs[i];
+    if (!h || /^(TOKEN_KADALUWARSA|PERLU_MUAT_ULANG|PEMELIHARAAN|DITUNDA)$/.test(h.kode_hasil)) { lotSatu(b); return; }   // jalur lama menangani penyegaran token, muat ulang, pemeliharaan
+    h.ms_klien = ms; b.ok(h);
+  });
+}
 async function panggilInti(aksi, data, opsi) {
   opsi = opsi || {};
+  if (lotBoleh(aksi, opsi)) { return lotMasuk(aksi, data, opsi); }
   if (!URL_A) throw new Error('URL_A belum dipasang di proyek B.');
   if (!opsi.publik) await segarkanToken(false);
   for (var coba = 0; coba < 2; coba++) {

@@ -1,4 +1,5 @@
-/* TEMPS-Web | js/web/mulai.js | CH-177 | 7 Des 2026
+/* TEMPS-Web | js/web/mulai.js | CH-178 | 7 Des 2026
+   CH-178: di halaman masuk, ping hangat membangunkan server selagi pengguna mengetik (mengisi cache master, tanpa data pengguna).
    Awal aplikasi di halaman web (pengganti baris akhir Index.html lama "mulai(); terapBahasa(); mulaiPengamat();"):
    balasan login Google (cara pengalihan) diproses dulu; ada sesi = alur aplikasi lama (mulai); belum ada sesi = halaman masuk. */
 (function () {
@@ -14,6 +15,7 @@
     mulai();
   } else {
     WEB.tampilMasuk();
+    try { WEB.api('ping', {hangat: true}, null, {ulang: false}); } catch (e) {}   // CH-178: bangunkan server (hasil tidak dipakai)
   }
   terapBahasa(); mulaiPengamat();
 })();
