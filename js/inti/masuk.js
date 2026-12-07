@@ -3,7 +3,7 @@
   var $ = function (id) { return document.getElementById(id); };
 
   // ---- Balasan Google (alur redirect): token ada di fragmen alamat (#id_token=...) ----
-  var REDIR = location.origin + '/';
+  var REDIR = location.origin + '/login';
   var balasan = null;
   (function () {
     var h = location.hash ? location.hash.slice(1) : '';
@@ -44,10 +44,40 @@
     isiDaftar($('daftarPing'), [['Status', 'GAGAL: ' + (e && e.message ? e.message : e)]]);
   });
 
+  // Layar status untuk pendaftar (PENDING dan REJECTED), meniru teks di aplikasi lama
+  function tampilStatus(kartu, d, ada) {
+    var isi = $('isiStatus');
+    if (d.status === 'PENDING') {
+      isi.innerHTML = '<h3>Menunggu persetujuan</h3><p class="m">Pendaftaran Anda sudah kami terima dan sedang ditinjau Administrator.</p>' +
+        (ada && ada.diajukan_pada ? '<p class="m">Dikirim: ' + ada.diajukan_pada + '</p>' : '') +
+        '<p class="m">Data tidak dapat diubah selama menunggu. Anda akan menerima kabar setelah ada keputusan.</p>';
+    } else {
+      isi.innerHTML = '<h3>Pendaftaran ditolak</h3><p class="m">Pendaftaran Anda ditolak. Hubungi Administrator bila perlu.</p>' +
+        (ada && ada.alasan_tolak ? '<p class="m">Alasan penolakan: ' + ada.alasan_tolak + '</p>' : '') +
+        '<button id="btnDaftarUlang" type="button">Daftar ulang</button>';
+      var bu = $('btnDaftarUlang');
+      if (bu) { bu.addEventListener('click', function () { TEMPS_DAFTAR.ulang(Object.assign({}, (ada && ada.data_lama) || {}, {alasan_tolak: ada && ada.alasan_tolak}), { selesai: function () { tampilStatus(kartu, {status: 'PENDING'}, {diajukan_pada: new Date().toISOString().slice(0, 10)}); }, keluar: keluarDariDaftar }); }); }
+    }
+    $('kartuMasuk').hidden = true; $('kartuHasil').hidden = true; $('kartuDaftar').hidden = true; kartu.hidden = false;
+  }
+  function keluarDariDaftar() { API.pasangToken(null); $('kartuDaftar').hidden = true; $('kartuMasuk').hidden = false; pesan(''); }
+
   async function tampilkanSaya() {
     var j = await API.panggil('siapa_saya', {ringan: true});
     if (j.kode_hasil !== 'OK') { throw new Error(j.kode_hasil + (j.data && j.data.alasan ? ': ' + j.data.alasan : '')); }
     var d = j.data || {};
+    window.TEMPS_SAYA_EMAIL = d.email || '';
+    if (d.status === 'TIDAK_TERDAFTAR') {
+      $('kartuMasuk').hidden = true; $('kartuHasil').hidden = true; $('kartuStatus').hidden = true;
+      TEMPS_DAFTAR.buka({ selesai: function () { tampilStatus($('kartuStatus'), {status: 'PENDING'}, {diajukan_pada: new Date().toISOString().slice(0, 10)}); }, keluar: keluarDariDaftar });
+      return;
+    }
+    if (d.status === 'PENDING' || d.status === 'REJECTED') {
+      var rs = await API.panggil('registrasi_status', {});
+      var ada = rs.kode_hasil === 'OK' && rs.data && rs.data.ada ? rs.data : null;
+      tampilStatus($('kartuStatus'), d, ada);
+      return;
+    }
     isiDaftar($('daftarHasil'), [
       ['Nama', d.nama || '-'], ['Email', d.email || '-'], ['Status akun', d.status || '-'],
       ['Peran', (d.roles || []).join(', ') || '-'], ['Mode', (d.mode_boleh || []).join(', ') || '-'],
@@ -68,6 +98,9 @@
     finally { b.disabled = false; }
   });
 
+  $('btnKeluarStatus').addEventListener('click', function () {
+    API.pasangToken(null); $('kartuStatus').hidden = true; $('kartuMasuk').hidden = false; pesan('');
+  });
   $('btnKeluar').addEventListener('click', function () {
     API.pasangToken(null); $('kartuHasil').hidden = true; $('kartuMasuk').hidden = false; pesan('');
   });

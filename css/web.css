@@ -1,0 +1,41 @@
+/* TEMPS-Web | css/web.css | CH-177 | 7 Des 2026
+   Tambahan gaya untuk halaman web: kartu masuk (Google, email + kata sandi, lupa kata sandi, daftar dengan email) dan kartu Kata sandi di Profil.
+   Memakai variabel warna aplikasi lama agar tema terang/gelap tetap sama. */
+#statusIsi .sp-pane.ms{display:block;text-align:left;max-width:440px;margin:0 auto}
+body.lp #statusIsi .sp-pane.ms{display:block}
+#statusIsi .ms .sp-tgl,#statusIsi .ms .sp-judul,#statusIsi .ms .ms-ket{text-align:center}
+body.lp #statusIsi .sp-pane.ms>h3+p{display:block;-webkit-line-clamp:unset;overflow:visible}
+body.lp #statusIsi .sp-pane.ms>p.m{white-space:normal;overflow:visible;text-overflow:clip}
+.ms-ket{font-size:13px;margin:2px 0 6px}
+.ms-blok{margin:14px 0 2px}
+.ms-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border:1px solid #747775;margin:0}
+.ms-google:hover{background:#f6f8fa}
+:root[data-tema="gelap"] .ms-google{background:#131314;color:#e3e3e3;border-color:#8e918f}
+:root[data-tema="gelap"] .ms-google:hover{background:#1f1f21}
+.ms-google svg{flex:none}
+.ms-atau{display:flex;align-items:center;gap:10px;margin:12px 0 4px;color:var(--m);font-size:12px}
+.ms-atau::before,.ms-atau::after{content:'';flex:1;height:1px;background:var(--line)}
+.ms-form{display:grid;gap:0;text-align:left}
+.ms-form label{font-size:12.5px;color:var(--m);margin:8px 0 0}
+.ms-form button[type=submit]{width:100%;margin-top:12px}
+.ms-form button.s{width:100%;margin-top:6px}
+.ms-in{position:relative}
+.ms-in.ada-mata input{padding-right:46px}
+.ms-mata{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:0;width:36px;height:36px;padding:0;margin:0;border-radius:50%;background:transparent;color:var(--m);display:grid;place-items:center;box-shadow:none}
+.ms-mata svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ms-mata.on{color:var(--b)}
+.ms-pesan{font-size:12.5px;margin:10px 0 0;text-align:center;line-height:1.45}
+.ms-pesan:empty{display:none}
+.ms-pesan.salah{color:var(--e)}
+.ms-pesan.ok{color:var(--ok)}
+.ms-pesan.info{color:var(--t)}
+.ms-link{text-align:center;font-size:13px;margin:12px 0 0}
+.ms-link a,.ms-batal{color:var(--b);font-weight:600;text-decoration:none}
+.ms-link a:hover,.ms-batal:hover{text-decoration:underline}
+.ms-bantu{margin:4px 0 0;text-align:center}
+.ms-form .ms-bantu{text-align:left}
+.ms-batal{display:block;text-align:center;font-size:12.5px;margin-top:8px}
+#webSandiKartu .ms-form{max-width:440px}
+#webSandiKartu .galat:empty,#webSandiKartu .ms-pesan:empty{display:none}
+#dfKodeUlang{color:var(--b);font-weight:600;text-decoration:none}
+#dfKodeUlang:hover{text-decoration:underline}

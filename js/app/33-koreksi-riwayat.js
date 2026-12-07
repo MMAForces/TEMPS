@@ -1,0 +1,193 @@
+/* TEMPS-Web | js/app/33-koreksi-riwayat.js | dipecah dari Index.html v860 (baris 17488-17680) | Web 861 | 7 Des 2026 */
+/* ---------- Koreksi kehadiran (T2.5b) ---------- */
+var KO = {d: null, kunci: '', sibuk: false};
+var KO_JENIS = {LUPA_CLOCK_IN: 'Lupa Clock in', LOKASI_WAKTU_SALAH: 'Lokasi atau waktu salah', LAINNYA: 'Lainnya', ADMIN: 'Koreksi Administrator'};
+var KO_ST = {MENUNGGU: ['p-wait', 'Menunggu'], DISETUJUI: ['p-ok', 'Disetujui'], DITOLAK: ['p-bad', 'Ditolak']};
+function koPill(st) { var x = KO_ST[st] || ['p-off', st]; return '<span class="pill ' + x[0] + '" style="position:static">' + esc(tt('Koreksi') + ': ' + tt(x[1])) + '</span>'; }
+function koBarisRiwayat(x) {
+  var h = '';
+  if (x.koreksi) { h += '<div style="width:100%;font-size:12px">' + koPill(x.koreksi.status) + (x.koreksi.status === 'DITOLAK' && x.koreksi.alasan_tolak ? ' <span class="m">' + esc(x.koreksi.alasan_tolak) + '</span>' : '') + '</div>'; }
+  if ((!x.koreksi || x.koreksi.status !== 'MENUNGGU') && x.status !== 'TIDAK_DINILAI') { h += '<div style="width:100%;text-align:right"><button type="button" class="s ko-mini" onclick="koDlgAjukan(\'' + esc(x.tanggal) + '\')">' + esc(tt('Ajukan koreksi')) + '</button></div>'; }
+  return h;
+}
+function koDlgAjukan(tgl) {
+  var maks = rkIsoHariIni();
+  dlgLanjut('<h3>' + esc(tt('Koreksi kehadiran')) + '</h3><p class="m">Isi tanggal yang kehadirannya perlu dikoreksi. Staff pengampu yang memutuskan; selama menunggu, status semula tetap berlaku.</p>' +
+    '<label for="koTgl">' + esc(tt('Tanggal')) + '</label>' + tglF('koTgl', tgl || '', '', false, maks) +
+    '<label for="koJenis">' + esc(tt('Jenis')) + '</label><select id="koJenis"><option value="LUPA_CLOCK_IN">' + esc(tt('Lupa Clock in')) + '</option><option value="LOKASI_WAKTU_SALAH">' + esc(tt('Lokasi atau waktu salah')) + '</option><option value="LAINNYA">' + esc(tt('Lainnya')) + '</option></select>' +
+    '<label for="koAlasan">' + esc(tt('Alasan')) + '</label><textarea id="koAlasan" rows="3" maxlength="300"></textarea><div class="galat" id="koGalat"></div>' +
+    '<button id="koKirim" onclick="koAjukan()">' + esc(tt('Kirim pengajuan')) + '</button> <button class="s" onclick="dlgKembali()">' + esc(tt('Batal')) + '</button>');
+}
+async function koAjukan() {
+  if (KO.sibuk) { return; } KO.sibuk = true;
+  var b = el('koKirim'); if (b) { b.disabled = true; }
+  var r = await tulisAman('kor_ajukan', {tanggal: el('koTgl').value, jenis: el('koJenis').value, alasan: el('koAlasan').value});
+  KO.sibuk = false;
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); toastKh(tt('Pengajuan terkirim.')); ciMuat(); return; }
+  khPesan('koGalat', pesanHasil(r).teks); if (b) { b.disabled = false; }
+}
+/* Staff / Administrator / Executive: daftar pengajuan tim */
+async function koMuat() {
+  if (!el('koWadah')) { return; }
+  var k = ciTimKunci(), r = await ambil('kor_lihat', ciTimData({}));
+  if (r.kode_hasil !== 'OK' || k !== ciTimKunci() || !el('koWadah')) { return; }
+  var baru = JSON.stringify(r.data), tua = KO.d && KO.kunci === k ? JSON.stringify(KO.d) : '';
+  KO.d = r.data; KO.kunci = k;
+  if (baru !== tua) { el('koWadah').innerHTML = koTimHtml(); }
+}
+function koTimHtml() {
+  var d = KO.d; if (!d || KO.kunci !== ciTimKunci()) { return ''; }
+  var kelola = !!d.kelola, m = d.menunggu || [];
+  var h = '<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><b>' + esc(tt('Pengajuan koreksi menunggu')) + '</b>' + (m.length ? ' <span class="pill p-wait" style="position:static">' + m.length + '</span>' : '');
+  if (!m.length) { h += '<p class="m">' + esc(tt('Tidak ada pengajuan koreksi yang menunggu.')) + '</p>'; }
+  m.forEach(function (x) {
+    h += '<div class="baris" style="cursor:default;gap:8px;flex-wrap:wrap"><div class="grow" style="flex:1 1 150px;min-width:150px"><b>' + esc(x.nama) + '</b> · ' + esc(khTgl(x.tanggal)) + '<div class="m">' + esc(tt(KO_JENIS[x.jenis] || x.jenis)) + '</div><div class="m" style="white-space:pre-wrap">' + esc(x.alasan) + '</div></div>' +
+      (kelola ? '<div style="display:flex;gap:6px"><button type="button" class="ko-mini" onclick="koDlgSetuju(\'' + esc(x.id) + '\')">' + esc(tt('Setujui')) + '</button><button type="button" class="s ko-mini" onclick="koDlgTolak(\'' + esc(x.id) + '\')">' + esc(tt('Tolak')) + '</button></div>' : '') + '</div>';
+  });
+  return h + '</div>';
+}
+function koCari(id) { var d = KO.d || {}; return (d.menunggu || []).filter(function (x) { return x.id === id; })[0]; }
+function koDlgSetuju(id) {
+  var x = koCari(id); if (!x) { return; }
+  if (x.pemohon_aktif === false) { toastKh('Pemohon sudah tidak aktif; koreksi dilakukan oleh Administrator.'); return; }
+  dlg('<h3>' + esc(tt('Setujui')) + ' · ' + esc(x.nama) + '</h3><p class="m">' + esc(khTgl(x.tanggal)) + ' · ' + esc(tt(KO_JENIS[x.jenis] || x.jenis)) + '</p><p class="m" style="white-space:pre-wrap">' + esc(x.alasan) + '</p>' +
+    '<label for="koWaktu">' + esc(tt('Waktu hadir')) + '</label><input id="koWaktu" type="time" value="' + esc(x.saran_waktu) + '" min="' + esc(x.waktu_awal) + '" max="' + esc(x.saran_waktu) + '"><p class="m">' + esc(tt('Saran: akhir jam kerja (nilai 50).')) + '</p>' +
+    '<label for="koAlasan">' + esc(tt('Alasan (wajib bila waktu lebih awal)')) + '</label><textarea id="koAlasan" rows="2" maxlength="300"></textarea><div class="galat" id="koGalat"></div>' +
+    '<button id="koKirim" onclick="koKirimPutus(\'' + esc(id) + '\',\'SETUJU\')">' + esc(tt('Simpan koreksi')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
+}
+function koDlgTolak(id) {
+  var x = koCari(id); if (!x) { return; }
+  dlg('<h3>' + esc(tt('Tolak')) + ' · ' + esc(x.nama) + '</h3><p class="m">' + esc(khTgl(x.tanggal)) + '</p><label for="koAlasan">' + esc(tt('Alasan penolakan (wajib)')) + '</label><textarea id="koAlasan" rows="3" maxlength="300"></textarea><div class="galat" id="koGalat"></div>' +
+    '<button id="koKirim" onclick="koKirimPutus(\'' + esc(id) + '\',\'TOLAK\')">' + esc(tt('Tolak')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
+}
+async function koKirimPutus(id, kep) {
+  if (KO.sibuk) { return; } KO.sibuk = true;
+  var b = el('koKirim'); if (b) { b.disabled = true; }
+  var d = {id: id, keputusan: kep, alasan: el('koAlasan').value}; if (kep === 'SETUJU') { d.waktu = el('koWaktu').value; }
+  var r = await tulisAman('kor_putus', d);
+  KO.sibuk = false;
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); toastKh(tt(kep === 'SETUJU' ? 'Pengajuan disetujui.' : 'Pengajuan ditolak.')); try { if (KO.d && KO.d.menunggu) { KO.d.menunggu = KO.d.menunggu.filter(function (x) { return x.id !== id; }); if (el('koWadah')) { el('koWadah').innerHTML = koTimHtml(); } } } catch (eKo) { } ciTimMuat(); if (el('koWadah')) { koMuat(); } return; }
+  if (r.kode_hasil === 'BERUBAH') { tutupDlg(); ciTimMuat(); }
+  khPesan('koGalat', pesanHasil(r).teks); if (b) { b.disabled = false; }
+}
+/* Administrator: koreksi di luar alur pengajuan (alasan wajib) */
+function koDlgAdmin(wm) {
+  var d = CI.tim[ciTimKunci()]; if (!d) { return; }
+  var x = d.daftar.filter(function (z) { return z.id === wm; })[0]; if (!x) { return; }
+  var j = d.jendela || {};
+  dlg('<h3>' + esc(tt('Koreksi kehadiran')) + ' · ' + esc(x.nama) + '</h3><p class="m">' + esc(khTgl(d.tanggal)) + '. Koreksi Administrator di luar alur pengajuan; tercatat di audit.</p>' +
+    '<label for="koWaktu">' + esc(tt('Waktu hadir')) + '</label><input id="koWaktu" type="time" value="' + esc(j.akhir || '') + '"' + (j.buka ? ' min="' + esc(j.buka) + '"' : '') + (j.akhir ? ' max="' + esc(j.akhir) + '"' : '') + '><p class="m">' + esc(tt('Saran: akhir jam kerja (nilai 50).')) + '</p>' +
+    '<label for="koAlasan">' + esc(tt('Alasan koreksi (wajib)')) + '</label><textarea id="koAlasan" rows="3" maxlength="300"></textarea><div class="galat" id="koGalat"></div>' +
+    '<button id="koKirim" onclick="koKirimAdmin(\'' + esc(wm) + '\',\'' + esc(d.tanggal) + '\')">' + esc(tt('Simpan koreksi')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
+}
+async function koKirimAdmin(wm, tgl) {
+  if (KO.sibuk) { return; } KO.sibuk = true;
+  var b = el('koKirim'); if (b) { b.disabled = true; }
+  var r = await tulisAman('kor_admin', {pemohon_id: wm, tanggal: tgl, waktu: el('koWaktu').value, alasan: el('koAlasan').value});
+  KO.sibuk = false;
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); toastKh(tt('Koreksi disimpan.')); ciTimMuat(); return; }
+  khPesan('koGalat', pesanHasil(r).teks); if (b) { b.disabled = false; }
+}
+
+function wsKosongKartu(judul, teks) { return '<div class="kartu kosong"><div class="tile t-mint" style="margin:0 auto 10px">' + ikon('rkh') + '</div><b>' + esc(judul) + '</b><p class="m">' + esc(teks) + '</p></div>'; }
+function tampilRKH() {   // Workspace > RKH (CH-093): hanya rencana kerja harian
+  KAT.pemilik = '';
+  el('isi').innerHTML = kepala(wsJudul('rkh')) + (rkBolehLihat() ? '<div id="rkPilihTim"></div><div id="rkWadah"></div><div id="rkRiwayat"></div>' : wsKosongKartu('Rencana kerja harian', 'RKH disusun oleh anggota tim dan Staff pengampu timnya.'));
+  if (rkBolehLihat()) { rkInit(); }
+}
+function tampilJadwalHal() {   // Workspace > Jadwal Danton & Admin (CH-093: semua Working Member aktif dapat menyusun)
+  el('isi').innerHTML = kepala(wsJudul('jadwal')) + '<div id="jadPilih"></div><div id="jadWadah"></div>';
+  jadInit();
+}
+function tampilSubmissionHal() {   // Workspace > Submission
+  el('isi').innerHTML = kepala(wsJudul('submission')) + (rkBolehLihat() ? (rkButuhTim() ? '<div id="rkPilihTim"></div>' : '') + '<div id="smWadah"></div>' : wsKosongKartu('Submission harian', 'Submission diisi oleh anggota tim dan Staff pengampu timnya.'));
+  if (!rkBolehLihat()) { return; }
+  if (!RK.tgl) { RK.tgl = rkIsoHariIni(); }
+  if (rkButuhTim()) { rkMuatDaftar(); }
+  smInit();
+}
+function tampilKehadiran() {   // Workspace > Kehadiran: riwayat (tabel tim untuk Staff, pribadi untuk WM), pengajuan Tidak Hadir (WM), titik lokasi kerja
+  var tim = rkButuhTim(), wm = khWm();
+  el('isi').innerHTML = kepala(wsJudul('kehadiran')) + (tim ? '<div id="rkPilihTim"></div><div id="ciWadah"></div>' : '') + (wm ? '<div id="khIzin"></div>' : '') +
+    '<div id="khRiw"></div><div id="khKabar" class="pita" role="status" hidden></div>' + (wm ? '<div id="khTT"></div><h3 style="margin:14px 4px 6px">Titik lokasi kerja</h3><div id="khTitik"></div>' : '');   // Index 790: Staff kelola titik di menu Konfigurasi
+  if (tim) { if (!RK.tgl) { RK.tgl = rkIsoHariIni(); } rkMuatDaftar(); }
+  khInit(); khKartuIzin(); ciInit(); krInit();
+}
+
+/* ---------- CH-094: riwayat kehadiran bulanan ---------- */
+var KR = {bulan: '', d: null, kunci: ''};
+var KR_BLN = {id: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'], en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']};
+function krKunci() { return KR.bulan + '|' + (rkButuhTim() ? (RK.tim || '') : ''); }
+function krNamaBulan(b) { var p = b.split('-'); return (KR_BLN[BAHASA === 'en' ? 'en' : 'id'][+p[1] - 1] || p[1]) + ' ' + p[0]; }
+function krInit() { if (!el('khRiw')) { return; } if (!KR.bulan) { KR.bulan = rkIsoHariIni().substring(0, 7); } krMuat(); }
+function krTim() { if (!el('khRiw')) { return; } KR.d = null; krMuat(); }
+function krBulan(n) {
+  var p = KR.bulan.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1 + n, 1)), b = d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2);
+  if (b > rkIsoHariIni().substring(0, 7)) { return; }
+  KR.bulan = b; KR.d = null; krMuat();
+}
+async function krMuat() {
+  var w = el('khRiw'); if (!w) { return; }
+  if (rkButuhTim() && !RK.tim) { w.innerHTML = '<div class="kartu"><b>' + esc(tt('Riwayat kehadiran')) + '</b><p class="m">' + esc(tt('Pilih tim di atas untuk melihat riwayat kehadiran.')) + '</p></div>'; return; }
+  var k = krKunci(), kc = CA[caKunci('kh_riwayat', ciTimData({bulan: KR.bulan}))];
+  if ((!KR.d || KR.kunci !== k) && kc && kc.r && kc.r.kode_hasil === 'OK' && !kc.wajib) { KR.d = kc.r.data; KR.kunci = k; }
+  if (KR.d && KR.kunci === k) { krGambar(); } else { w.innerHTML = skKartu('<div class="sk-hd">' + skB('36px', 36, ';border-radius:18px') + skB('44%', 20) + '<span class="sk-sp"></span>' + skB('36px', 36, ';border-radius:18px') + '</div><div class="sk-tbl">' + skB('100%', 30, ';border-radius:10px') + skB('100%', 30) + skB('100%', 30) + skB('100%', 30) + skB('100%', 30) + skB('100%', 30) + '</div>'); }
+  var r = await ambil('kh_riwayat', ciTimData({bulan: KR.bulan}));
+  if (!el('khRiw') || k !== krKunci()) { return; }
+  if (r.kode_hasil !== 'OK') { if (!KR.d || KR.kunci !== k) { el('khRiw').innerHTML = '<div class="kartu"><p class="m">' + esc(pesanHasil(r).teks) + '</p></div>'; } return; }
+  var baru = JSON.stringify(r.data), tua = KR.d && KR.kunci === k ? JSON.stringify(KR.d) : '';
+  KR.d = r.data; KR.kunci = k; if (baru !== tua) { krGambar(); }
+}
+function krNav(judul, sub) {   // Index 650: pemilih bulan di ujung kanan (seperti Performance Bulanan), sejajar judul
+  var ini = rkIsoHariIni().substring(0, 7), daftar = [], p = ini.split('-'), y = +p[0], m = +p[1];
+  for (var i = 0; i < 12; i++) { var b = y + '-' + ('0' + m).slice(-2); daftar.push([b, krNamaBulan(b) + (b === ini ? ' · ' + tt('bulan ini') : '')]); m--; if (m < 1) { m = 12; y--; } }
+  if (!daftar.some(function (x) { return x[0] === KR.bulan; })) { daftar.push([KR.bulan, krNamaBulan(KR.bulan)]); }
+  return '<div class="kr-bh"><div class="kr-jd"><b>' + esc(judul) + '</b>' + (sub ? ' <span class="m">' + esc(sub) + '</span>' : '') + '</div>' + ddHtml(tt('Bulan'), daftar, KR.bulan, 'krPilihBulan') + '</div>';
+}
+function krPilihBulan(v) { if (!v || v === KR.bulan || v > rkIsoHariIni().substring(0, 7)) { return; } KR.bulan = v; KR.d = null; krMuat(); }
+function krKelas(st, n) {
+  if (st === 'HADIR_TEPAT_WAKTU') { return 'kr-ok'; }
+  if (st === 'HADIR_TERLAMBAT') { return 'kr-lt'; }
+  if (st === 'HADIR_SANGAT_TERLAMBAT') { return 'kr-sl'; }
+  if (st === 'TIDAK_HADIR_TANPA_KETERANGAN') { return 'kr-no'; }
+  return 'kr-na';
+}
+function krSel(a) {   // a = [status, nilai, tidakValid, jarak, menit]
+  if (!a) { return '<span class="m">·</span>'; }
+  var st = a[0], teks = typeof a[1] === 'number' ? ciNilai(a[1]) : (st === 'TIDAK_TERSEDIA' ? tt('Izin') : (st === 'MENUNGGU_PENGESAHAN' ? '…' : '–'));
+  var ket = (CI_STATUS[st] ? tt(CI_STATUS[st][1]) : st) + (a[4] ? ' (' + durTeks(a[4]) + ')' : '') + (a[2] ? ' · ' + tt('Lokasi tidak valid') : '') + (a[3] !== null && a[3] !== undefined ? ' · ' + a[3] + ' m' : '');
+  return '<span class="kr-c ' + krKelas(st) + (a[2] ? ' kr-tv' : '') + '" title="' + esc(ket) + '" aria-label="' + esc(ket + (typeof a[1] === 'number' ? ', ' + tt('nilai') + ' ' + ciNilai(a[1]) : '')) + '">' + esc(teks) + (a[2] ? '!' : '') + '</span>';
+}
+function krGambar() {
+  var d = KR.d, w = el('khRiw'); if (!d || !w) { return; }
+  var h = '<div class="kartu">';
+  if (d.mode === 'TIM') {
+    h += krNav(tt('Riwayat kehadiran tim'), d.tim && d.tim.nama);
+    if (!d.anggota.length) { h += '<p class="m">' + esc(tt('Belum ada anggota tim pada bulan ini.')) + '</p></div>'; w.innerHTML = h; return; }
+    var bln = d.bulan || KR.bulan, hari = krSemuaHari(bln), bk = {}; (d.bukan_kerja || []).forEach(function (t) { bk[t] = true; });
+    var lb = function (t) { return bk[t] || (!d.bukan_kerja && new Date(t + 'T00:00:00Z').getUTCDay() === 0); }, h0k = rkIsoHariIni();
+    var ketLb = function (t) { return new Date(t + 'T00:00:00Z').getUTCDay() === 0 ? tt('Hari Minggu') : tt('Hari libur'); };
+    h += '<div class="kr-gulir" id="krGulir" tabindex="0" role="region" aria-label="' + esc(tt('Riwayat kehadiran tim')) + '"><table class="kr-t"><thead><tr><th class="kr-n" scope="col">' + esc(tt('Nama')) + '</th>' +
+      hari.map(function (t) { var x = lb(t); return '<th scope="col" data-t="' + t + '"' + (x ? ' class="kr-lb"' : '') + (t === h0k ? ' data-ini="1"' : '') + ' title="' + esc(khTgl(t) + (x ? ' · ' + ketLb(t) : '')) + '">' + esc(t.substring(8, 10)) + '<div class="m" style="font-size:11px;font-weight:400">' + esc(khTgl(t).split(' ')[0]) + '</div></th>'; }).join('') + '<th class="kr-r" scope="col">' + esc(tt('Rata-rata')) + '</th></tr></thead><tbody>' +
+      d.anggota.map(function (a) {
+        return '<tr><th class="kr-n" scope="row" title="' + esc(a.nama) + '"><b>' + esc(a.nama) + '</b><div class="m" style="font-size:11px;font-weight:400">' + esc(a.tipe === 'STUDENT' ? 'Student' : 'Employee') + '</div></th>' +
+          hari.map(function (t) { return lb(t) ? '<td class="kr-lb" title="' + esc(ketLb(t)) + '"></td>' : '<td>' + krSel(a.sel[t]) + '</td>'; }).join('') + '<td class="kr-r"><b>' + esc(ciNilai(a.rata)) + '</b></td></tr>';
+      }).join('') + '</tbody></table></div>';
+    h += '<div class="kr-leg" aria-label="' + esc(tt('Keterangan warna')) + '"><span><i class="kr-c kr-ok"></i>' + esc(tt('Tepat waktu')) + '</span><span><i class="kr-c kr-lt"></i>' + esc(tt('Terlambat')) + '</span><span><i class="kr-c kr-sl"></i>' + esc(tt('Sangat terlambat')) + '</span><span><i class="kr-c kr-no"></i>' + esc(tt('Tidak hadir tanpa keterangan')) + '</span><span><i class="kr-c kr-na"></i>' + esc(tt('Izin / menunggu')) + '</span><span><i class="kr-c kr-na kr-tv"></i>' + esc(tt('Lokasi tidak valid')) + '</span><span><i class="kr-c kr-lbk"></i>' + esc(tt('Minggu / libur')) + '</span></div>' +
+      '<p class="m" style="margin-top:6px">' + esc(tt('Angka = nilai absensi (maks. 100). Sel kosong: bukan hari asesmen bagi orang itu. Bobot bulanan dihitung di Performance.')) + '</p></div>';
+  } else {
+    h += krNav(tt('Riwayat kehadiran saya'), '');
+    var rr = d.ringkas || {};
+    if (!d.baris.length) { h += '<p class="m">' + esc(tt('Belum ada riwayat kehadiran pada bulan ini.')) + '</p></div>'; w.innerHTML = h; return; }
+    h += '<p class="m">' + esc(tt('Rata-rata nilai absensi')) + ': <b>' + esc(ciNilai(rr.rata_rata)) + '</b> · ' + esc(rr.hari_dinilai || 0) + ' ' + esc(tt('hari dinilai')) + '</p>';
+    h += '<div class="kr-gulir" tabindex="0" role="region" aria-label="' + esc(tt('Riwayat kehadiran saya')) + '"><table class="kr-w"><thead><tr><th scope="col">' + esc(tt('Nama')) + ' / ' + esc(tt('Tanggal')) + '</th><th scope="col">' + esc(tt('Validasi kehadiran')) + '</th><th scope="col">' + esc(tt('Jarak absensi')) + '</th><th scope="col">' + esc(tt('Nilai')) + '</th></tr></thead><tbody>' +
+      d.baris.slice().reverse().map(function (b) {
+        var val = b.valid === null ? '<span class="m">—</span>' : (b.valid ? '<span class="pill p-ok" style="position:static">' + esc(tt('Valid')) + '</span>' : '<span class="pill p-wait" style="position:static">' + esc(tt('Lokasi tidak valid')) + '</span>');
+        return '<tr><th scope="row" style="font-weight:600"><div>' + esc(d.nama) + '</div><div class="m" style="font-weight:400">' + esc(khTgl(b.tanggal)) + (b.waktu_hadir ? ' · ' + esc(b.waktu_hadir) : '') + '</div><div style="margin-top:4px">' + ciPill(b.status, b.menit_terlambat) + '</div></th><td>' + val + '</td><td>' + (b.jarak_m === null || b.jarak_m === undefined ? '<span class="m">—</span>' : esc(b.jarak_m) + ' m') + '</td><td><b>' + esc(ciNilai(b.nilai)) + '</b></td></tr>';
+      }).join('') + '</tbody></table></div><p class="m" style="margin-top:6px">' + esc(tt('Nilai absensi: tepat waktu 100; keterlambatan dan lokasi di luar radius mengurangi nilai; tidak hadir tanpa keterangan 0. Hari izin yang sah tidak dihitung.')) + '</p></div>';
+  }
+  var g0 = el('krGulir'), kiri = g0 && KR.gl && KR.gl.bulan === KR.bulan ? g0.scrollLeft : null;
+  w.innerHTML = h;
+  var g1 = el('krGulir'); if (g1) { if (kiri !== null) { g1.scrollLeft = kiri; } else { var ti = g1.querySelector('th[data-ini]'); g1.scrollLeft = ti ? Math.max(0, ti.offsetLeft - g1.clientWidth + 260) : 0; } KR.gl = {bulan: KR.bulan}; }
+}
+function krSemuaHari(b) { var p = b.split('-'), n = new Date(Date.UTC(+p[0], +p[1], 0)).getUTCDate(), o = []; for (var i = 1; i <= n; i++) { o.push(b + '-' + ('0' + i).slice(-2)); } return o; }
