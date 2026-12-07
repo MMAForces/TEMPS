@@ -1,0 +1,25 @@
+:root{--bg1:#eef3fb;--bg2:#dfe9f7;--teks:#14213d;--redup:#5b6b86;--kartu:rgba(255,255,255,.62);--garis:rgba(20,33,61,.14);--aksen:#2563eb;--aksenTeks:#fff;--salah:#b42318;--ok:#067647}
+html[data-tema="gelap"]{--bg1:#0b1220;--bg2:#131c2e;--teks:#e6edf8;--redup:#9fb0cb;--kartu:rgba(30,41,64,.55);--garis:rgba(230,237,248,.16);--aksen:#5b8def;--aksenTeks:#0b1220;--salah:#ff8a80;--ok:#6ee7a8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--teks);background:linear-gradient(135deg,var(--bg1),var(--bg2))}
+.halaman{max-width:460px;margin:0 auto;padding:16px;display:grid;gap:14px}
+.bar{display:flex;align-items:center;gap:10px}
+.bar .tombol{margin-left:auto}
+.lencana{font-size:12px;color:var(--redup);border:1px solid var(--garis);border-radius:99px;padding:2px 10px}
+.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:16px;padding:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+h1{font-size:20px;margin:0 0 12px}h2{font-size:16px;margin:0 0 6px}
+.blok{display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--redup)}
+input{font:inherit;color:var(--teks);background:transparent;border:1px solid var(--garis);border-radius:10px;padding:10px 12px;min-height:44px}
+input:focus-visible,.tombol:focus-visible{outline:2px solid var(--aksen);outline-offset:2px}
+.tombol{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--garis);background:transparent;color:var(--teks);cursor:pointer}
+.tombol.kecil{min-height:36px;padding:0 12px;font-size:14px}
+.tombol.utama{background:var(--aksen);color:var(--aksenTeks);border-color:transparent;font-weight:600}
+.tombol[disabled]{opacity:.6;cursor:progress}
+.pemisah{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--redup);font-size:13px}
+.pemisah:before,.pemisah:after{content:"";flex:1;height:1px;background:var(--garis)}
+.pesan{min-height:1.4em;margin:12px 0 0;font-size:14px}.pesan.salah{color:var(--salah)}.pesan.ok{color:var(--ok)}
+.catatan{font-size:13px;color:var(--redup);margin:4px 0}
+.hasil{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px;font-size:14px}
+.hasil dt{color:var(--redup)}.hasil dd{margin:0;word-break:break-word}
+code{font-size:12px}

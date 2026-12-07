@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEMPS (percobaan Vercel)</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main class="halaman">
+  <div class="bar"><b>TEMPS</b><span class="lencana">percobaan Vercel</span><button id="btnTema" class="tombol kecil" type="button">Tema</button></div>
+
+  <section id="kartuMasuk" class="kartu">
+    <h1>Masuk</h1>
+    <div id="bagianGoogle" class="blok">
+      <div id="tombolGoogle"></div>
+      <p id="catatGoogle" class="catatan" hidden>Masuk Google belum aktif: ID klien Google belum diisi di <code>js/config.js</code>.</p>
+    </div>
+    <div class="pemisah"><span>atau</span></div>
+    <form id="formSandi" class="blok" autocomplete="on">
+      <label>Email<input id="isiEmail" type="email" autocomplete="username" required></label>
+      <label>Kata sandi<input id="isiSandi" type="password" autocomplete="current-password" required></label>
+      <button class="tombol utama" type="submit" id="btnMasuk">Masuk dengan kata sandi</button>
+    </form>
+    <p id="pesan" class="pesan" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="kartuHasil" class="kartu" hidden>
+    <h1>Terhubung ke server</h1>
+    <dl id="daftarHasil" class="hasil"></dl>
+    <button id="btnKeluar" class="tombol" type="button">Keluar</button>
+  </section>
+
+  <section class="kartu">
+    <h2>Pemeriksaan sambungan</h2>
+    <p class="catatan">Panggilan <code>ping</code> ke server Proyek A tanpa login.</p>
+    <dl id="daftarPing" class="hasil"><dt>Status</dt><dd>menunggu…</dd></dl>
+  </section>
+</main>
+<script src="js/config.js"></script>
+<script src="js/inti/api.js"></script>
+<script src="js/inti/masuk.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer onload="TEMPS_GIS_SIAP()"></script>
+</body>
+</html>
