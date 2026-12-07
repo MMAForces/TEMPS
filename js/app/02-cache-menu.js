@@ -73,6 +73,11 @@ function sinkTampil(st) {
   var pk = el('pkSyncT'); if (pk) { pk.textContent = t.textContent; pk.parentNode.classList.toggle('sync-on', st === 'jalan'); }
   if (st === 'selesai' || st === 'gagal') { SYNC.tm = setTimeout(function () { w.classList.remove('sync-ok', 'sync-gagal'); t.textContent = ''; }, st === 'selesai' ? 3200 : 4500); }
 }
+var SYNC_LT = null;   // CH-179: data pra-muat yang ternyata berbeda menggambar ulang layar aktif sekali (ditahan 1,5 dtk), tanpa memutar indikator
+function sinkLatarBeda() {
+  clearTimeout(SYNC_LT);
+  SYNC_LT = setTimeout(function () { if (SEGAR_JALAN) { return; } if (SYNC.n > 0) { SYNC.beda = true; } else { segarTampilan(); } }, 1500);
+}
 function sinkMulai() { SYNC.n++; if (SYNC.n === 1) { SYNC.beda = false; SYNC.gagal = false; sinkTampil('jalan'); } }
 function sinkSelesai(ok) {
   if (!ok) { SYNC.gagal = true; } SYNC.n = Math.max(0, SYNC.n - 1); if (SYNC.n > 0) { return; }
