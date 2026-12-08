@@ -1,4 +1,4 @@
-/* TEMPS-Web | js/web/verifikasi.js | Web 872 (CH-196, Modul 24) | 9 Des 2026
+/* TEMPS-Web | js/web/verifikasi.js | Web 873 (CH-196, Modul 24) | 9 Des 2026
    Halaman publik verifikasi dokumen. Memanggil aksi publik sertifikat_verifikasi (tanpa token). Semua teks dari server disisipkan sebagai teks biasa (bukan HTML). */
 (function () {
   var f = document.getElementById('f'), k = document.getElementById('kode'), b = document.getElementById('b'), h = document.getElementById('hasil');

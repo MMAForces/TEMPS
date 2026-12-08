@@ -1,4 +1,4 @@
-/* TEMPS-Web | js/app/41-sertifikat.js | Web 872 (CH-196, Modul 24) | 9 Des 2026 | STATUS: DRAF pertama, tampilan menyusul
+/* TEMPS-Web | js/app/41-sertifikat.js | Web 873 (CH-196, Modul 24) | 9 Des 2026 | STATUS: DRAF pertama, tampilan menyusul
    Sertifikat Student dan Surat Paklaring: tab "Sertifikat" di menu Performance, HANYA untuk Staff pengampu (hak dijaga server: aksi sertifikat_daftar dan sertifikat_terbitkan).
    Pilihan B (TD24 Revisi): PDF dan QR digambar di peramban (jsPDF + qrcode-generator, dimuat dari cdnjs saat dibutuhkan). Server hanya menyimpan catatan resmi, nomor, kode verifikasi dan hash.
    Aturan preload: sertifikat_daftar ada di CA_MENU dan dipra-muat (tingkat 5, khusus Staff); layar dari cache seketika lalu disinkron senyap; kerangka hanya bila belum ada cache; dialog membaca isian langsung dari layar.
@@ -180,7 +180,7 @@ function sertBlokQr(d, o) {
   d.text('Verifikasi keaslian: ' + location.host + '/verify', x + 90, y + 56); d.text('Kode: ' + (o.kode || '—'), x + 90, y + 68);
 }
 function sertWatermark(d) {
-  d.setTextColor(215); d.setFont('helvetica', 'bold'); d.setFontSize(96); d.text('PRATINJAU', SRT_W / 2, SRT_H / 2 + 30, {align: 'center', angle: 28});
+  d.saveGraphicsState(); d.setGState(new d.GState({opacity: 0.1})); d.setTextColor(90); d.setFont('helvetica', 'bold'); d.setFontSize(96); d.text('PRATINJAU', SRT_W / 2, SRT_H / 2 + 30, {align: 'center', angle: 28}); d.restoreGraphicsState();
 }
 function sertJudul(d, utama, kecil, o) {
   d.setTextColor.apply(d, SRT_TINTA); d.setFont('times', 'bold'); d.setFontSize(34); d.text(utama, SRT_W / 2, 100, {align: 'center'});
@@ -192,7 +192,7 @@ function sertParagraf(d, teks, y, lebar, ukuran) {
   var baris = d.splitTextToSize(teks, lebar); d.text(baris, SRT_W / 2, y, {align: 'center', lineHeightFactor: 1.5}); return y + baris.length * (ukuran || 11.5) * 1.5;
 }
 function sertHalStudent(d, o) {
-  var x = o.isi; sertBingkai(d);
+  var x = o.isi; sertBingkai(d); if (o.pratinjau) { sertWatermark(d); }
   sertJudul(d, 'SERTIFIKAT', 'Certificate of Internship Completion', o);
   d.setFont('helvetica', 'normal'); d.setFontSize(11); d.setTextColor(60); d.text('diberikan kepada', SRT_W / 2, 178, {align: 'center'});
   d.setTextColor.apply(d, SRT_TINTA); d.setFont('times', 'bolditalic'); d.setFontSize(30); d.text(x.nama || '', SRT_W / 2, 218, {align: 'center'});
@@ -202,10 +202,9 @@ function sertHalStudent(d, o) {
     (x.skor !== null && x.skor !== undefined ? ', dengan skor akhir ' + x.skor + ' (rata-rata ' + (x.jumlah_bulan || 0) + ' bulan penilaian).' : '.');
   sertParagraf(d, kal, 275, 560);
   sertBlokQr(d, o); sertPenanda(d, o, SRT_W - 90);
-  if (o.pratinjau) { sertWatermark(d); }
 }
 function sertHalRaport(d, o) {
-  var x = o.isi, y = 110; sertBingkai(d);
+  var x = o.isi, y = 110; sertBingkai(d); if (o.pratinjau) { sertWatermark(d); }
   d.setTextColor.apply(d, SRT_TINTA); d.setFont('times', 'bold'); d.setFontSize(26); d.text('Raport Kinerja', 60, 82);
   d.setFont('helvetica', 'normal'); d.setFontSize(10); d.setTextColor(80); d.text((x.nama || '') + ' · ' + sertTgl(x.mulai) + ' – ' + sertTgl(x.selesai), 60, 98);
   d.setFont('helvetica', 'bold'); d.setFontSize(12); d.setTextColor(40); d.text('Skor akhir', 60, y + 20);
@@ -220,10 +219,9 @@ function sertHalRaport(d, o) {
   if (lebih > 0) { d.setTextColor(90); d.text('+' + lebih + ' lainnya', 480, y + 40 + pr.length * 18); }
   if (!(x.project || []).length) { d.setTextColor(120); d.text('Belum ada project selesai.', 480, y + 40); }
   d.setFontSize(8); d.setTextColor(120); d.text('Badge, Recognition, dan Improvement ditampilkan setelah fitur Badge tersedia.', 60, SRT_H - 58);
-  if (o.pratinjau) { sertWatermark(d); }
 }
 function sertHalPaklaring(d, o) {
-  var x = o.isi; sertBingkai(d);
+  var x = o.isi; sertBingkai(d); if (o.pratinjau) { sertWatermark(d); }
   sertJudul(d, 'SURAT KETERANGAN KERJA', 'Certificate of Employment (Paklaring)', o);
   d.setFont('helvetica', 'normal'); d.setFontSize(11); d.setTextColor(60); d.text('Dengan ini menerangkan bahwa:', SRT_W / 2, 178, {align: 'center'});
   d.setTextColor.apply(d, SRT_TINTA); d.setFont('times', 'bolditalic'); d.setFontSize(28); d.text(x.nama || '', SRT_W / 2, 216, {align: 'center'});
@@ -232,7 +230,6 @@ function sertHalPaklaring(d, o) {
     (x.masa_kerja ? ' (masa kerja ' + x.masa_kerja + ')' : '') + '. Surat keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.';
   sertParagraf(d, kal, 272, 560);
   sertBlokQr(d, o); sertPenanda(d, o, SRT_W - 90);
-  if (o.pratinjau) { sertWatermark(d); }
 }
 async function sertPdf(o) {
   await sertMuatLib();
