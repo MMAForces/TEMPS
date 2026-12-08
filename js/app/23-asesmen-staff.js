@@ -1228,6 +1228,7 @@ function skpTabBar() {
   var tabs = [['MINGGU', tt('Mingguan')], ['BULAN', tt('Bulanan')], ['RANK', tt('Peringkat')]];
   tabs.push(['LENCANA', tt('Lencana')]);
   if (fnlBoleh()) { tabs.push(['FINAL', tt('Final & Reveal')]); }
+  if (khStaff()) { tabs.push(['SERTIFIKAT', tt('Sertifikat')]); }   // CH-196 (Modul 24): hanya Staff; hak penerbitan dijaga server
   return tbHtml('perf', tabs, SKP.jenis, 'skpTab');
 }
 function tampilPerforma() {
@@ -1248,6 +1249,7 @@ async function skpMuat() {
   if (SKP.jenis === 'RANK') { return pkMuat(); }
   if (SKP.jenis === 'LENCANA') { return lcnMuat(); }
   if (SKP.jenis === 'FINAL') { return fnlMuat(); }
+  if (SKP.jenis === 'SERTIFIKAT') { return sertMuat(); }
   // aturan preload: dari cache seketika, kerangka hanya bila belum ada cache, sinkron senyap di latar (CA_MENU)
   var w = el('skpWadah'); if (!w) { return; }
   var d0 = skpData(), tanda = JSON.stringify(d0);

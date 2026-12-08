@@ -54,7 +54,7 @@ async function praIsi(gen, paksa) {
     if (!khWm()) { ca('skor_lihat', {jenis: 'MINGGU'}); ca('peringkat_lihat', {jenis: 'MINGGU', tampilan: 'OVERALL'}); }   // Working Member: dipra-muat di tingkat 2 (kartu Beranda, Index 676)
     P = 5; if (fnlBoleh()) { ca('final_ringkas', {}); } if (khStaff()) { ca('panggung_data', {}); }   // 5 BULANAN: skor, peringkat, final, lencana
     tp(function () { return ok() ? lvDenyut() : null; }); if (khStaff()) { tp(function () { return ok() ? lvSiapStaff() : null; }); }   // T3.8b: status tayang live (tombol Tonton) + Staff: siapkan langkah tayang lebih dulu
-    ca('skor_lihat', {jenis: 'BULAN'}); ca('peringkat_lihat', {jenis: 'BULAN', tampilan: 'OVERALL'}); if (!khWm()) { ca('lencana_lihat', {}); }   // T3.3b: menu Performance; T3.7c: tab Lencana
+    if (khStaff()) { ca('sertifikat_daftar'); } ca('skor_lihat', {jenis: 'BULAN'}); ca('peringkat_lihat', {jenis: 'BULAN', tampilan: 'OVERALL'}); if (!khWm()) { ca('lencana_lihat', {}); }   // T3.3b: menu Performance; T3.7c: tab Lencana
     if (khWm()) { P = 2; isi('rkh_ringkasan', {hari: 'HARI_INI'}, function (d) { RB.cache.HARI_INI = d; }); isi('rkh_pengingat_saya', {}, function (d) { rkSkew(d); RB.peng = d; }); ca('task_daftar'); ca('proyek_daftar'); ca('tindakan_hitung'); }   // kartu Rencana Kerja Harian di Beranda; Index 691: bahan pengingat Task dan Project
     else {
       P = 2; var pHari = null;

@@ -17,6 +17,10 @@
       "destination": "/"
     },
     {
+      "source": "/verify",
+      "destination": "/verifikasi"
+    },
+    {
       "source": "/app",
       "destination": "/"
     },
