@@ -27,12 +27,53 @@ function ambilIsianDlg() {
   return gabungPilihan(d);
 }
 
+// CH-191: Kalender TEMPS (menu Profil). Calendar per orang: tombol membuat/menyambungkan, lalu tautan satu-klik ke Google Calendar.
+var CAL_ST = null, CAL_TAUTAN = '', CAL_SIBUK = false;
+function calKartuHtml() {
+  var h = '<h3 class="lk1">' + esc(tt('Kalender TEMPS')) + '</h3><p class="m">' + esc(tt('Calendar pribadi berisi tenggat Task dan Project Anda serta jadwal Danton/Admin Harian. Anda hanya dapat melihat acaranya, tidak dapat mengubahnya.')) + '</p>';
+  if (!CAL_ST) { return h + '<p class="m">' + esc(tt('Memuat status…')) + '</p>'; }
+  if (CAL_ST.galat) { h += '<div class="galat" role="alert">' + esc(CAL_ST.galat) + '</div>'; }
+  var d = CAL_ST.data || {}, email = String(d.email || '');
+  if (!/@gmail\.com$/i.test(email)) { return h + '<p class="m">' + esc(tt('Sambungan kalender hanya untuk akun Gmail (@gmail.com).')) + '</p>'; }
+  var teks = {DIBAGIKAN: 'Calendar sudah dibagikan. Jika acaranya belum muncul, buka tautan di bawah lalu tekan "Tambah" satu kali.', PERLU_DIBUAT_ULANG: 'Calendar TEMPS Anda hilang. Tekan "Sambungkan kalender" untuk membuatnya lagi.', MEMUTUS: 'Sambungan sedang diputus. Penghapusan berjalan di latar.'}[d.status] || 'Belum tersambung.';
+  h += '<p>' + esc(tt(teks)) + '</p>';
+  if (CAL_TAUTAN && d.status === 'DIBAGIKAN') { h += '<p><a class="s" href="' + esc(CAL_TAUTAN) + '" target="_blank" rel="noopener">' + esc(tt('Buka Google Calendar untuk menambahkan')) + '</a></p>'; }
+  var dis = CAL_SIBUK ? ' disabled' : '';
+  h += '<div class="pf-aksi">';
+  h += '<button type="button" class="s" onclick="calSambungKlik()"' + dis + '>' + esc(tt('Sambungkan kalender')) + '</button> ';
+  if (d.status === 'DIBAGIKAN') { h += '<button type="button" class="s" onclick="calPeriksaKlik()"' + dis + '>' + esc(tt('Periksa')) + '</button> <button type="button" class="s" onclick="calPutusKlik()"' + dis + '>' + esc(tt('Putus')) + '</button>'; }
+  return h + '</div>';
+}
+function calGambar() { var k = el('calKartu'); if (k) { k.innerHTML = calKartuHtml(); } }
+async function calMuatStatus() {
+  try { var r = await ambil('calendar_status', {}); CAL_ST = r.kode_hasil === 'OK' ? {data: r.data} : {galat: pesanHasil(r).teks}; }
+  catch (e) { CAL_ST = {galat: tt('Status kalender belum dapat dimuat.')}; }
+  calGambar();
+}
+async function calAksi(aksi) {
+  if (CAL_SIBUK) { return; }
+  CAL_SIBUK = true; CAL_ST = CAL_ST || {}; CAL_ST.galat = ''; calGambar();
+  var r;
+  try { r = await tulisAman(aksi, {}); } catch (e) { r = {kode_hasil: 'GALAT_JARINGAN'}; }
+  CAL_SIBUK = false;
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') {
+    var d = r.data || {};
+    if (d.tautan) { CAL_TAUTAN = d.tautan; }
+    CAL_ST = {data: {status: d.status, email: d.email || ((CAL_ST.data || {}).email || '')}, galat: (d.alasan && !d.tautan) ? d.alasan : ''};
+  } else { CAL_ST = Object.assign({}, CAL_ST, {galat: pesanHasil(r).teks}); }
+  calGambar();
+}
+function calSambungKlik() { calAksi('calendar_sambung'); }
+function calPeriksaKlik() { calAksi('calendar_periksa'); }
+function calPutusKlik() { if (confirm(tt('Putus sambungan? Calendar TEMPS Anda akan dihapus beserta acaranya.'))) { CAL_TAUTAN = ''; calAksi('calendar_putus'); } }
+
 async function tampilProfil() {
   muat('Memuat profil…');
   var r = await ambil('profil_saya', {}, {cache: true});
   if (r.kode_hasil !== 'OK') { el('isi').innerHTML = galatBox(r); return; }
   PF.p = r.data; PROF_C = r.data; profGambarKartu(); REG.opsi = r.data.opsi; REG.galat = {};
   gambarProfil();
+  calMuatStatus();
 }
 
 function pfBaris(judul, isi, aksi, menunggu, jenis) {
@@ -103,6 +144,7 @@ function gambarProfil() {
     h += '<div class="kartu"><h3 class="lk1">Privasi</h3><label class="cek"><input type="checkbox" id="pfPrivL"' + (p.nilai.linkedin_privat === 'YA' ? ' checked' : '') + ' onchange="pfPrivat(\'linkedin_privat\', this)"> <span>Sembunyikan LinkedIn dari anggota lain</span></label>' +
       '<label class="cek"><input type="checkbox" id="pfPrivI"' + (p.nilai.instagram_privat === 'YA' ? ' checked' : '') + ' onchange="pfPrivat(\'instagram_privat\', this)"> <span>Sembunyikan Instagram dari anggota lain</span></label><div class="galat" id="pfPrivGalat" role="alert"></div></div>';
   }
+  if (p.bisa_ubah) { h += '<div class="kartu" id="calKartu">' + calKartuHtml() + '</div>'; }
   if (p.periode) {
     h += '<div class="kartu"><h3 class="lk1">Periode Magang</h3><p>' + esc((p.periode.mulai || '—') + ' s.d. ' + (p.periode.selesai || '—')) + '</p><p class="m">Perubahan periode diajukan lewat alur Perubahan Masa Magang.</p></div>';
   }
