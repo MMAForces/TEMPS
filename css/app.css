@@ -2243,7 +2243,7 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 
 /* CH-192: kartu Kalender TEMPS */
 .cal-kepala{display:flex;align-items:center;gap:10px;margin-bottom:6px}.cal-kepala h3{margin:0}
-.cal-ikon{width:36px;height:36px;flex:none;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:var(--gl-line,rgba(0,0,0,.06));color:inherit}
+.cal-ikon{width:36px;height:36px;flex:none;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.85);color:inherit}
 .cal-ikon.ok{background:rgba(22,163,74,.14)}
 .cal-aksi{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-top:12px}
 .cal-aksi button,.cal-aksi a{white-space:nowrap;text-decoration:none;font:inherit;cursor:pointer}
