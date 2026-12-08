@@ -57,10 +57,10 @@ function calKartuHtml() {
   if (st === 'MEMUTUS') { return h + '<p class="m">' + esc(tt('Sambungan sedang diputus. Penghapusan berjalan di latar.')) + '</p>'; }
   var bar = '<div class="cal-aksi">';
   if (siap) {
-    h += '<p class="m">' + esc(tt('Kalender TEMPS siap. Buka Google Calendar, lalu klik Tambah satu kali agar RKH dan kegiatan Anda muncul.')) + '</p>';
+    h += '<p class="m">' + esc(tt('Kalender TEMPS siap. Buka Google Calendar, lalu klik Tambah satu kali agar acara Anda muncul.')) + '</p>';
     bar += '<a class="cal-utama" href="' + esc(CAL_TAUTAN) + '" target="_blank" rel="noopener">' + calIkonSvg('ext') + '' + esc(tt('Buka Google Calendar')) + '</a>' + calTombol('calPeriksaKlik()', 'Periksa akses', false, 'calendar_periksa', 'refresh') + calTombol('calPutusKlik()', 'Putus', false, 'calendar_putus', 'unlink');
   } else {
-    h += '<p class="m">' + esc(tt(st === 'PERLU_DIBUAT_ULANG' ? 'Calendar TEMPS Anda hilang. Hubungkan lagi untuk membuatnya kembali.' : 'Hubungkan TEMPS ke Google Calendar agar RKH (rencana kerja harian), kegiatan, dan tenggat Task serta Project Anda tampil di sana.')) + '</p>';
+    h += '<p class="m">' + esc(tt(st === 'PERLU_DIBUAT_ULANG' ? 'Calendar TEMPS Anda hilang. Hubungkan lagi untuk membuatnya kembali.' : 'Hubungkan TEMPS ke Google Calendar agar tenggat Task dan Project Anda, serta jadwal Danton dan Admin Harian, tampil di sana.')) + '</p>';
     bar += calTombol('calSambungKlik()', st === 'PERLU_DIBUAT_ULANG' ? 'Hubungkan lagi' : 'Hubungkan sekarang', true, 'calendar_sambung', 'link');
   }
   h += bar + '</div>';
