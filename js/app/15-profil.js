@@ -27,22 +27,39 @@ function ambilIsianDlg() {
   return gabungPilihan(d);
 }
 
-// CH-191: Kalender TEMPS (menu Profil). Calendar per orang: tombol membuat/menyambungkan, lalu tautan satu-klik ke Google Calendar.
-var CAL_ST = null, CAL_TAUTAN = '', CAL_SIBUK = false;
+// CH-191/192: Kalender TEMPS (menu Profil). Redaksi "menghubungkan TEMPS ke Google Calendar"; satu tombol utama per kondisi; tombol sibuk per aksi (dengan batas waktu).
+var CAL_ST = null, CAL_TAUTAN = '', CAL_SIBUK = '';
+var CAL_LOGO = 'img/google-calendar.svg';   // berkas logo resmi dari pemilik; bila belum ada, ikon netral di bawah dipakai
+var CAL_IKON_NETRAL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+function calIkonHtml(ok) {
+  return '<span class="cal-ikon' + (ok ? ' ok' : '') + '"><img src="' + CAL_LOGO + '" alt="" width="24" height="24" onerror="this.outerHTML=CAL_IKON_NETRAL"></span>';
+}
+function calTombol(aksi, label, utama, jenis) {
+  var sibuk = CAL_SIBUK === jenis, dis = CAL_SIBUK && !sibuk ? ' disabled' : '';
+  return '<button type="button" class="' + (utama ? 'cal-utama' : 's') + '" onclick="' + aksi + '"' + dis + (sibuk ? ' aria-busy="true"' : '') + '>' + esc(tt(sibuk ? 'Memproses…' : label)) + '</button>';
+}
 function calKartuHtml() {
-  var h = '<h3 class="lk1">' + esc(tt('Kalender TEMPS')) + '</h3><p class="m">' + esc(tt('Calendar pribadi berisi tenggat Task dan Project Anda serta jadwal Danton/Admin Harian. Anda hanya dapat melihat acaranya, tidak dapat mengubahnya.')) + '</p>';
-  if (!CAL_ST) { return h + '<p class="m">' + esc(tt('Memuat status…')) + '</p>'; }
+  var judul = 'Hubungkan TEMPS ke Google Calendar';
+  if (!CAL_ST) { return '<div class="cal-kepala">' + calIkonHtml() + '<h3 class="lk1">' + esc(tt(judul)) + '</h3></div><p class="m">' + esc(tt('Memuat status…')) + '</p>'; }
+  var d = CAL_ST.data || {}, email = String(d.email || ''), st = d.status;
+  var siap = st === 'DIBAGIKAN' && !!CAL_TAUTAN;
+  if (siap) { judul = 'Tambahkan TEMPS ke Google Calendar'; }
+  var h = '<div class="cal-kepala">' + calIkonHtml(siap) + '<h3 class="lk1">' + esc(tt(judul)) + '</h3></div>';
   if (CAL_ST.galat) { h += '<div class="galat" role="alert">' + esc(CAL_ST.galat) + '</div>'; }
-  var d = CAL_ST.data || {}, email = String(d.email || '');
   if (!/@gmail\.com$/i.test(email)) { return h + '<p class="m">' + esc(tt('Sambungan kalender hanya untuk akun Gmail (@gmail.com).')) + '</p>'; }
-  var teks = {DIBAGIKAN: 'Calendar sudah dibagikan. Jika acaranya belum muncul, buka tautan di bawah lalu tekan "Tambah" satu kali.', PERLU_DIBUAT_ULANG: 'Calendar TEMPS Anda hilang. Tekan "Sambungkan kalender" untuk membuatnya lagi.', MEMUTUS: 'Sambungan sedang diputus. Penghapusan berjalan di latar.'}[d.status] || 'Belum tersambung.';
-  h += '<p>' + esc(tt(teks)) + '</p>';
-  if (CAL_TAUTAN && d.status === 'DIBAGIKAN') { h += '<p><a class="s" href="' + esc(CAL_TAUTAN) + '" target="_blank" rel="noopener">' + esc(tt('Buka Google Calendar untuk menambahkan')) + '</a></p>'; }
-  var dis = CAL_SIBUK ? ' disabled' : '';
-  h += '<div class="pf-aksi">';
-  h += '<button type="button" class="s" onclick="calSambungKlik()"' + dis + '>' + esc(tt('Sambungkan kalender')) + '</button> ';
-  if (d.status === 'DIBAGIKAN') { h += '<button type="button" class="s" onclick="calPeriksaKlik()"' + dis + '>' + esc(tt('Periksa')) + '</button> <button type="button" class="s" onclick="calPutusKlik()"' + dis + '>' + esc(tt('Putus')) + '</button>'; }
-  return h + '</div>';
+  if (st === 'MEMUTUS') { return h + '<p class="m">' + esc(tt('Sambungan sedang diputus. Penghapusan berjalan di latar.')) + '</p>'; }
+  var bar = '<div class="cal-aksi">';
+  if (siap) {
+    h += '<p class="m">' + esc(tt('Buka Google Calendar, lalu klik Tambah satu kali agar RKH dan kegiatan Anda muncul.')) + '</p>';
+    bar += '<a class="cal-utama" href="' + esc(CAL_TAUTAN) + '" target="_blank" rel="noopener">' + esc(tt('Buka Google Calendar')) + '</a>' + calTombol('calPeriksaKlik()', 'Periksa akses', false, 'calendar_periksa') + '<button type="button" class="s cal-lain" aria-label="' + esc(tt('Putus hubungan')) + '" title="' + esc(tt('Putus hubungan')) + '" onclick="calPutusKlik()"' + (CAL_SIBUK ? ' disabled' : '') + '>&#8943;</button>';
+  } else {
+    h += '<p class="m">' + esc(tt(st === 'PERLU_DIBUAT_ULANG' ? 'Calendar TEMPS Anda hilang. Hubungkan lagi untuk membuatnya kembali.' : 'RKH (rencana kerja harian), kegiatan, dan tenggat Task serta Project Anda akan tampil di Google Calendar.')) + '</p>';
+    bar += calTombol('calSambungKlik()', st === 'PERLU_DIBUAT_ULANG' ? 'Hubungkan lagi' : 'Hubungkan sekarang', true, 'calendar_sambung');
+    if (st === 'DIBAGIKAN') { bar += calTombol('calPeriksaKlik()', 'Periksa akses', false, 'calendar_periksa'); }
+  }
+  h += bar + '</div>';
+  if (!siap) { h += '<p class="m cal-cat">' + esc(tt('Hanya dapat dilihat, tidak dapat diubah.')) + '</p>'; }
+  return h;
 }
 function calGambar() { var k = el('calKartu'); if (k) { k.innerHTML = calKartuHtml(); } }
 async function calMuatStatus() {
@@ -52,14 +69,16 @@ async function calMuatStatus() {
 }
 async function calAksi(aksi) {
   if (CAL_SIBUK) { return; }
-  CAL_SIBUK = true; CAL_ST = CAL_ST || {}; CAL_ST.galat = ''; calGambar();
-  var r;
-  try { r = await tulisAman(aksi, {}); } catch (e) { r = {kode_hasil: 'GALAT_JARINGAN'}; }
-  CAL_SIBUK = false;
+  CAL_SIBUK = aksi; CAL_ST = CAL_ST || {}; CAL_ST.galat = ''; calGambar();
+  var r, batas = new Promise(function (res) { setTimeout(function () { res({kode_hasil: 'WAKTU_HABIS'}); }, 20000); });
+  try { r = await Promise.race([tulisAman(aksi, {}), batas]); } catch (e) { r = {kode_hasil: 'GALAT_JARINGAN'}; }
+  CAL_SIBUK = '';
   if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') {
     var d = r.data || {};
     if (d.tautan) { CAL_TAUTAN = d.tautan; }
     CAL_ST = {data: {status: d.status, email: d.email || ((CAL_ST.data || {}).email || '')}, galat: (d.alasan && !d.tautan) ? d.alasan : ''};
+  } else if (r.kode_hasil === 'WAKTU_HABIS') {
+    CAL_ST = Object.assign({}, CAL_ST, {galat: tt('Server belum menjawab. Coba lagi sebentar lagi.')});
   } else { CAL_ST = Object.assign({}, CAL_ST, {galat: pesanHasil(r).teks}); }
   calGambar();
 }
