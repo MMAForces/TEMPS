@@ -1,4 +1,4 @@
-/* TEMPS-Web | js/app/41-sertifikat.js | Web 873 (CH-196, Modul 24) | 9 Des 2026 | STATUS: DRAF pertama, tampilan menyusul
+/* TEMPS-Web | js/app/41-sertifikat.js | Web 874 (CH-196, Modul 24) | 9 Des 2026 | STATUS: DRAF pertama, tampilan menyusul
    Sertifikat Student dan Surat Paklaring: tab "Sertifikat" di menu Performance, HANYA untuk Staff pengampu (hak dijaga server: aksi sertifikat_daftar dan sertifikat_terbitkan).
    Pilihan B (TD24 Revisi): PDF dan QR digambar di peramban (jsPDF + qrcode-generator, dimuat dari cdnjs saat dibutuhkan). Server hanya menyimpan catatan resmi, nomor, kode verifikasi dan hash.
    Aturan preload: sertifikat_daftar ada di CA_MENU dan dipra-muat (tingkat 5, khusus Staff); layar dari cache seketika lalu disinkron senyap; kerangka hanya bila belum ada cache; dialog membaca isian langsung dari layar.
@@ -82,6 +82,10 @@ function sertBaca(i) {   // isi dari layar -> {isi, meta} atau null bila belum l
   if (!isi.nama || !isi.mulai || !isi.selesai || !meta.tanggal_terbit || isi.selesai < isi.mulai) { return null; }
   return {isi: isi, meta: meta};
 }
+function sertNomorPerkiraan(meta) {   // perkiraan dari server (sertifikat_daftar); hanya bila tahun terbit = tahun berjalan
+  var nb = SRT.d && SRT.d.nomor_berikut, th = String(SRT.d && SRT.d.hari || '').substring(0, 4);
+  return nb && nb[meta.jenis] && String(meta.tanggal_terbit).substring(0, 4) === th ? nb[meta.jenis] : '';
+}
 function sertMasaKerja(a, b) {
   var m1 = /^(\d{4})-(\d{2})-(\d{2})/.exec(a || ''), m2 = /^(\d{4})-(\d{2})-(\d{2})/.exec(b || ''); if (!m1 || !m2) { return ''; }
   var n = (m2[1] - m1[1]) * 12 + (m2[2] - m1[2]) - (Number(m2[3]) < Number(m1[3]) ? 1 : 0); if (n < 0) { return ''; }
@@ -93,7 +97,7 @@ async function sertPratinjau(i) {
   if (!a) { p.innerHTML = '<p class="m">' + esc(tt('Lengkapi nama, tanggal mulai, selesai, dan tanggal terbit.')) + '</p>'; return; }
   p.innerHTML = '<p class="m">' + esc(tt('Membuat PDF…')) + '</p>';
   try {
-    var doc = await sertPdf({jenis: a.meta.jenis, isi: a.isi, nomor: '', kode: '', tanggal_terbit: a.meta.tanggal_terbit, kota: a.meta.kota, group: a.meta.group, penanda: a.meta.penanda, pratinjau: true});
+    var doc = await sertPdf({jenis: a.meta.jenis, isi: a.isi, nomor: sertNomorPerkiraan(a.meta), perkiraan: true, kode: '', tanggal_terbit: a.meta.tanggal_terbit, kota: a.meta.kota, group: a.meta.group, penanda: a.meta.penanda, pratinjau: true});
     var url = URL.createObjectURL(doc.output('blob'));
     if (el('sfPrev')) { el('sfPrev').innerHTML = '<iframe class="srt-pv" src="' + url + '" title="' + esc(tt('Pratinjau PDF')) + '"></iframe><p class="m"><a href="' + url + '" target="_blank" rel="noopener">' + esc(tt('Buka di tab baru')) + '</a></p>'; }
   } catch (e) { if (el('sfPrev')) { el('sfPrev').innerHTML = '<p class="m">' + esc(tt('Tidak dapat membuat PDF')) + ': ' + esc(e.message) + '</p>'; } }
@@ -185,7 +189,7 @@ function sertWatermark(d) {
 function sertJudul(d, utama, kecil, o) {
   d.setTextColor.apply(d, SRT_TINTA); d.setFont('times', 'bold'); d.setFontSize(34); d.text(utama, SRT_W / 2, 100, {align: 'center'});
   d.setFont('helvetica', 'normal'); d.setFontSize(10); d.setTextColor(90); d.text(kecil, SRT_W / 2, 118, {align: 'center'});
-  d.setFontSize(9.5); d.text('Nomor: ' + (o.nomor || '(belum terbit)'), SRT_W / 2, 136, {align: 'center'});
+  d.setFontSize(9.5); d.text('Nomor: ' + (o.nomor ? o.nomor + (o.perkiraan ? '  (perkiraan, dikunci saat terbit)' : '') : '(belum terbit)'), SRT_W / 2, 136, {align: 'center'});
 }
 function sertParagraf(d, teks, y, lebar, ukuran) {
   d.setFont('helvetica', 'normal'); d.setFontSize(ukuran || 11.5); d.setTextColor(40);
