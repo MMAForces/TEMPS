@@ -2242,11 +2242,11 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 }
 
 /* CH-192: kartu Kalender TEMPS */
-.cal-ikon{width:28px;height:28px;flex:none;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.85);color:inherit}
-.cal-ikon.ok{background:rgba(22,163,74,.14)}
 .cal-aksi{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-top:12px}
 .cal-aksi button,.cal-aksi a{white-space:nowrap;text-decoration:none;font:inherit;cursor:pointer}
 .cal-utama{display:inline-flex;align-items:center;padding:9px 16px;border-radius:10px;border:0;background:var(--b,#0E7C7B);color:#fff;font-weight:600}
 .cal-utama[aria-busy=true]{opacity:.75;cursor:progress}
 .cal-lain{flex:none;width:36px;padding:0;text-align:center}
 .cal-cat{margin-top:10px;font-size:12px}
+.cal-ikon{width:34px;height:34px;flex:none;display:inline-flex;align-items:center;justify-content:center;margin:-4px 2px -4px -4px}
+.cal-ikon img,.cal-ikon svg{width:34px;height:34px}
