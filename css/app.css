@@ -2250,3 +2250,12 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 .cal-cat{margin-top:10px;font-size:12px}
 .cal-ikon{width:34px;height:34px;flex:none;display:inline-flex;align-items:center;justify-content:center;margin:-4px 2px -4px -4px}
 .cal-ikon img,.cal-ikon svg{width:34px;height:34px}
+
+.cal-aksi .cal-sek{display:inline-flex;align-items:center;gap:6px}
+.cal-aksi .cal-utama{gap:6px}
+.cal-busy{opacity:.8;cursor:progress}
+.cal-spin{animation:calPutar 0.9s linear infinite}
+@keyframes calPutar{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.cal-spin{animation:none}}
+.cal-aksi .cal-utama svg,.cal-aksi .cal-sek svg{flex:none}
+.cal-aksi .cal-sek:last-child svg{color:#B42318}

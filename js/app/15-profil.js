@@ -34,9 +34,17 @@ var CAL_IKON_NETRAL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="non
 function calIkonHtml(ok) {
   return '<span class="cal-ikon' + (ok ? ' ok' : '') + '"><img src="' + CAL_LOGO + '" alt="" width="24" height="24" onerror="this.outerHTML=CAL_IKON_NETRAL"></span>';
 }
-function calTombol(aksi, label, utama, jenis) {
+var CAL_IK = {
+  link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 4v5h-5"/>',
+  unlink: '<path d="M18.8 13.9l1.7-1.7a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M5.2 10.1l-1.7 1.7a5 5 0 0 0 7 7l1.7-1.7"/><path d="M3 3l18 18"/>',
+  ext: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  load: '<path d="M12 3a9 9 0 1 0 9 9"/>'
+};
+function calIkonSvg(k, spin) { return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (spin ? ' class="cal-spin"' : '') + '>' + (CAL_IK[k] || '') + '</svg>'; }
+function calTombol(aksi, label, utama, jenis, ikon) {
   var sibuk = CAL_SIBUK === jenis, dis = CAL_SIBUK && !sibuk ? ' disabled' : '';
-  return '<button type="button" class="' + (utama ? 'cal-utama' : 's') + '" onclick="' + aksi + '"' + dis + (sibuk ? ' aria-busy="true"' : '') + '>' + esc(tt(sibuk ? 'Memproses…' : label)) + '</button>';
+  return '<button type="button" class="' + (utama ? 'cal-utama' : 's cal-sek') + (sibuk ? ' cal-busy' : '') + '" onclick="' + aksi + '"' + dis + (sibuk ? ' aria-busy="true"' : '') + '>' + calIkonSvg(sibuk ? 'load' : ikon, sibuk) + esc(tt(sibuk ? 'Memproses…' : label)) + '</button>';
 }
 function calKartuHtml() {
   var judul = 'Google Calendar';
@@ -50,11 +58,10 @@ function calKartuHtml() {
   var bar = '<div class="cal-aksi">';
   if (siap) {
     h += '<p class="m">' + esc(tt('Kalender TEMPS siap. Buka Google Calendar, lalu klik Tambah satu kali agar RKH dan kegiatan Anda muncul.')) + '</p>';
-    bar += '<a class="cal-utama" href="' + esc(CAL_TAUTAN) + '" target="_blank" rel="noopener">' + esc(tt('Buka Google Calendar')) + '</a>' + calTombol('calPeriksaKlik()', 'Periksa akses', false, 'calendar_periksa') + '<button type="button" class="s cal-lain" aria-label="' + esc(tt('Putus hubungan')) + '" title="' + esc(tt('Putus hubungan')) + '" onclick="calPutusKlik()"' + (CAL_SIBUK ? ' disabled' : '') + '>&#8943;</button>';
+    bar += '<a class="cal-utama" href="' + esc(CAL_TAUTAN) + '" target="_blank" rel="noopener">' + calIkonSvg('ext') + '' + esc(tt('Buka Google Calendar')) + '</a>' + calTombol('calPeriksaKlik()', 'Periksa akses', false, 'calendar_periksa', 'refresh') + calTombol('calPutusKlik()', 'Putus', false, 'calendar_putus', 'unlink');
   } else {
     h += '<p class="m">' + esc(tt(st === 'PERLU_DIBUAT_ULANG' ? 'Calendar TEMPS Anda hilang. Hubungkan lagi untuk membuatnya kembali.' : 'Hubungkan TEMPS ke Google Calendar agar RKH (rencana kerja harian), kegiatan, dan tenggat Task serta Project Anda tampil di sana.')) + '</p>';
-    bar += calTombol('calSambungKlik()', st === 'PERLU_DIBUAT_ULANG' ? 'Hubungkan lagi' : 'Hubungkan sekarang', true, 'calendar_sambung');
-    if (st === 'DIBAGIKAN') { bar += calTombol('calPeriksaKlik()', 'Periksa akses', false, 'calendar_periksa'); }
+    bar += calTombol('calSambungKlik()', st === 'PERLU_DIBUAT_ULANG' ? 'Hubungkan lagi' : 'Hubungkan sekarang', true, 'calendar_sambung', 'link');
   }
   h += bar + '</div>';
   if (!siap) { h += '<p class="m cal-cat">' + esc(tt('Hanya dapat dilihat, tidak dapat diubah.')) + '</p>'; }
