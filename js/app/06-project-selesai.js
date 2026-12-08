@@ -600,8 +600,32 @@ async function lotJalan(paket) {
     h.ms_klien = ms; b.ok(h);
   });
 }
+/* CH-180 (Web 864): bacaan yang sama (mode+bahasa+aksi+data) yang sedang berjalan tidak dikirim dua kali: pemanggil berikutnya memakai hasilnya (salinan). Penulisan menaikkan penanda DD.w
+   (saat mulai dan selesai) sehingga bacaan sesudah penulisan tidak ikut bacaan yang dimulai sebelumnya. Pemanggil layar tidak menunggu butir yang masih antre di 'lot'.
+   Bila yang pertama gagal, pemanggil berikutnya mengirim sendiri. Matikan: TEMPS_CONFIG.DEDUPE = false di js/config.js. */
+var DD = {m: {}, w: 0};
+function ddBoleh(aksi, opsi) {
+  return !opsi.publik && !opsi.lot_ && !(window.TEMPS_CONFIG && window.TEMPS_CONFIG.DEDUPE === false) && CA_BACA.test(aksi) && !/(_gambar|_kecil)$/.test(aksi) && aksi !== 'siapa_saya';
+}
 async function panggilInti(aksi, data, opsi) {
   opsi = opsi || {};
+  if (!CA_BACA.test(aksi)) { DD.w++; try { return await panggilInti0(aksi, data, opsi); } finally { DD.w++; } }
+  if (!ddBoleh(aksi, opsi)) { return panggilInti0(aksi, data, opsi); }
+  var k = MODE + '|' + BAHASA + '|' + aksi + '|' + JSON.stringify(data || {}) + '|' + DD.w, e = DD.m[k];
+  if (e && (opsi.senyap || !e.lot)) {
+    var s = await e.s;
+    if (s) { return JSON.parse(s); }
+    return panggilInti0(aksi, data, opsi);   // yang pertama gagal: kirim sendiri
+  }
+  var ent = {lot: lotBoleh(aksi, opsi), p: null, s: null};
+  ent.p = panggilInti0(aksi, data, opsi);
+  ent.s = ent.p.then(function (r) { return r && typeof r === 'object' ? JSON.stringify(r) : null; }, function () { return null; });
+  if (!e) { DD.m[k] = ent; }
+  try { return await ent.p; } finally { if (DD.m[k] === ent) { delete DD.m[k]; } }
+}
+async function panggilInti0(aksi, data, opsi) {
+  opsi = opsi || {};
+  var ses = sesSiap(aksi, opsi);   // CH-180: bacaan lanjutan sesudah penulisan (undefined untuk bacaan)
   if (lotBoleh(aksi, opsi)) { return lotMasuk(aksi, data, opsi); }
   if (!URL_A) throw new Error('URL_A belum dipasang di proyek B.');
   if (!opsi.publik) await segarkanToken(false);
@@ -612,7 +636,7 @@ async function panggilInti(aksi, data, opsi) {
       try {
         var ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, opsi.batasMs || 40000) : 0;   // tidak menggantung selamanya
         r = await fetch(URL_A, {method: 'POST', redirect: 'follow', signal: ac ? ac.signal : undefined,
-          body: JSON.stringify({aksi: aksi, token: opsi.publik ? undefined : TOKEN, mode: MODE, versi_antarmuka: VERSI_ANTARMUKA, bahasa: BAHASA, data: data || {}})});
+          body: JSON.stringify({aksi: aksi, token: opsi.publik ? undefined : TOKEN, mode: MODE, versi_antarmuka: VERSI_ANTARMUKA, bahasa: BAHASA, data: data || {}, sesudah: ses})});
         j = await r.json(); clearTimeout(tm); break;
       } catch (e) {
         clearTimeout(tm);
