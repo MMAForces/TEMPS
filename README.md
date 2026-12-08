@@ -1,7 +1,7 @@
 # TEMPS-Web (UJI)
 
 Antarmuka TEMPS untuk Vercel (https://temps-team.vercel.app). Server tetap Proyek A (Google Apps Script, `TEMPS-Data (UJI)`).
-Versi web: **861** = Index.html Proyek B v860 + lapisan web (CH-177, 7 Des 2026).
+Versi web: **870** = lapisan web (kartu Kalender TEMPS, CH-191 sampai CH-192e, 8 Des 2026). Diatur di `js/app/01-dasar.js` (VERSI_ANTARMUKA); setiap berkas di `index.html` memakai `?v=` yang sama.
 
 ## Susunan
 - `index.html`: kerangka halaman (markup dari Index.html lama) dan urutan pemuatan skrip.
