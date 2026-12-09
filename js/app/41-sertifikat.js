@@ -236,7 +236,7 @@ Object.assign(KAMUS, {'Belum ada dokumen yang terbit untuk kamu.': 'No documents
 
 
 /* ---------- CH-198: Sertifikat bulanan (Staff menerbitkan #1-#3 setelah Reveal + FINAL) ---------- */
-Object.assign(KAMUS, {'Sertifikat Bulanan': 'Monthly Certificate', 'Sertifikat Penyelesaian': 'Completion Certificate', 'Belum ada bulan yang sudah di-reveal.': 'No month has been revealed yet.', 'Tidak ada anggota peringkat 1 sampai 3 pada bulan ini.': 'No members ranked 1 to 3 this month.', 'Bulan': 'Month', 'Raport Bulanan': 'Monthly Report', 'Unduh Raport': 'Download report', 'Raport bulan yang sudah dibuka (Reveal) bisa kamu unduh.': 'Reports for months already revealed can be downloaded.', 'Peringkat': 'Rank', 'dari': 'of'});
+Object.assign(KAMUS, {'Belum terbit otomatis. Pastikan profil tanda tangan Anda terisi di Konfigurasi, lalu coba lagi.': 'Not issued automatically. Make sure your signature profile is filled in Configuration, then try again.', 'Coba terbitkan': 'Try issuing', 'Sertifikat Bulanan': 'Monthly Certificate', 'Sertifikat Penyelesaian': 'Completion Certificate', 'Belum ada bulan yang sudah di-reveal.': 'No month has been revealed yet.', 'Tidak ada anggota peringkat 1 sampai 3 pada bulan ini.': 'No members ranked 1 to 3 this month.', 'Bulan': 'Month', 'Raport Bulanan': 'Monthly Report', 'Unduh Raport': 'Download report', 'Raport bulan yang sudah dibuka (Reveal) bisa kamu unduh.': 'Reports for months already revealed can be downloaded.', 'Peringkat': 'Rank', 'dari': 'of'});
 function sertBlnTeks(p) { var m = /^(\d{4})-(\d{2})$/.exec(String(p || '')); return m ? SKP_BLN_PDF[Number(m[2]) - 1] + ' ' + m[1] : String(p || ''); }
 function sertBulHtml() {
   var d = SRT.b;
@@ -252,7 +252,7 @@ function sertBulHtml() {
     }).join('');
     return '<div style="margin-top:10px"><div class="sk-hd" style="margin-bottom:4px"><b>#' + esc(b.peringkat) + ' ' + esc(b.nama) + '</b><span class="sk-sp"></span>' + chip + '</div><div class="m">' + esc(b.label) + ' · ' + esc(tt('Skor akhir')) + ' ' + esc(String(b.skor === null ? '–' : b.skor).replace('.', ',')) + '</div>' +
       (b.kurang && b.kurang.length ? '<div class="m">' + esc(b.kurang.join('; ')) + '</div>' : '') +
-      (terbit || !b.siap ? '' : '<div class="srt-b"><button type="button" onclick="sertBulForm(' + i + ')">' + esc(tt('Pratinjau')) + ' / ' + esc(tt('Terbitkan')) + '</button></div>') + dok + '</div>';
+      (terbit || !b.siap ? '' : '<div class="m" style="margin-top:4px">' + esc(tt('Belum terbit otomatis. Pastikan profil tanda tangan Anda terisi di Konfigurasi, lalu coba lagi.')) + '</div><div class="srt-b"><button type="button" id="srtBulCoba" onclick="sertBulCoba()">' + esc(tt('Coba terbitkan')) + '</button></div>') + dok + '</div>';
   }).join('');
   return '<div class="kartu"><div class="sk-hd" style="margin-bottom:4px"><h3 style="margin:0">' + esc(tt('Sertifikat Bulanan')) + '</h3><span class="sk-sp"></span><label class="m" for="srtBulPil" style="margin-right:6px">' + esc(tt('Bulan')) + '</label><select id="srtBulPil" onchange="sertBulMuat(this.value)">' + opsi + '</select></div>' +
     (isi || '<p class="m">' + esc(tt('Tidak ada anggota peringkat 1 sampai 3 pada bulan ini.')) + '</p>') + '</div>';
@@ -360,4 +360,14 @@ async function sertRaportUnduh(k) {
     var doc = await sertPdf({jenis: 'RAPORT', isi: r.data.isi, nomor: '', kode: '', tanggal_terbit: '', penanda: [], penerbit: r.data.penerbit});
     doc.save('Raport ' + String(r.data.isi.nama || '').replace(/[^A-Za-z0-9 ._-]/g, '').trim().replace(/\s+/g, ' ') + ' ' + b.periode + '.pdf');
   } catch (e) { pjInfoDlg(tt('Tidak dapat membuat PDF'), e.message); }
+}
+
+async function sertBulCoba() {   // cadangan: ulangi penerbitan otomatis untuk bulan yang dipilih
+  if (SRT.sibuk) { return; }
+  SRT.sibuk = 'coba'; var b = el('srtBulCoba'); if (b) { b.disabled = true; b.textContent = tt('Menerbitkan…'); }
+  var r; try { r = await panggil('sertifikat_bulanan_terbitkan', {periode: SRT.b.periode}, {tanpaUlang: true}); } catch (e) { r = null; }
+  SRT.sibuk = '';
+  var h = r && r.data, gagal = h && h.gagal && h.gagal.length ? h.gagal.map(function (x) { return x.nama + ': ' + x.alasan; }).join('; ') : '';
+  if (!r || r.kode_hasil !== 'OK') { pjInfoDlg(tt('Tidak dapat menerbitkan'), (h && (h.alasan || gagal)) || pesanHasil(r).teks); }
+  SRT.b = null; sertBulMuat();
 }
