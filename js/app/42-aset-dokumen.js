@@ -109,11 +109,11 @@ function ttdGambar() {
     '<div class="adk-b"><button type="button" onclick="ttdForm()">' + esc(tt('Atur')) + '</button></div></div>';
 }
 function ttdForm() {
-  var p = (ADK.d && ADK.d.penanda) || {}, g = p.ttd && p.ttd.ada && p.ttd.gambar;
+  var p = (ADK.d && ADK.d.penanda) || {}, pf = (ADK.d && ADK.d.profil) || {}, g = p.ttd && p.ttd.ada && p.ttd.gambar;
   ADK.foto = ''; ADK.hapus = false;
   dlg('<h3>' + esc(tt('Penanda tangan')) + '</h3><div class="adk-f">' +
-    '<div><label for="ttNama">' + esc(tt('Nama cetak')) + '</label><input id="ttNama" type="text" maxlength="120" value="' + esc(p.nama_cetak || (SAYA && SAYA.nama) || '') + '"></div>' +
-    '<div><label for="ttJab">' + esc(tt('Jabatan')) + '</label><input id="ttJab" type="text" maxlength="120" value="' + esc(p.jabatan || '') + '"></div>' +
+    '<div><label for="ttNama">' + esc(tt('Nama cetak')) + '</label><input id="ttNama" type="text" maxlength="120" value="' + esc(p.nama_cetak || pf.nama || (SAYA && SAYA.nama) || '') + '"></div>' +
+    '<div><label for="ttJab">' + esc(tt('Jabatan')) + '</label><input id="ttJab" type="text" maxlength="120" value="' + esc(p.jabatan || pf.jabatan || '') + '"></div>' +
     '<div><label for="ttKota">' + esc(tt('Kota')) + '</label><input id="ttKota" type="text" maxlength="80" value="' + esc(p.kota || '') + '"></div></div>' +
     '<div><label>' + esc(tt('Gambar tanda tangan')) + '</label><div class="adk-pv" id="ttPv">' + (g ? '<img alt="" src="' + esc(p.ttd.gambar) + '">' : '<span class="m">' + esc(tt('Belum ada gambar tanda tangan')) + '</span>') + '</div>' +
     '<input type="file" id="ttIn" accept="image/jpeg,image/png" hidden onchange="ttdPilih(this)"><div class="adk-b"><button type="button" class="s" onclick="el(\'ttIn\').value=\'\'; el(\'ttIn\').click()">' + esc(tt('Pilih gambar')) + '</button>' +
