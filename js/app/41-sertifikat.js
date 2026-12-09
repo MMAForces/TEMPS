@@ -3,7 +3,7 @@
    Pilihan B (TD24 Revisi): PDF dan QR digambar di peramban (jsPDF + qrcode-generator, dimuat dari cdnjs saat dibutuhkan). Server hanya menyimpan catatan resmi, nomor, kode verifikasi dan hash.
    Aturan preload: sertifikat_daftar ada di CA_MENU dan dipra-muat (tingkat 5, khusus Staff); layar dari cache seketika lalu disinkron senyap; kerangka hanya bila belum ada cache; dialog membaca isian langsung dari layar.
    Yang BELUM ada (tercatat di catatan rilis): gambar tanda tangan dan logo (kolom kosong dicetak sebagai garis), badge/Recognition/Improvement Raport (menunggu T3.7), isi_json beku di server. */
-var SRT = {d: null, sibuk: '', pend: null, b: null, bp: ''};   // b = daftar sertifikat bulanan (sertifikat_bulanan_daftar), bp = bulan dipilih
+var SRT = {d: null, sibuk: '', pend: null, b: null, bp: '', sub: 'BULANAN'};   // b = daftar sertifikat bulanan (sertifikat_bulanan_daftar), bp = bulan dipilih
 Object.assign(KAMUS, {'Koneksi lambat': 'Slow connection', 'Penerbitan mungkin sudah tercatat. Cek daftar: bila sudah berstatus Terbit, tekan Unduh PDF. Jangan menerbitkan ulang sebelum memeriksa.': 'The issue may already be recorded. Check the list: if it shows Issued, press Download PDF. Do not issue again before checking.', 'Sertifikat': 'Certificates', 'Pratinjau': 'Preview', 'Pratinjau PDF': 'Preview PDF', 'Terbitkan': 'Issue', 'Unduh PDF': 'Download PDF', 'Sudah terbit': 'Already issued',
   'Belum lengkap': 'Incomplete', 'Siap diterbitkan': 'Ready to issue', 'Dicabut': 'Revoked', 'Terbit': 'Issued', 'Tidak ada anggota yang bisa diterbitkan dokumennya.': 'No members to issue documents for.',
   'Surat Paklaring': 'Employment Certificate', 'Sertifikat Student': 'Student Certificate', 'Nama tercetak': 'Printed name', 'Institusi': 'Institution', 'Jabatan': 'Position',
@@ -18,6 +18,7 @@ Object.assign(KAMUS, {'Koneksi lambat': 'Slow connection', 'Penerbitan mungkin s
   s.textContent = '.srt-b{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.srt-b button{min-height:44px}' +
     '.srt-d{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}' +
     '.srt-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0}.srt-f label{display:block;font-size:13px;margin-bottom:2px}.srt-f input{width:100%;min-height:40px}' +
+    '.srt-sub{display:flex;gap:6px;padding:4px;border-radius:14px;background:var(--glass,rgba(255,255,255,.45));border:1px solid var(--line);align-self:flex-start;max-width:100%}.srt-sub button{min-height:40px;padding:0 16px;border-radius:11px;border:0;background:transparent;color:var(--t);font-weight:600;cursor:pointer}.srt-sub button.on{background:var(--ac,#177a68);color:#fff}' +
     '.srt-pv{width:100%;height:60vh;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:#fff}';
   document.head.appendChild(s);
 })();
@@ -34,7 +35,7 @@ async function sertMuat() {
   adkData();   // hangatkan profil penanda tangan + logo (untuk isian awal dan PDF)
   var c = CA[caKunci('sertifikat_daftar', {})];
   if (c && c.r && c.r.kode_hasil === 'OK') { SRT.d = c.r.data; sertGambar(); }
-  else if (SRT.d) { sertGambar(); }
+  else if (SRT.d || SRT.sub !== 'SELESAI') { sertGambar(); }
   else { w.innerHTML = sertRangka(); }
   sertBulMuat();
   var r = await ambil('sertifikat_daftar', {});
@@ -45,9 +46,11 @@ async function sertMuat() {
 }
 function sertAdaTerbit(b) { return (b.dokumen || []).some(function (d) { return d.status === 'TERBIT' && d.masa_peran === b.masa_peran; }); }
 function sertGambar() {
-  var w = el('skpWadah'), d = SRT.d; if (!w || !d) { return; }
-  if (!d.baris || !d.baris.length) { w.innerHTML = '<div id="srtBul">' + sertBulHtml() + '</div><div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Sertifikat')) + '</h3><p class="m">' + esc(tt('Tidak ada anggota yang bisa diterbitkan dokumennya.')) + '</p></div>'; return; }
-  w.innerHTML = '<div id="srtBul">' + sertBulHtml() + '</div>' + d.baris.map(function (b, i) {
+  var w = el('skpWadah'), d = SRT.d; if (!w) { return; }
+  if (SRT.sub !== 'SELESAI') { w.innerHTML = sertSubHtml() + sertBulHtml(); return; }
+  if (!d) { return; }
+  if (!d.baris || !d.baris.length) { w.innerHTML = sertSubHtml() + '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Sertifikat Penyelesaian')) + '</h3><p class="m">' + esc(tt('Tidak ada anggota yang bisa diterbitkan dokumennya.')) + '</p></div>'; return; }
+  w.innerHTML = sertSubHtml() + d.baris.map(function (b, i) {
     var st = b.jenis === 'STUDENT', terbit = sertAdaTerbit(b);
     var chip = terbit ? '<span class="pn-chip pn-k2">' + esc(tt('Sudah terbit')) + '</span>' : (b.siap ? '<span class="pn-chip pn-k2">' + esc(tt('Siap diterbitkan')) + '</span>' : '<span class="pn-chip pn-k1">' + esc(tt('Belum lengkap')) + '</span>');
     var dok = (b.dokumen || []).map(function (x, j) {
@@ -203,15 +206,23 @@ async function sertSayaMuat() {
 }
 function sertSayaGambar() {
   var w = el('skpWadah'), d = SRS.d; if (!w || !d) { return; }
-  if (!d.dokumen || !d.dokumen.length) { w.innerHTML = sertRaportHtml() + '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Sertifikat')) + '</h3><p class="m">' + esc(tt('Belum ada dokumen yang terbit untuk kamu.')) + '</p></div>'; return; }
-  w.innerHTML = sertRaportHtml() + d.dokumen.map(function (x, j) {
-    var ok = x.status === 'TERBIT', m = String(x.masa_peran || '').split('..');
+  var bul = SRT.sub !== 'SELESAI', daftar = (d.dokumen || []).map(function (x, j) { return {x: x, j: j}; }).filter(function (o) { return (o.x.jenis === 'BULANAN') === bul; });
+  var isi = daftar.map(function (o) {
+    var x = o.x, j = o.j, ok = x.status === 'TERBIT', m = String(x.masa_peran || '').split('..');
     return '<div class="kartu"><div class="sk-hd" style="margin-bottom:4px"><b>' + esc(tt(x.jenis === 'STUDENT' ? 'Sertifikat Student' : (x.jenis === 'BULANAN' ? 'Sertifikat Bulanan' : 'Surat Paklaring'))) + '</b><span class="sk-sp"></span>' +
       '<span class="pn-chip ' + (ok ? 'pn-k2' : 'pn-k0') + '">' + esc(tt(ok ? 'Terbit' : 'Dicabut')) + '</span></div>' +
       '<div><b>' + esc(x.nomor) + '</b></div><div class="m">' + esc(sertTgl(x.tanggal_terbit)) + (m.length === 2 ? ' · ' + esc(sertTgl(m[0])) + ' – ' + esc(sertTgl(m[1])) : (/^\d{4}-\d{2}$/.test(x.masa_peran || '') ? ' · ' + esc(sertBln(x.masa_peran)) : '')) + '</div>' +
       (ok ? '<div class="srt-b"><button type="button" onclick="sertSayaUnduh(' + j + ')">' + esc(tt('Unduh PDF')) + '</button><a href="' + esc(sertUrlVerifikasi(x.kode)) + '" target="_blank" rel="noopener">' + esc(tt('Halaman verifikasi')) + '</a></div>' : '<p class="m" style="margin-top:6px">' + esc(tt('Dokumen ini sudah dicabut dan tidak berlaku.')) + '</p>') + '</div>';
   }).join('');
+  if (!isi) { isi = '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt(bul ? 'Sertifikat Bulanan' : 'Sertifikat Penyelesaian')) + '</h3><p class="m">' + esc(tt('Belum ada dokumen yang terbit untuk kamu.')) + '</p></div>'; }
+  w.innerHTML = sertSubHtml() + (bul ? sertRaportHtml() : '') + isi;
 }
+function sertSubHtml() {   // pemilih dua bagian: Sertifikat Bulanan | Sertifikat Penyelesaian (bukan kartu, jadi tidak ikut melekat di atas)
+  var a = SRT.sub !== 'SELESAI';
+  return '<div class="srt-sub" role="tablist"><button type="button" role="tab" aria-selected="' + a + '" class="' + (a ? 'on' : '') + '" onclick="sertSub(\'BULANAN\')">' + esc(tt('Sertifikat Bulanan')) + '</button>' +
+    '<button type="button" role="tab" aria-selected="' + (!a) + '" class="' + (a ? '' : 'on') + '" onclick="sertSub(\'SELESAI\')">' + esc(tt('Sertifikat Penyelesaian')) + '</button></div>';
+}
+function sertSub(v) { SRT.sub = v; if (khStaff()) { sertGambar(); } else { sertSayaGambar(); } }
 async function sertSayaUnduh(j) {
   var x = SRS.d.dokumen[j], r = null;
   try { r = await panggil('sertifikat_verifikasi', {kode: x.kode}); } catch (e) { r = null; }
@@ -225,7 +236,7 @@ Object.assign(KAMUS, {'Belum ada dokumen yang terbit untuk kamu.': 'No documents
 
 
 /* ---------- CH-198: Sertifikat bulanan (Staff menerbitkan #1-#3 setelah Reveal + FINAL) ---------- */
-Object.assign(KAMUS, {'Sertifikat Bulanan': 'Monthly Certificate', 'Belum ada bulan yang sudah di-reveal.': 'No month has been revealed yet.', 'Tidak ada anggota peringkat 1 sampai 3 pada bulan ini.': 'No members ranked 1 to 3 this month.', 'Bulan': 'Month', 'Raport Bulanan': 'Monthly Report', 'Unduh Raport': 'Download report', 'Raport bulan yang sudah dibuka (Reveal) bisa kamu unduh.': 'Reports for months already revealed can be downloaded.', 'Peringkat': 'Rank', 'dari': 'of'});
+Object.assign(KAMUS, {'Sertifikat Bulanan': 'Monthly Certificate', 'Sertifikat Penyelesaian': 'Completion Certificate', 'Belum ada bulan yang sudah di-reveal.': 'No month has been revealed yet.', 'Tidak ada anggota peringkat 1 sampai 3 pada bulan ini.': 'No members ranked 1 to 3 this month.', 'Bulan': 'Month', 'Raport Bulanan': 'Monthly Report', 'Unduh Raport': 'Download report', 'Raport bulan yang sudah dibuka (Reveal) bisa kamu unduh.': 'Reports for months already revealed can be downloaded.', 'Peringkat': 'Rank', 'dari': 'of'});
 function sertBlnTeks(p) { var m = /^(\d{4})-(\d{2})$/.exec(String(p || '')); return m ? SKP_BLN_PDF[Number(m[2]) - 1] + ' ' + m[1] : String(p || ''); }
 function sertBulHtml() {
   var d = SRT.b;
@@ -246,7 +257,7 @@ function sertBulHtml() {
   return '<div class="kartu"><div class="sk-hd" style="margin-bottom:4px"><h3 style="margin:0">' + esc(tt('Sertifikat Bulanan')) + '</h3><span class="sk-sp"></span><label class="m" for="srtBulPil" style="margin-right:6px">' + esc(tt('Bulan')) + '</label><select id="srtBulPil" onchange="sertBulMuat(this.value)">' + opsi + '</select></div>' +
     (isi || '<p class="m">' + esc(tt('Tidak ada anggota peringkat 1 sampai 3 pada bulan ini.')) + '</p>') + '</div>';
 }
-function sertBulGambar() { var e = el('srtBul'); if (e) { e.innerHTML = sertBulHtml(); } }
+function sertBulGambar() { if (SRT.sub !== 'SELESAI') { sertGambar(); } }
 async function sertBulMuat(p) {
   var par = p ? {periode: p} : (SRT.bp ? {periode: SRT.bp} : {});
   if (p) { SRT.bp = p; }
