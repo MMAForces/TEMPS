@@ -1,4 +1,4 @@
-/* TEMPS-Web | js/app/41-sertifikat.js | Web 875 (CH-196, Modul 24) | 9 Des 2026 | STATUS: DRAF pertama, tampilan menyusul
+/* TEMPS-Web | js/app/41-sertifikat.js | Web 875 (CH-196, Modul 24) | 9 Des 2026 | STATUS: DRAF, tampilan menyusul (CH-197: logo dan tanda tangan dari 42-aset-dokumen.js, kota tersimpan di penanda_tangan_json)
    Sertifikat Student dan Surat Paklaring: tab "Sertifikat" di menu Performance, HANYA untuk Staff pengampu (hak dijaga server: aksi sertifikat_daftar dan sertifikat_terbitkan).
    Pilihan B (TD24 Revisi): PDF dan QR digambar di peramban (jsPDF + qrcode-generator, dimuat dari cdnjs saat dibutuhkan). Server hanya menyimpan catatan resmi, nomor, kode verifikasi dan hash.
    Aturan preload: sertifikat_daftar ada di CA_MENU dan dipra-muat (tingkat 5, khusus Staff); layar dari cache seketika lalu disinkron senyap; kerangka hanya bila belum ada cache; dialog membaca isian langsung dari layar.
@@ -30,6 +30,7 @@ function sertRangka() {
 }
 async function sertMuat() {
   var w = el('skpWadah'); if (!w) { return; }
+  adkData();   // hangatkan profil penanda tangan + logo (untuk isian awal dan PDF)
   var c = CA[caKunci('sertifikat_daftar', {})];
   if (c && c.r && c.r.kode_hasil === 'OK') { SRT.d = c.r.data; sertGambar(); }
   else if (SRT.d) { sertGambar(); }
@@ -62,13 +63,14 @@ function sertGambar() {
 /* ---------- Dialog isian ---------- */
 function sertIn(id, label, nilai, tipe, ph) { return '<div><label for="' + id + '">' + esc(tt(label)) + '</label><input id="' + id + '" type="' + (tipe || 'text') + '" value="' + esc(nilai || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></div>'; }
 function sertForm(i) {
-  var b = SRT.d.baris[i], x = b.isi, st = b.jenis === 'STUDENT';
+  var b = SRT.d.baris[i], x = b.isi, st = b.jenis === 'STUDENT', pn = (ADK.d && ADK.d.penanda) || {};
   var h = '<h3>' + esc(tt(st ? 'Sertifikat Student' : 'Surat Paklaring')) + '</h3><div class="srt-f">' +
     sertIn('sfNama', 'Nama tercetak', x.nama) +
     (st ? sertIn('sfInst', 'Institusi', x.institusi) + sertIn('sfNim', 'NIM', x.nim) : sertIn('sfJab', 'Jabatan', x.jabatan)) +
     sertIn('sfMulai', 'Mulai', x.mulai, 'date') + sertIn('sfSelesai', 'Selesai', x.selesai, 'date') + sertIn('sfTerbit', 'Tanggal terbit', rkIsoHariIni(), 'date') +
-    sertIn('sfKota', 'Kota', '') + sertIn('sfGrup', 'Unit / Group', 'Corporate Development Group') +
-    sertIn('sfTtdN', 'Nama penanda tangan', '') + sertIn('sfTtdJ', 'Jabatan penanda tangan', '') + '</div>' +
+    sertIn('sfKota', 'Kota', pn.kota) + sertIn('sfGrup', 'Unit / Group', 'Corporate Development Group') +
+    sertIn('sfTtdN', 'Nama penanda tangan', pn.nama_cetak) + sertIn('sfTtdJ', 'Jabatan penanda tangan', pn.jabatan) + '</div>' +
+    (pn.nama_cetak ? '' : '<p class="m">Atur nama, jabatan, kota, dan gambar tanda tangan Anda di menu Konfigurasi agar terisi otomatis.</p>') +
     '<div class="srt-b"><button type="button" class="s" id="sfBPrev" onclick="sertPratinjau(' + i + ')">' + esc(tt('Pratinjau PDF')) + '</button>' +
     '<button type="button" id="sfBTerbit" onclick="sertKonfirmasi(' + i + ')">' + esc(tt('Terbitkan')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button></div><div id="sfPrev"></div>';
   dlg(h);
@@ -78,7 +80,7 @@ function sertBaca(i) {   // isi dari layar -> {isi, meta} atau null bila belum l
   var isi = JSON.parse(JSON.stringify(b.isi));
   isi.nama = v('sfNama'); isi.mulai = v('sfMulai'); isi.selesai = v('sfSelesai');
   if (st) { isi.institusi = v('sfInst'); isi.nim = v('sfNim'); } else { isi.jabatan = v('sfJab'); isi.masa_kerja = sertMasaKerja(isi.mulai, isi.selesai); }
-  var meta = {jenis: b.jenis, person_id: b.person_id, tanggal_terbit: v('sfTerbit'), kota: v('sfKota'), group: v('sfGrup'), penanda: v('sfTtdN') ? [{nama: v('sfTtdN'), jabatan: v('sfTtdJ')}] : []};
+  var meta = {jenis: b.jenis, person_id: b.person_id, tanggal_terbit: v('sfTerbit'), kota: v('sfKota'), group: v('sfGrup'), penanda: (v('sfTtdN') || v('sfKota')) ? [{nama: v('sfTtdN'), jabatan: v('sfTtdJ'), kota: v('sfKota')}] : []};
   if (!isi.nama || !isi.mulai || !isi.selesai || !meta.tanggal_terbit || isi.selesai < isi.mulai) { return null; }
   return {isi: isi, meta: meta};
 }
@@ -137,7 +139,7 @@ async function sertUnduh(i, j) {   // dokumen yang sudah terbit: PDF dibuat ulan
   isi.nama = x.nama_cetak || isi.nama;
   if (b.jenis === 'STUDENT') { if (x.skor_akhir !== null && x.skor_akhir !== undefined) { isi.skor = x.skor_akhir; } if (x.jumlah_bulan !== null && x.jumlah_bulan !== undefined) { isi.jumlah_bulan = x.jumlah_bulan; } }
   try {
-    var doc = await sertPdf({jenis: b.jenis, isi: isi, nomor: x.nomor, kode: x.kode, tanggal_terbit: x.tanggal_terbit, kota: '', group: x.group_cetak || '', penanda: x.penanda_tangan || []});
+    var doc = await sertPdf({jenis: b.jenis, isi: isi, nomor: x.nomor, kode: x.kode, tanggal_terbit: x.tanggal_terbit, kota: ((x.penanda_tangan && x.penanda_tangan[0]) || {}).kota || '', group: x.group_cetak || '', penanda: x.penanda_tangan || []});
     doc.save(sertNamaBerkas(b.jenis, isi.nama));
   } catch (e) { pjInfoDlg(tt('Tidak dapat membuat PDF'), e.message); }
 }
@@ -211,9 +213,16 @@ function sertBingkaiDesain(d, lebarLuarPx) {
   d.setLineWidth(1.5); d.rect(sertP(94), sertP(14), sertP(lebarLuarPx), sertP(766));
   d.setLineWidth(0.6); d.rect(sertP(100), sertP(20), sertP(lebarLuarPx - 12), sertP(754));
 }
+function sertGambarFit(d, data, xPx, yPx, wPx, hPx) {   // gambar dimuat utuh dan diletakkan di tengah kotak (tanpa gepeng)
+  if (!data) { return; }
+  try {
+    var pr = d.getImageProperties(data), k = Math.min(wPx / pr.width, hPx / pr.height), w = pr.width * k, h = pr.height * k;
+    d.addImage(data, /jpeg/.test(data.substring(0, 20)) ? 'JPEG' : 'PNG', sertP(xPx + (wPx - w) / 2), sertP(yPx + (hPx - h) / 2), sertP(w), sertP(h), undefined, 'FAST');
+  } catch (e) { /* gambar rusak: dilewati, PDF tetap jadi */ }
+}
 function sertHeaderPerusahaan(d, xPx, yPx, tinggiPx, lebarNamaPx) {   // logo + garis + nama perusahaan (desain: Corporate Development / BGA Group)
   var lebarLogo = 66;
-  if (SRT_LOGO_DATA) { d.addImage(SRT_LOGO_DATA, 'PNG', sertP(xPx), sertP(yPx), sertP(lebarLogo), sertP(tinggiPx), undefined, 'FAST'); }
+  sertGambarFit(d, SRT_LOGO_DATA, xPx, yPx, lebarLogo, tinggiPx);
   var xTeks = xPx + lebarLogo + 22;
   sertKotak(d, xTeks - 11, yPx, 3, tinggiPx, SRT_EMAS);
   sertT(d, 'Corporate Development', xTeks + 8, yPx + 26, 22, SRT_SERIF_B, SRT_TINTA);
@@ -243,7 +252,7 @@ function sertBlokQrDesain(d, o, xPx, yPx) {   // kotak QR 88 px + teks verifikas
 function sertBlokTtdDesain(d, o) {   // kota + tanggal, ruang tanda tangan, garis, nama, jabatan (pusat x 650 px)
   var p = (o.penanda && o.penanda[0]) || {}, tengah = 650;
   sertT(d, (o.kota ? o.kota + ', ' : '') + sertTgl(o.tanggal_terbit), tengah, 628, 12, SRT_SANS, SRT_BADAN, {align: 'center'});
-  if (p.ttd_data) { d.addImage(p.ttd_data, 'PNG', sertP(tengah - 62), sertP(632), sertP(124), sertP(92), undefined, 'FAST'); }
+  sertGambarFit(d, p.ttd_data, tengah - 80, 632, 160, 82);
   sertT(d, p.nama || '', tengah, 731, 17, SRT_SERIF_B, SRT_TINTA, {align: 'center'});
   sertKotak(d, 520, 738, 260, 2, SRT_EMAS_GARIS);
   sertT(d, p.jabatan || '', tengah, 752, 11.5, SRT_SANS, SRT_MUTED, {align: 'center'});
@@ -309,8 +318,8 @@ function sertHalRaport(d, o) {
   sertLatarDesain(d, SRT_LINGKAR_RAPORT); sertBingkaiDesain(d, 1005);
   if (o.pratinjau) { sertWatermark(d); }
   sertT(d, 'RAPORT KINERJA · LAMPIRAN SERTIFIKAT', 124, 46, 10.5, SRT_SANS_B, SRT_EMAS_T, null, 3);
-  sertT(d, x.nama || '', 124, 84, 36, SRT_SERIF, SRT_TINTA);
-  sertT(d, (x.institusi || '') + ' · ' + sertTgl(x.mulai) + ' - ' + sertTgl(x.selesai), 124, 100, 12.5, SRT_SANS, SRT_MUTED);
+  sertT(d, x.nama || '', 124, 80, 36, SRT_SERIF, SRT_TINTA);
+  sertT(d, (x.institusi || '') + ' · ' + sertTgl(x.mulai) + ' - ' + sertTgl(x.selesai), 124, 104, 12.5, SRT_SANS, SRT_MUTED);
   sertT(d, 'CORPORATE DEVELOPMENT', 1066, 52, 11, SRT_SANS_B, SRT_TINTA, {align: 'right'}, 0);
   sertT(d, 'BUMITAMA GUNAJAYA AGRO GROUP', 1066, 68, 9.5, SRT_SANS_B, SRT_EMAS_T, {align: 'right'}, 0);
   var kartu = [['SKOR AKHIR', 'dari ' + jb + ' bulan di-reveal', skor], ['ATTENDANCE', 'rata-rata bulan di-reveal', '–'], ['SUBMISSION', 'rata-rata bulan di-reveal', '–'], ['ASSESSMENT', 'Peer + Staff', '–']];
@@ -330,7 +339,7 @@ function sertHalRaport(d, o) {
   d.roundedRect(sertP(bx), sertP(by), sertP(463), sertP(196), sertP(10), sertP(10), 'FD');
   sertT(d, 'SKOR PER BULAN', bx + 12, by + 16, 10.5, SRT_SANS_B, SRT_EMAS_T, null, 2.5);
   sertKotak(d, bx + 1, by + 24, 461, 22, [239, 230, 203]);
-  [['BULAN', 12, null], ['ATTEND.', 155, 'c'], ['SUBMISS.', 225, 'c'], ['ASSESS.', 295, 'c'], ['SKOR AKHIR', 368, 'c'], ['PERINGKAT', 434, 'c']].forEach(function (k) {
+  [['BULAN', 12, null], ['ATTEND.', 155, 'c'], ['SUBMISS.', 225, 'c'], ['ASSESS.', 295, 'c'], ['SKOR AKHIR', 368, 'c'], ['PERINGKAT', 428, 'c']].forEach(function (k) {
     sertT(d, k[0], bx + k[1], by + 39, 9.5, SRT_SANS_B, SRT_MUTED, k[2] ? {align: 'center'} : null);
   });
   var bulan = (x.bulan || []).slice(0, 5);
@@ -343,14 +352,14 @@ function sertHalRaport(d, o) {
     sertT(d, '–', bx + 225, base, 11.5, SRT_SANS, SRT_TINTA, {align: 'center'});
     sertT(d, '–', bx + 295, base, 11.5, SRT_SANS, SRT_TINTA, {align: 'center'});
     sertT(d, (b.skor_akhir === null || b.skor_akhir === undefined) ? '–' : String(b.skor_akhir), bx + 368, base + 1, 13, SRT_SERIF_B, SRT_EMAS_T, {align: 'center'});
-    sertT(d, '–', bx + 434, base, 11.5, SRT_SANS_B, SRT_TINTA, {align: 'center'});
+    sertT(d, '–', bx + 428, base, 11.5, SRT_SANS_B, SRT_TINTA, {align: 'center'});
   });
   // Top strengths, recognition (menunggu penilaian dan fitur Badge)
   sertT(d, 'TOP STRENGTHS', 603, 412, 10.5, SRT_SANS_B, SRT_EMAS_T, null, 2.5);
   sertChip(d, 603, 420, 463, 34, 'Belum tersedia: menunggu penilaian');
   sertT(d, 'RECOGNITION', 603, 478, 10.5, SRT_SANS_B, SRT_EMAS_T, null, 2.5);
   sertChip(d, 603, 486, 463, 26, 'Menunggu fitur Badge (T3.7)');
-  sertPar(d, '★ pada indikator = juara item di timnya. Nilai Peer per indikator tampil bila sedikitnya 3 penilai valid; bila belum, tampil "-".', 603, 530, 463, 9.5, SRT_MUTED, 1.4, SRT_SANS);
+  sertPar(d, '* pada indikator = juara item di timnya. Nilai Peer per indikator tampil bila sedikitnya 3 penilai valid; bila belum, tampil "-".', 603, 530, 463, 9.5, SRT_MUTED, 1.4, SRT_SANS);
   // Improvement dan koleksi badge
   sertT(d, 'IMPROVEMENT · GROWTH FOCUS', 124, 616, 10.5, SRT_SANS_B, SRT_EMAS_T, null, 2.5);
   d.setFillColor(250, 248, 243); d.setDrawColor(217, 200, 160);
@@ -365,6 +374,10 @@ function sertHalRaport(d, o) {
 }
 async function sertPdf(o) {
   await sertMuatLib();
+  var ak = null; try { ak = await adkData(); } catch (e) { ak = null; }
+  SRT_LOGO_DATA = (ak && ak.logo && ak.logo.gambar) || '';
+  var pn = (ak && ak.penanda) || {}, p0 = o.penanda && o.penanda[0];
+  if (p0 && pn.ada && pn.ttd && pn.ttd.gambar && p0.nama === pn.nama_cetak) { o = Object.assign({}, o, {penanda: [Object.assign({}, p0, {ttd_data: pn.ttd.gambar})]}); }   // gambar tanda tangan hanya untuk penanda tangan yang sama dengan profil
   var d = new window.jspdf.jsPDF({orientation: 'landscape', unit: 'pt', format: 'a4'});
   if (o.jenis === 'STUDENT') { sertHalStudent(d, o); d.addPage(); sertHalRaport(d, o); } else { sertHalPaklaring(d, o); }
   d.setProperties({title: (o.jenis === 'STUDENT' ? 'Sertifikat ' : 'Paklaring ') + (o.isi.nama || ''), subject: o.nomor || 'Pratinjau', creator: 'TEMPS'});

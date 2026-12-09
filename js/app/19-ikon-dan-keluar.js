@@ -146,14 +146,14 @@ function tampilLainnya() {
 function tampilKonfigurasiStaff() {
   KAT.pemilik = ''; KAT.d = null; KAT.usul = null;
   el('isi').innerHTML = kepala('Konfigurasi') + '<div class="kel-grid">' +
-    '<div id="katWadah"></div><div id="lokWadah"></div><div id="rkgWadah"></div>' +
+    '<div id="katWadah"></div><div id="lokWadah"></div><div id="rkgWadah"></div><div id="ttdWadah"></div>' +
     '<div class="kartu kel"><div class="kel-h"><span class="kel-i">' + ikon('konfigurasi') + '</span><h3>Titik lokasi kerja</h3></div><div id="khTitik"></div></div>' +
     '<div class="kartu kel"><div class="kel-h"><span class="kel-i">' + ikon('konfigurasi') + '</span><h3>Kategori dan pendamping</h3></div>' +
     '<div class="baris" role="button" tabindex="0" onclick="pjMstBuka()"><div class="grow"><b>Kelola kategori Project</b></div></div>' +
     '<div class="baris" role="button" tabindex="0" onclick="buka(\'tim\')"><div class="grow"><b>Pendamping Student</b><div class="m">Dikelola dari menu Tim Saya</div></div></div></div>' +
     '</div><div id="katRiwBawah"></div>';
   el('isi').dataset.akar = '1';
-  katMuat(true); lokMuat(); rkgMuat(); khMuatTitik();
+  katMuat(true); lokMuat(); rkgMuat(); khMuatTitik(); ttdMuat();
 }
 
 function tampilAkun() {
@@ -176,5 +176,5 @@ function keluar() {   // T1.69: kebalikan transisi "Buka TEMPS": isi aplikasi me
 function keluarSungguh() {
   simpanLokal('temps_sapa', '');
   try { if (el('rkPanel')) { rkPanelTutup(true); } msBuangSemua(); } catch (e) {}
-  TND = {}; TND_T = 0; CA = {}; try { SRT = {d: null, sibuk: '', pend: null}; } catch (e) {} CA_ANTRE = []; try { AP = {tab: 'SEMUA', h: {}}; RWY = {lama: null}; LOK = {d: null, i: -1}; KAT.usul = null; } catch (e) {} cpHapusSemua(); try { PV_CACHE = {}; PV_URUT = []; PV_PDF = {}; } catch (e) {} RB = {tab: 'BESOK', cache: {}}; try { TK = {saring: 'SEMUA', jenis: 'SEMUA', tab: 'TASK', tabAuto: true, lipat: {}, peran: 'SEMUA', cari: '', daftar: null, id: '', det: null, opsi: null, opsiMode: '', ketukan: '', masuk: '', pindah: false, prog: null}; } catch (e) {} try { PJ = {saring: 'SEMUA', daftar: null, menunggu: null, id: '', det: null, ren: null, ketukan: '', opsi: null}; } catch (e) {} try { PN = {d: null, pilih: '', edit: {}, sim: {}, tmr: {}, jb: {}}; SN = {tab: 'nilai', p: null, k: null, siklus: '', ket: {}}; SKP = {d: null, jenis: 'MINGGU', periode: ''}; FNL = {d: null, bulan: '', ket: {}}; } catch (e) {} praBersih(); PRA.gen++; PRA.jalan = false; PRA.selesai = false; PRA.p = null; try { lvBersih(); } catch (e) {} SYNC.n = 0; sinkTampil(''); PRA_SIAP = false; el('hSyncW').hidden = true; el('hBel').hidden = true; el('hV').hidden = true; NOTIF_C = null; PROF_C = null; tutupNotif(); tutupProf(); el('hKartu').hidden = true; TOKEN = null; SAYA = null; MODE = ''; HAL = 'beranda'; el('isi').innerHTML = ''; el('menu').innerHTML = ''; el('hNama').textContent = ''; el('hJudul').hidden = true; el('hMode').hidden = true; if (window.WEB && WEB.setelahKeluar) { WEB.setelahKeluar(); } else { lihat('vKeluar'); }   /* WEB: sesi dihapus, kembali ke halaman masuk */
+  TND = {}; TND_T = 0; CA = {}; try { SRT = {d: null, sibuk: '', pend: null}; ADK = {d: null, foto: '', hapus: false}; } catch (e) {} CA_ANTRE = []; try { AP = {tab: 'SEMUA', h: {}}; RWY = {lama: null}; LOK = {d: null, i: -1}; KAT.usul = null; } catch (e) {} cpHapusSemua(); try { PV_CACHE = {}; PV_URUT = []; PV_PDF = {}; } catch (e) {} RB = {tab: 'BESOK', cache: {}}; try { TK = {saring: 'SEMUA', jenis: 'SEMUA', tab: 'TASK', tabAuto: true, lipat: {}, peran: 'SEMUA', cari: '', daftar: null, id: '', det: null, opsi: null, opsiMode: '', ketukan: '', masuk: '', pindah: false, prog: null}; } catch (e) {} try { PJ = {saring: 'SEMUA', daftar: null, menunggu: null, id: '', det: null, ren: null, ketukan: '', opsi: null}; } catch (e) {} try { PN = {d: null, pilih: '', edit: {}, sim: {}, tmr: {}, jb: {}}; SN = {tab: 'nilai', p: null, k: null, siklus: '', ket: {}}; SKP = {d: null, jenis: 'MINGGU', periode: ''}; FNL = {d: null, bulan: '', ket: {}}; } catch (e) {} praBersih(); PRA.gen++; PRA.jalan = false; PRA.selesai = false; PRA.p = null; try { lvBersih(); } catch (e) {} SYNC.n = 0; sinkTampil(''); PRA_SIAP = false; el('hSyncW').hidden = true; el('hBel').hidden = true; el('hV').hidden = true; NOTIF_C = null; PROF_C = null; tutupNotif(); tutupProf(); el('hKartu').hidden = true; TOKEN = null; SAYA = null; MODE = ''; HAL = 'beranda'; el('isi').innerHTML = ''; el('menu').innerHTML = ''; el('hNama').textContent = ''; el('hJudul').hidden = true; el('hMode').hidden = true; if (window.WEB && WEB.setelahKeluar) { WEB.setelahKeluar(); } else { lihat('vKeluar'); }   /* WEB: sesi dihapus, kembali ke halaman masuk */
 }

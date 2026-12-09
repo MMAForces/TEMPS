@@ -24,7 +24,7 @@ function konfPraMuat() {   // T1.65: saat Konfigurasi dibuka, data semua tab dia
   if (Date.now() - KONF_PRA < CA_TTL) { return; } KONF_PRA = Date.now();
   var th = String(new Date().getFullYear());
   (async function () {
-    var daftar = [['teks_daftar', {}], ['org_status', {}], ['kalender_daftar', {tahun: th}], ['slide_hero_daftar', {}], ['logo_lihat', {}]];
+    var daftar = [['teks_daftar', {}], ['org_status', {}], ['kalender_daftar', {tahun: th}], ['slide_hero_daftar', {}], ['logo_lihat', {}], ['aset_dok_lihat', {}]];
     for (var i = 0; i < daftar.length; i++) {
       var k = caKunci(daftar[i][0], daftar[i][1]);
       if (CA[k] && Date.now() - CA[k].t < CA_TTL) { continue; }
@@ -418,7 +418,7 @@ function gambarLogo(gb) {
       '<ol class="m"><li>Salin ID ikon tab di bawah.</li><li>Buka Proyek B, berkas B_01_Token, fungsi pasangIkonTab. Ganti tulisan GANTI_DENGAN_ID_IKON_TAB dengan ID tadi, lalu jalankan.</li><li>Buat versi baru deployment Proyek B, lalu muat ulang halaman (Ctrl+F5).</li></ol>' +
       '<label for="lgId">ID ikon tab</label><input id="lgId" class="lg-id" readonly value="' + esc(d.id || '') + '" onclick="this.select()"></div>';
   }
-  el('konf').innerHTML = h;
+  el('konf').innerHTML = h + '<div id="adkLogo"></div>'; adkLogoMuat();
 }
 function lgPilih(inp) {
   var f = inp.files && inp.files[0]; LGO.foto = '';
