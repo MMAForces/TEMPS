@@ -96,7 +96,7 @@ async function mulai() {
     MODE = modeAwal(); await cpMuat();   // CH-117: data menu terakhir dari browser, supaya menu pertama tampil seketika
     if (SAYA.perlu_profil && SAYA.perlu_profil.length) { identitasHapus(); tampilLengkapiProfil(); return; }
     identitasSimpan(r.data, Date.now());   // Index 492: Masuk instan: identitas tersimpan 2 jam sejak login penuh ini
-    tampilSambutan();
+    sambutanAtauLangsung();
   } catch (e) {
     var p = String(e.message);
     if (p.indexOf('TOKEN_TIDAK_ADA') === 0) tampilStatus({status: 'TANPA_TOKEN', ket: p});
@@ -161,6 +161,15 @@ async function sapaLandingSegar() {   // nama hari libur belum diketahui di laya
     if (tg && tg.textContent.indexOf(u.nama) < 0) { tg.textContent += ' · ' + u.nama; }
     ju.textContent = u.judul + ', ' + (SAYA.nama || ''); if (tk) { tk.textContent = u.teks; }
   } catch (e) { /* abaikan: sapaan biasa tetap tampil */ } finally { SAPA_SEGAR = false; }
+}
+// Web 907: layar sapaan (slide, sapaan, Buka TEMPS) dilewati bila tampil terakhir kurang dari SAMBUTAN_JEDA_MENIT yang lalu (mis. di-refresh).
+var SAMBUTAN_JEDA_MENIT = 30;
+var SAMBUTAN_KUNCI = 'temps_sambutan_terakhir';
+function sambutanAtauLangsung() {
+  var t = 0; try { t = Number(localStorage.getItem(SAMBUTAN_KUNCI)) || 0; } catch (e) {}
+  if (t && Date.now() - t < SAMBUTAN_JEDA_MENIT * 60000) { masuk(); return; }
+  try { localStorage.setItem(SAMBUTAN_KUNCI, String(Date.now())); } catch (e) {}
+  tampilSambutan();
 }
 function tampilSambutan() {
   var b = BAHASA === 'en' ? 'en' : 'id', w = sapaWaktu();

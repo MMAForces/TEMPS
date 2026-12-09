@@ -162,7 +162,8 @@ function tampilAkun() {
 }
 
 var KEL_JALAN = false;
-function keluar() {   // T1.69: kebalikan transisi "Buka TEMPS": isi aplikasi memudar turun, lalu halaman sapaan/foto muncul kembali
+function keluar() {
+  try { localStorage.removeItem('temps_sambutan_terakhir'); } catch (e) {}   // Web 907: keluar menghapus jeda layar sapaan   // T1.69: kebalikan transisi "Buka TEMPS": isi aplikasi memudar turun, lalu halaman sapaan/foto muncul kembali
   if (KEL_JALAN) { return; }
   var b = document.body, app = el('vApp') && !el('vApp').hidden;
   if (!app || mlKurang()) { keluarSungguh(); return; }
