@@ -202,5 +202,5 @@ async function pasangAplikasi() {
     return;
   }
   if (/iphone|ipad|ipod/i.test(navigator.userAgent)) { pasangKabar("Di Safari, ketuk tombol Bagikan lalu pilih 'Tambah ke Layar Utama'."); return; }
-  pasangKabar("Browser ini belum menawarkan pemasangan. Buka menu browser lalu pilih 'Pasang aplikasi' atau 'Install'.");
+  pasangKabar("Install belum bisa dibuka dari tab ini. Jika TEMPS sudah terpasang, buka dari ikon aplikasi di layar utama. Untuk memasang, pakai ikon Install di address bar.");
 }
