@@ -208,7 +208,7 @@ var FNL = {d: null, bulan: '', ket: {}};
 function fnlBoleh() { return khStaff() || ((SAYA && SAYA.roles || []).indexOf('EXECUTIVE') >= 0 && MODE !== 'STAFF'); }
 function fnlData() { var o = {}; if (FNL.bulan) { o.bulan = FNL.bulan; } return o; }
 function fnlPilihBulan(v) { FNL.bulan = v; fnlMuat(); }
-function fnlBasi() { Object.keys(CA).forEach(function (k) { if (/\|(final_ringkas|panggung_data|skor_lihat|peringkat_lihat)\|/.test(k)) { delete CA[k]; } }); }
+function fnlBasi() { Object.keys(CA).forEach(function (k) { if (/\|(final_ringkas|panggung_data|skor_lihat|skor_tabel_lihat|peringkat_lihat)\|/.test(k)) { delete CA[k]; } }); }
 function fnlRangka() {   // kerangka seukuran asli: kartu pilih bulan, lalu dua kartu tim berisi baris anggota
   var baris = '', i;
   for (i = 0; i < 4; i++) { baris += '<div class="sk-hd" style="margin:10px 0;align-items:center"><div style="flex:1;min-width:0">' + skB('38%', 16, ';margin:0 0 6px') + skB('22%', 11, ';margin:0') + '</div>' + skB('84px', 24, ';margin:0;border-radius:12px') + skB('44px', 22, ';margin:0') + '</div>'; }
@@ -1206,13 +1206,14 @@ function lcnGambar() {
 
 function skpPilih(p) { SKP.periode = p; SKP.d = null; tampilPerforma(); }
 function skpTabBar() {
-  var tabs = [['MINGGU', tt('Mingguan')], ['BULAN', tt('Bulanan')], ['RANK', tt('Peringkat')]];
+  var tabs = khWm() ? [['PERF', tt('Performance')], ['RANK', tt('Peringkat')]] : [['MINGGU', tt('Mingguan')], ['BULAN', tt('Bulanan')], ['RANK', tt('Peringkat')]];
   tabs.push(['LENCANA', tt('Lencana')]);
   if (fnlBoleh()) { tabs.push(['FINAL', tt('Final & Reveal')]); }
   if (khStaff() || khWm()) { tabs.push(['SERTIFIKAT', tt('Sertifikat')]); }   // Staff: terbitkan; WM: lihat dan unduh dokumen sendiri (sertifikat_saya)   // CH-196 (Modul 24): hanya Staff; hak penerbitan dijaga server
   return tbHtml('perf', tabs, SKP.jenis, 'skpTab');
 }
 function tampilPerforma() {
+  if (khWm() && (SKP.jenis === 'MINGGU' || SKP.jenis === 'BULAN')) { SKP.jenis = 'PERF'; }   // CH-199: Working Member: Mingguan dan Bulanan digabung jadi tab Performance
   el('isi').innerHTML = kepala(mnLabel('performa')) + skpTabBar() + '<div id="skpWadah" class="skp-w"></div>';
   skpMuat();
 }
@@ -1227,6 +1228,7 @@ function skpRangka() {   // kerangka seukuran asli: kartu pilih periode + kartu 
   return atas + kom;
 }
 async function skpMuat() {
+  if (SKP.jenis === 'PERF') { return pfMuat(); }
   if (SKP.jenis === 'RANK') { return pkMuat(); }
   if (SKP.jenis === 'LENCANA') { return lcnMuat(); }
   if (SKP.jenis === 'FINAL') { return fnlMuat(); }
@@ -1311,6 +1313,72 @@ function skpGambar() {
   }
   w.innerHTML = h;
 }
+/* CH-199: tabel Performance Working Member (satu tabel: baris minggu dibungkus per bulan + baris bulan). Data: skor_tabel_lihat (satu panggilan, 6 bulan). Ikon Raport dan Sertifikat dari raport_bulanan_saya dan sertifikat_saya (sudah dipra-muat). */
+var PF = {d: null, ujung: 0};   // ujung = indeks bulan paling baru pada jendela 4 bulan (0 = bulan ini); d.bulan terurut baru ke lama
+var PF_JENDELA = 4;
+var PF_IKON_RAPORT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg>';
+var PF_IKON_SERT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.2 7 21l5-2.5 5 2.5-1.5-6.8"/></svg>';
+function pfRangka() {   // kerangka seukuran asli: kartu berisi judul, dua baris header, lalu baris tabel (4 bulan x (4 minggu + 1 bulan))
+  var b = '', i;
+  for (i = 0; i < 20; i++) { b += skB('100%', i % 5 === 4 ? 36 : 40, ';margin:0 0 ' + (i % 5 === 4 ? 14 : 4) + 'px;border-radius:10px'); }
+  return skKartu('<div class="sk-hd" style="margin-bottom:12px">' + skB('30%', 24) + '<span class="sk-sp"></span>' + skB('170px', 34, ';border-radius:17px') + '</div>' + skB('100%', 64, ';border-radius:12px;margin:0 0 8px') + b) + '<span class="sr-only" role="status">' + esc(tt('Memuat…')) + '</span>';
+}
+function pfMinggu(p) { return pnTglPendek(pnTambah(p, -5)) + ' – ' + pnTglPendek(p); }
+function pfSel(v, kls) { return '<td' + (kls ? ' class="' + kls + '"' : '') + '>' + (v === null || v === undefined || v === '' ? '–' : skpAngka(v)) + '</td>'; }
+function pfIkon(kls, judul, onclick, ikon) { return '<button type="button" class="pf-ik ' + kls + '" title="' + esc(judul) + '" aria-label="' + esc(judul) + '" onclick="' + onclick + '">' + ikon + '</button>'; }
+function pfAksi(ym) {   // Raport: bulan yang sudah dibuka (raport_bulanan_saya). Sertifikat: bila bulan itu masuk 3 besar dan dokumennya terbit (sertifikat_saya)
+  var h = '', r = SRS.r && SRS.r.bulan || [], dk = SRS.d && SRS.d.dokumen || [], k = -1, j = -1, i;
+  for (i = 0; i < dk.length; i++) { if (dk[i].jenis === 'BULANAN' && dk[i].status === 'TERBIT' && String(dk[i].masa_peran) === ym) { j = i; break; } }
+  for (i = 0; i < r.length; i++) { if (r[i].periode === ym) { k = i; break; } }
+  if (j >= 0) { h += pfIkon('utama', tt('Sertifikat bulanan') + (k >= 0 && r[k].peringkat ? ' #' + r[k].peringkat : ''), 'sertSayaUnduh(' + j + ')', PF_IKON_SERT); }
+  if (k >= 0) { h += pfIkon('', tt('Raport bulanan') + ' ' + skpPeriodeTeks('BULAN', ym), 'sertRaportUnduh(' + k + ')', PF_IKON_RAPORT); }
+  return '<td class="tengah">' + (h || '–') + '</td>';
+}
+function pfBaris(b, kls, skor) {   // sel nilai berurutan: Attendance, RKH, Activity, Daily, Admin, Peer, Staff, Skor
+  var x = b || {};
+  return pfSel(x.att) + pfSel(x.rkh, 'sub-kol') + pfSel(x.ar) + pfSel(x.dr) + pfSel(x.adm) + pfSel(x.peer, 'sub-kol') + pfSel(x.staf) + '<td class="sub-kol skor">' + skor + '</td>';
+}
+function pfSkorBulan(b) {
+  if (!b) { return '–'; }
+  if (b.tersembunyi) { return '<span class="pn-chip pn-k0">' + esc(tt('Dibuka setelah pengumuman')) + '</span>'; }
+  if (b.skor === null || b.skor === undefined) { return (b.penanda || []).indexOf('SEMENTARA') >= 0 ? esc(tt('Sementara')) : '–'; }
+  return skpAngka(b.skor) + ((b.penanda || []).indexOf('SEMENTARA') >= 0 ? ' <span class="pf-sm">' + esc(tt('sementara')) + '</span>' : '');
+}
+function pfGambar() {
+  var w = el('skpWadah'), d = PF.d; if (!w || !d) { return; }
+  var n = d.bulan.length, ujung = Math.max(0, Math.min(PF.ujung, Math.max(0, n - PF_JENDELA))); PF.ujung = ujung;
+  var jendela = d.bulan.slice(ujung, ujung + PF_JENDELA).reverse(), bo = d.bobot || {}, ba = bo.akhir || [], bs = bo.submission || [], bas = bo.assessment || [];
+  var picker = '<div class="pf-pb"><button type="button" aria-label="' + esc(tt('Bulan sebelumnya')) + '" onclick="pfGeser(1)"' + (ujung + PF_JENDELA >= n ? ' disabled' : '') + '>‹</button><span class="pf-lb">' + esc(skpPeriodeTeks('BULAN', d.bulan[ujung].periode)) + '</span><button type="button" aria-label="' + esc(tt('Bulan berikutnya')) + '" onclick="pfGeser(-1)"' + (ujung <= 0 ? ' disabled' : '') + '>›</button></div>';
+  var h = '<div class="kartu pf"><table class="pf-t"><thead><tr class="pf-jd"><th colspan="10"><div class="pf-jb"><h2>' + esc(tt('Performance')) + '</h2><span class="grow"></span>' + picker + '</div></th></tr>' +
+    '<tr class="pf-g"><th class="kiri" rowspan="2">' + esc(tt('Periode')) + '</th><th rowspan="2">Attendance<br><span class="w">' + (ba[0] === undefined ? '' : ba[0] + '%') + '</span></th><th colspan="4" class="sub-kol">Submission <span class="w">' + (ba[1] === undefined ? '' : ba[1] + '%') + '</span></th><th colspan="2" class="sub-kol">Assessment <span class="w">' + (ba[2] === undefined ? '' : ba[2] + '%') + '</span></th><th rowspan="2" class="sub-kol">' + esc(tt('Skor')) + '</th><th rowspan="2" class="tengah">' + esc(tt('Aksi')) + '</th></tr>' +
+    '<tr class="pf-k"><th class="sub-kol">RKH <span class="w">' + (bs[0] === undefined ? '' : bs[0] + '%') + '</span></th><th>Activity Report <span class="w">' + (bs[1] === undefined ? '' : bs[1] + '%') + '</span></th><th>Daily Report <span class="w">' + (bs[2] === undefined ? '' : bs[2] + '%') + '</span></th><th>' + esc(tt('Pencatatan Admin')) + ' <span class="w">' + (bs[3] === undefined ? '' : bs[3] + '%') + '</span></th><th class="sub-kol">Peer <span class="w">' + (bas[0] === undefined ? '' : bas[0] + '%') + '</span></th><th>Staff <span class="w">' + (bas[1] === undefined ? '' : bas[1] + '%') + '</span></th></tr></thead><tbody>';
+  jendela.forEach(function (bl, i) {
+    if (i) { h += '<tr class="pf-jeda"><td colspan="10"></td></tr>'; }
+    bl.minggu.forEach(function (m) {
+      var ini = m.periode === d.minggu_ini;
+      h += '<tr class="pf-mg' + (ini ? ' ini' : '') + '"><td class="kiri">' + esc(pfMinggu(m.periode)) + (ini ? ' <span class="pf-st">' + esc(tt('minggu ini')) + '</span>' : '') + '</td>' + pfBaris(m.baris, '', m.baris && m.baris.skor !== null && m.baris.skor !== undefined ? skpAngka(m.baris.skor) : '–') + '<td class="tengah">–</td></tr>';
+    });
+    h += '<tr class="pf-bl"><td class="kiri">' + esc(skpPeriodeTeks('BULAN', bl.periode)) + (bl.periode === d.bulan_ini ? ' · ' + esc(tt('bulan ini')) : '') + '</td>' + pfBaris(bl.baris, '', pfSkorBulan(bl.baris)) + pfAksi(bl.periode) + '</tr>';
+  });
+  w.innerHTML = h + '</tbody></table><p class="m pf-cat">' + esc(tt('Setiap baris adalah satu minggu, dibungkus per bulan. Tanda – berarti belum ada data. Komponen tanpa data tidak dihitung sebagai 0.')) + '</p></div>';
+}
+function pfGeser(a) { PF.ujung = Math.max(0, PF.ujung + a); pfGambar(); }
+async function pfMuat() {   // aturan preload (4b): cache seketika, kerangka hanya bila belum ada cache, sinkron senyap di latar; ikon Raport/Sertifikat dari data yang sudah dipra-muat
+  var w = el('skpWadah'); if (!w) { return; }
+  var c = CA[caKunci('skor_tabel_lihat', {})];
+  [['raport_bulanan_saya', 'r'], ['sertifikat_saya', 'd']].forEach(function (x) { var cc = CA[caKunci(x[0], {})]; if (cc && cc.r && cc.r.kode_hasil === 'OK') { SRS[x[1]] = cc.r.data; } });
+  if (c && c.r && c.r.kode_hasil === 'OK') { PF.d = c.r.data; pfGambar(); }
+  else if (PF.d) { pfGambar(); }
+  else { w.innerHTML = pfRangka(); }
+  var hs = await Promise.all([ambil('skor_tabel_lihat', {}), ambil('raport_bulanan_saya', {}), ambil('sertifikat_saya', {})]);
+  if (!el('skpWadah') || SKP.jenis !== 'PERF') { return; }
+  var r = hs[0];
+  if (r.kode_hasil !== 'OK') { if (!PF.d) { el('skpWadah').innerHTML = '<div class="kartu"><p class="m">' + esc(pesanHasil(r).teks) + '</p></div>'; } return; }
+  var tua = JSON.stringify([PF.d, SRS.r, SRS.d]);
+  PF.d = r.data; if (hs[1].kode_hasil === 'OK') { SRS.r = hs[1].data; } if (hs[2].kode_hasil === 'OK') { SRS.d = hs[2].data; }
+  if (JSON.stringify([PF.d, SRS.r, SRS.d]) !== tua || !el('skpWadah').children.length || el('skpWadah').querySelector('.sk')) { pfGambar(); }
+}
+Object.assign(KAMUS, {'Bulan sebelumnya': 'Previous month', 'Bulan berikutnya': 'Next month', 'Aksi': 'Actions', 'Skor': 'Score', 'minggu ini': 'this week', 'bulan ini': 'this month', 'sementara': 'provisional', 'Sertifikat bulanan': 'Monthly certificate', 'Raport bulanan': 'Monthly report', 'Setiap baris adalah satu minggu, dibungkus per bulan. Tanda – berarti belum ada data. Komponen tanpa data tidak dihitung sebagai 0.': 'Each row is one week, grouped by month. A dash means no data yet. Components without data are not counted as 0.'});
 function snRangkaLaporan(n) {   // kerangka seukuran asli: kartu judul + pemilih minggu, lalu kartu-kartu anggota/Staff (nama, chip, baris)
   var h = skKartu('<div class="sk-hd" style="margin-bottom:8px">' + skB('44%', 20) + '<span class="sk-sp"></span>' + skB('120px', 30, ';border-radius:15px') + '</div>' + skB('86%', 12) + skB('62%', 12, ';margin:0'));
   for (var i = 0; i < n; i++) { h += skKartu('<div class="sk-hd" style="margin-bottom:8px">' + skB('38%', 18) + '<span class="sk-sp"></span>' + skB('78px', 24, ';border-radius:12px') + '</div>' + skB('100%', 54, ';border-radius:14px;margin-bottom:8px') + skB('100%', 54, ';border-radius:14px;margin:0')); }
