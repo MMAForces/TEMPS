@@ -38,8 +38,9 @@ async function masukInstan(j) {
   IDENT.aktif = true; IDENT.tunggu = true; IDENT.tokSiap = false;
   SAYA = j.d; MODE_SISTEM = SAYA.mode_sistem; MODE = modeAwal();
   IDENT.tok = segarkanToken(true); IDENT.tok.catch(function () {});   // token berjalan paralel dengan animasi dan pemuatan cache
-  var an = mlInstan();
-  await heroDariCache();
+  var lewat = sambutanJedaAktif();   // Web 910: dalam 30 menit, pembuka (foto & bar) dilewati
+  var an = lewat ? Promise.resolve() : mlInstan();
+  if (!lewat) { await heroDariCache(); }
   await cpMuat();
   instanLanjut(j.tl);   // setelah cache dimuat (agar penyimpanan tidak menimpa cache dengan data kosong)
   await an;
@@ -165,9 +166,12 @@ async function sapaLandingSegar() {   // nama hari libur belum diketahui di laya
 // Web 907: layar sapaan (slide, sapaan, Buka TEMPS) dilewati bila tampil terakhir kurang dari SAMBUTAN_JEDA_MENIT yang lalu (mis. di-refresh).
 var SAMBUTAN_JEDA_MENIT = 30;
 var SAMBUTAN_KUNCI = 'temps_sambutan_terakhir';
-function sambutanAtauLangsung() {
+function sambutanJedaAktif() {
   var t = 0; try { t = Number(localStorage.getItem(SAMBUTAN_KUNCI)) || 0; } catch (e) {}
-  if (t && Date.now() - t < SAMBUTAN_JEDA_MENIT * 60000) { masuk(); return; }
+  return !!t && Date.now() - t < SAMBUTAN_JEDA_MENIT * 60000;
+}
+function sambutanAtauLangsung() {
+  if (sambutanJedaAktif()) { masuk(); return; }
   try { localStorage.setItem(SAMBUTAN_KUNCI, String(Date.now())); } catch (e) {}
   tampilSambutan();
 }
