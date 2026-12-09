@@ -1,11 +1,12 @@
-/* TEMPS-Web | js/inti/pdf-sertifikat.js | Web 878 (CH-197, Modul 24) | 9 Des 2026
+/* TEMPS-Web | js/inti/pdf-sertifikat.js | Web 888 (CH-198, Modul 24) | 9 Des 2026
+   CH-198: jenis BULANAN (sertifikat bulanan #1-#3 + raport 1 bulan) dan RAPORT (raport bulanan saja, tanpa nomor/QR).
    Penggambar PDF sertifikat, raport, dan paklaring (jsPDF) dipakai bersama aplikasi (js/app/41-sertifikat.js) dan halaman publik verifikasi (verifikasi.html).
    Murni gambar: TIDAK memanggil server dan tidak membaca konfigurasi. Semua data datang lewat parameter:
    sertPdf({jenis, isi, nomor, kode, tanggal_terbit, kota, group, penanda:[{nama, jabatan, kota, ttd_data}], penerbit:{nama_perusahaan, departemen, logo}, pratinjau, perkiraan})
    sertRaster(doc) memberi gambar tiap halaman (pdf.js) untuk pratinjau; gagal = pemanggil memakai iframe PDF. */
 var SRT_LIB = {jspdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', qr: 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'};
 var SKP_BLN_PDF = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-function sertNamaBerkas(jenis, nama) { return (jenis === 'STUDENT' ? 'Sertifikat ' : 'Paklaring ') + String(nama || '').replace(/[^A-Za-z0-9 ._-]/g, '').trim().replace(/\s+/g, ' ') + '.pdf'; }
+function sertNamaBerkas(jenis, nama) { return (jenis === 'STUDENT' ? 'Sertifikat ' : (jenis === 'BULANAN' ? 'Sertifikat Bulanan ' : (jenis === 'RAPORT' ? 'Raport ' : 'Paklaring '))) + String(nama || '').replace(/[^A-Za-z0-9 ._-]/g, '').trim().replace(/\s+/g, ' ') + '.pdf'; }
 function sertMuatSkrip(url, ada) {
   return new Promise(function (ok, gagal) {
     if (ada()) { ok(); return; }
@@ -248,12 +249,12 @@ function sertHalRaport(d, o) {
   var x = o.isi, jb = x.jumlah_bulan || 0, skor = (x.skor !== null && x.skor !== undefined) ? String(x.skor) : '–';
   sertLatarDesain(d, SRT_LINGKAR_RAPORT); sertBingkaiDesain(d, 1005);
   if (o.pratinjau) { sertWatermark(d); }
-  sertT(d, 'RAPORT KINERJA · LAMPIRAN SERTIFIKAT', 124, 46, 10.5, SRT_SANS_B, SRT_EMAS_T, null, 3);
+  sertT(d, o.jenis === 'RAPORT' ? 'RAPORT KINERJA BULANAN' : (o.jenis === 'BULANAN' ? 'RAPORT KINERJA · LAMPIRAN SERTIFIKAT BULANAN' : 'RAPORT KINERJA · LAMPIRAN SERTIFIKAT'), 124, 46, 10.5, SRT_SANS_B, SRT_EMAS_T, null, 3);
   sertT(d, x.nama || '', 124, 80, 36, SRT_SERIF, SRT_TINTA);
-  sertT(d, (x.institusi || '') + ' · ' + sertTgl(x.mulai) + ' - ' + sertTgl(x.selesai), 124, 104, 12.5, SRT_SANS, SRT_MUTED);
+  sertT(d, (o.jenis === 'RAPORT' || o.jenis === 'BULANAN') ? ((x.label ? x.label + ' · ' : '') + (x.peringkat ? 'Peringkat #' + x.peringkat + (x.dari_n ? ' dari ' + x.dari_n : '') + ' · ' : '') + sertBln(x.periode)) : ((x.institusi || '') + ' · ' + sertTgl(x.mulai) + ' - ' + sertTgl(x.selesai)), 124, 104, 12.5, SRT_SANS, SRT_MUTED);
   sertT(d, String(SRT_PEN.departemen || '').toUpperCase(), 1066, 52, 11, SRT_SANS_B, SRT_TINTA, {align: 'right'}, 0);
   sertT(d, String(SRT_PEN.nama_perusahaan || '').toUpperCase(), 1066, 68, 9.5, SRT_SANS_B, SRT_EMAS_T, {align: 'right'}, 0);
-  var kartu = [['SKOR AKHIR', 'dari ' + jb + ' bulan', skor], ['ATTENDANCE', 'rata-rata bulan', sertNil(x.att)], ['SUBMISSION', 'rata-rata bulan', sertNil(x.sub)], ['ASSESSMENT', 'Peer + Staff', sertNil(x.ass)]];
+  var kartu = [['SKOR AKHIR', (o.jenis === 'RAPORT' || o.jenis === 'BULANAN') ? 'bulan ' + sertBln(x.periode) : 'dari ' + jb + ' bulan', skor], ['ATTENDANCE', 'rata-rata bulan', sertNil(x.att)], ['SUBMISSION', 'rata-rata bulan', sertNil(x.sub)], ['ASSESSMENT', 'Peer + Staff', sertNil(x.ass)]];
   var ind = x.ind || {}, top = (x.top || []).map(function (t) { return t.k; });
   kartu.forEach(function (k, i) {
     var kx = 124 + i * 240;
@@ -339,8 +340,45 @@ function sertHalRaport(d, o) {
   }
   // Footer
   sertKotak(d, 124, 752, 942, 1, [214, 200, 160]);
-  sertT(d, 'Halaman 2 dari 2 · Lampiran Sertifikat No : ' + (o.nomor || '—'), 124, 768, 9.5, SRT_SANS, SRT_MUTED);
-  sertT(d, 'Kode : ' + (o.kode || '—') + '', 1066, 768, 9.5, SRT_SANS, SRT_MUTED, {align: 'right'});
+  sertT(d, o.jenis === 'RAPORT' ? 'Raport bulanan · dokumen informasi, bukan sertifikat' : ('Halaman 2 dari 2 · Lampiran Sertifikat No : ' + (o.nomor || '—')), 124, 768, 9.5, SRT_SANS, SRT_MUTED);
+  if (o.jenis !== 'RAPORT') { sertT(d, 'Kode : ' + (o.kode || '—') + '', 1066, 768, 9.5, SRT_SANS, SRT_MUTED, {align: 'right'}); }
+}
+
+/* ---------- Sertifikat bulanan (peringkat #1-#3): label Squad of the Month / Runner-up / Third Place, nomor peringkat selalu tampil ---------- */
+var SRT_LABEL_BUL = {1: 'SQUAD OF THE MONTH', 2: 'RUNNER-UP', 3: 'THIRD PLACE'};
+function sertMedali(d, cx, cy, r, nomor) {   // medali emas: cincin, wajah, bintang kecil, angka peringkat
+  var P = sertP;
+  d.setFillColor(150, 108, 28); d.circle(P(cx), P(cy + 3), P(r + 3), 'F');            // bayangan
+  d.setFillColor(176, 134, 44); d.circle(P(cx), P(cy), P(r), 'F');                      // cincin luar
+  d.setFillColor(226, 190, 96); d.circle(P(cx), P(cy), P(r - 6), 'F');                  // wajah
+  d.setFillColor(244, 218, 140); d.circle(P(cx - r * 0.18), P(cy - r * 0.22), P(r * 0.55), 'F');   // kilau
+  d.setDrawColor(176, 134, 44); d.setLineWidth(0.8); d.circle(P(cx), P(cy), P(r - 13), 'S');
+  d.setFont('times', 'bold'); d.setFontSize(P(r * 1.05)); d.setTextColor(120, 82, 12);
+  d.text(String(nomor), P(cx), P(cy + r * 0.38), {align: 'center'});
+}
+function sertHalBulanan(d, o) {
+  var x = o.isi, skor = (x.skor !== null && x.skor !== undefined) ? String(x.skor) : '–', nom = Number(x.peringkat) || 0;
+  sertLatarDesain(d, SRT_LINGKAR_DEPAN); sertKolomTile(d); sertBingkaiDesain(d, 806);
+  if (o.pratinjau) { sertWatermark(d); }
+  sertHeaderPerusahaan(d, 130, 58, 74);
+  sertT(d, 'CERTIFICATE', 130, 231, 74, SRT_SERIF, SRT_TINTA);
+  sertT(d, 'OF ACHIEVEMENT', 130, 277, 24, SRT_SANS_B, SRT_EMAS, null, 14);
+  sertKotak(d, 130, 299, 96, 3, SRT_EMAS_GARIS);
+  sertMedali(d, 700, 196, 50, nom);
+  sertT(d, 'This certificate is proudly presented to', 130, 333, 15, SRT_SANS, SRT_MUTED, null, 1);
+  sertNamaBesar(d, x.nama || '');
+  sertT(d, (SRT_LABEL_BUL[nom] || x.label || '') + '  ·  PERINGKAT #' + nom, 130, 424, 17, SRT_SANS_B, SRT_EMAS_T, null, 1);
+  sertPar(d, 'atas capaian kinerja pada bulan ' + sertBln(x.periode).replace(/^(\S+)/, function (m) { return m; }) + ', menempati peringkat ke-' + nom + (x.dari_n ? ' dari ' + x.dari_n + ' anggota' : '') + ' di ' + (o.group || sertJudul(SRT_PEN.departemen)) + ', dengan menunjukkan disiplin, tanggung jawab, dan kontribusi yang konsisten.', 130, 458, 650, 17, SRT_BADAN, 1.5, SRT_SANS);
+  sertT(d, 'SKOR AKHIR', 130, 570, 11, SRT_SANS_B, SRT_MUTED, null, 2);
+  d.setFont('times', 'bold'); d.setFontSize(sertP(34));
+  var lebarSkor = d.getTextWidth(skor) / 0.75;
+  sertT(d, skor, 130, 606, 34, SRT_SERIF_B, SRT_EMAS);
+  sertT(d, '/ 100', 130 + lebarSkor + 4, 606, 13, SRT_SANS, SRT_MUTED);
+  var garis = 130 + lebarSkor + 46;
+  sertKotak(d, garis, 566, 1, 46, [201, 195, 179]);
+  sertT(d, 'PERIODE', garis + 27, 570, 11, SRT_SANS_B, SRT_MUTED, null, 2);
+  sertT(d, sertBln(x.periode), garis + 27, 600, 20, SRT_SERIF_B, SRT_HIJAU);
+  sertBlokQrDesain(d, o, 130, 666); sertBlokTtdDesain(d, o);
 }
 async function sertPdf(o) {
   await sertMuatLib();
@@ -348,10 +386,10 @@ async function sertPdf(o) {
   SRT_LOGO_DATA = pe.logo || '';
   SRT_PEN = {nama_perusahaan: pe.nama_perusahaan || 'BUMITAMA GUNAJAYA AGRO GROUP', departemen: pe.departemen || 'CORPORATE DEVELOPMENT'};
   o = Object.assign({}, o, {penanda: (o.penanda || []).map(function (x) { return Object.assign({ttd_data: x.ttd || ''}, x); })});   // ttd (dari server) atau ttd_data (dari layar)
-  if (o.jenis === 'STUDENT' && o.isi) { try { await sertSiapLencana(o.isi); } catch (e) { } }
+  if ((o.jenis === 'STUDENT' || o.jenis === 'BULANAN' || o.jenis === 'RAPORT') && o.isi) { try { await sertSiapLencana(o.isi); } catch (e) { } }
   var d = new window.jspdf.jsPDF({orientation: 'landscape', unit: 'pt', format: 'a4'});
-  if (o.jenis === 'STUDENT') { sertHalStudent(d, o); d.addPage(); sertHalRaport(d, o); } else { sertHalPaklaring(d, o); }
-  d.setProperties({title: (o.jenis === 'STUDENT' ? 'Sertifikat ' : 'Paklaring ') + (o.isi.nama || ''), subject: o.nomor || 'Pratinjau', creator: 'TEMPS'});
+  if (o.jenis === 'STUDENT') { sertHalStudent(d, o); d.addPage(); sertHalRaport(d, o); } else if (o.jenis === 'BULANAN') { sertHalBulanan(d, o); d.addPage(); sertHalRaport(d, o); } else if (o.jenis === 'RAPORT') { sertHalRaport(d, o); } else { sertHalPaklaring(d, o); }
+  d.setProperties({title: (o.jenis === 'STUDENT' ? 'Sertifikat ' : (o.jenis === 'BULANAN' ? 'Sertifikat Bulanan ' : (o.jenis === 'RAPORT' ? 'Raport ' : 'Paklaring '))) + (o.isi.nama || ''), subject: o.nomor || 'Pratinjau', creator: 'TEMPS'});
   return d;
 }
 

@@ -3,7 +3,7 @@
    Pilihan B (TD24 Revisi): PDF dan QR digambar di peramban (jsPDF + qrcode-generator, dimuat dari cdnjs saat dibutuhkan). Server hanya menyimpan catatan resmi, nomor, kode verifikasi dan hash.
    Aturan preload: sertifikat_daftar ada di CA_MENU dan dipra-muat (tingkat 5, khusus Staff); layar dari cache seketika lalu disinkron senyap; kerangka hanya bila belum ada cache; dialog membaca isian langsung dari layar.
    Yang BELUM ada (tercatat di catatan rilis): gambar tanda tangan dan logo (kolom kosong dicetak sebagai garis), badge/Recognition/Improvement Raport (menunggu T3.7), isi_json beku di server. */
-var SRT = {d: null, sibuk: '', pend: null};
+var SRT = {d: null, sibuk: '', pend: null, b: null, bp: ''};   // b = daftar sertifikat bulanan (sertifikat_bulanan_daftar), bp = bulan dipilih
 Object.assign(KAMUS, {'Koneksi lambat': 'Slow connection', 'Penerbitan mungkin sudah tercatat. Cek daftar: bila sudah berstatus Terbit, tekan Unduh PDF. Jangan menerbitkan ulang sebelum memeriksa.': 'The issue may already be recorded. Check the list: if it shows Issued, press Download PDF. Do not issue again before checking.', 'Sertifikat': 'Certificates', 'Pratinjau': 'Preview', 'Pratinjau PDF': 'Preview PDF', 'Terbitkan': 'Issue', 'Unduh PDF': 'Download PDF', 'Sudah terbit': 'Already issued',
   'Belum lengkap': 'Incomplete', 'Siap diterbitkan': 'Ready to issue', 'Dicabut': 'Revoked', 'Terbit': 'Issued', 'Tidak ada anggota yang bisa diterbitkan dokumennya.': 'No members to issue documents for.',
   'Surat Paklaring': 'Employment Certificate', 'Sertifikat Student': 'Student Certificate', 'Nama tercetak': 'Printed name', 'Institusi': 'Institution', 'Jabatan': 'Position',
@@ -36,6 +36,7 @@ async function sertMuat() {
   if (c && c.r && c.r.kode_hasil === 'OK') { SRT.d = c.r.data; sertGambar(); }
   else if (SRT.d) { sertGambar(); }
   else { w.innerHTML = sertRangka(); }
+  sertBulMuat();
   var r = await ambil('sertifikat_daftar', {});
   if (!el('skpWadah') || SKP.jenis !== 'SERTIFIKAT') { return; }
   if (r.kode_hasil !== 'OK') { if (!SRT.d) { el('skpWadah').innerHTML = '<div class="kartu"><p class="m">' + esc(pesanHasil(r).teks) + '</p></div>'; } return; }
@@ -45,8 +46,8 @@ async function sertMuat() {
 function sertAdaTerbit(b) { return (b.dokumen || []).some(function (d) { return d.status === 'TERBIT' && d.masa_peran === b.masa_peran; }); }
 function sertGambar() {
   var w = el('skpWadah'), d = SRT.d; if (!w || !d) { return; }
-  if (!d.baris || !d.baris.length) { w.innerHTML = '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Sertifikat')) + '</h3><p class="m">' + esc(tt('Tidak ada anggota yang bisa diterbitkan dokumennya.')) + '</p></div>'; return; }
-  w.innerHTML = d.baris.map(function (b, i) {
+  if (!d.baris || !d.baris.length) { w.innerHTML = '<div id="srtBul">' + sertBulHtml() + '</div><div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Sertifikat')) + '</h3><p class="m">' + esc(tt('Tidak ada anggota yang bisa diterbitkan dokumennya.')) + '</p></div>'; return; }
+  w.innerHTML = '<div id="srtBul">' + sertBulHtml() + '</div>' + d.baris.map(function (b, i) {
     var st = b.jenis === 'STUDENT', terbit = sertAdaTerbit(b);
     var chip = terbit ? '<span class="pn-chip pn-k2">' + esc(tt('Sudah terbit')) + '</span>' : (b.siap ? '<span class="pn-chip pn-k2">' + esc(tt('Siap diterbitkan')) + '</span>' : '<span class="pn-chip pn-k1">' + esc(tt('Belum lengkap')) + '</span>');
     var dok = (b.dokumen || []).map(function (x, j) {
@@ -165,7 +166,7 @@ async function sertUnduh(i, j) {   // dokumen terbit: PDF digambar dari SALINAN 
       if (b.jenis === 'STUDENT') { if (x.skor_akhir !== null && x.skor_akhir !== undefined) { isi.skor = x.skor_akhir; } if (x.jumlah_bulan !== null && x.jumlah_bulan !== undefined) { isi.jumlah_bulan = x.jumlah_bulan; } }
       doc = await sertPdf(await sertDataLayar({jenis: b.jenis, isi: isi, nomor: x.nomor, kode: x.kode, tanggal_terbit: x.tanggal_terbit, kota: ((x.penanda_tangan && x.penanda_tangan[0]) || {}).kota || '', group: x.group_cetak || '', penanda: x.penanda_tangan || []}));
     }
-    doc.save(sertNamaBerkas(b.jenis, (doc.getProperties().title || '').replace(/^(Sertifikat|Paklaring) /, '') || b.isi.nama));
+    doc.save(sertNamaBerkas(b.jenis, (doc.getProperties().title || '').replace(/^(Sertifikat Bulanan|Sertifikat|Paklaring|Raport) /, '') || b.isi.nama));
   } catch (e) { pjInfoDlg(tt('Tidak dapat membuat PDF'), e.message); }
 }
 function sertTarikDlg(i, j) {
@@ -185,7 +186,7 @@ async function sertTarik(i, j) {
 /* ---------- PDF (digambar di peramban) ---------- */
 
 /* ---------- WM: dokumen saya (lihat dan unduh sendiri; hanya milik sendiri, dijaga server: sertifikat_saya) ---------- */
-var SRS = {d: null};
+var SRS = {d: null, r: null};   // r = raport bulanan saya (raport_bulanan_saya)
 function sertSayaRangka() { return skKartu('<div class="sk-hd" style="margin-bottom:8px">' + skB('38%', 18) + '<span class="sk-sp"></span>' + skB('86px', 24, ';border-radius:12px') + '</div>' + skB('56%', 12, ';margin:6px 0') + skB('120px', 44, ';border-radius:14px;margin:8px 0 0')); }
 async function sertSayaMuat() {
   var w = el('skpWadah'); if (!w) { return; }
@@ -193,6 +194,7 @@ async function sertSayaMuat() {
   if (c && c.r && c.r.kode_hasil === 'OK') { SRS.d = c.r.data; sertSayaGambar(); }
   else if (SRS.d) { sertSayaGambar(); }
   else { w.innerHTML = sertSayaRangka(); }
+  sertRaportMuat();
   var r = await ambil('sertifikat_saya', {});
   if (!el('skpWadah') || SKP.jenis !== 'SERTIFIKAT') { return; }
   if (r.kode_hasil !== 'OK') { if (!SRS.d) { el('skpWadah').innerHTML = '<div class="kartu"><p class="m">' + esc(pesanHasil(r).teks) + '</p></div>'; } return; }
@@ -201,12 +203,12 @@ async function sertSayaMuat() {
 }
 function sertSayaGambar() {
   var w = el('skpWadah'), d = SRS.d; if (!w || !d) { return; }
-  if (!d.dokumen || !d.dokumen.length) { w.innerHTML = '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Sertifikat')) + '</h3><p class="m">' + esc(tt('Belum ada dokumen yang terbit untuk kamu.')) + '</p></div>'; return; }
-  w.innerHTML = d.dokumen.map(function (x, j) {
+  if (!d.dokumen || !d.dokumen.length) { w.innerHTML = sertRaportHtml() + '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Sertifikat')) + '</h3><p class="m">' + esc(tt('Belum ada dokumen yang terbit untuk kamu.')) + '</p></div>'; return; }
+  w.innerHTML = sertRaportHtml() + d.dokumen.map(function (x, j) {
     var ok = x.status === 'TERBIT', m = String(x.masa_peran || '').split('..');
-    return '<div class="kartu"><div class="sk-hd" style="margin-bottom:4px"><b>' + esc(tt(x.jenis === 'STUDENT' ? 'Sertifikat Student' : 'Surat Paklaring')) + '</b><span class="sk-sp"></span>' +
+    return '<div class="kartu"><div class="sk-hd" style="margin-bottom:4px"><b>' + esc(tt(x.jenis === 'STUDENT' ? 'Sertifikat Student' : (x.jenis === 'BULANAN' ? 'Sertifikat Bulanan' : 'Surat Paklaring'))) + '</b><span class="sk-sp"></span>' +
       '<span class="pn-chip ' + (ok ? 'pn-k2' : 'pn-k0') + '">' + esc(tt(ok ? 'Terbit' : 'Dicabut')) + '</span></div>' +
-      '<div><b>' + esc(x.nomor) + '</b></div><div class="m">' + esc(sertTgl(x.tanggal_terbit)) + (m.length === 2 ? ' · ' + esc(sertTgl(m[0])) + ' – ' + esc(sertTgl(m[1])) : '') + '</div>' +
+      '<div><b>' + esc(x.nomor) + '</b></div><div class="m">' + esc(sertTgl(x.tanggal_terbit)) + (m.length === 2 ? ' · ' + esc(sertTgl(m[0])) + ' – ' + esc(sertTgl(m[1])) : (/^\d{4}-\d{2}$/.test(x.masa_peran || '') ? ' · ' + esc(sertBln(x.masa_peran)) : '')) + '</div>' +
       (ok ? '<div class="srt-b"><button type="button" onclick="sertSayaUnduh(' + j + ')">' + esc(tt('Unduh PDF')) + '</button><a href="' + esc(sertUrlVerifikasi(x.kode)) + '" target="_blank" rel="noopener">' + esc(tt('Halaman verifikasi')) + '</a></div>' : '<p class="m" style="margin-top:6px">' + esc(tt('Dokumen ini sudah dicabut dan tidak berlaku.')) + '</p>') + '</div>';
   }).join('');
 }
@@ -220,3 +222,131 @@ async function sertSayaUnduh(j) {
   } catch (e) { pjInfoDlg(tt('Tidak dapat membuat PDF'), e.message); }
 }
 Object.assign(KAMUS, {'Belum ada dokumen yang terbit untuk kamu.': 'No documents have been issued for you yet.', 'Halaman verifikasi': 'Verification page', 'Dokumen ini sudah dicabut dan tidak berlaku.': 'This document has been revoked and is not valid.', 'Dokumen ini belum bisa diunduh sendiri. Hubungi Staff pengampu.': 'This document cannot be downloaded yet. Please contact your Staff.', 'Sertifikat': 'Certificate'});
+
+
+/* ---------- CH-198: Sertifikat bulanan (Staff menerbitkan #1-#3 setelah Reveal + FINAL) ---------- */
+Object.assign(KAMUS, {'Sertifikat Bulanan': 'Monthly Certificate', 'Belum ada bulan yang sudah di-reveal.': 'No month has been revealed yet.', 'Tidak ada anggota peringkat 1 sampai 3 pada bulan ini.': 'No members ranked 1 to 3 this month.', 'Bulan': 'Month', 'Raport Bulanan': 'Monthly Report', 'Unduh Raport': 'Download report', 'Raport bulan yang sudah dibuka (Reveal) bisa kamu unduh.': 'Reports for months already revealed can be downloaded.', 'Peringkat': 'Rank', 'dari': 'of'});
+function sertBlnTeks(p) { var m = /^(\d{4})-(\d{2})$/.exec(String(p || '')); return m ? SKP_BLN_PDF[Number(m[2]) - 1] + ' ' + m[1] : String(p || ''); }
+function sertBulHtml() {
+  var d = SRT.b;
+  if (!d) { return skKartu('<div class="sk-hd" style="margin-bottom:8px">' + skB('42%', 18) + '<span class="sk-sp"></span>' + skB('110px', 28, ';border-radius:12px') + '</div>' + skB('60%', 12, ';margin:6px 0') + skB('100%', 44, ';border-radius:12px')); }
+  if (!d.tersedia || !d.tersedia.length) { return '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Sertifikat Bulanan')) + '</h3><p class="m">' + esc(tt('Belum ada bulan yang sudah di-reveal.')) + '</p></div>'; }
+  var opsi = d.tersedia.map(function (p) { return '<option value="' + esc(p) + '"' + (p === d.periode ? ' selected' : '') + '>' + esc(sertBlnTeks(p)) + '</option>'; }).join('');
+  var isi = (d.baris || []).map(function (b, i) {
+    var terbit = (b.dokumen || []).some(function (x) { return x.status === 'TERBIT'; });
+    var chip = terbit ? '<span class="pn-chip pn-k2">' + esc(tt('Sudah terbit')) + '</span>' : (b.siap ? '<span class="pn-chip pn-k2">' + esc(tt('Siap diterbitkan')) + '</span>' : '<span class="pn-chip pn-k1">' + esc(tt('Belum lengkap')) + '</span>');
+    var dok = (b.dokumen || []).map(function (x, j) {
+      return '<div class="srt-d"><div class="grow"><b>' + esc(x.nomor) + '</b><div class="m">' + esc(x.tanggal_terbit) + ' · ' + esc(x.kode) + '</div></div><span class="pn-chip ' + (x.status === 'TERBIT' ? 'pn-k2' : 'pn-k0') + '">' + esc(tt(x.status === 'TERBIT' ? 'Terbit' : 'Dicabut')) + '</span>' +
+        (x.status === 'TERBIT' ? '<button type="button" class="s" onclick="sertBulUnduh(' + i + ',' + j + ')">' + esc(tt('Unduh PDF')) + '</button><button type="button" class="s" onclick="sertBulTarikDlg(' + i + ',' + j + ')">' + esc(tt('Tarik')) + '</button>' : '') + '</div>';
+    }).join('');
+    return '<div style="margin-top:10px"><div class="sk-hd" style="margin-bottom:4px"><b>#' + esc(b.peringkat) + ' ' + esc(b.nama) + '</b><span class="sk-sp"></span>' + chip + '</div><div class="m">' + esc(b.label) + ' · ' + esc(tt('Skor akhir')) + ' ' + esc(String(b.skor === null ? '–' : b.skor).replace('.', ',')) + '</div>' +
+      (b.kurang && b.kurang.length ? '<div class="m">' + esc(b.kurang.join('; ')) + '</div>' : '') +
+      (terbit || !b.siap ? '' : '<div class="srt-b"><button type="button" onclick="sertBulForm(' + i + ')">' + esc(tt('Pratinjau')) + ' / ' + esc(tt('Terbitkan')) + '</button></div>') + dok + '</div>';
+  }).join('');
+  return '<div class="kartu"><div class="sk-hd" style="margin-bottom:4px"><h3 style="margin:0">' + esc(tt('Sertifikat Bulanan')) + '</h3><span class="sk-sp"></span><label class="m" for="srtBulPil" style="margin-right:6px">' + esc(tt('Bulan')) + '</label><select id="srtBulPil" onchange="sertBulMuat(this.value)">' + opsi + '</select></div>' +
+    (isi || '<p class="m">' + esc(tt('Tidak ada anggota peringkat 1 sampai 3 pada bulan ini.')) + '</p>') + '</div>';
+}
+function sertBulGambar() { var e = el('srtBul'); if (e) { e.innerHTML = sertBulHtml(); } }
+async function sertBulMuat(p) {
+  var par = p ? {periode: p} : (SRT.bp ? {periode: SRT.bp} : {});
+  if (p) { SRT.bp = p; }
+  var c = CA[caKunci('sertifikat_bulanan_daftar', par)];
+  if (c && c.r && c.r.kode_hasil === 'OK') { SRT.b = c.r.data; sertBulGambar(); }
+  var r = await ambil('sertifikat_bulanan_daftar', par);
+  if (r.kode_hasil !== 'OK') { return; }
+  var baru = JSON.stringify(r.data), tua = SRT.b ? JSON.stringify(SRT.b) : '';
+  SRT.b = r.data; if (baru !== tua || !c) { sertBulGambar(); }
+}
+function sertBulForm(i) {
+  var b = SRT.b.baris[i], pn0 = (ADK.d && ADK.d.penanda) || {}, pf = (ADK.d && ADK.d.profil) || {}, pn = Object.assign({}, pn0, {nama_cetak: sertNamaAwal(pn0.nama_cetak, pf.nama), jabatan: pn0.jabatan || pf.jabatan || ''});
+  dlg('<h3>' + esc(tt('Sertifikat Bulanan')) + '</h3><p class="m">#' + esc(b.peringkat) + ' · ' + esc(b.label) + ' · ' + esc(sertBlnTeks(SRT.b.periode)) + '</p><div class="srt-f">' +
+    sertIn('sbNama', 'Nama tercetak', b.nama) + sertIn('sbTerbit', 'Tanggal terbit', rkIsoHariIni(), 'date') + sertIn('sbKota', 'Kota', pn.kota) + sertIn('sbGrup', 'Unit / Group', 'Corporate Development Group') +
+    sertIn('sbTtdN', 'Nama penanda tangan', pn.nama_cetak) + sertIn('sbTtdJ', 'Jabatan penanda tangan', pn.jabatan) + '</div>' +
+    '<div class="srt-b"><button type="button" class="s" onclick="sertBulPratinjau(' + i + ')">' + esc(tt('Pratinjau PDF')) + '</button><button type="button" id="sbBTerbit" onclick="sertBulKonfirmasi(' + i + ')">' + esc(tt('Terbitkan')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button></div><div id="sbPrev"></div>');
+}
+function sertBulBaca(i) {
+  var b = SRT.b.baris[i], v = function (id) { var e = el(id); return e ? String(e.value || '').trim() : ''; };
+  var m = {jenis: 'BULANAN', person_id: b.person_id, nama: v('sbNama'), tanggal_terbit: v('sbTerbit'), kota: v('sbKota'), group: v('sbGrup'), penanda: (v('sbTtdN') || v('sbKota')) ? [{nama: v('sbTtdN'), jabatan: v('sbTtdJ'), kota: v('sbKota')}] : []};
+  return (m.nama && m.tanggal_terbit) ? m : null;
+}
+async function sertBulPratinjau(i) {
+  var m = sertBulBaca(i), p = el('sbPrev'); if (!p) { return; }
+  if (!m) { p.innerHTML = '<p class="m">' + esc(tt('Lengkapi nama, tanggal mulai, selesai, dan tanggal terbit.')) + '</p>'; return; }
+  p.innerHTML = '<p class="m">' + esc(tt('Membuat PDF…')) + '</p>';
+  try {
+    var isi = Object.assign({}, SRT.b.baris[i].isi, {nama: m.nama});
+    var doc = await sertPdf(await sertDataLayar({jenis: 'BULANAN', isi: isi, nomor: SRT.b.nomor_berikut || '', perkiraan: true, kode: '', tanggal_terbit: m.tanggal_terbit, kota: m.kota, group: m.group, penanda: m.penanda, pratinjau: true}));
+    var url = URL.createObjectURL(doc.output('blob'));
+    if (el('sbPrev')) { el('sbPrev').innerHTML = '<iframe class="srt-pv" src="' + url + '" title="' + esc(tt('Pratinjau PDF')) + '"></iframe><p class="m"><a href="' + url + '" target="_blank" rel="noopener">' + esc(tt('Buka di tab baru')) + '</a></p>'; }
+  } catch (e) { if (el('sbPrev')) { el('sbPrev').innerHTML = '<p class="m">' + esc(tt('Tidak dapat membuat PDF')) + ': ' + esc(e.message) + '</p>'; } }
+}
+function sertBulKonfirmasi(i) {
+  SRT.pend = sertBulBaca(i);
+  if (!SRT.pend) { var p = el('sbPrev'); if (p) { p.innerHTML = '<p class="m">' + esc(tt('Lengkapi nama, tanggal mulai, selesai, dan tanggal terbit.')) + '</p>'; } return; }
+  dlgLanjut('<h3>' + esc(tt('Terbitkan')) + '</h3><p class="m">' + esc(tt('Nomor dikunci saat terbit dan tidak bisa diubah. Lanjutkan menerbitkan?')) + '</p><div class="srt-b"><button type="button" id="sfBYa" onclick="sertBulTerbit(' + i + ')">' + esc(tt('Ya, terbitkan')) + '</button><button type="button" class="s" onclick="dlgKembali()">' + esc(tt('Kembali')) + '</button></div>');
+}
+async function sertBulTerbit(i) {
+  if (SRT.sibuk) { return; }
+  var m = SRT.pend; SRT.pend = null; if (!m) { dlgKembali(); return; }
+  SRT.sibuk = 'terbit'; var bt = el('sfBYa'); if (bt) { bt.disabled = true; bt.textContent = tt('Menerbitkan…'); }
+  var r;
+  try { r = await panggil('sertifikat_terbitkan', {jenis: 'BULANAN', person_id: m.person_id, masa_peran: SRT.b.periode, tanggal_terbit: m.tanggal_terbit, nama_cetak: m.nama, group_cetak: m.group, penanda_tangan: m.penanda, isi: {}}, {tanpaUlang: true}); }
+  catch (e) { r = {kode_hasil: 'GALAT_JARINGAN', data: {alasan: e.message}}; }
+  SRT.sibuk = '';
+  if (r && r.kode_hasil === 'GALAT_JARINGAN') { SRT.b = null; sertBulMuat(); pjInfoDlg(tt('Koneksi lambat'), tt('Penerbitan mungkin sudah tercatat. Cek daftar: bila sudah berstatus Terbit, tekan Unduh PDF. Jangan menerbitkan ulang sebelum memeriksa.')); return; }
+  if (!r || r.kode_hasil !== 'OK') { pjInfoDlg(tt('Tidak dapat menerbitkan'), pesanHasil(r).teks); return; }
+  try {
+    var doc = await sertPdf(await sertDataLayar({jenis: 'BULANAN', isi: r.data.isi, nomor: r.data.nomor, kode: r.data.kode, tanggal_terbit: m.tanggal_terbit, kota: m.kota, group: m.group, penanda: m.penanda}));
+    doc.save(sertNamaBerkas('BULANAN', m.nama));
+  } catch (e) { pjInfoDlg(tt('Tidak dapat membuat PDF'), e.message); }
+  tutupDlg(); SRT.b = null; sertBulMuat();
+}
+async function sertBulUnduh(i, j) {
+  var x = SRT.b.baris[i].dokumen[j], r = null;
+  try { r = await panggil('sertifikat_verifikasi', {kode: x.kode}); } catch (e) { r = null; }
+  if (!r || r.kode_hasil !== 'OK' || !r.data || r.data.status !== 'TERBIT' || !r.data.salinan) { pjInfoDlg(tt('Tidak dapat membuat PDF'), tt('Catatan dokumen ini tidak cocok dengan hash. PDF tidak dibuat.')); return; }
+  try {
+    var v = r.data, doc = await sertPdf({jenis: v.jenis, isi: v.isi, nomor: v.nomor, kode: x.kode, tanggal_terbit: v.tanggal_terbit, kota: (v.penanda[0] || {}).kota || '', group: '', penanda: v.penanda, penerbit: v.penerbit});
+    doc.save(sertNamaBerkas('BULANAN', v.nama));
+  } catch (e) { pjInfoDlg(tt('Tidak dapat membuat PDF'), e.message); }
+}
+function sertBulTarikDlg(i, j) {
+  var b = SRT.b.baris[i], x = b.dokumen[j];
+  dlg('<h3>' + esc(tt('Tarik dokumen')) + '</h3><p class="m">' + esc(x.nomor) + ' · ' + esc(b.nama) + '</p><p class="m">' + esc(tt('Dokumen yang ditarik tidak berlaku lagi dan halaman verifikasinya menampilkan Dicabut. Nomornya bisa dipakai lagi oleh dokumen pengganti.')) + '</p>' +
+    '<label for="sfAlasan">' + esc(tt('Alasan (wajib)')) + '</label><textarea id="sfAlasan" rows="3" maxlength="300" style="width:100%"></textarea><div class="galat" id="sfGalat"></div>' +
+    '<div class="srt-b"><button type="button" id="sfBTarik" onclick="sertBulTarik(' + i + ',' + j + ')">' + esc(tt('Tarik dokumen')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button></div>');
+}
+async function sertBulTarik(i, j) {
+  var x = SRT.b.baris[i].dokumen[j], al = (el('sfAlasan').value || '').trim();
+  if (al.length < 5) { el('sfGalat').textContent = tt('Isi alasan minimal 5 huruf.'); return; }
+  el('sfBTarik').disabled = true; el('sfGalat').textContent = '';
+  var r = await tulisAman('sertifikat_cabut', {id: x.id, alasan: al}), m = pesanHasil(r);
+  if (m.ok) { tutupDlg(); SRT.b = null; sertBulMuat(); } else { el('sfGalat').textContent = m.teks; el('sfBTarik').disabled = false; }
+}
+
+/* ---------- WM: raport bulanan sendiri (semua anggota, bulan yang sudah di-Reveal) ---------- */
+function sertRaportHtml() {
+  var d = SRS.r;
+  if (!d || !d.bulan || !d.bulan.length) { return ''; }
+  return '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Raport Bulanan')) + '</h3><p class="m">' + esc(tt('Raport bulan yang sudah dibuka (Reveal) bisa kamu unduh.')) + '</p>' + d.bulan.map(function (b, k) {
+    return '<div class="srt-d"><div class="grow"><b>' + esc(sertBlnTeks(b.periode)) + '</b><div class="m">' + esc(tt('Skor akhir')) + ' ' + esc(String(b.skor).replace('.', ',')) + (b.peringkat ? ' · ' + esc(tt('Peringkat')) + ' #' + esc(b.peringkat) + (b.dari_n ? ' ' + esc(tt('dari')) + ' ' + esc(b.dari_n) : '') : '') + (b.label ? ' · ' + esc(b.label) : '') + '</div></div>' +
+      '<button type="button" class="s" onclick="sertRaportUnduh(' + k + ')">' + esc(tt('Unduh Raport')) + '</button></div>';
+  }).join('') + '</div>';
+}
+async function sertRaportMuat() {
+  var c = CA[caKunci('raport_bulanan_saya', {})];
+  if (c && c.r && c.r.kode_hasil === 'OK') { SRS.r = c.r.data; }
+  var r = await ambil('raport_bulanan_saya', {});
+  if (r.kode_hasil !== 'OK' || !el('skpWadah') || SKP.jenis !== 'SERTIFIKAT') { return; }
+  var baru = JSON.stringify(r.data), tua = SRS.r ? JSON.stringify(SRS.r) : '';
+  SRS.r = r.data; if (baru !== tua && SRS.d) { sertSayaGambar(); }
+}
+async function sertRaportUnduh(k) {
+  var b = SRS.r.bulan[k], r = null;
+  try { r = await panggil('raport_bulanan_saya', {periode: b.periode}); } catch (e) { r = null; }
+  if (!r || r.kode_hasil !== 'OK' || !r.data || !r.data.isi) { pjInfoDlg(tt('Tidak dapat membuat PDF'), pesanHasil(r).teks); return; }
+  try {
+    var doc = await sertPdf({jenis: 'RAPORT', isi: r.data.isi, nomor: '', kode: '', tanggal_terbit: '', penanda: [], penerbit: r.data.penerbit});
+    doc.save('Raport ' + String(r.data.isi.nama || '').replace(/[^A-Za-z0-9 ._-]/g, '').trim().replace(/\s+/g, ' ') + ' ' + b.periode + '.pdf');
+  } catch (e) { pjInfoDlg(tt('Tidak dapat membuat PDF'), e.message); }
+}
