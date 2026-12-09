@@ -43,7 +43,7 @@ async function masukInstan(j) {
   await cpMuat();
   instanLanjut(j.tl);   // setelah cache dimuat (agar penyimpanan tidak menimpa cache dengan data kosong)
   await an;
-  if (el('vMuat') && !el('vMuat').hidden) { tampilSambutan(); }   // bila pemeriksaan di latar sudah menampilkan layar lain (galat/pendaftaran), jangan ditimpa
+  if (el('vMuat') && !el('vMuat').hidden) { sambutanAtauLangsung(); }   // bila pemeriksaan di latar sudah menampilkan layar lain (galat/pendaftaran), jangan ditimpa
 }
 async function instanLanjut(tl) {
   var app = function () { var a = el('vApp'); return !!a && !a.hidden; };
