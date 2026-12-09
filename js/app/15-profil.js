@@ -168,7 +168,7 @@ function gambarProfil() {
     '<div class="m">' + esc(p.email) + '</div><div>' + peran + '</div></div></div></div>' +
     (p.bisa_ubah ? '' : '<div class="pf-aksi"><div class="pita">Akun Anda Inactive. Anda hanya dapat melihat data Anda.</div></div>') + '</div>';
   var h = kepala('Profil') + '<div class="pf-grid"><div class="pf-kiri">' + kep;   // Index 858: kartu identitas selebar Data pribadi; kolom kanan naik sejajar puncak kartu identitas
-  h += '<div class="kartu pf-data"><h3 class="lk1">Data pribadi</h3>' + (p.bisa_ubah ? '<p class="m">' + esc(tt(p.approval.length ? 'Tombol Ubah berlaku langsung. Tombol Ajukan perlu persetujuan Staff pengampu Anda; nilai lama tetap berlaku sampai disetujui.' : 'Semua perubahan berlaku langsung.')) + '</p>' : '') + pfBarisSemua(p) + '</div></div><div class="pf-kanan">';
+  h += '<div class="kartu pf-data"><h3 class="lk1">Data pribadi</h3>' + (p.bisa_ubah ? '<p class="m">' + esc(tt(p.approval.length ? 'Tombol Ubah berlaku langsung. Tombol Ajukan perlu persetujuan Staff pengampu Anda; nilai lama tetap berlaku sampai disetujui.' : 'Semua perubahan berlaku langsung.')) + '</p>' : '') + pfBarisSemua(p) + '</div></div><div class="pf-kanan">' + '<button type="button" class="pa-tombol" onclick="pasangAplikasi()" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-bottom:14px"><img src="/img/ikon-192.png" alt="" width="24" height="24" style="border-radius:6px">Install aplikasi TEMPS</button>';
   if (p.bisa_ubah && (p.bebas.indexOf('linkedin_privat') >= 0)) {
     h += '<div class="kartu"><h3 class="lk1">Privasi</h3><label class="cek"><input type="checkbox" id="pfPrivL"' + (p.nilai.linkedin_privat === 'YA' ? ' checked' : '') + ' onchange="pfPrivat(\'linkedin_privat\', this)"> <span>Sembunyikan LinkedIn dari anggota lain</span></label>' +
       '<label class="cek"><input type="checkbox" id="pfPrivI"' + (p.nilai.instagram_privat === 'YA' ? ' checked' : '') + ' onchange="pfPrivat(\'instagram_privat\', this)"> <span>Sembunyikan Instagram dari anggota lain</span></label><div class="galat" id="pfPrivGalat" role="alert"></div></div>';
@@ -186,7 +186,7 @@ function gambarProfil() {
     });
     h += '</div>';
   }
-  h += '<div class="kartu">' + barisMenu('Akun saya', 'tampilAkun()') + (SAYA && SAYA.status === 'INACTIVE' ? '' : barisMenu('Email login tambahan', 'etBuka()')) + barisMenu('Ganti email login', 'geBuka()') + '</div>' + '<button type="button" class="pa-tombol" onclick="pasangAplikasi()" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:14px"><img src="/img/ikon-192.png" alt="" width="24" height="24" style="border-radius:6px">Install aplikasi TEMPS</button>' + '<div class="kartu">' + barisMenu('Kebijakan Privasi', 'tampilPrivasi()') + barisMenu('Keluar', 'keluar()') + '</div></div></div>';
+  h += '<div class="kartu">' + barisMenu('Akun saya', 'tampilAkun()') + (SAYA && SAYA.status === 'INACTIVE' ? '' : barisMenu('Email login tambahan', 'etBuka()')) + barisMenu('Ganti email login', 'geBuka()') + barisMenu('Kebijakan Privasi', 'tampilPrivasi()') + barisMenu('Keluar', 'keluar()') + '</div></div></div>';
   el('isi').innerHTML = h;   // Index 790: katalog, lokasi, RKH Generator, dan titik lokasi Staff pindah ke menu Konfigurasi
 }
 
