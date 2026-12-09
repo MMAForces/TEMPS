@@ -8,12 +8,12 @@
       tidaksah: 'Keaslian tidak dapat dipastikan', tidaksahK: 'Catatan dokumen ini tidak cocok dengan tanda keasliannya. Jangan dijadikan acuan; hubungi penerbit.', tidakada: 'Kode tidak ditemukan', tidakadaK: 'Tidak ada dokumen dengan kode ini. Pindai ulang QR atau periksa dokumen yang Anda pegang.',
       gagal: 'Tidak dapat menghubungi server', gagalK: 'Periksa koneksi lalu muat ulang halaman ini.', jenis: 'Jenis', st: 'Sertifikat Student', pk: 'Surat Paklaring', nomor: 'Nomor', nama: 'Nama', masa: 'Masa', terbit: 'Tanggal terbit', skor: 'Skor akhir', penerbit: 'Penerbit', ttd: 'Penanda tangan',
       dokumen: 'Dokumen', sert: 'Sertifikat', raport: 'Raport', besar: 'Ketuk gambar untuk memperbesar.', unduh: 'Unduh PDF', membuat: 'Menyiapkan pratinjau…', tanpaPv: 'Pratinjau tidak tersedia untuk dokumen ini. Data di atas tetap dari catatan resmi.', gagalPv: 'Pratinjau tidak dapat dibuat. Anda masih bisa mengunduh PDF.',
-      cat: 'Halaman ini menampilkan isi dokumen untuk membuktikan keasliannya. Tidak ada daftar atau pencarian nama.', tema: 'Tema', bln: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'], dari: 'rata-rata'},
+      cat: 'Halaman ini menampilkan isi dokumen untuk membuktikan keasliannya. Tidak ada daftar atau pencarian nama.', tema: 'Tema', bln: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'], dari: 'dari', bulanN: 'bulan penilaian'},
     en: {judul: 'Document Verification', cek: 'Checking document…', asli: 'Document is GENUINE and valid', asliK: 'The data below matches the issuer\'s official record.', cabut: 'This document has been revoked and is not valid', cabutK: 'The issuer has withdrawn the document with this code.',
       tidaksah: 'Authenticity cannot be confirmed', tidaksahK: 'This document\'s record does not match its authenticity mark. Do not rely on it; contact the issuer.', tidakada: 'Code not found', tidakadaK: 'No document has this code. Scan the QR again or check the document you hold.',
       gagal: 'Cannot reach the server', gagalK: 'Check your connection and reload this page.', jenis: 'Type', st: 'Student Certificate', pk: 'Employment Letter', nomor: 'Number', nama: 'Name', masa: 'Period', terbit: 'Issue date', skor: 'Final score', penerbit: 'Issuer', ttd: 'Signer',
       dokumen: 'Document', sert: 'Certificate', raport: 'Report card', besar: 'Tap an image to enlarge.', unduh: 'Download PDF', membuat: 'Preparing preview…', tanpaPv: 'No preview is available for this document. The data above still comes from the official record.', gagalPv: 'The preview could not be created. You can still download the PDF.',
-      cat: 'This page shows the document\'s content to prove its authenticity. There is no list or name search.', tema: 'Theme', bln: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], dari: 'average'}
+      cat: 'This page shows the document\'s content to prove its authenticity. There is no list or name search.', tema: 'Theme', bln: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], dari: 'from', bulanN: 'assessment month(s)'}
   };
   var L = 'id', DATA = null, STATUS = '', PV = null, KODE = new URLSearchParams(location.search).get('kode') || '';
   try { var b0 = localStorage.getItem('temps_bahasa'); L = (b0 === 'en' || b0 === 'EN') ? 'en' : 'id'; } catch (e) { }
@@ -56,7 +56,7 @@
     r.appendChild(kartuStatus('ok', t('asli'), t('asliK')));
     var g = node('div', 'vf-g'); g.style.marginTop = '12px'; var kd = kartu(); kd.style.margin = '0'; var dl = node('dl', 'vf-dl');
     baris(dl, t('jenis'), t(st ? 'st' : 'pk')); baris(dl, t('nomor'), d.nomor); baris(dl, t('nama'), d.nama); baris(dl, t('masa'), masa(d.masa_peran)); baris(dl, t('terbit'), tgl(d.tanggal_terbit));
-    if (st && d.skor_akhir !== null && d.skor_akhir !== undefined) { baris(dl, t('skor'), d.skor_akhir + ' / 100' + (d.jumlah_bulan ? ' (' + t('dari') + ' ' + d.jumlah_bulan + ')' : '')); }
+    if (st && d.skor_akhir !== null && d.skor_akhir !== undefined) { baris(dl, t('skor'), d.skor_akhir + ' / 100' + (d.jumlah_bulan ? ' (' + t('dari') + ' ' + d.jumlah_bulan + ' ' + t('bulanN') + ')' : '')); }
     baris(dl, t('penerbit'), [pe.departemen, pe.nama_perusahaan].filter(Boolean).join(' – ')); baris(dl, t('ttd'), [pn.nama, pn.jabatan].filter(Boolean).join(', '));
     kd.appendChild(dl); g.appendChild(kd); r.appendChild(g);
     var kv = kartu(); kv.appendChild(node('b', '', t('dokumen')));

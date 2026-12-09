@@ -114,10 +114,15 @@ function sertBlokQrDesain(d, o, xPx, yPx) {   // kotak QR 88 px + teks verifikas
 function sertBlokTtdDesain(d, o) {   // kota + tanggal, ruang tanda tangan, garis, nama, jabatan (pusat x 650 px)
   var p = (o.penanda && o.penanda[0]) || {}, tengah = 650;
   sertT(d, (o.kota ? o.kota + ', ' : '') + sertTgl(o.tanggal_terbit), tengah, 628, 12, SRT_SANS, SRT_BADAN, {align: 'center'});
-  sertGambarFit(d, p.ttd_data, tengah - 80, 632, 160, 82);
   sertT(d, p.nama || '', tengah, 731, 17, SRT_SERIF_B, SRT_TINTA, {align: 'center'});
   sertKotak(d, 520, 738, 260, 2, SRT_EMAS_GARIS);
   sertT(d, p.jabatan || '', tengah, 752, 11.5, SRT_SANS, SRT_MUTED, {align: 'center'});
+  sertGambarFit(d, p.ttd_data, tengah - 130, 606, 260, 128);   // tanda tangan besar, boleh menimpa tanggal di atas dan nama di bawah (digambar terakhir)
+}
+function sertNamaBesar(d, nama) {   // nama lengkap: tebal, muat satu baris (mengecil bila terlalu panjang), rapat dengan baris "presented to"
+  var uk = 52; d.setFont('times', 'bold');
+  while (uk > 30) { d.setFontSize(sertP(uk)); if (d.getTextWidth(String(nama)) / 0.75 <= 650) { break; } uk -= 2; }
+  sertT(d, nama, 130, 388, uk, SRT_SERIF_B, SRT_TINTA);
 }
 function sertHalStudent(d, o) {
   var x = o.isi, skor = (x.skor !== null && x.skor !== undefined) ? String(x.skor) : '–';
@@ -128,8 +133,9 @@ function sertHalStudent(d, o) {
   sertT(d, 'OF COMPLETION', 130, 277, 24, SRT_SANS_B, SRT_EMAS, null, 14);
   sertKotak(d, 130, 299, 96, 3, SRT_EMAS_GARIS);
   sertT(d, 'This certificate is proudly presented to', 130, 333, 15, SRT_SANS, SRT_MUTED, null, 1);
-  sertT(d, x.nama || '', 130, 405, 52, SRT_SERIF, SRT_TINTA);
-  sertPar(d, (x.institusi || 'Peserta') + (x.nim ? ' (' + x.nim + ')' : '') + ' atas partisipasinya dalam kegiatan magang di ' + (x.lokasi || o.group || sertJudul(SRT_PEN.departemen)) + ' pada ' + sertTgl(x.mulai) + ' - ' + sertTgl(x.selesai) + ', dengan menunjukkan sikap disiplin, bertanggung jawab, dan aktif dalam kegiatan yang diberikan.', 130, 440, 650, 17, SRT_BADAN, 1.6, SRT_SANS);
+  sertNamaBesar(d, x.nama || '');
+  sertT(d, sertPotongTeks(((x.status_peserta ? x.status_peserta + ' ' : '') + (x.institusi || 'Peserta') + (x.nim ? ' (' + x.nim + ')' : '')), 80), 130, 424, 17, SRT_SANS_B, SRT_BADAN);
+  sertPar(d, 'atas partisipasinya dalam kegiatan ' + (x.keterlibatan || 'magang') + ' di ' + (x.lokasi || o.group || sertJudul(SRT_PEN.departemen)) + ' pada ' + sertTgl(x.mulai) + ' - ' + sertTgl(x.selesai) + ', dengan menunjukkan sikap disiplin, bertanggung jawab, dan aktif dalam kegiatan yang diberikan.', 130, 458, 650, 17, SRT_BADAN, 1.6, SRT_SANS);
   sertT(d, 'SKOR AKHIR', 130, 570, 11, SRT_SANS_B, SRT_MUTED, null, 2);
   d.setFont('times', 'bold'); d.setFontSize(sertP(34));
   var lebarSkor = d.getTextWidth(skor) / 0.75;
@@ -150,7 +156,7 @@ function sertHalPaklaring(d, o) {
   sertT(d, 'OF EMPLOYMENT', 130, 277, 24, SRT_SANS_B, SRT_EMAS, null, 14);
   sertKotak(d, 130, 299, 96, 3, SRT_EMAS_GARIS);
   sertT(d, 'This certificate is proudly presented to', 130, 333, 15, SRT_SANS, SRT_MUTED, null, 1);
-  sertT(d, x.nama || '', 130, 405, 52, SRT_SERIF, SRT_TINTA);
+  sertNamaBesar(d, x.nama || '');
   sertPar(d, 'yang telah bekerja sebagai ' + (x.jabatan || '–') + ' di ' + (o.group || sertJudul(SRT_PEN.departemen)) + ' pada ' + sertTgl(x.mulai) + ' - ' + sertTgl(x.selesai) + '. Selama masa kerjanya, yang bersangkutan telah menunjukkan sikap disiplin dan bertanggung jawab dalam menjalankan tugas yang diberikan.', 130, 440, 650, 17, SRT_BADAN, 1.6, SRT_SANS);
   sertT(d, 'MASA KERJA', 130, 570, 11, SRT_SANS_B, SRT_MUTED, null, 2);
   sertT(d, x.masa_kerja || '–', 130, 606, 20, SRT_SERIF_B, SRT_HIJAU);
