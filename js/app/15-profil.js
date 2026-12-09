@@ -186,7 +186,7 @@ function gambarProfil() {
     });
     h += '</div>';
   }
-  h += '<div class="kartu">' + barisMenu('Akun saya', 'tampilAkun()') + (SAYA && SAYA.status === 'INACTIVE' ? '' : barisMenu('Email login tambahan', 'etBuka()')) + barisMenu('Ganti email login', 'geBuka()') + barisMenu('Pasang aplikasi', 'pasangAplikasi()') + barisMenu('Kebijakan Privasi', 'tampilPrivasi()') + barisMenu('Keluar', 'keluar()') + '</div></div></div>';
+  h += '<div class="kartu">' + barisMenu('Akun saya', 'tampilAkun()') + (SAYA && SAYA.status === 'INACTIVE' ? '' : barisMenu('Email login tambahan', 'etBuka()')) + barisMenu('Ganti email login', 'geBuka()') + barisMenu('Kebijakan Privasi', 'tampilPrivasi()') + barisMenu('Keluar', 'keluar()') + '</div>' + '<button type="button" class="pa-tombol" onclick="pasangAplikasi()" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:14px"><img src="/img/ikon-192.png" alt="" width="24" height="24" style="border-radius:6px">Pasang aplikasi TEMPS</button></div></div>';
   el('isi').innerHTML = h;   // Index 790: katalog, lokasi, RKH Generator, dan titik lokasi Staff pindah ke menu Konfigurasi
 }
 
