@@ -49,12 +49,15 @@
     if (STATUS === 'DICABUT') { r.appendChild(kartuStatus('bad', t('cabut'), t('cabutK'))); return; }
     if (STATUS === 'TIDAK_SAH') { r.appendChild(kartuStatus('warn', t('tidaksah'), t('tidaksahK'))); return; }
     var d = DATA, pe = d.penerbit || {}, pn = (d.penanda && d.penanda[0]) || {}, st = d.jenis === 'STUDENT', logo = gambarAman(pe.logo);
-    var st0 = kartuStatus('ok', t('asli'), t('asliK')); st0.classList.add('vf-lekat');   // satu kartu: kop penerbit + status, menempel di atas saat digulir
+    var st0 = kartu(); st0.className = 'kartu vf-ok vf-lekat vf-baris';   // satu kartu satu baris: kop penerbit di kiri, status di ujung kanan; menempel di atas saat digulir
+    var kop = node('div', 'vf-kop');
     if (d.salinan && (logo || pe.nama_perusahaan)) {   // kop dari salinan beku dokumen
-      var kop = node('div', 'vf-kop'); if (logo) { var im = node('img'); im.alt = ''; im.src = logo; kop.appendChild(im); }
+      if (logo) { var im = node('img'); im.alt = ''; im.src = logo; kop.appendChild(im); }
       var tk = node('div'); tk.appendChild(node('b', '', pe.departemen || '')); tk.appendChild(node('span', '', pe.nama_perusahaan || '')); kop.appendChild(tk);
-      kop.appendChild(node('hr')); st0.insertBefore(kop, st0.firstChild);
     }
+    st0.appendChild(kop);
+    var sk = node('div', 'vf-st vf-kn'); sk.appendChild(node('div', 'vf-ik', '✓'));
+    var sd = node('div'); sd.appendChild(node('h2', '', t('asli'))); sd.appendChild(node('p', 'm', t('asliK'))); sk.appendChild(sd); st0.appendChild(sk);
     r.appendChild(st0);
     var g = node('div', 'vf-g'); g.style.marginTop = '12px'; var kd = kartu(); kd.style.margin = '0'; var dl = node('dl', 'vf-dl');
     baris(dl, t('jenis'), t(st ? 'st' : 'pk')); baris(dl, t('nomor'), d.nomor); baris(dl, t('nama'), d.nama); baris(dl, t('masa'), masa(d.masa_peran)); baris(dl, t('terbit'), tgl(d.tanggal_terbit));
