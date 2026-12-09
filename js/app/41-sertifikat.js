@@ -63,7 +63,7 @@ function sertGambar() {
 /* ---------- Dialog isian ---------- */
 function sertIn(id, label, nilai, tipe, ph) { return '<div><label for="' + id + '">' + esc(tt(label)) + '</label><input id="' + id + '" type="' + (tipe || 'text') + '" value="' + esc(nilai || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></div>'; }
 function sertForm(i) {
-  var b = SRT.d.baris[i], x = b.isi, st = b.jenis === 'STUDENT', pn0 = (ADK.d && ADK.d.penanda) || {}, pf = (ADK.d && ADK.d.profil) || {}, pn = Object.assign({}, pn0, {nama_cetak: pn0.nama_cetak || pf.nama || '', jabatan: pn0.jabatan || pf.jabatan || ''});
+  var b = SRT.d.baris[i], x = b.isi, st = b.jenis === 'STUDENT', pn0 = (ADK.d && ADK.d.penanda) || {}, pf = (ADK.d && ADK.d.profil) || {}, pn = Object.assign({}, pn0, {nama_cetak: pf.nama || pn0.nama_cetak || '', jabatan: pn0.jabatan || pf.jabatan || ''});
   var h = '<h3>' + esc(tt(st ? 'Sertifikat Student' : 'Surat Paklaring')) + '</h3><div class="srt-f">' +
     sertIn('sfNama', 'Nama tercetak', x.nama) +
     (st ? sertIn('sfInst', 'Institusi', x.institusi) + sertIn('sfNim', 'NIM', x.nim) : sertIn('sfJab', 'Jabatan', x.jabatan)) +
@@ -91,7 +91,7 @@ async function sertDataLayar(o) {   // pratinjau dan terbit baru: profil penerbi
   var pe = (ak && ak.penerbit) || {}, pn = (ak && ak.penanda) || {};
   o.penerbit = {nama_perusahaan: pe.nama_perusahaan, departemen: pe.departemen, logo: (ak && ak.logo && ak.logo.gambar) || ''};
   var p0 = o.penanda && o.penanda[0];
-  if (p0 && pn.ada && pn.ttd && pn.ttd.gambar && p0.nama === pn.nama_cetak) { o.penanda = [Object.assign({}, p0, {ttd_data: pn.ttd.gambar})]; }   // gambar hanya bila nama sama dengan nama tersimpan
+  if (p0 && pn.ada && pn.ttd && pn.ttd.gambar && (p0.nama === pn.nama_cetak || p0.nama === ((ak && ak.profil) || {}).nama)) { o.penanda = [Object.assign({}, p0, {ttd_data: pn.ttd.gambar})]; }   // gambar hanya bila nama sama dengan nama tersimpan
   return o;
 }
 function sertNomorPerkiraan(meta) {   // perkiraan dari server (sertifikat_daftar); hanya bila tahun terbit = tahun berjalan
