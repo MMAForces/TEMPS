@@ -1354,7 +1354,7 @@ function pfAksi(ym) {   // Raport: bulan yang sudah dibuka (raport_bulanan_saya)
   if (k >= 0) { h += pfIkon('', tt('Raport bulanan') + ' ' + skpPeriodeTeks('BULAN', ym), 'sertRaportUnduh(' + k + ')', PF_IKON_RAPORT); }
   return '<td class="tengah">' + (h || '–') + '</td>';
 }
-function pfBaris(b, kls, skor) {   // sel nilai berurutan: Attendance, RKH, Activity, Daily, Admin, Peer, Staff, Skor
+function pfNilaiBaris(b, kls, skor) {   // sel nilai berurutan: Attendance, RKH, Activity, Daily, Admin, Peer, Staff, Skor
   var x = b || {};
   return pfSel(x.att) + pfSel(x.rkh, 'sub-kol') + pfSel(x.ar) + pfSel(x.dr) + pfSel(x.adm) + pfSel(x.peer, 'sub-kol') + pfSel(x.staf) + '<td class="sub-kol skor">' + skor + '</td>';
 }
@@ -1374,9 +1374,9 @@ function pfGambar() {
     if (i) { h += '<tr class="pf-jeda"><td colspan="10"></td></tr>'; }
     bl.minggu.forEach(function (m) {
       var ini = m.periode === d.minggu_ini;
-      h += '<tr class="pf-mg' + (ini ? ' ini' : '') + '"><td class="kiri">' + esc(pfMinggu(m.periode)) + (ini ? ' <span class="pf-st">' + esc(tt('minggu ini')) + '</span>' : '') + '</td>' + pfBaris(m.baris, '', m.baris && m.baris.skor !== null && m.baris.skor !== undefined ? skpAngka(m.baris.skor) : '–') + '<td class="tengah">–</td></tr>';
+      h += '<tr class="pf-mg' + (ini ? ' ini' : '') + '"><td class="kiri">' + esc(pfMinggu(m.periode)) + (ini ? ' <span class="pf-st">' + esc(tt('minggu ini')) + '</span>' : '') + '</td>' + pfNilaiBaris(m.baris, '', m.baris && m.baris.skor !== null && m.baris.skor !== undefined ? skpAngka(m.baris.skor) : '–') + '<td class="tengah">–</td></tr>';
     });
-    h += '<tr class="pf-bl"><td class="kiri">' + esc(skpPeriodeTeks('BULAN', bl.periode)) + (bl.periode === d.bulan_ini ? ' · ' + esc(tt('bulan ini')) : '') + '</td>' + pfBaris(bl.baris, '', pfSkorBulan(bl.baris)) + pfAksi(bl.periode) + '</tr>';
+    h += '<tr class="pf-bl"><td class="kiri">' + esc(skpPeriodeTeks('BULAN', bl.periode)) + (bl.periode === d.bulan_ini ? ' · ' + esc(tt('bulan ini')) : '') + '</td>' + pfNilaiBaris(bl.baris, '', pfSkorBulan(bl.baris)) + pfAksi(bl.periode) + '</tr>';
   });
   w.innerHTML = h + '</tbody></table><p class="m pf-cat">' + esc(tt('Setiap baris adalah satu minggu, dibungkus per bulan. Tanda – berarti belum ada data. Komponen tanpa data tidak dihitung sebagai 0.')) + '</p></div>';
 }
