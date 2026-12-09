@@ -1209,7 +1209,7 @@ function skpTabBar() {
   var tabs = [['MINGGU', tt('Mingguan')], ['BULAN', tt('Bulanan')], ['RANK', tt('Peringkat')]];
   tabs.push(['LENCANA', tt('Lencana')]);
   if (fnlBoleh()) { tabs.push(['FINAL', tt('Final & Reveal')]); }
-  if (khStaff()) { tabs.push(['SERTIFIKAT', tt('Sertifikat')]); }   // CH-196 (Modul 24): hanya Staff; hak penerbitan dijaga server
+  if (khStaff() || khWm()) { tabs.push(['SERTIFIKAT', tt('Sertifikat')]); }   // Staff: terbitkan; WM: lihat dan unduh dokumen sendiri (sertifikat_saya)   // CH-196 (Modul 24): hanya Staff; hak penerbitan dijaga server
   return tbHtml('perf', tabs, SKP.jenis, 'skpTab');
 }
 function tampilPerforma() {

@@ -29,6 +29,7 @@ function sertRangka() {
   return k;
 }
 async function sertMuat() {
+  if (!khStaff()) { return sertSayaMuat(); }
   var w = el('skpWadah'); if (!w) { return; }
   adkData();   // hangatkan profil penanda tangan + logo (untuk isian awal dan PDF)
   var c = CA[caKunci('sertifikat_daftar', {})];
@@ -182,3 +183,40 @@ async function sertTarik(i, j) {
 }
 
 /* ---------- PDF (digambar di peramban) ---------- */
+
+/* ---------- WM: dokumen saya (lihat dan unduh sendiri; hanya milik sendiri, dijaga server: sertifikat_saya) ---------- */
+var SRS = {d: null};
+function sertSayaRangka() { return skKartu('<div class="sk-hd" style="margin-bottom:8px">' + skB('38%', 18) + '<span class="sk-sp"></span>' + skB('86px', 24, ';border-radius:12px') + '</div>' + skB('56%', 12, ';margin:6px 0') + skB('120px', 44, ';border-radius:14px;margin:8px 0 0')); }
+async function sertSayaMuat() {
+  var w = el('skpWadah'); if (!w) { return; }
+  var c = CA[caKunci('sertifikat_saya', {})];
+  if (c && c.r && c.r.kode_hasil === 'OK') { SRS.d = c.r.data; sertSayaGambar(); }
+  else if (SRS.d) { sertSayaGambar(); }
+  else { w.innerHTML = sertSayaRangka(); }
+  var r = await ambil('sertifikat_saya', {});
+  if (!el('skpWadah') || SKP.jenis !== 'SERTIFIKAT') { return; }
+  if (r.kode_hasil !== 'OK') { if (!SRS.d) { el('skpWadah').innerHTML = '<div class="kartu"><p class="m">' + esc(pesanHasil(r).teks) + '</p></div>'; } return; }
+  var baru = JSON.stringify(r.data), tua = SRS.d ? JSON.stringify(SRS.d) : '';
+  SRS.d = r.data; if (baru !== tua || el('skpWadah').querySelector('.sk') || !el('skpWadah').children.length) { sertSayaGambar(); }
+}
+function sertSayaGambar() {
+  var w = el('skpWadah'), d = SRS.d; if (!w || !d) { return; }
+  if (!d.dokumen || !d.dokumen.length) { w.innerHTML = '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Sertifikat')) + '</h3><p class="m">' + esc(tt('Belum ada dokumen yang terbit untuk kamu.')) + '</p></div>'; return; }
+  w.innerHTML = d.dokumen.map(function (x, j) {
+    var ok = x.status === 'TERBIT', m = String(x.masa_peran || '').split('..');
+    return '<div class="kartu"><div class="sk-hd" style="margin-bottom:4px"><b>' + esc(tt(x.jenis === 'STUDENT' ? 'Sertifikat Student' : 'Surat Paklaring')) + '</b><span class="sk-sp"></span>' +
+      '<span class="pn-chip ' + (ok ? 'pn-k2' : 'pn-k0') + '">' + esc(tt(ok ? 'Terbit' : 'Dicabut')) + '</span></div>' +
+      '<div><b>' + esc(x.nomor) + '</b></div><div class="m">' + esc(sertTgl(x.tanggal_terbit)) + (m.length === 2 ? ' · ' + esc(sertTgl(m[0])) + ' – ' + esc(sertTgl(m[1])) : '') + '</div>' +
+      (ok ? '<div class="srt-b"><button type="button" onclick="sertSayaUnduh(' + j + ')">' + esc(tt('Unduh PDF')) + '</button><a href="' + esc(sertUrlVerifikasi(x.kode)) + '" target="_blank" rel="noopener">' + esc(tt('Halaman verifikasi')) + '</a></div>' : '<p class="m" style="margin-top:6px">' + esc(tt('Dokumen ini sudah dicabut dan tidak berlaku.')) + '</p>') + '</div>';
+  }).join('');
+}
+async function sertSayaUnduh(j) {
+  var x = SRS.d.dokumen[j], r = null;
+  try { r = await panggil('sertifikat_verifikasi', {kode: x.kode}); } catch (e) { r = null; }
+  if (!r || r.kode_hasil !== 'OK' || !r.data || r.data.status !== 'TERBIT' || !r.data.salinan) { pjInfoDlg(tt('Tidak dapat membuat PDF'), tt('Dokumen ini belum bisa diunduh sendiri. Hubungi Staff pengampu.')); return; }
+  try {
+    var v = r.data, doc = await sertPdf({jenis: v.jenis, isi: v.isi, nomor: v.nomor, kode: x.kode, tanggal_terbit: v.tanggal_terbit, kota: (v.penanda[0] || {}).kota || '', group: '', penanda: v.penanda, penerbit: v.penerbit});
+    doc.save(sertNamaBerkas(v.jenis, v.nama));
+  } catch (e) { pjInfoDlg(tt('Tidak dapat membuat PDF'), e.message); }
+}
+Object.assign(KAMUS, {'Belum ada dokumen yang terbit untuk kamu.': 'No documents have been issued for you yet.', 'Halaman verifikasi': 'Verification page', 'Dokumen ini sudah dicabut dan tidak berlaku.': 'This document has been revoked and is not valid.', 'Dokumen ini belum bisa diunduh sendiri. Hubungi Staff pengampu.': 'This document cannot be downloaded yet. Please contact your Staff.', 'Sertifikat': 'Certificate'});
