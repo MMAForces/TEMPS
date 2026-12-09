@@ -178,3 +178,29 @@ function keluarSungguh() {
   try { if (el('rkPanel')) { rkPanelTutup(true); } msBuangSemua(); } catch (e) {}
   TND = {}; TND_T = 0; CA = {}; try { SRT = {d: null, sibuk: '', pend: null}; SRS = {d: null}; PF = {d: null, ujung: 0}; ADK = {d: null, foto: '', hapus: false}; } catch (e) {} CA_ANTRE = []; try { AP = {tab: 'SEMUA', h: {}}; RWY = {lama: null}; LOK = {d: null, i: -1}; KAT.usul = null; } catch (e) {} cpHapusSemua(); try { PV_CACHE = {}; PV_URUT = []; PV_PDF = {}; } catch (e) {} RB = {tab: 'BESOK', cache: {}}; try { TK = {saring: 'SEMUA', jenis: 'SEMUA', tab: 'TASK', tabAuto: true, lipat: {}, peran: 'SEMUA', cari: '', daftar: null, id: '', det: null, opsi: null, opsiMode: '', ketukan: '', masuk: '', pindah: false, prog: null}; } catch (e) {} try { PJ = {saring: 'SEMUA', daftar: null, menunggu: null, id: '', det: null, ren: null, ketukan: '', opsi: null}; } catch (e) {} try { PN = {d: null, pilih: '', edit: {}, sim: {}, tmr: {}, jb: {}}; SN = {tab: 'nilai', p: null, k: null, siklus: '', ket: {}}; SKP = {d: null, jenis: 'MINGGU', periode: ''}; FNL = {d: null, bulan: '', ket: {}}; } catch (e) {} praBersih(); PRA.gen++; PRA.jalan = false; PRA.selesai = false; PRA.p = null; try { lvBersih(); } catch (e) {} SYNC.n = 0; sinkTampil(''); PRA_SIAP = false; el('hSyncW').hidden = true; el('hBel').hidden = true; el('hV').hidden = true; NOTIF_C = null; PROF_C = null; tutupNotif(); tutupProf(); el('hKartu').hidden = true; TOKEN = null; SAYA = null; MODE = ''; HAL = 'beranda'; el('isi').innerHTML = ''; el('menu').innerHTML = ''; el('hNama').textContent = ''; el('hJudul').hidden = true; el('hMode').hidden = true; if (window.WEB && WEB.setelahKeluar) { WEB.setelahKeluar(); } else { lihat('vKeluar'); }   /* WEB: sesi dihapus, kembali ke halaman masuk */
 }
+
+/* Web 901 (CH-203): pasang aplikasi (PWA). Menangkap tawaran pemasangan dari Chrome/Edge/Android,
+   dan memberi petunjuk manual untuk iPhone/iPad (Safari tidak punya tombol pasang). */
+var PA_TAWAR = null;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); PA_TAWAR = e; });
+window.addEventListener('appinstalled', function () { PA_TAWAR = null; });
+function pasangSudah() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
+function pasangKabar(teks) {
+  var e = document.getElementById('paKabar');
+  if (!e) { e = document.createElement('div'); e.id = 'paKabar'; e.setAttribute('role', 'status');
+    e.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:92vw;padding:12px 18px;border-radius:14px;background:#1d1d1f;color:#fff;font-size:14px;line-height:1.45;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.25)';
+    document.body.appendChild(e); }
+  e.textContent = teks; e.hidden = false;
+  clearTimeout(e._t); e._t = setTimeout(function () { e.hidden = true; }, 7000);
+}
+async function pasangAplikasi() {
+  if (pasangSudah()) { pasangKabar('TEMPS sudah terpasang di perangkat ini.'); return; }
+  if (PA_TAWAR) {
+    try { PA_TAWAR.prompt(); var pilihan = await PA_TAWAR.userChoice; PA_TAWAR = null;
+      if (pilihan && pilihan.outcome === 'accepted') { pasangKabar('TEMPS berhasil dipasang.'); }
+    } catch (x) { pasangKabar('Pemasangan belum bisa dibuka. Coba lagi dari menu browser.'); }
+    return;
+  }
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) { pasangKabar("Di Safari, ketuk tombol Bagikan lalu pilih 'Tambah ke Layar Utama'."); return; }
+  pasangKabar("Browser ini belum menawarkan pemasangan. Buka menu browser lalu pilih 'Pasang aplikasi' atau 'Install'.");
+}
