@@ -183,6 +183,29 @@ function sertKotakIndikator(d, xPx, judul, warnaJudul, daftar, nilai, bintang) {
     sertT(d, sertNil((nilai || {})[it[0]]) + ((bintang || []).indexOf(it[0]) >= 0 ? ' *' : ''), xPx + w - 14, ry + 19, 14, SRT_SERIF_B, SRT_TINTA, {align: 'right'});
   });
 }
+/* ---------- Logo lencana (perisai TEMPS, lcnLogo dari js/inti/lencana-logo.js) dirasterkan ke PNG agar bisa masuk PDF ---------- */
+var SRT_LCN = {};
+function sertLcnKunci(kode, tier) { return String(kode) + '|' + String(tier || ''); }
+function sertLcnAda(kode, tier) { return !!SRT_LCN[sertLcnKunci(kode, tier)]; }
+function sertSiapLencana(isi) {   // hanya lencana yang akan dicetak: Recognition (3 pertama) dan Koleksi (7 pertama)
+  var daftar = (isi.recognition || []).slice(0, 3).concat((isi.koleksi || []).slice(0, 7)), unik = {};
+  daftar.forEach(function (t) { if (t && t.kode && typeof lcnLogo === 'function' && typeof LCN_B !== 'undefined' && LCN_B[t.kode]) { unik[sertLcnKunci(t.kode, t.tier)] = t; } });
+  return Promise.all(Object.keys(unik).map(function (k) {
+    if (SRT_LCN[k]) { return null; }
+    return new Promise(function (ok) {
+      try {
+        var t = unik[k], svg = lcnLogo(t.kode, t.tier, 96, false), im = new Image();
+        im.onload = function () { try { var c = document.createElement('canvas'); c.width = 96; c.height = 108; c.getContext('2d').drawImage(im, 0, 0, 96, 108); SRT_LCN[k] = c.toDataURL('image/png'); } catch (e) { } ok(); };
+        im.onerror = function () { ok(); };
+        im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      } catch (e) { ok(); }
+    });
+  }));
+}
+function sertLcnGambar(d, kode, tier, xPx, yPx, wPx) {
+  var u = SRT_LCN[sertLcnKunci(kode, tier)]; if (!u) { return; }
+  try { d.addImage(u, 'PNG', sertP(xPx), sertP(yPx), sertP(wPx), sertP(wPx * 1.125), undefined, 'FAST'); } catch (e) { }
+}
 function sertHalRaport(d, o) {
   var x = o.isi, jb = x.jumlah_bulan || 0, skor = (x.skor !== null && x.skor !== undefined) ? String(x.skor) : '–';
   sertLatarDesain(d, SRT_LINGKAR_RAPORT); sertBingkaiDesain(d, 1005);
@@ -229,19 +252,50 @@ function sertHalRaport(d, o) {
   sertT(d, 'TOP STRENGTHS', 603, 412, 10.5, SRT_SANS_B, SRT_EMAS_T, null, 2.5);
   sertChip(d, 603, 420, 463, 34, (x.top && x.top.length) ? x.top.map(function (t) { return t.nama + ' ' + sertNil(t.nilai); }).join('  ·  ') : 'Belum tersedia: data penilaian belum cukup');
   sertT(d, 'RECOGNITION', 603, 478, 10.5, SRT_SANS_B, SRT_EMAS_T, null, 2.5);
-  var rc = (x.recognition || []).map(function (t) { return t.nama + (t.tier ? ' (' + t.tier + ')' : '') + (t.jumlah > 1 ? ' x' + t.jumlah : ''); });
-  sertChip(d, 603, 486, 463, 26, rc.length ? sertPotongTeks(rc.slice(0, 3).join(', ') + (rc.length > 3 ? ' +' + (rc.length - 3) : ''), 62) : 'Belum ada badge');
-  sertPar(d, '* pada indikator = juara item di timnya. Nilai Peer per indikator tampil bila sedikitnya 3 penilai valid; bila belum, tampil "-".', 603, 530, 463, 9.5, SRT_MUTED, 1.4, SRT_SANS);
+  var rcAda = (x.recognition || []).filter(function (t) { return t.kode && sertLcnAda(t.kode, t.tier); });
+  if (rcAda.length) {   // ikon perisai + nama (maks 3)
+    d.setFillColor(255, 250, 240); d.setDrawColor(201, 161, 63); d.setLineWidth(0.9); d.roundedRect(sertP(603), sertP(486), sertP(463), sertP(36), sertP(10), sertP(10), 'FD');
+    rcAda.slice(0, 3).forEach(function (t, k) {
+      var rx = 614 + k * 150; sertLcnGambar(d, t.kode, t.tier, rx, 490, 25);
+      sertT(d, sertPotongTeks(t.nama, 15), rx + 31, 503, 10, SRT_SANS_B, [107, 78, 16]);
+      sertT(d, (t.tier ? t.tier : '') + (t.jumlah > 1 ? (t.tier ? ' ' : '') + '×' + t.jumlah : ''), rx + 31, 515, 9, SRT_SANS, SRT_MUTED);
+    });
+  } else {
+    var rc = (x.recognition || []).map(function (t) { return t.nama + (t.tier ? ' (' + t.tier + ')' : '') + (t.jumlah > 1 ? ' x' + t.jumlah : ''); });
+    sertChip(d, 603, 486, 463, 26, rc.length ? sertPotongTeks(rc.slice(0, 3).join(', ') + (rc.length > 3 ? ' +' + (rc.length - 3) : ''), 62) : 'Belum ada badge');
+  }
+  sertPar(d, '* pada indikator = juara item di timnya. Nilai Peer per indikator tampil bila sedikitnya 3 penilai valid; bila belum, tampil "-".', 603, 538, 463, 9.5, SRT_MUTED, 1.4, SRT_SANS);
   // Improvement dan koleksi badge
   sertT(d, 'IMPROVEMENT · GROWTH FOCUS', 124, 616, 10.5, SRT_SANS_B, SRT_EMAS_T, null, 2.5);
-  d.setFillColor(250, 248, 243); d.setDrawColor(217, 200, 160);
-  d.roundedRect(sertP(124), sertP(624), sertP(942), sertP(56), sertP(10), sertP(10), 'FD');
   var im = (x.improvement || []).slice(0, 2);
-  if (!im.length) { sertT(d, 'Tidak ada Growth Focus', 136, 657, 11.5, SRT_SANS, SRT_MUTED); }
-  im.forEach(function (t, k) { sertT(d, sertPotongTeks(t.nama + (t.status === 'RESOLVED' ? ' (Comeback)' : ''), 70), 136, 642 + k * 18, 11, SRT_SANS_B, SRT_TINTA); });
-  sertT(d, 'KOLEKSI BADGE', 124, 708, 10.5, SRT_SANS_B, SRT_EMAS_T, null, 2.5);
-  var kl = (x.koleksi || []).map(function (t) { return t.nama + ' x' + t.jumlah; });
-  sertT(d, kl.length ? sertPotongTeks(kl.join('  ·  '), 150) : 'Belum ada badge', 124, 730, 10.5, SRT_SANS, SRT_MUTED);
+  if (!im.length) {
+    d.setFillColor(250, 248, 243); d.setDrawColor(217, 200, 160); d.roundedRect(sertP(124), sertP(624), sertP(942), sertP(56), sertP(10), sertP(10), 'FD');
+    sertT(d, 'Tidak ada Growth Focus', 136, 657, 11.5, SRT_SANS, SRT_MUTED);
+  } else {   // kartu Growth Focus (AKTIF / RESOLVED) seperti desain; pil Comeback hanya bila ada
+    im.forEach(function (t, k) {
+      var cx = 124 + k * 477, cw = 465, aktif = t.status !== 'RESOLVED';
+      d.setFillColor(250, 248, 243); d.setDrawColor(217, 200, 160); d.setLineWidth(0.9); d.roundedRect(sertP(cx), sertP(624), sertP(cw), sertP(60), sertP(10), sertP(10), 'FD');
+      sertT(d, sertPotongTeks((t.kode ? t.kode + ' · ' : '') + t.nama, 44), cx + 12, 643, 11, SRT_SANS_B, SRT_TINTA);
+      sertT(d, aktif ? 'AKTIF' : 'RESOLVED', cx + cw - 12, 643, 9.5, SRT_SANS_B, aktif ? [160, 120, 40] : SRT_HIJAU, {align: 'right'}, 1);
+      if (t.tips) { sertPar(d, sertPotongTeks(t.tips, 150), cx + 12, 659, cw - 24, 9.5, SRT_MUTED, 1.3, SRT_SANS); }
+    });
+    if (x.comeback > 0) {
+      d.setFillColor(255, 255, 255); d.setDrawColor.apply(d, SRT_HIJAU); d.setLineWidth(0.9); d.roundedRect(sertP(956), sertP(602), sertP(110), sertP(19), sertP(9.5), sertP(9.5), 'FD');
+      sertT(d, 'Comeback ×' + x.comeback, 1011, 615, 9.5, SRT_SANS_B, SRT_HIJAU, {align: 'center'});
+    }
+  }
+  sertT(d, 'KOLEKSI BADGE', 124, 706, 10.5, SRT_SANS_B, SRT_EMAS_T, null, 2.5);
+  var klAda = (x.koleksi || []).filter(function (t) { return t.kode && sertLcnAda(t.kode, t.tier); });
+  if (klAda.length) {
+    klAda.slice(0, 7).forEach(function (t, k) {
+      var kx = 124 + k * 135; sertLcnGambar(d, t.kode, t.tier, kx, 713, 24);
+      sertT(d, sertPotongTeks(t.nama, 14), kx + 30, 726, 9.5, SRT_SANS_B, SRT_TINTA);
+      sertT(d, (t.tier ? t.tier + ' ' : '') + '×' + t.jumlah, kx + 30, 738, 9, SRT_SANS, SRT_MUTED);
+    });
+  } else {
+    var kl = (x.koleksi || []).map(function (t) { return t.nama + ' x' + t.jumlah; });
+    sertT(d, kl.length ? sertPotongTeks(kl.join('  ·  '), 150) : 'Belum ada badge', 124, 730, 10.5, SRT_SANS, SRT_MUTED);
+  }
   // Footer
   sertKotak(d, 124, 752, 942, 1, [214, 200, 160]);
   sertT(d, 'Halaman 2 dari 2 · Lampiran Sertifikat No : ' + (o.nomor || '—'), 124, 768, 9.5, SRT_SANS, SRT_MUTED);
@@ -253,6 +307,7 @@ async function sertPdf(o) {
   SRT_LOGO_DATA = pe.logo || '';
   SRT_PEN = {nama_perusahaan: pe.nama_perusahaan || 'BUMITAMA GUNAJAYA AGRO GROUP', departemen: pe.departemen || 'CORPORATE DEVELOPMENT'};
   o = Object.assign({}, o, {penanda: (o.penanda || []).map(function (x) { return Object.assign({ttd_data: x.ttd || ''}, x); })});   // ttd (dari server) atau ttd_data (dari layar)
+  if (o.jenis === 'STUDENT' && o.isi) { try { await sertSiapLencana(o.isi); } catch (e) { } }
   var d = new window.jspdf.jsPDF({orientation: 'landscape', unit: 'pt', format: 'a4'});
   if (o.jenis === 'STUDENT') { sertHalStudent(d, o); d.addPage(); sertHalRaport(d, o); } else { sertHalPaklaring(d, o); }
   d.setProperties({title: (o.jenis === 'STUDENT' ? 'Sertifikat ' : 'Paklaring ') + (o.isi.nama || ''), subject: o.nomor || 'Pratinjau', creator: 'TEMPS'});
