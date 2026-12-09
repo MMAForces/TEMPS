@@ -222,6 +222,26 @@ function sertGrafikBulan(d, bx, by, bulan) {
     d.setDrawColor(230, 223, 201); d.setLineWidth(0.6); d.line(sertP(bx + 40), sertP(yy(g)), sertP(bx + 447), sertP(yy(g)));
     sertT(d, String(g), bx + 34, yy(g) + 3, 8.5, SRT_SANS, [122, 106, 60], {align: 'right'});
   });
+  // Area gradasi emas di bawah garis: dipotong mengikuti bentuk area, diisi garis-garis tipis yang makin pudar ke bawah
+  var seg = [], cur0 = [];
+  bulan.forEach(function (b, i) { var v = Number(b.skor_akhir); if (isFinite(v)) { cur0.push([px(i), yy(v)]); } else { if (cur0.length) { seg.push(cur0); } cur0 = []; } });
+  if (cur0.length) { seg.push(cur0); }
+  var dasar = yy(lo);
+  seg.forEach(function (pts) {
+    if (pts.length < 2) { return; }
+    var atas = Math.min.apply(null, pts.map(function (q) { return q[1]; }));
+    d.saveGraphicsState();
+    d.moveTo(sertP(pts[0][0]), sertP(dasar));
+    pts.forEach(function (q) { d.lineTo(sertP(q[0]), sertP(q[1])); });
+    d.lineTo(sertP(pts[pts.length - 1][0]), sertP(dasar)); d.close(); d.clip(); d.discardPath();
+    var tinggi = Math.max(1, dasar - atas), n2 = 48;
+    for (var k = 0; k < n2; k++) {
+      var y0 = atas + tinggi * k / n2;
+      d.setGState(new d.GState({opacity: 0.3 * (1 - k / n2) + 0.03}));
+      d.setFillColor(214, 170, 62); d.rect(sertP(pts[0][0] - 1), sertP(y0), sertP(pts[pts.length - 1][0] - pts[0][0] + 2), sertP(tinggi / n2 + 0.9), 'F');
+    }
+    d.restoreGraphicsState();
+  });
   d.setDrawColor.apply(d, SRT_EMAS_T); d.setLineWidth(2.1);
   var prev = null;
   bulan.forEach(function (b, i) {
