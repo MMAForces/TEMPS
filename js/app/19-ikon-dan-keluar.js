@@ -204,3 +204,9 @@ async function pasangAplikasi() {
   if (/iphone|ipad|ipod/i.test(navigator.userAgent)) { pasangKabar("Di Safari, ketuk tombol Bagikan lalu pilih 'Tambah ke Layar Utama'."); return; }
   pasangKabar("Install belum bisa dibuka dari tab ini. Jika TEMPS sudah terpasang, buka dari ikon aplikasi di layar utama. Untuk memasang, pakai ikon Install di address bar.");
 }
+
+// Web 906: tombol Install disembunyikan saat TEMPS dibuka dari aplikasi yang sudah terpasang (mode standalone).
+function pasangTombol_() {
+  if (pasangSudah()) { return ''; }
+  return '<button type="button" class="pa-tombol" onclick="pasangAplikasi()" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-bottom:14px"><img src="/img/ikon-192.png" alt="" width="24" height="24" style="border-radius:6px">Install aplikasi TEMPS</button>';
+}
