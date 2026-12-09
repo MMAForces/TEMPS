@@ -4,7 +4,8 @@
    - Staff: kartu "Penanda tangan" di Konfigurasi Staff (nama cetak, jabatan, kota, gambar tanda tangan milik sendiri).
    Aturan preload: aset_dok_lihat ada di CA_MENU, dipra-muat, dan kartu digambar dari cache lalu disinkron senyap; dialog selalu membaca isian dari layar. */
 var ADK = {d: null, foto: '', hapus: false};
-Object.assign(KAMUS, {'Logo dokumen': 'Document logo', 'Penanda tangan': 'Signer', 'Belum ada logo dokumen': 'No document logo yet', 'Belum diatur': 'Not set',
+Object.assign(KAMUS, {'Profil penerbit dokumen': 'Document issuer profile', 'Nama perusahaan': 'Company name', 'Departemen': 'Department', 'Kode program Sertifikat Student': 'Student Certificate program code', 'Kode program Surat Paklaring': 'Employment Letter program code', 'Simpan sebagai versi baru': 'Save as new version',
+  'Nama perusahaan, departemen, logo, dan kode program di sertifikat dan paklaring. Setiap perubahan menjadi versi baru dan hanya berlaku untuk dokumen yang terbit sesudahnya. Dokumen yang sudah terbit tidak berubah.': 'Company name, department, logo, and program code on certificates and employment letters. Every change becomes a new version and applies only to documents issued afterwards. Issued documents do not change.', 'Logo dokumen': 'Document logo', 'Penanda tangan': 'Signer', 'Belum ada logo dokumen': 'No document logo yet', 'Belum diatur': 'Not set',
   'Atur': 'Set up', 'Unggah logo': 'Upload logo', 'Ganti logo': 'Change logo', 'Hapus logo': 'Remove logo', 'Gambar tanda tangan': 'Signature image', 'Pilih gambar': 'Choose image',
   'Hapus gambar': 'Remove image', 'Nama cetak': 'Printed name', 'Belum ada gambar tanda tangan': 'No signature image yet', 'Simpan': 'Save', 'Batal': 'Cancel',
   'Nama penanda tangan wajib diisi': 'Signer name is required', 'Tersimpan': 'Saved'});
@@ -49,44 +50,39 @@ function adkCache() { var c = CA[caKunci('aset_dok_lihat', {})]; return c && c.r
 /* ---------- Administrator: logo dokumen ---------- */
 async function adkLogoMuat() {
   var w = el('adkLogo'); if (!w) { return; }
-  var c = adkCache(); if (c) { ADK.d = c; adkLogoGambar(); } else { w.innerHTML = skKartu(skB('40%', 18) + skB('100%', 96, ';margin:8px 0')); }
+  var c = adkCache(); if (c) { ADK.d = c; adkLogoGambar(); } else { w.innerHTML = skKartu(skB('40%', 18) + skB('100%', 40, ';margin:8px 0') + skB('100%', 40, ';margin:8px 0') + skB('100%', 96, ';margin:8px 0')); }
   var r = await ambil('aset_dok_lihat', {});
   if (!el('adkLogo')) { return; }
   if (r.kode_hasil !== 'OK') { if (!ADK.d) { el('adkLogo').innerHTML = '<div class="kartu"><p class="m">' + esc(pesanHasil(r).teks) + '</p></div>'; } return; }
-  var baru = JSON.stringify(r.data.logo), tua = ADK.d ? JSON.stringify(ADK.d.logo) : '';
+  var baru = JSON.stringify([r.data.logo, r.data.penerbit]), tua = ADK.d ? JSON.stringify([ADK.d.logo, ADK.d.penerbit]) : '';
   ADK.d = r.data; if (baru !== tua || el('adkLogo').querySelector('.sk')) { adkLogoGambar(); }
 }
 function adkLogoGambar() {
-  var w = el('adkLogo'), l = ADK.d && ADK.d.logo; if (!w || !l) { return; }
-  w.innerHTML = '<div class="kartu"><h3>' + esc(tt('Logo dokumen')) + '</h3><p class="m">Logo perusahaan di kop sertifikat dan surat paklaring (PDF). PNG berlatar transparan paling baik.</p>' +
-    '<div class="adk-pv">' + (l.ada && l.gambar ? '<img alt="" src="' + esc(l.gambar) + '">' : '<span class="m">' + esc(tt(l.ada ? 'Memuat…' : 'Belum ada logo dokumen')) + '</span>') + '</div>' +
+  var w = el('adkLogo'), pe = ADK.d && ADK.d.penerbit, l = ADK.d && ADK.d.logo; if (!w || !pe) { return; }
+  w.innerHTML = '<div class="kartu"><h3>' + esc(tt('Profil penerbit dokumen')) + '</h3>' +
+    '<p class="m">' + esc(tt('Nama perusahaan, departemen, logo, dan kode program di sertifikat dan paklaring. Setiap perubahan menjadi versi baru dan hanya berlaku untuk dokumen yang terbit sesudahnya. Dokumen yang sudah terbit tidak berubah.')) + '</p>' +
+    '<div class="adk-f"><div><label for="ppNama">' + esc(tt('Nama perusahaan')) + '</label><input id="ppNama" maxlength="80" value="' + esc(pe.nama_perusahaan || '') + '"></div>' +
+    '<div><label for="ppDept">' + esc(tt('Departemen')) + '</label><input id="ppDept" maxlength="80" value="' + esc(pe.departemen || '') + '"></div>' +
+    '<div><label for="ppKs">' + esc(tt('Kode program Sertifikat Student')) + '</label><input id="ppKs" maxlength="40" value="' + esc(pe.kode_program_student || '') + '" style="text-transform:uppercase"></div>' +
+    '<div><label for="ppKp">' + esc(tt('Kode program Surat Paklaring')) + '</label><input id="ppKp" maxlength="40" value="' + esc(pe.kode_program_paklaring || '') + '" style="text-transform:uppercase"></div></div>' +
+    '<div class="adk-pv" id="ppLogo">' + (l && l.ada && l.gambar ? '<img alt="" src="' + esc(l.gambar) + '">' : '<span class="m">' + esc(tt('Belum ada logo dokumen')) + '</span>') + '</div>' +
     '<input type="file" id="adkLgIn" accept="image/jpeg,image/png" hidden onchange="adkLogoPilih(this)">' +
-    '<div class="adk-b"><button type="button" onclick="el(\'adkLgIn\').value=\'\'; el(\'adkLgIn\').click()">' + esc(tt(l.ada ? 'Ganti logo' : 'Unggah logo')) + '</button>' +
-    (l.ada ? '<button type="button" class="s" onclick="adkLogoHapusDlg()">' + esc(tt('Hapus logo')) + '</button>' : '') + '</div></div>';
+    '<div class="adk-b"><button type="button" class="s" onclick="el(\'adkLgIn\').value=\'\'; el(\'adkLgIn\').click()">' + esc(tt(l && l.ada ? 'Ganti logo' : 'Unggah logo')) + '</button>' +
+    '<button type="button" id="ppSimpan" onclick="adkPenerbitSimpan()">' + esc(tt('Simpan sebagai versi baru')) + '</button></div><div class="galat" id="ppGalat"></div></div>';
+  ADK.foto = '';
 }
-function adkLogoPilih(inp) {
-  var f = inp.files && inp.files[0]; ADK.foto = ''; if (!f) { return; }
-  dlg('<h3>' + esc(tt('Logo dokumen')) + '</h3><div class="m">Memproses gambar…</div>');
-  kecilkanAset(f, 420, function (u) {
-    ADK.foto = u;
-    dlg('<h3>Simpan logo ini?</h3><div class="adk-pv"><img alt="" src="' + esc(u) + '"></div><p class="m">Logo dokumen lama (bila ada) diganti. Berlaku untuk PDF yang dibuat sesudahnya.</p><div class="galat" id="adkGalat"></div>' +
-      '<div class="adk-b"><button id="adkKirim" onclick="adkLogoKirim()">' + esc(tt('Simpan')) + '</button><button class="s" onclick="tutupDlg(); ADK.foto = \'\'">' + esc(tt('Batal')) + '</button></div>');
-  }, function (m) { dlg('<h3>' + esc(tt('Logo dokumen')) + '</h3><div class="galat">' + esc(m) + '</div><button class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button>'); });
+function adkLogoPilih(inp) {   // logo hanya dipilih dan ditampilkan; baru tersimpan saat "Simpan sebagai versi baru"
+  var f = inp.files && inp.files[0]; if (!f) { return; }
+  kecilkanAset(f, 420, function (u) { ADK.foto = u; var p = el('ppLogo'); if (p) { p.innerHTML = '<img alt="" src="' + esc(u) + '">'; } },
+    function (m) { var g = el('ppGalat'); if (g) { g.textContent = m; } });
 }
-async function adkLogoKirim() {
-  if (!ADK.foto) { return; }
-  el('adkKirim').disabled = true; el('adkGalat').textContent = '';
-  var r = await tulisAman('aset_dok_logo_simpan', {foto: ADK.foto}), m = pesanHasil(r);
-  if (m.ok) { ADK.foto = ''; ADK.d = null; tutupDlg(); adkLogoMuat(); } else { el('adkGalat').textContent = m.teks; el('adkKirim').disabled = false; }
-}
-function adkLogoHapusDlg() {
-  dlg('<h3>Hapus logo dokumen?</h3><p class="m">PDF berikutnya tercetak tanpa logo. Berkas masuk Tempat Sampah Drive.</p><div class="galat" id="adkGalat"></div>' +
-    '<div class="adk-b"><button id="adkKirim" onclick="adkLogoHapus()">Hapus</button><button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button></div>');
-}
-async function adkLogoHapus() {
-  el('adkKirim').disabled = true; el('adkGalat').textContent = '';
-  var r = await tulisAman('aset_dok_logo_hapus', {}), m = pesanHasil(r);
-  if (m.ok) { ADK.d = null; tutupDlg(); adkLogoMuat(); } else { el('adkGalat').textContent = m.teks; el('adkKirim').disabled = false; }
+async function adkPenerbitSimpan() {
+  var v = function (id) { return (el(id).value || '').trim(); };
+  var d = {nama_perusahaan: v('ppNama'), departemen: v('ppDept'), kode_program_student: v('ppKs').toUpperCase(), kode_program_paklaring: v('ppKp').toUpperCase()};
+  if (ADK.foto) { d.foto = ADK.foto; }
+  el('ppSimpan').disabled = true; el('ppGalat').textContent = '';
+  var r = await tulisAman('aset_dok_penerbit_simpan', d), m = pesanHasil(r);
+  if (m.ok) { ADK.d = null; ADK.foto = ''; adkLogoMuat(); } else { el('ppGalat').textContent = m.teks; el('ppSimpan').disabled = false; }
 }
 
 /* ---------- Staff: penanda tangan ---------- */
