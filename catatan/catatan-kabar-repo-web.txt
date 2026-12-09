@@ -1,0 +1,1 @@
+Untuk commit, saya belum melakukannya. Folder Uji Coba di komputer Bapak bukan repositori Git, jadi tidak ada tempat commit di sana. Repositori Git yang saya punya (/home/claude/temps) adalah repo web, dan isinya tidak cocok untuk catatan server ini. Kalau Bapak ingin catatan ini di-commit, sebutkan repo mana yang dipakai, lalu saya lakukan.
