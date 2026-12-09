@@ -206,6 +206,44 @@ function sertLcnGambar(d, kode, tier, xPx, yPx, wPx) {
   var u = SRT_LCN[sertLcnKunci(kode, tier)]; if (!u) { return; }
   try { d.addImage(u, 'PNG', sertP(xPx), sertP(yPx), sertP(wPx), sertP(wPx * 1.125), undefined, 'FAST'); } catch (e) { }
 }
+var SRT_GRAFIK_MIN = 3;   // grafik tren tampil hanya bila data bulan >= 3; kurang dari itu: tabel
+function sertGrafikBulan(d, bx, by, bulan) {
+  d.setFillColor(250, 248, 243); d.setDrawColor(217, 200, 160); d.setLineWidth(0.9);
+  d.roundedRect(sertP(bx), sertP(by), sertP(463), sertP(196), sertP(10), sertP(10), 'FD');
+  sertT(d, 'SKOR PER BULAN', bx + 12, by + 16, 10.5, SRT_SANS_B, SRT_EMAS_T, null, 2.5);
+  sertT(d, 'Skor akhir · bawah: peringkat, lalu Attend. / Submiss. / Assess.', bx + 451, by + 15, 8.5, SRT_SANS, [122, 106, 60], {align: 'right'});
+  var oy = by + 24, vals = bulan.map(function (b) { return Number(b.skor_akhir); });
+  var ada = vals.filter(function (v) { return isFinite(v); }), lo = 60;
+  if (ada.length && Math.min.apply(null, ada) < 60) { lo = Math.max(0, Math.floor(Math.min.apply(null, ada) / 10) * 10); }
+  var yy = function (v) { return oy + 100 - (Math.min(100, Math.max(lo, v)) - lo) / (100 - lo) * 60; };
+  var n = bulan.length, langkah = n > 1 ? 380 / (n - 1) : 0, px = function (i) { return bx + 56 + (n > 1 ? i * langkah : 190); };
+  [lo, Math.round((lo + 100) / 2), 100].forEach(function (g) {
+    d.setDrawColor(230, 223, 201); d.setLineWidth(0.6); d.line(sertP(bx + 40), sertP(yy(g)), sertP(bx + 447), sertP(yy(g)));
+    sertT(d, String(g), bx + 34, yy(g) + 3, 8.5, SRT_SANS, [122, 106, 60], {align: 'right'});
+  });
+  d.setDrawColor.apply(d, SRT_EMAS_T); d.setLineWidth(2.1);
+  var prev = null;
+  bulan.forEach(function (b, i) {
+    var v = Number(b.skor_akhir); if (!isFinite(v)) { prev = null; return; }
+    var cur = [px(i), yy(v)]; if (prev) { d.line(sertP(prev[0]), sertP(prev[1]), sertP(cur[0]), sertP(cur[1])); } prev = cur;
+  });
+  bulan.forEach(function (b, i) {
+    var v = Number(b.skor_akhir), cx = px(i);
+    if (isFinite(v)) {
+      var cy = yy(v);
+      d.setFillColor(255, 250, 240); d.setDrawColor.apply(d, SRT_EMAS_T); d.setLineWidth(1.6); d.circle(sertP(cx), sertP(cy), sertP(3.4), 'FD');
+      d.setFillColor(255, 250, 240); d.setDrawColor(217, 200, 160); d.setLineWidth(0.7); d.roundedRect(sertP(cx - 17), sertP(cy - 25), sertP(34), sertP(16), sertP(8), sertP(8), 'FD');
+      sertT(d, sertNil(b.skor_akhir), cx, cy - 13.5, 10.5, SRT_SERIF_B, SRT_EMAS_T, {align: 'center'});
+    }
+    sertT(d, sertBln(b.periode), cx, oy + 116, 9.5, SRT_SANS_B, SRT_TINTA, {align: 'center'});
+    sertT(d, b.peringkat ? '#' + b.peringkat : '–', cx, oy + 126, 8.5, SRT_SANS, [122, 106, 60], {align: 'center'});
+    sertT(d, sertNil(b.attendance), cx, oy + 143, 9, SRT_SANS, SRT_TINTA, {align: 'center'});
+    sertT(d, sertNil(b.submission), cx, oy + 154, 9, SRT_SANS, SRT_TINTA, {align: 'center'});
+    sertT(d, sertNil(b.assessment), cx, oy + 165, 9, SRT_SANS, SRT_TINTA, {align: 'center'});
+  });
+  d.setDrawColor(217, 200, 160); d.setLineWidth(0.6); d.line(sertP(bx + 12), sertP(oy + 131), sertP(bx + 451), sertP(oy + 131));
+  [['Att.', 143], ['Sub.', 154], ['Ass.', 165]].forEach(function (k) { sertT(d, k[0], bx + 34, oy + k[1], 8.5, SRT_SANS_B, [122, 106, 60], {align: 'right'}); });
+}
 function sertHalRaport(d, o) {
   var x = o.isi, jb = x.jumlah_bulan || 0, skor = (x.skor !== null && x.skor !== undefined) ? String(x.skor) : '–';
   sertLatarDesain(d, SRT_LINGKAR_RAPORT); sertBingkaiDesain(d, 1005);
@@ -227,8 +265,10 @@ function sertHalRaport(d, o) {
   });
   sertKotakIndikator(d, 124, 'PENILAIAN REKAN (PEER)', SRT_HIJAU, [['P1', 'Teamwork & Collaboration'], ['P2', 'Communication & Coordination'], ['P3', 'Responsibility & Ownership'], ['P4', 'Initiative'], ['P5', 'Adaptability & Learning'], ['P6', 'Work Awareness & Reliability']], ind, top);
   sertKotakIndikator(d, 603, 'PENILAIAN STAFF', [160, 120, 40], [['S1', 'Work Quality & Accuracy'], ['S2', 'Technical Competence'], ['S3', 'SOP & Work Discipline'], ['S4', 'Problem Solving & Decision Making'], ['S5', 'Achievement & Target Delivery'], ['S6', 'Research & Continuous Improvement']], ind, top);
-  // Skor per bulan
+  // Skor per bulan: grafik bila data >= 3 bulan (SRT_GRAFIK_MIN), selain itu tabel
   var bx = 124, by = 400;
+  var bulanSemua = (x.bulan || []).slice().sort(function (p, q) { return String(p.periode) < String(q.periode) ? -1 : 1; });
+  if (bulanSemua.length >= SRT_GRAFIK_MIN) { sertGrafikBulan(d, bx, by, bulanSemua.slice(-6)); } else {
   d.setFillColor(250, 248, 243); d.setDrawColor(217, 200, 160); d.setLineWidth(0.9);
   d.roundedRect(sertP(bx), sertP(by), sertP(463), sertP(196), sertP(10), sertP(10), 'FD');
   sertT(d, 'SKOR PER BULAN', bx + 12, by + 16, 10.5, SRT_SANS_B, SRT_EMAS_T, null, 2.5);
@@ -248,6 +288,7 @@ function sertHalRaport(d, o) {
     sertT(d, sertNil(b.skor_akhir), bx + 368, base + 1, 13, SRT_SERIF_B, SRT_EMAS_T, {align: 'center'});
     sertT(d, b.peringkat ? '#' + b.peringkat : '–', bx + 428, base, 11.5, SRT_SANS_B, SRT_TINTA, {align: 'center'});
   });
+  }
   // Top strengths, recognition (menunggu penilaian dan fitur Badge)
   sertT(d, 'TOP STRENGTHS', 603, 412, 10.5, SRT_SANS_B, SRT_EMAS_T, null, 2.5);
   sertChip(d, 603, 420, 463, 34, (x.top && x.top.length) ? x.top.map(function (t) { return t.nama + ' ' + sertNil(t.nilai); }).join('  ·  ') : 'Belum tersedia: data penilaian belum cukup');
