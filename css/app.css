@@ -2330,3 +2330,13 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 .pk-t .pt-sd td{background:rgba(15,122,106,.10)}
 .pk-t .pt-sd td.kiri{box-shadow:inset 4px 0 0 var(--b)}
 .pk-t td.pt-cat{text-align:left;color:var(--m);white-space:normal;padding:12px 16px}
+/* CH-202 (Web 899): Performance dan Peringkat: kartu tidak lagi menempel sendiri; judul dan header menempel di bawah tab; tombol bulat; header rata tengah */
+.tb-wrap[data-tb="perf"]+.skp-w>.pf.kartu:first-child{position:static;z-index:auto}
+.pf{--stk:calc(var(--hh,68px) + var(--tbh,56px))}
+.pf-t thead tr.pf-jd th{position:sticky;top:var(--stk);z-index:5;height:56px;padding:0 18px;text-align:left!important;vertical-align:middle!important;background:var(--hd0)}
+.pf-t thead tr.pf-g th{position:sticky;top:calc(var(--stk) + 56px);z-index:4;height:36px;text-align:center!important;vertical-align:middle!important;background:var(--hd2)}
+.pf-t thead tr.pf-k th{position:sticky;top:calc(var(--stk) + 92px);z-index:4;height:40px;text-align:center!important;vertical-align:middle!important;background:var(--hd1)}
+.pf-t thead th{text-align:center!important;vertical-align:middle!important}
+.pf-t thead tr.pf-jd th{text-align:left!important}
+.pf-t .pf-ik,.pf-t button.pf-ik{width:22px!important;height:22px!important;min-width:22px!important;max-width:22px!important;padding:0!important;margin:0 2px!important;border-radius:50%!important;aspect-ratio:1/1;flex:none}
+.pf-t td.tengah{text-align:center}
