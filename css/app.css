@@ -2341,3 +2341,5 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 .pf-t .pf-ik,.pf-t button.pf-ik{width:22px!important;height:22px!important;min-width:22px!important;max-width:22px!important;padding:0!important;margin:0 2px!important;border-radius:50%!important;aspect-ratio:1/1;flex:none}
 .pf-t td.tengah{text-align:center}
 .pf-t .pf-ik,.pf-t button.pf-ik{min-height:22px!important;min-width:22px!important;max-height:22px!important;line-height:0!important;font-size:0!important}
+/* Web 909: di HP, judul+pemilih Peringkat bisa turun baris, sehingga posisi menempel (top 0/64/100px) bertabrakan. Di layar kecil header tidak menempel. */
+@media(max-width:900px){.pk-t thead tr.pf-jd th,.pk-t thead tr.pf-g th,.pk-t thead tr.pf-k th,.pf-t thead tr.pf-jd th,.pf-t thead tr.pf-g th,.pf-t thead tr.pf-k th{position:static;height:auto}.pk-t .pf-jb{align-items:flex-start}}
