@@ -140,75 +140,82 @@ function skpPeriodeTeks(jenis, p) {   // MINGGU: kunci = Sabtu, tampil 'Senin - 
 }
 function skpTab(j) { if (SKP.jenis !== j) { SKP.jenis = j; SKP.periode = ''; SKP.d = null; tampilPerforma(); } }
 /* T3.4: tab Peringkat di menu Performance (peringkat_lihat). Enam tampilan: Overall / Employee / Student x lintas tim / per tim; Minggu ini dan Bulanan. */
-var PK = {d: null, jenis: 'MINGGU', periode: '', tampilan: 'OVERALL', tim: '', group: ''};
-function pkData() { var o = {jenis: PK.jenis, tampilan: PK.tampilan}; if (PK.periode) { o.periode = PK.periode; } if (PK.tim) { o.tim = PK.tim; } if (PK.group) { o.group_id = PK.group; } return o; }
-function pkPilihPeriode(v) { if (v === 'MINGGU') { PK.jenis = 'MINGGU'; PK.periode = ''; } else { PK.jenis = 'BULAN'; PK.periode = v.substring(2); } PK.tim = ''; skpMuat(); }
-function pkPilihTampilan(v) { PK.tampilan = v; skpMuat(); }
+var PK = {d: null, periode: '', tampilan: 'OVERALL', tim: '', group: ''};
+/* CH-200 (Web 893): tab Peringkat berupa satu kartu: pemilih bulan, kolom per minggu (rentang tanggal) di dalam kelompok bulan + kolom Overall. Data: peringkat_tabel_lihat (satu panggilan per bulan/tampilan). Mengubah M12-BR-15 (disetujui pemilik 9 Des 2026). */
+function pkData() { var o = {tampilan: PK.tampilan}; if (PK.periode) { o.periode = PK.periode; } if (PK.tim) { o.tim = PK.tim; } if (PK.group) { o.group_id = PK.group; } return o; }
+function pkPilihTampilan(v) { PK.tampilan = v; PK.tim = ''; skpMuat(); }
 function pkPilihTim(v) { PK.tim = v; skpMuat(); }
 function pkPilihGroup(v) { PK.group = v; PK.tim = ''; skpMuat(); }
-function pkRangka() {   // kerangka seukuran asli: kartu pemilih (judul + tiga pil + tanggal), kotak posisi, lalu kartu daftar baris (nomor, nama, dua baris kecil, skor)
-  var baris = '', i;
-  for (i = 0; i < 6; i++) { baris += '<div class="sk-hd" style="margin:10px 0;align-items:center">' + skB('30px', 30, ';border-radius:50%;flex:none') + '<div style="flex:1;min-width:0">' + skB('36%', 16, ';margin:0 0 6px') + skB('62%', 11, ';margin:0') + '</div>' + skB('44px', 22, ';margin:0') + '</div>'; }
-  return skKartu('<div class="sk-hd" style="margin-bottom:10px">' + skB('26%', 20) + '</div><div class="sk-hd" style="gap:8px;margin-bottom:8px">' + skB('120px', 44, ';border-radius:14px') + skB('110px', 44, ';border-radius:14px') + skB('200px', 44, ';border-radius:14px') + '</div>' + skB('28%', 12, ';margin:0 0 10px') + skB('100%', 40, ';border-radius:14px;margin:0')) +
-    skKartu(baris) + '<span class="sr-only" role="status">' + esc(tt('Memuat…')) + '</span>';
+function pkGeser(a) {   // a = +1 bulan lebih lama, -1 lebih baru; urutan pilihan: baru -> lama
+  var d = PK.d; if (!d || !d.pilihan) { return; }
+  var l = d.pilihan.bulan || [], i = l.indexOf(d.periode) + a; if (i < 0 || i >= l.length) { return; }
+  PK.periode = l[i]; PK.tim = ''; skpMuat();
 }
-async function pkMuat() {   // aturan preload: dari cache seketika, kerangka hanya bila belum ada cache, sinkron senyap di latar (CA_MENU)
+function pkRangka() {   // kerangka seukuran asli: kartu berisi judul + pemilih, header dua baris, 10 baris orang
+  var b = '', i;
+  for (i = 0; i < 10; i++) { b += skB('100%', 44, ';margin:0 0 4px;border-radius:10px'); }
+  return skKartu('<div class="sk-hd" style="margin-bottom:12px">' + skB('26%', 24) + '<span class="sk-sp"></span>' + skB('170px', 34, ';border-radius:17px') + '</div>' + skB('100%', 64, ';border-radius:12px;margin:0 0 8px') + b) + '<span class="sr-only" role="status">' + esc(tt('Memuat…')) + '</span>';
+}
+async function pkMuat() {   // aturan preload (4b): cache seketika, kerangka hanya bila belum ada cache, sinkron senyap di latar
   var w = el('skpWadah'); if (!w) { return; }
   var d0 = pkData(), tanda = JSON.stringify(d0);
-  if (PK.periode) { caAliasJika('peringkat_lihat', d0, {jenis: PK.jenis, tampilan: PK.tampilan}, function (d) { return d.periode === PK.periode; }); }
-  var c = CA[caKunci('peringkat_lihat', d0)];
+  if (PK.periode) { caAliasJika('peringkat_tabel_lihat', d0, {tampilan: PK.tampilan}, function (d) { return d.periode === PK.periode; }); }
+  var c = CA[caKunci('peringkat_tabel_lihat', d0)];
+  [['raport_bulanan_saya', 'r'], ['sertifikat_saya', 'd']].forEach(function (x) { var cc = CA[caKunci(x[0], {})]; if (cc && cc.r && cc.r.kode_hasil === 'OK') { SRS[x[1]] = cc.r.data; } });
   if (c && c.r && c.r.kode_hasil === 'OK') { PK.d = c.r.data; pkGambar(); }
-  else if (PK.d && PK.d.jenis === PK.jenis && PK.d.tampilan === PK.tampilan && (PK.d.tim || '') === PK.tim && (!PK.periode || PK.d.periode === PK.periode)) { pkGambar(); }
+  else if (PK.d && PK.d.tampilan === PK.tampilan && (PK.d.tim || '') === PK.tim && (!PK.periode || PK.d.periode === PK.periode)) { pkGambar(); }
   else { w.innerHTML = pkRangka(); }
-  var r = await ambil('peringkat_lihat', d0);
+  var wm = khWm(), hs = await Promise.all([ambil('peringkat_tabel_lihat', d0)].concat(wm ? [ambil('raport_bulanan_saya', {}), ambil('sertifikat_saya', {})] : []));
   if (!el('skpWadah') || SKP.jenis !== 'RANK' || JSON.stringify(pkData()) !== tanda) { return; }
+  var r = hs[0];
   if (r.kode_hasil !== 'OK') { if (!PK.d) { el('skpWadah').innerHTML = '<div class="kartu"><p class="m">' + esc(pesanHasil(r).teks) + '</p></div>'; } return; }
-  var baru = JSON.stringify(r.data), tua = PK.d ? JSON.stringify(PK.d) : '';
-  if (!PK.periode && r.data.periode) { caAlias('peringkat_lihat', d0, Object.assign({}, d0, {periode: r.data.periode})); }
-  PK.d = r.data; if (baru !== tua || !el('skpWadah').children.length || el('skpWadah').querySelector('.sk')) { pkGambar(); }
+  var tua = JSON.stringify([PK.d, SRS.r, SRS.d]);
+  if (!PK.periode && r.data.periode) { caAlias('peringkat_tabel_lihat', d0, Object.assign({}, d0, {periode: r.data.periode})); }
+  PK.d = r.data; if (wm) { if (hs[1].kode_hasil === 'OK') { SRS.r = hs[1].data; } if (hs[2].kode_hasil === 'OK') { SRS.d = hs[2].data; } }
+  if (JSON.stringify([PK.d, SRS.r, SRS.d]) !== tua || !el('skpWadah').children.length || el('skpWadah').querySelector('.sk')) { pkGambar(); }
 }
-function pkKet(x) {
-  var h = '';
-  if (x.dikoreksi) { h += '<span class="pn-chip pn-k1">' + esc(tt('Sedang dikoreksi')) + '</span>'; }
-  if (x.inactive) { h += '<span class="pn-chip pn-k0">Inactive</span>'; }
-  if (x.sementara) { h += '<span class="pn-chip pn-k1">' + esc(tt('Sementara')) + '</span>'; }
-  if (x.belum_menilai) { h += '<span class="pn-chip pn-k1">' + esc(tt('Belum menilai')) + '</span>'; }
-  if (x.catatan === 'TIDAK_MENILAI') { h += '<span class="pn-chip pn-k0">' + esc(tt('Tidak menilai')) + '</span>'; }
-  return h;
+function pkSel(c, ini) {   // satu sel peringkat: nomor tebal + skor kecil
+  if (!c) { return '<td class="pk-c' + (ini ? ' ini' : '') + '">–</td>'; }
+  if (!c.nomor) { return '<td class="pk-c' + (ini ? ' ini' : '') + '"><span class="m">' + (c.skor === null || c.skor === undefined ? '–' : skpAngka(c.skor)) + '</span><i class="pk-al">' + esc(c.alasan === 'TIDAK_MENILAI' ? tt('Tidak menilai') : tt('Belum cukup data')) + '</i></td>'; }
+  return '<td class="pk-c' + (ini ? ' ini' : '') + '"><b>#' + c.nomor + '</b><i>' + skpAngka(c.skor) + '</i></td>';
 }
-function pkBaris(x, tidak) {
-  var alasan = x.alasan === 'TIDAK_MENILAI' ? tt('Tidak menilai') : tt('Belum cukup data');
-  return '<div class="pk-r' + (x.sendiri ? ' pk-sd' : '') + '"><span class="pk-n">' + (tidak ? '–' : x.nomor) + '</span><div class="pk-m"><div class="pk-nm">' + esc(x.nama) + (x.sendiri ? ' <span class="m">(' + esc(tt('Anda')) + ')</span>' : '') + '</div>' +
-    '<div class="m pk-k">' + (x.tim_nama ? esc(x.tim_nama) + ' · ' : '') + 'Att ' + skpAngka(x.attendance) + ' · Sub ' + skpAngka(x.submission) + ' · Ass ' + skpAngka(x.assessment) + '</div>' +
-    '<div class="pk-c">' + (tidak ? '<span class="pn-chip pn-k0">' + esc(alasan) + '</span>' : '') + pkKet(x) + '</div></div><b class="pk-s">' + (x.skor === null || x.skor === undefined ? '–' : skpAngka(x.skor)) + '</b></div>';
+function pkAksi(x, ym) {   // hanya baris sendiri (Working Member): Raport + Sertifikat 3 besar bulan ini
+  var h = '', r = SRS.r && SRS.r.bulan || [], dk = SRS.d && SRS.d.dokumen || [], k = -1, j = -1, i;
+  if (!x.sendiri || !khWm()) { return '<td class="tengah">–</td>'; }
+  for (i = 0; i < dk.length; i++) { if (dk[i].jenis === 'BULANAN' && dk[i].status === 'TERBIT' && String(dk[i].masa_peran) === ym) { j = i; break; } }
+  for (i = 0; i < r.length; i++) { if (r[i].periode === ym) { k = i; break; } }
+  if (j >= 0) { h += pfIkon('utama', tt('Sertifikat bulanan'), 'sertSayaUnduh(' + j + ')', PF_IKON_SERT); }
+  if (k >= 0) { h += pfIkon('', tt('Raport bulanan') + ' ' + skpPeriodeTeks('BULAN', ym), 'sertRaportUnduh(' + k + ')', PF_IKON_RAPORT); }
+  return '<td class="tengah">' + (h || '–') + '</td>';
 }
 function pkGambar() {
   var w = el('skpWadah'), d = PK.d; if (!w || !d) { return; }
-  var pil = d.pilihan || {}, per = [['MINGGU', tt('Minggu ini')]].concat((pil.bulan || []).map(function (b) { return ['B:' + b, skpPeriodeTeks('BULAN', b)]; }));
-  var sel = ddHtml(tt('Periode'), per, d.jenis === 'MINGGU' ? 'MINGGU' : 'B:' + d.periode, 'pkPilihPeriode') +
-    ddHtml(tt('Tampilan'), [['OVERALL', 'Overall'], ['EMPLOYEE', 'Employee'], ['STUDENT', 'Student']], d.tampilan, 'pkPilihTampilan');
+  var l = (d.pilihan && d.pilihan.bulan) || [], i = l.indexOf(d.periode), wm = khWm();
+  var picker = '<div class="pf-pb"><button type="button" aria-label="' + esc(tt('Bulan sebelumnya')) + '" onclick="pkGeser(1)"' + (i + 1 >= l.length ? ' disabled' : '') + '>‹</button><span class="pf-lb">' + esc(skpPeriodeTeks('BULAN', d.periode)) + '</span><button type="button" aria-label="' + esc(tt('Bulan berikutnya')) + '" onclick="pkGeser(-1)"' + (i <= 0 ? ' disabled' : '') + '>›</button></div>';
+  var sel = ddHtml(tt('Tampilan'), [['OVERALL', 'Overall'], ['EMPLOYEE', 'Employee'], ['STUDENT', 'Student']], d.tampilan, 'pkPilihTampilan');
   if (d.tim_daftar && d.tim_daftar.length) { sel += ddHtml(tt('Tim'), [['', tt('Lintas tim')]].concat(d.tim_daftar.map(function (t) { return [t.id, t.nama]; })), d.tim, 'pkPilihTim'); }
   if (d.group && d.group.bebas && d.group.daftar && d.group.daftar.length > 1) { sel += ddHtml('Group Department', d.group.daftar.map(function (g) { return [g.id, g.nama]; }), d.group.pilih, 'pkPilihGroup'); }
-  var h = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Peringkat')) + '</h2><span class="grow"></span></div><div class="pk-sel">' + sel + '</div>';
-  if (d.jenis === 'MINGGU') { h += '<p class="m skp-k">' + esc(skpPeriodeTeks('MINGGU', d.periode)) + '</p>'; }
-  if (d.lintas_tertutup && !d.tersembunyi) { h += '<p class="m skp-k">' + esc(tt('Peringkat lintas tim dibuka setelah semua Staff mengumumkan hasil bulanan. Saat ini yang tampil peringkat tim sendiri.')) + '</p>'; }
-  if (d.tersembunyi) { w.innerHTML = h + '<p class="m" style="margin:10px 0 0">' + esc(tt('Peringkat bulanan dibuka setelah pengumuman (reveal) oleh Staff. Skor komponenmu tetap bisa dilihat di tab Bulanan.')) + '</p></div>'; return; }
-  if (d.saya) {
-    h += '<div class="pk-sy">' + (d.saya.nomor ? esc(tt('Posisi Anda')) + ' <b>#' + d.saya.nomor + '</b> ' + esc(tt('dari')) + ' ' + d.saya.dari : esc(tt('Anda belum diperingkat')) + ': ' + esc(d.saya.alasan === 'TIDAK_MENILAI' ? tt('Tidak menilai') : tt('Belum cukup data'))) + '</div>';
-  }
-  h += '</div>';
-  if (!d.diperingkat.length && !d.tidak.length) { w.innerHTML = h + '<div class="kartu"><p class="m">' + esc(tt('Belum ada peserta peringkat untuk tampilan ini.')) + '</p></div>'; return; }
-  h += '<div class="kartu pk-l">' + (d.diperingkat.length ? d.diperingkat.map(function (x) { return pkBaris(x, false); }).join('') : '<p class="m">' + esc(tt('Belum ada yang diperingkat.')) + '</p>') + '</div>';
-  if (d.tidak.length) { h += '<div class="kartu pk-l"><div class="pn-st"><h2>' + esc(tt('Tidak diperingkat')) + '</h2></div>' + d.tidak.map(function (x) { return pkBaris(x, true); }).join('') + '</div>'; }
-  w.innerHTML = h;
+  var mg = d.minggu || [], kol = mg.length + 1 + (wm ? 1 : 0) + 1;
+  var h = '<div class="kartu pf pk-t"><table class="pf-t"><thead><tr class="pf-jd"><th colspan="' + kol + '"><div class="pf-jb"><h2>' + esc(tt('Peringkat')) + '</h2><span class="pk-sel">' + sel + '</span><span class="grow"></span>' + picker + '</div></th></tr>' +
+    '<tr class="pf-g"><th class="kiri" rowspan="2">' + esc(tt('Nama')) + '</th><th colspan="' + (mg.length + 1) + '" class="sub-kol">' + esc(skpPeriodeTeks('BULAN', d.periode)) + '</th>' + (wm ? '<th rowspan="2" class="sub-kol tengah">' + esc(tt('Aksi')) + '</th>' : '') + '</tr>' +
+    '<tr class="pf-k">' + mg.map(function (t, n) { return '<th class="' + (n === 0 ? 'sub-kol' : '') + (t === d.minggu_ini ? ' ini' : '') + '">' + esc(pfMinggu(t)) + (t === d.minggu_ini ? '<br><span class="w">' + esc(tt('minggu ini')) + '</span>' : '') + '</th>'; }).join('') + '<th class="sub-kol">Overall</th></tr></thead><tbody>';
+  if (d.lintas_tertutup && !d.tersembunyi) { h += '<tr><td colspan="' + kol + '" class="pk-cat">' + esc(tt('Overall lintas tim dibuka setelah semua Staff mengumumkan hasil bulanan. Saat ini yang tampil Overall tim sendiri.')) + '</td></tr>'; }
+  if (!d.baris.length) { h += '<tr><td colspan="' + kol + '" class="pk-cat">' + esc(tt('Belum ada peserta peringkat untuk tampilan ini.')) + '</td></tr>'; }
+  d.baris.forEach(function (x) {
+    h += '<tr class="pf-mg' + (x.sendiri ? ' pk-sd' : '') + '"><td class="kiri"><b>' + esc(x.nama) + '</b>' + (x.sendiri ? ' <span class="m">(' + esc(tt('Anda')) + ')</span>' : '') + (x.tim_nama ? '<div class="m">' + esc(x.tim_nama) + '</div>' : '') + '</td>' +
+      mg.map(function (t, n) { return pkSel(x.minggu[t], t === d.minggu_ini).replace('<td class="', '<td class="' + (n === 0 ? 'sub-kol ' : '')); }).join('') +
+      (d.tersembunyi ? '<td class="pk-c sub-kol"><span class="m">' + esc(tt('Menunggu pengumuman')) + '</span></td>' : pkSel(x.bulan, false).replace('<td class="', '<td class="sub-kol ')) + (wm ? pkAksi(x, d.periode) : '') + '</tr>';
+  });
+  w.innerHTML = h + '</tbody></table><p class="m pf-cat">' + esc(tt('Setiap kolom minggu adalah peringkat pada minggu itu. Overall adalah peringkat bulan; sebelum pengumuman (reveal) hasil bulan tidak ditampilkan kepada Working Member.')) + '</p></div>';
 }
+Object.assign(KAMUS, {'Nama': 'Name', 'Menunggu pengumuman': 'Awaiting announcement', 'Overall lintas tim dibuka setelah semua Staff mengumumkan hasil bulanan. Saat ini yang tampil Overall tim sendiri.': 'Cross-team Overall opens after all Staff announce the monthly results. Your own team Overall is shown for now.', 'Setiap kolom minggu adalah peringkat pada minggu itu. Overall adalah peringkat bulan; sebelum pengumuman (reveal) hasil bulan tidak ditampilkan kepada Working Member.': 'Each week column is the ranking for that week. Overall is the month ranking; before the announcement (reveal) the monthly result is not shown to Working Members.'});
 
 /* T3.5: tab "Final & Reveal" (final_ringkas, final_buka_ulang, final_finalkan_ulang, final_reveal). Staff pengampu mengelola timnya; Executive hanya melihat. */
 var FNL = {d: null, bulan: '', ket: {}};
 function fnlBoleh() { return khStaff() || ((SAYA && SAYA.roles || []).indexOf('EXECUTIVE') >= 0 && MODE !== 'STAFF'); }
 function fnlData() { var o = {}; if (FNL.bulan) { o.bulan = FNL.bulan; } return o; }
 function fnlPilihBulan(v) { FNL.bulan = v; fnlMuat(); }
-function fnlBasi() { Object.keys(CA).forEach(function (k) { if (/\|(final_ringkas|panggung_data|skor_lihat|skor_tabel_lihat|peringkat_lihat)\|/.test(k)) { delete CA[k]; } }); }
+function fnlBasi() { Object.keys(CA).forEach(function (k) { if (/\|(final_ringkas|panggung_data|skor_lihat|skor_tabel_lihat|peringkat_lihat|peringkat_tabel_lihat)\|/.test(k)) { delete CA[k]; } }); }
 function fnlRangka() {   // kerangka seukuran asli: kartu pilih bulan, lalu dua kartu tim berisi baris anggota
   var baris = '', i;
   for (i = 0; i < 4; i++) { baris += '<div class="sk-hd" style="margin:10px 0;align-items:center"><div style="flex:1;min-width:0">' + skB('38%', 16, ';margin:0 0 6px') + skB('22%', 11, ';margin:0') + '</div>' + skB('84px', 24, ';margin:0;border-radius:12px') + skB('44px', 22, ';margin:0') + '</div>'; }

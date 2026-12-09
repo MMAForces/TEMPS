@@ -2283,3 +2283,10 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 .pf-ik{width:30px;height:30px;padding:0;margin:0 3px;border-radius:50%;display:inline-grid;place-items:center;vertical-align:middle;border:1px solid var(--b);background:var(--solid);color:var(--b);cursor:pointer;box-shadow:none}.pf-ik svg{width:16px;height:16px}.pf-ik.utama{background:var(--b);color:var(--onb)}
 .pf-t td.tengah{white-space:nowrap;line-height:0;padding-top:6px;padding-bottom:6px}.pf-cat{margin:0;padding:14px 22px 18px;white-space:normal}
 @media(max-width:700px){.pf{max-height:78vh}.pf-t td.kiri,.pf-t thead th.kiri{min-width:150px}}
+/* CH-200: tabel Peringkat (Web 893) memakai gaya .pf; tambahan khusus sel peringkat */
+.pk-t .pf-t{min-width:0}.pk-t .pf-jb{flex-wrap:wrap}.pk-t .pk-sel{display:inline-flex;gap:8px;flex-wrap:wrap}
+.pk-t td.pk-c{text-align:center;white-space:nowrap;line-height:1.15}.pk-t td.pk-c b{display:block;font-size:15px;color:var(--t)}.pk-t td.pk-c i{display:block;font-style:normal;font-size:11.5px;color:var(--m)}.pk-t td.pk-c .pk-al{font-size:10.5px}
+.pk-t .pf-k th.ini,.pk-t td.pk-c.ini{background:rgba(15,122,106,.14)}.pk-t .pf-k th.ini{background:var(--b)}
+.pk-t tr.pk-sd td{background:rgba(15,122,106,.10);box-shadow:inset 0 0 0 0 transparent}.pk-t tr.pk-sd td.kiri{box-shadow:inset 4px 0 0 var(--b)}
+.pk-t td.kiri{padding-left:16px;white-space:normal;min-width:170px}.pk-t td.kiri .m{font-size:11.5px}.pk-t td.pk-cat{text-align:left;color:var(--m);white-space:normal;padding:14px 18px}
+.pk-t .pf-t td{border-top:0}.pk-t .pf-mg td.kiri{box-shadow:none}.pk-t tr.pk-sd td.kiri{box-shadow:inset 4px 0 0 var(--b)}

@@ -50,7 +50,7 @@ async function praIsi(gen, paksa) {
   });
   P = 2;   // 2 BERANDA: layar pertama sesudah masuk
   if (!adm && rkBolehLihat()) {
-    P = 4; if (khStaff()) { ca('nilai_staff_lihat'); ca('nilai_peer_tinjau', {}); ca('nilai_kepatuhan', {}); ca('ta_staff_daftar'); ca('titik_staff_daftar'); }   // 4 MINGGUAN: asesmen dan skor mingguan
+    P = 4; ca('peringkat_tabel_lihat', {tampilan: 'OVERALL'}); if (khStaff()) { ca('nilai_staff_lihat'); ca('nilai_peer_tinjau', {}); ca('nilai_kepatuhan', {}); ca('ta_staff_daftar'); ca('titik_staff_daftar'); }   // 4 MINGGUAN: asesmen dan skor mingguan
     if (khWm()) { ca('skor_tabel_lihat', {}); } else { ca('skor_lihat', {jenis: 'MINGGU'}); ca('peringkat_lihat', {jenis: 'MINGGU', tampilan: 'OVERALL'}); }   // Working Member: dipra-muat di tingkat 2 (kartu Beranda, Index 676)
     P = 5; if (fnlBoleh()) { ca('final_ringkas', {}); } if (khStaff()) { ca('panggung_data', {}); }   // 5 BULANAN: skor, peringkat, final, lencana
     tp(function () { return ok() ? lvDenyut() : null; }); if (khStaff()) { tp(function () { return ok() ? lvSiapStaff() : null; }); }   // T3.8b: status tayang live (tombol Tonton) + Staff: siapkan langkah tayang lebih dulu
