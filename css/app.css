@@ -2285,8 +2285,9 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 @media(max-width:900px){.pf{overflow-x:auto}.pf-t{min-width:760px}}
 /* CH-200: tabel Peringkat (Web 893) memakai gaya .pf; tambahan khusus sel peringkat */
 .pk-t .pf-t{min-width:0}@media(max-width:900px){.pk-t .pf-t{min-width:640px}}.pk-t .pf-jb{flex-wrap:wrap}.pk-t .pk-sel{display:inline-flex;gap:8px;flex-wrap:wrap}
-.pk-t td.pk-c{text-align:center;white-space:nowrap;line-height:1.15}.pk-t td.pk-c b{display:block;font-size:15px;color:var(--t)}.pk-t td.pk-c i{display:block;font-style:normal;font-size:11.5px;color:var(--m)}.pk-t td.pk-c .pk-al{font-size:10.5px}
-.pk-t .pf-k th.ini,.pk-t td.pk-c.ini{background:rgba(15,122,106,.14)}.pk-t .pf-k th.ini{background:var(--b)}
-.pk-t tr.pk-sd td{background:rgba(15,122,106,.10);box-shadow:inset 0 0 0 0 transparent}.pk-t tr.pk-sd td.kiri{box-shadow:inset 4px 0 0 var(--b)}
-.pk-t td.kiri{padding-left:16px;white-space:normal;min-width:170px}.pk-t td.kiri .m{font-size:11.5px}.pk-t td.pk-cat{text-align:left;color:var(--m);white-space:normal;padding:14px 18px}
-.pk-t .pf-t td{border-top:0}.pk-t .pf-mg td.kiri{box-shadow:none}.pk-t tr.pk-sd td.kiri{box-shadow:inset 4px 0 0 var(--b)}
+.pk-t td.pt-c{text-align:center;white-space:nowrap;line-height:1.15}.pk-t td.pt-c b{display:block;font-size:15px;color:var(--t)}.pk-t td.pt-c i{display:block;font-style:normal;font-size:11.5px;color:var(--m)}.pk-t td.pt-c .pt-al{font-size:10.5px}
+.pk-t .pf-k th.ini,.pk-t td.pt-c.ini{background:rgba(15,122,106,.14)}.pk-t .pf-k th.ini{background:var(--b)}
+.pk-t tr.pt-sd td{background:rgba(15,122,106,.10);box-shadow:inset 0 0 0 0 transparent}.pk-t tr.pt-sd td.kiri{box-shadow:inset 4px 0 0 var(--b)}
+.pk-t td.kiri{padding-left:16px;white-space:normal;min-width:170px}.pk-t td.kiri .m{font-size:11.5px}.pk-t td.pt-cat{text-align:left;color:var(--m);white-space:normal;padding:14px 18px}
+.pk-t .pf-t td{border-top:0}.pk-t .pf-mg td.kiri{box-shadow:none}.pk-t tr.pt-sd td.kiri{box-shadow:inset 4px 0 0 var(--b)}
+.pt-kel{display:inline-flex;align-items:center;gap:6px}.pt-lb{font-size:12px;color:var(--m);font-weight:600;letter-spacing:0;text-transform:none}.pt-sp{color:var(--fline);font-size:20px;line-height:1;margin:0 4px}.pk-t .pk-sel{align-items:center;margin:0 0 0 14px}

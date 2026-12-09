@@ -175,9 +175,9 @@ async function pkMuat() {   // aturan preload (4b): cache seketika, kerangka han
   if (JSON.stringify([PK.d, SRS.r, SRS.d]) !== tua || !el('skpWadah').children.length || el('skpWadah').querySelector('.sk')) { pkGambar(); }
 }
 function pkSel(c, ini) {   // satu sel peringkat: nomor tebal + skor kecil
-  if (!c) { return '<td class="pk-c' + (ini ? ' ini' : '') + '">–</td>'; }
-  if (!c.nomor) { return '<td class="pk-c' + (ini ? ' ini' : '') + '"><span class="m">' + (c.skor === null || c.skor === undefined ? '–' : skpAngka(c.skor)) + '</span><i class="pk-al">' + esc(c.alasan === 'TIDAK_MENILAI' ? tt('Tidak menilai') : tt('Belum cukup data')) + '</i></td>'; }
-  return '<td class="pk-c' + (ini ? ' ini' : '') + '"><b>#' + c.nomor + '</b><i>' + skpAngka(c.skor) + '</i></td>';
+  if (!c) { return '<td class="pt-c' + (ini ? ' ini' : '') + '">–</td>'; }
+  if (!c.nomor) { return '<td class="pt-c' + (ini ? ' ini' : '') + '"><span class="m">' + (c.skor === null || c.skor === undefined ? '–' : skpAngka(c.skor)) + '</span><i class="pt-al">' + esc(c.alasan === 'TIDAK_MENILAI' ? tt('Tidak menilai') : tt('Belum cukup data')) + '</i></td>'; }
+  return '<td class="pt-c' + (ini ? ' ini' : '') + '"><b>#' + c.nomor + '</b><i>' + skpAngka(c.skor) + '</i></td>';
 }
 function pkAksi(x, ym) {   // hanya baris sendiri (Working Member): Raport + Sertifikat 3 besar bulan ini
   var h = '', r = SRS.r && SRS.r.bulan || [], dk = SRS.d && SRS.d.dokumen || [], k = -1, j = -1, i;
@@ -192,23 +192,24 @@ function pkGambar() {
   var w = el('skpWadah'), d = PK.d; if (!w || !d) { return; }
   var l = (d.pilihan && d.pilihan.bulan) || [], i = l.indexOf(d.periode), wm = khWm();
   var picker = '<div class="pf-pb"><button type="button" aria-label="' + esc(tt('Bulan sebelumnya')) + '" onclick="pkGeser(1)"' + (i + 1 >= l.length ? ' disabled' : '') + '>‹</button><span class="pf-lb">' + esc(skpPeriodeTeks('BULAN', d.periode)) + '</span><button type="button" aria-label="' + esc(tt('Bulan berikutnya')) + '" onclick="pkGeser(-1)"' + (i <= 0 ? ' disabled' : '') + '>›</button></div>';
-  var sel = ddHtml(tt('Tampilan'), [['OVERALL', 'Overall'], ['EMPLOYEE', 'Employee'], ['STUDENT', 'Student']], d.tampilan, 'pkPilihTampilan');
-  if (d.tim_daftar && d.tim_daftar.length) { sel += ddHtml(tt('Tim'), [['', tt('Lintas tim')]].concat(d.tim_daftar.map(function (t) { return [t.id, t.nama]; })), d.tim, 'pkPilihTim'); }
-  if (d.group && d.group.bebas && d.group.daftar && d.group.daftar.length > 1) { sel += ddHtml('Group Department', d.group.daftar.map(function (g) { return [g.id, g.nama]; }), d.group.pilih, 'pkPilihGroup'); }
+  var kel = [['<span class="pt-lb">' + esc(tt('Tampilan')) + ':</span>' + ddHtml(tt('Tampilan'), [['OVERALL', 'Overall'], ['EMPLOYEE', 'Employee'], ['STUDENT', 'Student']], d.tampilan, 'pkPilihTampilan')]];
+  if (d.tim_daftar && d.tim_daftar.length) { kel.push('<span class="pt-lb">' + esc(tt('Staff')) + ':</span>' + ddHtml(tt('Staff'), [['', tt('Lintas tim')]].concat(d.tim_daftar.map(function (t) { return [t.id, t.nama]; })), d.tim, 'pkPilihTim')); }
+  if (d.group && d.group.bebas && d.group.daftar && d.group.daftar.length > 1) { kel.push('<span class="pt-lb">Group:</span>' + ddHtml('Group Department', d.group.daftar.map(function (g) { return [g.id, g.nama]; }), d.group.pilih, 'pkPilihGroup')); }
+  var sel = kel.map(function (x) { return '<span class="pt-kel">' + (Array.isArray(x) ? x[0] : x) + '</span>'; }).join('<span class="pt-sp" aria-hidden="true">|</span>');
   var mg = d.minggu || [], kol = mg.length + 1 + (wm ? 1 : 0) + 1;
   var h = '<div class="kartu pf pk-t"><table class="pf-t"><thead><tr class="pf-jd"><th colspan="' + kol + '"><div class="pf-jb"><h2>' + esc(tt('Peringkat')) + '</h2><span class="pk-sel">' + sel + '</span><span class="grow"></span>' + picker + '</div></th></tr>' +
     '<tr class="pf-g"><th class="kiri" rowspan="2">' + esc(tt('Nama')) + '</th><th colspan="' + (mg.length + 1) + '" class="sub-kol">' + esc(skpPeriodeTeks('BULAN', d.periode)) + '</th>' + (wm ? '<th rowspan="2" class="sub-kol tengah">' + esc(tt('Dokumen')) + '</th>' : '') + '</tr>' +
     '<tr class="pf-k">' + mg.map(function (t, n) { return '<th class="' + (n === 0 ? 'sub-kol' : '') + (t === d.minggu_ini ? ' ini' : '') + '">' + esc(pfMinggu(t)) + (t === d.minggu_ini ? '<br><span class="w">' + esc(tt('minggu ini')) + '</span>' : '') + '</th>'; }).join('') + '<th class="sub-kol">Overall</th></tr></thead><tbody>';
-  if (d.lintas_tertutup && !d.tersembunyi) { h += '<tr><td colspan="' + kol + '" class="pk-cat">' + esc(tt('Overall lintas tim dibuka setelah semua Staff mengumumkan hasil bulanan. Saat ini yang tampil Overall tim sendiri.')) + '</td></tr>'; }
-  if (!d.baris.length) { h += '<tr><td colspan="' + kol + '" class="pk-cat">' + esc(tt('Belum ada peserta peringkat untuk tampilan ini.')) + '</td></tr>'; }
+  if (d.lintas_tertutup && !d.tersembunyi) { h += '<tr><td colspan="' + kol + '" class="pt-cat">' + esc(tt('Overall lintas tim dibuka setelah semua Staff mengumumkan hasil bulanan. Saat ini yang tampil Overall tim sendiri.')) + '</td></tr>'; }
+  if (!d.baris.length) { h += '<tr><td colspan="' + kol + '" class="pt-cat">' + esc(tt('Belum ada peserta peringkat untuk tampilan ini.')) + '</td></tr>'; }
   d.baris.forEach(function (x) {
-    h += '<tr class="pf-mg' + (x.sendiri ? ' pk-sd' : '') + '"><td class="kiri"><b>' + esc(x.nama) + '</b>' + (x.sendiri ? ' <span class="m">(' + esc(tt('Anda')) + ')</span>' : '') + (x.tim_nama ? '<div class="m">' + esc(x.tim_nama) + '</div>' : '') + '</td>' +
+    h += '<tr class="pf-mg' + (x.sendiri ? ' pt-sd' : '') + '"><td class="kiri"><b>' + esc(x.nama) + '</b>' + (x.sendiri ? ' <span class="m">(' + esc(tt('Anda')) + ')</span>' : '') + (x.tim_nama ? '<div class="m">' + esc(x.tim_nama) + '</div>' : '') + '</td>' +
       mg.map(function (t, n) { return pkSel(x.minggu[t], t === d.minggu_ini).replace('<td class="', '<td class="' + (n === 0 ? 'sub-kol ' : '')); }).join('') +
-      (d.tersembunyi ? '<td class="pk-c sub-kol"><span class="m">' + esc(tt('Menunggu pengumuman')) + '</span></td>' : pkSel(x.bulan, false).replace('<td class="', '<td class="sub-kol ')) + (wm ? pkAksi(x, d.periode) : '') + '</tr>';
+      (d.tersembunyi ? '<td class="pt-c sub-kol"><span class="m">' + esc(tt('Menunggu pengumuman')) + '</span></td>' : pkSel(x.bulan, false).replace('<td class="', '<td class="sub-kol ')) + (wm ? pkAksi(x, d.periode) : '') + '</tr>';
   });
   w.innerHTML = h + '</tbody></table><p class="m pf-cat">' + esc(tt('Setiap kolom minggu adalah peringkat pada minggu itu. Overall adalah peringkat bulan; sebelum pengumuman (reveal) hasil bulan tidak ditampilkan kepada Working Member.')) + '</p></div>';
 }
-Object.assign(KAMUS, {'Nama': 'Name', 'Menunggu pengumuman': 'Awaiting announcement', 'Overall lintas tim dibuka setelah semua Staff mengumumkan hasil bulanan. Saat ini yang tampil Overall tim sendiri.': 'Cross-team Overall opens after all Staff announce the monthly results. Your own team Overall is shown for now.', 'Setiap kolom minggu adalah peringkat pada minggu itu. Overall adalah peringkat bulan; sebelum pengumuman (reveal) hasil bulan tidak ditampilkan kepada Working Member.': 'Each week column is the ranking for that week. Overall is the month ranking; before the announcement (reveal) the monthly result is not shown to Working Members.'});
+Object.assign(KAMUS, {'Staff': 'Staff', 'Nama': 'Name', 'Menunggu pengumuman': 'Awaiting announcement', 'Overall lintas tim dibuka setelah semua Staff mengumumkan hasil bulanan. Saat ini yang tampil Overall tim sendiri.': 'Cross-team Overall opens after all Staff announce the monthly results. Your own team Overall is shown for now.', 'Setiap kolom minggu adalah peringkat pada minggu itu. Overall adalah peringkat bulan; sebelum pengumuman (reveal) hasil bulan tidak ditampilkan kepada Working Member.': 'Each week column is the ranking for that week. Overall is the month ranking; before the announcement (reveal) the monthly result is not shown to Working Members.'});
 
 /* T3.5: tab "Final & Reveal" (final_ringkas, final_buka_ulang, final_finalkan_ulang, final_reveal). Staff pengampu mengelola timnya; Executive hanya melihat. */
 var FNL = {d: null, bulan: '', ket: {}};
