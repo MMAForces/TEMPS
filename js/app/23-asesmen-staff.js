@@ -1229,6 +1229,7 @@ function skpTabBar() {
   var tabs = khWm() ? [['PERF', tt('Performance')], ['RANK', tt('Peringkat')]] : [['MINGGU', tt('Mingguan')], ['BULAN', tt('Bulanan')], ['RANK', tt('Peringkat')]];
   tabs.push(['LENCANA', tt('Lencana')]);
   if (fnlBoleh()) { tabs.push(['FINAL', tt('Final & Reveal')]); }
+  if (khStaff() || khAdm()) { tabs.push(['DAFTAR', tt('Daftar Nomor')]); }   // CH-204: daftar seluruh nomor sertifikat (Staff: tim sendiri; Administrator: semua)
   if (khStaff() || khWm()) { tabs.push(['SERTIFIKAT', tt('Sertifikat')]); }   // Staff: terbitkan; WM: lihat dan unduh dokumen sendiri (sertifikat_saya)   // CH-196 (Modul 24): hanya Staff; hak penerbitan dijaga server
   return tbHtml('perf', tabs, SKP.jenis, 'skpTab');
 }
@@ -1253,6 +1254,7 @@ async function skpMuat() {
   if (SKP.jenis === 'LENCANA') { return lcnMuat(); }
   if (SKP.jenis === 'FINAL') { return fnlMuat(); }
   if (SKP.jenis === 'SERTIFIKAT') { return sertMuat(); }
+  if (SKP.jenis === 'DAFTAR') { return sertDaftarMuat(); }
   // aturan preload: dari cache seketika, kerangka hanya bila belum ada cache, sinkron senyap di latar (CA_MENU)
   var w = el('skpWadah'); if (!w) { return; }
   var d0 = skpData(), tanda = JSON.stringify(d0);

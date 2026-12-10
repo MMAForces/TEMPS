@@ -371,3 +371,63 @@ async function sertBulCoba() {   // cadangan: ulangi penerbitan otomatis untuk b
   if (!r || r.kode_hasil !== 'OK') { pjInfoDlg(tt('Tidak dapat menerbitkan'), (h && (h.alasan || gagal)) || pesanHasil(r).teks); }
   SRT.b = null; sertBulMuat();
 }
+
+
+/* ---------- CH-204: Daftar Nomor (semua nomor sertifikat yang masih berlaku). Staff: tim sendiri; Administrator: semua. Dokumen dicabut disembunyikan. ---------- */
+Object.assign(KAMUS, {'Daftar Nomor': 'Number List', 'Cari nomor atau nama': 'Search number or name', 'dokumen': 'documents', 'Semua dokumen yang masih berlaku.': 'All documents that are still valid.', 'Dokumen yang masih berlaku dari anggota tim kamu.': 'Valid documents of your team members.', 'Belum ada dokumen yang terbit.': 'No documents have been issued yet.'});
+var SRD = {d: null, k: '', q: '', adm: false, tampil: [], sibuk: ''};   // d = data server, k = aksi yang dipakai, q = kata cari, tampil = baris yang sedang tampil
+function sertDaftarAksi() { return khStaff() ? 'sertifikat_semua_daftar_staff' : 'sertifikat_semua_daftar'; }
+async function sertDaftarMuat() {
+  var w = el('skpWadah'); if (!w) { return; }
+  var nama = sertDaftarAksi();
+  if (SRD.k !== nama) { SRD.d = null; SRD.k = nama; }
+  var c = CA[caKunci(nama, {})];
+  if (c && c.r && c.r.kode_hasil === 'OK') { SRD.d = c.r.data; sertDaftarGambar(); }
+  else if (SRD.d) { sertDaftarGambar(); }
+  else { w.innerHTML = sertRangka(); }
+  var r = await ambil(nama, {});
+  if (!el('skpWadah') || SKP.jenis !== 'DAFTAR') { return; }
+  if (r.kode_hasil !== 'OK') { if (!SRD.d) { el('skpWadah').innerHTML = '<div class="kartu"><p class="m">' + esc(pesanHasil(r).teks) + '</p></div>'; } return; }
+  var baru = JSON.stringify(r.data), tua = SRD.d ? JSON.stringify(SRD.d) : '';
+  SRD.d = r.data; if (baru !== tua || !el('srdList')) { sertDaftarGambar(); }
+}
+function sertDaftarIsi() {
+  var q = String(SRD.q || '').toLowerCase();
+  SRD.tampil = (SRD.d.baris || []).filter(function (x) { return !q || ((x.nomor || '') + ' ' + (x.nama || '')).toLowerCase().indexOf(q) >= 0; });
+  if (!SRD.tampil.length) { return '<div class="kartu"><p class="m">' + esc(tt(SRD.d.baris && SRD.d.baris.length ? 'Tidak ada yang cocok.' : 'Belum ada dokumen yang terbit.')) + '</p></div>'; }
+  return '<div class="kartu">' + SRD.tampil.map(function (x, i) {
+    var jen = x.jenis === 'STUDENT' ? 'Sertifikat Student' : (x.jenis === 'PAKLARING' ? 'Surat Paklaring' : 'Sertifikat Bulanan');
+    var per = /^\d{4}-\d{2}$/.test(x.periode || '') ? sertBlnTeks(x.periode) : (x.periode || '');
+    var det = [tt(jen)];
+    if (per) { det.push(per); }
+    if (x.peringkat) { det.push('#' + x.peringkat + (x.keterangan ? ' ' + x.keterangan : '')); }
+    if (x.skor !== null && x.skor !== undefined && x.skor !== '') { det.push(tt('Skor akhir') + ' ' + String(x.skor).replace('.', ',')); }
+    var orang = (x.nama || '') + (SRD.adm && x.tim_nama ? ' · ' + x.tim_nama : '');
+    return '<div class="srt-d"' + (i ? '' : ' style="margin-top:0;padding-top:0;border-top:0"') + '><div class="grow"><b>' + esc(x.nomor) + '</b> <span class="pn-chip pn-k2">' + esc(tt('Terbit')) + '</span>' +
+      '<div class="m">' + esc(det.join(' · ')) + '</div><div class="m">' + esc(orang) + ' · ' + esc(tt('Tanggal terbit')) + ' ' + esc(sertTgl(x.tanggal_terbit)) + '</div></div>' +
+      (khStaff() ? '<button type="button" class="s" onclick="sertDaftarTarikDlg(' + i + ')">' + esc(tt('Tarik')) + '</button>' : '') + '</div>';
+  }).join('') + '</div>';
+}
+function sertDaftarGambar() {
+  var w = el('skpWadah'), d = SRD.d; if (!w || !d) { return; }
+  SRD.adm = !!d.adm;
+  w.innerHTML = '<div class="kartu"><div class="sk-hd" style="margin-bottom:4px"><h3 style="margin:0">' + esc(tt('Daftar Nomor')) + '</h3><span class="sk-sp"></span><span class="m">' + esc(String(d.jumlah || 0)) + ' ' + esc(tt('dokumen')) + '</span></div>' +
+    '<p class="m">' + esc(tt(SRD.adm ? 'Semua dokumen yang masih berlaku.' : 'Dokumen yang masih berlaku dari anggota tim kamu.')) + '</p>' +
+    '<input id="srdQ" type="search" value="' + esc(SRD.q) + '" placeholder="' + esc(tt('Cari nomor atau nama')) + '" oninput="sertDaftarCari(this.value)" style="width:100%;min-height:40px;margin:6px 0"></div>' +
+    '<div id="srdList">' + sertDaftarIsi() + '</div>';
+}
+function sertDaftarCari(v) { SRD.q = String(v || ''); var l = el('srdList'); if (l && SRD.d) { l.innerHTML = sertDaftarIsi(); } }
+function sertDaftarTarikDlg(i) {
+  var x = SRD.tampil[i]; if (!x) { return; }
+  dlg('<h3>' + esc(tt('Tarik dokumen')) + '</h3><p class="m">' + esc(x.nomor) + ' · ' + esc(x.nama || '') + '</p><p class="m">' + esc(tt('Dokumen yang ditarik tidak berlaku lagi dan halaman verifikasinya menampilkan Dicabut. Nomornya bisa dipakai lagi oleh dokumen pengganti.')) + '</p>' +
+    '<label for="sfAlasan">' + esc(tt('Alasan (wajib)')) + '</label><textarea id="sfAlasan" rows="3" maxlength="300" style="width:100%"></textarea><div class="galat" id="sfGalat"></div>' +
+    '<div class="srt-b"><button type="button" id="sfBTarik" onclick="sertDaftarTarik(' + i + ')">' + esc(tt('Tarik dokumen')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button></div>');
+}
+async function sertDaftarTarik(i) {
+  var x = SRD.tampil[i]; if (!x) { return; }
+  var al = (el('sfAlasan').value || '').trim();
+  if (al.length < 5) { el('sfGalat').textContent = tt('Isi alasan minimal 5 huruf.'); return; }
+  el('sfBTarik').disabled = true; el('sfGalat').textContent = '';
+  var r = await tulisAman('sertifikat_cabut', {id: x.id, alasan: al}), m = pesanHasil(r);
+  if (m.ok) { tutupDlg(); SRD.d = null; SRT.d = null; SRT.b = null; sertDaftarMuat(); } else { el('sfGalat').textContent = m.teks; el('sfBTarik').disabled = false; }
+}
