@@ -373,14 +373,13 @@ async function sertBulCoba() {   // cadangan: ulangi penerbitan otomatis untuk b
 }
 
 
-/* ---------- CH-205: Daftar Nomor (semua nomor sertifikat yang masih berlaku). Staff: tim sendiri; Administrator: semua. Dokumen dicabut disembunyikan. Tabel + filter tahun, jenis, penerima, tim, peringkat, dan kata cari. ---------- */
-Object.assign(KAMUS, {'Daftar Nomor': 'Number List', 'Cari nomor atau nama': 'Search number or name', 'dokumen': 'documents', 'dari': 'of', 'Semua dokumen yang masih berlaku.': 'All documents that are still valid.', 'Dokumen yang masih berlaku dari anggota tim kamu.': 'Valid documents of your team members.', 'Belum ada dokumen yang terbit.': 'No documents have been issued yet.', 'Tidak ada yang cocok dengan filter.': 'Nothing matches the filters.', 'Semua jenis': 'All types', 'Semua penerima': 'All recipients', 'Semua tim': 'All teams', 'Semua peringkat': 'All ranks', 'Tanpa peringkat': 'No rank', 'Tahun sebelumnya': 'Previous year', 'Tahun berikutnya': 'Next year', 'Periode': 'Period', 'Penerima': 'Recipient', 'Tgl terbit': 'Issue date', 'Aksi': 'Action'});
-var SRD = {d: null, k: '', q: '', adm: false, tampil: [], tahun: '', jenis: '', penerima: '', tim: '', peringkat: ''};   // d = data server; tampil = baris setelah filter
-function sertDaftarAksi() { return khStaff() ? 'sertifikat_semua_daftar_staff' : 'sertifikat_semua_daftar'; }
+/* ---------- CH-206: Daftar Nomor (Staff). Semua Staff melihat semua tim; tombol Tarik hanya untuk Staff pengampu dokumen itu (boleh_tarik dari server). Dokumen dicabut disembunyikan. ---------- */
+Object.assign(KAMUS, {'Daftar Nomor': 'Number List', 'Cari nomor atau nama': 'Search number or name', 'dokumen': 'documents', 'dari': 'of', 'Semua dokumen yang masih berlaku. Tarik hanya untuk anggota yang kamu ampu.': 'All documents that are still valid. Withdraw only for members you supervise.', 'Belum ada dokumen yang terbit.': 'No documents have been issued yet.', 'Tidak ada yang cocok dengan filter.': 'Nothing matches the filters.', 'Semua jenis': 'All types', 'Semua penerima': 'All recipients', 'Semua tim': 'All teams', 'Semua peringkat': 'All ranks', 'Tanpa peringkat': 'No rank', 'Tahun sebelumnya': 'Previous year', 'Tahun berikutnya': 'Next year', 'Periode': 'Period', 'Penerima': 'Recipient', 'Tgl terbit': 'Issue date', 'Aksi': 'Action', 'Paklaring': 'Employment certificate'});
+var SRD = {d: null, k: '', q: '', tampil: [], tahun: '', jenis: '', penerima: '', tim: '', peringkat: ''};   // d = data server; tampil = baris setelah filter
+function sertDaftarKode(x) { return /Student/i.test(String(x.jenis)) ? 'STUDENT' : (/Paklaring/i.test(String(x.jenis)) ? 'PAKLARING' : 'BULANAN'); }   // server mengirim label teks, bukan kode
 async function sertDaftarMuat() {
   var w = el('skpWadah'); if (!w) { return; }
-  var nama = sertDaftarAksi();
-  if (SRD.k !== nama) { SRD.d = null; SRD.k = nama; }
+  var nama = 'sertifikat_semua_daftar_staff';
   var c = CA[caKunci(nama, {})];
   if (c && c.r && c.r.kode_hasil === 'OK') { SRD.d = c.r.data; sertDaftarGambar(); }
   else if (SRD.d) { sertDaftarGambar(); }
@@ -398,9 +397,9 @@ function sertDaftarSaring() {
   var q = String(SRD.q || '').toLowerCase();
   SRD.tampil = (SRD.d.baris || []).filter(function (x) {
     if (SRD.tahun && sertDaftarThn(x) !== SRD.tahun) { return false; }
-    if (SRD.jenis && x.jenis !== SRD.jenis) { return false; }
+    if (SRD.jenis && sertDaftarKode(x) !== SRD.jenis) { return false; }
     if (SRD.penerima && x.nama !== SRD.penerima) { return false; }
-    if (SRD.adm && SRD.tim && x.tim_nama !== SRD.tim) { return false; }
+    if (SRD.tim && x.tim_nama !== SRD.tim) { return false; }
     if (SRD.peringkat === 'TANPA' && x.peringkat) { return false; }
     if (/^\d+$/.test(SRD.peringkat) && String(x.peringkat) !== SRD.peringkat) { return false; }
     return !q || ((x.nomor || '') + ' ' + (x.nama || '')).toLowerCase().indexOf(q) >= 0;
@@ -417,35 +416,33 @@ function sertDaftarSel(kunci, label, opsi) { return '<select aria-label="' + esc
 function sertDaftarTabel() {
   var b = SRD.tampil;
   if (!b.length) { return '<p class="m" style="margin:8px 0">' + esc(tt(SRD.d.baris && SRD.d.baris.length ? 'Tidak ada yang cocok dengan filter.' : 'Belum ada dokumen yang terbit.')) + '</p>'; }
-  var head = '<tr><th>' + esc(tt('Nomor')) + '</th><th>' + esc(tt('Jenis')) + '</th><th>' + esc(tt('Periode')) + '</th><th>' + esc(tt('Penerima')) + '</th>' + (SRD.adm ? '<th>' + esc(tt('Tim')) + '</th>' : '') +
-    '<th>' + esc(tt('Peringkat')) + '</th><th class="num">' + esc(tt('Skor')) + '</th><th>' + esc(tt('Tgl terbit')) + '</th>' + (khStaff() ? '<th>' + esc(tt('Aksi')) + '</th>' : '') + '</tr>';
+  var head = '<tr><th>' + esc(tt('Nomor')) + '</th><th>' + esc(tt('Jenis')) + '</th><th>' + esc(tt('Periode')) + '</th><th>' + esc(tt('Penerima')) + '</th><th>' + esc(tt('Tim')) + '</th>' +
+    '<th>' + esc(tt('Peringkat')) + '</th><th class="num">' + esc(tt('Skor')) + '</th><th>' + esc(tt('Tgl terbit')) + '</th><th>' + esc(tt('Aksi')) + '</th></tr>';
   var rows = b.map(function (x, i) {
-    var jen = x.jenis === 'STUDENT' ? 'Sertifikat Student' : (x.jenis === 'PAKLARING' ? 'Surat Paklaring' : 'Sertifikat Bulanan');
     var per = /^\d{4}-\d{2}$/.test(x.periode || '') ? sertBlnTeks(x.periode) : (x.periode || '–');
     var rk = x.peringkat ? '#' + x.peringkat + (x.keterangan ? ' ' + x.keterangan : '') : '–';
     var sk = (x.skor !== null && x.skor !== undefined && x.skor !== '') ? String(x.skor).replace('.', ',') : '–';
-    return '<tr><td><b>' + esc(x.nomor) + '</b></td><td>' + esc(tt(jen)) + '</td><td>' + esc(per) + '</td><td>' + esc(x.nama || '') + '</td>' + (SRD.adm ? '<td>' + esc(x.tim_nama || '–') + '</td>' : '') +
+    return '<tr><td><b>' + esc(x.nomor) + '</b></td><td>' + esc(tt(x.jenis || '')) + '</td><td>' + esc(per) + '</td><td>' + esc(x.nama || '') + '</td><td>' + esc(x.tim_nama || '–') + '</td>' +
       '<td>' + esc(rk) + '</td><td class="num">' + esc(sk) + '</td><td>' + esc(sertTgl(x.tanggal_terbit)) + '</td>' +
-      (khStaff() ? '<td><button type="button" class="s" onclick="sertDaftarTarikDlg(' + i + ')">' + esc(tt('Tarik')) + '</button></td>' : '') + '</tr>';
+      '<td>' + (x.boleh_tarik ? '<button type="button" class="s" onclick="sertDaftarTarikDlg(' + i + ')">' + esc(tt('Tarik')) + '</button>' : '') + '</td></tr>';
   }).join('');
   return '<div class="srd-w"><table class="srd-t"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>';
 }
 function sertDaftarRingkas() { return SRD.tampil.length + ' ' + tt('dari') + ' ' + (SRD.d.baris || []).length + ' ' + tt('dokumen'); }
 function sertDaftarGambar() {
   var w = el('skpWadah'), d = SRD.d; if (!w || !d) { return; }
-  SRD.adm = !!d.adm;
   var daftarTahun = sertDaftarTahunList();
   if (daftarTahun.indexOf(SRD.tahun) < 0) { SRD.tahun = daftarTahun.length ? daftarTahun[0] : ''; }
   sertDaftarSaring();
   var idx = daftarTahun.indexOf(SRD.tahun);
   var tahun = '<span class="srd-yr"><button type="button" aria-label="' + esc(tt('Tahun sebelumnya')) + '" onclick="sertDaftarGeser(1)"' + (idx >= daftarTahun.length - 1 ? ' disabled' : '') + '>‹</button><b>' + esc(SRD.tahun || '–') + '</b>' +
     '<button type="button" aria-label="' + esc(tt('Tahun berikutnya')) + '" onclick="sertDaftarGeser(-1)"' + (idx <= 0 ? ' disabled' : '') + '>›</button></span>';
-  var filter = sertDaftarSel('jenis', 'Jenis', sertDaftarOpsi([['BULANAN', 'Sertifikat Bulanan'], ['STUDENT', 'Sertifikat Student'], ['PAKLARING', 'Surat Paklaring']], SRD.jenis, 'Semua jenis')) +
-    (SRD.adm ? sertDaftarSel('tim', 'Tim', sertDaftarOpsi(sertDaftarUnik('tim_nama'), SRD.tim, 'Semua tim')) : '') +
+  var filter = sertDaftarSel('jenis', 'Jenis', sertDaftarOpsi([['BULANAN', 'Sertifikat Bulanan'], ['STUDENT', 'Sertifikat Student'], ['PAKLARING', 'Paklaring']], SRD.jenis, 'Semua jenis')) +
+    sertDaftarSel('tim', 'Tim', sertDaftarOpsi(sertDaftarUnik('tim_nama'), SRD.tim, 'Semua tim')) +
     sertDaftarSel('penerima', 'Penerima', sertDaftarOpsi(sertDaftarUnik('nama'), SRD.penerima, 'Semua penerima')) +
     sertDaftarSel('peringkat', 'Peringkat', sertDaftarOpsi([['1', '#1'], ['2', '#2'], ['3', '#3'], ['TANPA', 'Tanpa peringkat']], SRD.peringkat, 'Semua peringkat'));
   w.innerHTML = '<div class="kartu"><div class="sk-hd" style="margin-bottom:4px"><h3 style="margin:0">' + esc(tt('Daftar Nomor')) + '</h3><span class="sk-sp"></span>' + tahun + '</div>' +
-    '<p class="m">' + esc(tt(SRD.adm ? 'Semua dokumen yang masih berlaku.' : 'Dokumen yang masih berlaku dari anggota tim kamu.')) + '</p>' +
+    '<p class="m">' + esc(tt('Semua dokumen yang masih berlaku. Tarik hanya untuk anggota yang kamu ampu.')) + '</p>' +
     '<div class="srd-f">' + filter + '<input id="srdQ" type="search" value="' + esc(SRD.q) + '" placeholder="' + esc(tt('Cari nomor atau nama')) + '" oninput="sertDaftarCari(this.value)"></div>' +
     '<p class="m" id="srdRingkas" style="margin-top:8px">' + esc(sertDaftarRingkas()) + '</p></div>' +
     '<div class="kartu" style="margin-top:10px"><div id="srdTb">' + sertDaftarTabel() + '</div></div>';
@@ -454,7 +451,7 @@ function sertDaftarSet(k, v) { SRD[k] = v; sertDaftarGambar(); }
 function sertDaftarGeser(d) { var l = sertDaftarTahunList(), i = l.indexOf(SRD.tahun) + d; if (i < 0 || i >= l.length) { return; } SRD.tahun = l[i]; sertDaftarGambar(); }
 function sertDaftarCari(v) { SRD.q = String(v || ''); if (!SRD.d || !el('srdTb')) { return; } sertDaftarSaring(); el('srdTb').innerHTML = sertDaftarTabel(); if (el('srdRingkas')) { el('srdRingkas').textContent = sertDaftarRingkas(); } }
 function sertDaftarTarikDlg(i) {
-  var x = SRD.tampil[i]; if (!x) { return; }
+  var x = SRD.tampil[i]; if (!x || !x.boleh_tarik) { return; }
   dlg('<h3>' + esc(tt('Tarik dokumen')) + '</h3><p class="m">' + esc(x.nomor) + ' · ' + esc(x.nama || '') + '</p><p class="m">' + esc(tt('Dokumen yang ditarik tidak berlaku lagi dan halaman verifikasinya menampilkan Dicabut. Nomornya bisa dipakai lagi oleh dokumen pengganti.')) + '</p>' +
     '<label for="sfAlasan">' + esc(tt('Alasan (wajib)')) + '</label><textarea id="sfAlasan" rows="3" maxlength="300" style="width:100%"></textarea><div class="galat" id="sfGalat"></div>' +
     '<div class="srt-b"><button type="button" id="sfBTarik" onclick="sertDaftarTarik(' + i + ')">' + esc(tt('Tarik dokumen')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button></div>');

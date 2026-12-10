@@ -1229,7 +1229,7 @@ function skpTabBar() {
   var tabs = khWm() ? [['PERF', tt('Performance')], ['RANK', tt('Peringkat')]] : [['MINGGU', tt('Mingguan')], ['BULAN', tt('Bulanan')], ['RANK', tt('Peringkat')]];
   tabs.push(['LENCANA', tt('Lencana')]);
   if (fnlBoleh()) { tabs.push(['FINAL', tt('Final & Reveal')]); }
-  if (khStaff() || khAdm()) { tabs.push(['DAFTAR', tt('Daftar Nomor')]); }   // CH-204: daftar seluruh nomor sertifikat (Staff: tim sendiri; Administrator: semua)
+  if (khStaff()) { tabs.push(['DAFTAR', tt('Daftar Nomor')]); }   // CH-204/206: daftar seluruh nomor sertifikat, hanya Staff (semua tim; Tarik hanya pengampu)
   if (khStaff() || khWm()) { tabs.push(['SERTIFIKAT', tt('Sertifikat')]); }   // Staff: terbitkan; WM: lihat dan unduh dokumen sendiri (sertifikat_saya)   // CH-196 (Modul 24): hanya Staff; hak penerbitan dijaga server
   return tbHtml('perf', tabs, SKP.jenis, 'skpTab');
 }
