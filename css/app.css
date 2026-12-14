@@ -2380,3 +2380,20 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 .srd-t th:nth-child(8){width:118px!important;min-width:118px!important}
 .srd-t th:nth-child(1){width:19%!important}.srd-t th:nth-child(2){width:11%!important}.srd-t th:nth-child(3){width:15%!important}.srd-t th:nth-child(4){width:16%!important}.srd-t th:nth-child(5){width:15%!important}.srd-t th:nth-child(6){width:6%!important}.srd-t th:nth-child(7){width:10%!important}
 .srd-t .srd-semua{margin:0 0 0 6px;min-height:30px;padding:4px 14px;font-size:12.5px;border-radius:999px}
+/* Web 927: Daftar Sertifikat bersih, filter di header kolom (gaya Excel) */
+#srdWadah .kartu.pf.pk-t{overflow:visible}
+.pf-t.srd-t thead th{width:auto!important;min-width:0!important}
+.pf-t.srd-t thead tr.pf-jd th{border-radius:14px 14px 0 0;padding:14px 18px 12px}
+.pf-t.srd-t thead tr.pf-k th{height:44px;padding:0 12px;vertical-align:middle}
+.pf-t.srd-t thead tr.pf-k th:nth-child(6){text-align:center}
+.srd-t .th-in{display:flex;align-items:center;gap:6px}
+.srd-t .hf{position:relative;display:inline-block;max-width:none}
+.pf-t.srd-t .hf .dd-b.hf-b{width:24px;height:24px;min-height:24px;min-width:24px;padding:0;gap:0;justify-content:center;border:0;border-radius:7px;background:transparent;color:rgba(255,255,255,.72);box-shadow:none}
+.pf-t.srd-t .hf .dd-b.hf-b:hover{background:rgba(255,255,255,.16);color:#fff}
+.pf-t.srd-t .hf .dd-b.hf-b svg{width:14px;height:14px}
+.pf-t.srd-t .hf.on .dd-b.hf-b{background:#fff;color:var(--hd1)}
+.pf-t.srd-t .hf.buka .dd-b.hf-b{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+.srd-t .hf .dd-l{left:0;right:auto;text-transform:none;letter-spacing:0;font-weight:500;color:var(--t)}
+.srd-t .hf .dd-l li{font-size:12.5px;text-transform:none;letter-spacing:0}
+.srd-cari{margin:0;min-width:170px;max-width:210px;min-height:30px;height:30px;padding:3px 12px;font-size:12.5px;border-radius:999px}
+.srd-t .pt-kel .dd-b{min-height:30px}
