@@ -521,7 +521,12 @@ function sertRiwayatIsi(x) {
   }).join('');
 }
 async function sertRiwayatSegar(x) {   // data dari cache tampil seketika; lalu diperbarui dari server di latar
-  try { var r = await ambil('sertifikat_riwayat_semua', {}); if (r && r.kode_hasil === 'OK') { SRW.d = r.data; sertRiwayatIsi(x); } } catch (e) { }
+  var w = el('srwIsi');
+  try {
+    var r = await ambil('sertifikat_riwayat_semua', {});
+    if (r && r.kode_hasil === 'OK') { SRW.d = r.data; sertRiwayatIsi(x); }
+    else if (w && !SRW.d) { w.innerHTML = '<p class="galat">' + esc(tt('Riwayat belum bisa dimuat.')) + ' ' + esc(pesanHasil(r).teks) + '</p>'; }
+  } catch (e) { if (w && !SRW.d) { w.innerHTML = '<p class="galat">' + esc(tt('Riwayat belum bisa dimuat.')) + ' ' + esc(e.message || '') + '</p>'; } }
 }
 function sertRiwayatDlg(i) {
   var x = SRD.tampil[i]; if (!x) { return; }
