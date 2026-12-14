@@ -2397,3 +2397,8 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 .srd-t .hf .dd-l li{font-size:12.5px;text-transform:none;letter-spacing:0}
 .srd-cari{margin:0;min-width:170px;max-width:210px;min-height:30px;height:30px;padding:3px 12px;font-size:12.5px;border-radius:999px}
 .srd-t .pt-kel .dd-b{min-height:30px}
+/* Web 928: header tabel Daftar Sertifikat melekat seperti tabel Performance WM (judul + header kolom) */
+.pf-t.srd-t thead tr.pf-jd th{position:sticky!important;top:var(--stk)!important;z-index:5;height:56px!important;padding:0 18px!important;vertical-align:middle}
+.pf-t.srd-t thead tr.pf-k th{position:sticky!important;top:calc(var(--stk) + 56px)!important;z-index:4;height:44px!important;background:var(--hd1)}
+.pf-t.srd-t .pf-jb{flex-wrap:nowrap}
+@media(max-width:1200px){.pf-t.srd-t thead tr.pf-jd th,.pf-t.srd-t thead tr.pf-k th{position:static!important;height:auto!important}.pf-t.srd-t .pf-jb{flex-wrap:wrap;row-gap:8px;padding:10px 0}}

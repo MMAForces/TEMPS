@@ -415,6 +415,11 @@ var SRD_IK = {
   tarik: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
   terbit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>'
 };
+function sertStaffSaya() {   // calon terbit selalu anggota tim Staff yang sedang login: pakai nama tim yang sama dengan baris dokumennya
+  var b = (SRD.d && SRD.d.baris) || [], i;
+  for (i = 0; i < b.length; i++) { if (b[i].boleh_tarik && b[i].tim_nama) { return b[i].tim_nama; } }
+  return (typeof SAYA !== 'undefined' && SAYA && SAYA.nama) || '–';
+}
 function sertTundaBaris() {   // calon Student/Paklaring yang belum terbit: tampil di tabel sebagai baris "Menunggu terbit"
   var o = [];
   ((SRT.d && SRT.d.baris) || []).forEach(function (b, i) {
@@ -462,11 +467,11 @@ function sertDaftarTabel() {   // isi tbody
     var per = /^\d{4}-\d{2}$/.test(x.periode || '') ? sertBlnTeks(x.periode) : (/^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/.test(x.periode || '') ? x.periode.split('..').map(sertTgl).join(' – ') : (x.periode || '–'));
     var sk = (x.skor !== null && x.skor !== undefined && x.skor !== '') ? String(x.skor).replace('.', ',') : '–';
     if (x.tunda) {
-      return '<tr class="srd-tunda"><td class="kiri"><span class="srd-nn">' + esc(tt('Belum ada nomor')) + '</span></td><td class="kiri">' + esc(tt(x.jenis || '')) + '</td><td class="kiri">' + esc(per) + '</td><td class="kiri">' + esc(x.nama || '') + '</td>' +
+      return '<tr class="srd-tunda"><td class="kiri"><span class="srd-nn">' + esc(tt('Belum ada nomor')) + '</span></td><td class="kiri">' + esc(tt(x.jenis || '')) + '</td><td class="kiri">' + esc(per) + '</td><td class="kiri">' + esc(x.nama || '') + '<div class="m">' + esc(tt('Tim staff')) + ': ' + esc(sertStaffSaya()) + '</div></td>' +
         '<td class="kiri"><span class="pn-chip ' + (x.siap ? 'pn-k2' : 'pn-k1') + '">' + esc(tt(x.siap ? 'Siap diterbitkan' : 'Belum lengkap')) + '</span>' + (x.kurang.length ? '<div class="m">' + esc(x.kurang.join('; ')) + '</div>' : '') + '</td><td class="pt-c">–</td><td class="kiri">–</td>' +
         '<td class="kiri srd-ak">' + pfIkon('utama', tt('Terbitkan'), 'sertForm(' + x.si + ')', SRD_IK.terbit) + '</td></tr>';
     }
-    return '<tr><td class="kiri"><b>' + esc(x.nomor) + '</b></td><td class="kiri">' + esc(tt(x.jenis || '')) + '</td><td class="kiri">' + esc(per) + '</td><td class="kiri">' + esc(x.nama || '') + '<div class="m">' + esc(x.tim_nama || '–') + '</div></td>' +
+    return '<tr><td class="kiri"><b>' + esc(x.nomor) + '</b></td><td class="kiri">' + esc(tt(x.jenis || '')) + '</td><td class="kiri">' + esc(per) + '</td><td class="kiri">' + esc(x.nama || '') + '<div class="m">' + esc(tt('Tim staff')) + ': ' + esc(x.tim_nama || '–') + '</div></td>' +
       '<td class="kiri">' + (x.peringkat ? pkLencana(x.peringkat) + ' ' : '') + esc(x.peringkat ? (x.keterangan || '') : sertKet(x)) + '</td><td class="pt-c"><b>' + esc(sk) + '</b></td><td class="kiri">' + esc(sertTgl(x.tanggal_terbit)) + '</td>' +
       '<td class="kiri srd-ak">' + pfIkon('utama', tt('Unduh'), 'sertDaftarUnduh(' + i + ')', SRD_IK.unduh) + pfIkon('', tt('Riwayat'), 'sertRiwayatDlg(' + i + ')', SRD_IK.riwayat) + (x.boleh_tarik ? pfIkon('bahaya', tt('Tarik'), 'sertDaftarTarikDlg(' + i + ')', SRD_IK.tarik) : '') + '</td></tr>';
   }).join('');
@@ -492,7 +497,7 @@ function sertDaftarGambar() {
   if (daftarTahun.indexOf(SRD.tahun) < 0) { SRD.tahun = daftarTahun.length ? daftarTahun[0] : ''; }
   sertDaftarSaring();
   var idx = daftarTahun.indexOf(SRD.tahun), uk = function (k) { return sertDaftarUnik(k).map(function (v) { return [v, v]; }); }, sm = tt('Semua');
-  var tim = '<span class="pt-kel"><span class="pt-lb">' + esc(tt('Tim')) + ':</span>' + ddHtml(tt('Tim'), [['', tt('Semua tim')]].concat(uk('tim_nama')), SRD.tim, 'srdPTim') + '</span>';
+  var tim = '<span class="pt-kel"><span class="pt-lb">' + esc(tt('Tim staff')) + ':</span>' + ddHtml(tt('Tim staff'), [['', tt('Semua tim')]].concat(uk('tim_nama')), SRD.tim, 'srdPTim') + '</span>';
   var cari = '<input id="srdQ" type="search" value="' + esc(SRD.q) + '" placeholder="' + esc(tt('Cari nomor atau nama')) + '" oninput="sertDaftarCari(this.value)" class="srd-cari">';
   var pager = '<div class="pf-pb"><button type="button" aria-label="' + esc(tt('Tahun sebelumnya')) + '" onclick="sertDaftarGeser(1)"' + (idx >= daftarTahun.length - 1 ? ' disabled' : '') + '>‹</button><span class="pf-lb" style="min-width:56px">' + esc(SRD.tahun || '–') + '</span><button type="button" aria-label="' + esc(tt('Tahun berikutnya')) + '" onclick="sertDaftarGeser(-1)"' + (idx <= 0 ? ' disabled' : '') + '>›</button></div>';
   var hf = {
@@ -577,7 +582,7 @@ function sertGambar() {
 }
 function sertDaftarTempel() { var s = el('skpWadah'); if (!s || el('srdWadah') || SRT.sub === 'SELESAI') { return; } s.insertAdjacentHTML('beforeend', '<div id="srdWadah" style="margin-top:12px"></div>'); }
 function sertJam(t) { var m = /(\d{2}:\d{2})/.exec(String(t || '')); return m ? m[1] + ' WIB' : ''; }
-Object.assign(KAMUS, {'Terbitkan sertifikat': 'Issue certificates', 'Student / Paklaring': 'Student / Termination letter', 'Kembali ke daftar': 'Back to list', 'Semua sertifikat bulan ini sudah terbit.': 'All certificates this month are issued.', 'Keterangan': 'Description', 'Daftar Sertifikat': 'Certificate List', 'Filter': 'Filter', 'Terbitkan sertifikat bulanan': 'Issue monthly certificates', 'Menunggu terbit': 'awaiting issue', 'Belum ada nomor': 'No number yet', 'Unduh': 'Download', 'Kode dokumen belum tersedia. Segarkan halaman lalu coba lagi.': 'Document code not available yet. Refresh the page and try again.'});
+Object.assign(KAMUS, {'Terbitkan sertifikat': 'Issue certificates', 'Student / Paklaring': 'Student / Termination letter', 'Kembali ke daftar': 'Back to list', 'Semua sertifikat bulan ini sudah terbit.': 'All certificates this month are issued.', 'Keterangan': 'Description', 'Daftar Sertifikat': 'Certificate List', 'Filter': 'Filter', 'Tim staff': 'Staff team', 'Terbitkan sertifikat bulanan': 'Issue monthly certificates', 'Menunggu terbit': 'awaiting issue', 'Belum ada nomor': 'No number yet', 'Unduh': 'Download', 'Kode dokumen belum tersedia. Segarkan halaman lalu coba lagi.': 'Document code not available yet. Refresh the page and try again.'});
 function sertRiwayatBaris(x) {   // dokumen orang yang sama DAN jenis yang sama dengan baris yang ditekan (TERBIT dan DICABUT)
   var baris = (SRW.d && SRW.d.baris) || [], me = null;
   baris.forEach(function (r) { if (!me && r.id === x.id) { me = r; } });
