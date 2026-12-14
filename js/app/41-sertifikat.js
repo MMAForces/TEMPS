@@ -258,7 +258,7 @@ function sertBulHtml() {
   return '<div class="kartu"><div class="sk-hd" style="margin-bottom:4px"><h3 style="margin:0">' + esc(tt('Sertifikat Bulanan')) + '</h3><span class="sk-sp"></span><label class="m" for="srtBulPil" style="margin-right:6px">' + esc(tt('Bulan')) + '</label><select id="srtBulPil" onchange="sertBulMuat(this.value)">' + opsi + '</select>' + (sertBulSemuaSiap().length ? '<button type="button" id="srtBulSemua" onclick="sertBulSemuaDlg()">' + esc(tt('Terbitkan semua')) + '</button>' : '') + '</div>' +
     (isi || '<p class="m">' + esc(tt('Tidak ada anggota peringkat 1 sampai 3 pada bulan ini.')) + '</p>') + '</div>';
 }
-function sertBulGambar() { if (SRT.sub === 'SELESAI') { return; } var b = el('srtBar'); if (b) { b.outerHTML = sertBarHtml(); } else { sertGambar(); } }
+function sertBulGambar() { if (SRT.sub === 'SELESAI') { return; } var b = el('srtBar'), h = sertBarHtml(); if (b) { b.outerHTML = h; } else if (h) { sertGambar(); } }
 async function sertBulMuat(p) {
   var par = p ? {periode: p} : (SRT.bp ? {periode: SRT.bp} : {});
   if (p) { SRT.bp = p; }
@@ -413,7 +413,7 @@ var SRD_IK = {
   unduh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>',
   riwayat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   tarik: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
-  terbit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'
+  terbit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>'
 };
 function sertTundaBaris() {   // calon Student/Paklaring yang belum terbit: tampil di tabel sebagai baris "Menunggu terbit"
   var o = [];
@@ -486,7 +486,7 @@ function sertDaftarGambar() {
   kel.push('<input id="srdQ" type="search" value="' + esc(SRD.q) + '" placeholder="' + esc(tt('Cari nomor atau nama')) + '" oninput="sertDaftarCari(this.value)" style="margin:0;min-width:150px;max-width:200px">');
   kel.push('<div class="pf-pb"><button type="button" aria-label="' + esc(tt('Tahun sebelumnya')) + '" onclick="sertDaftarGeser(1)"' + (idx >= daftarTahun.length - 1 ? ' disabled' : '') + '>‹</button><span class="pf-lb" style="min-width:56px">' + esc(SRD.tahun || '–') + '</span><button type="button" aria-label="' + esc(tt('Tahun berikutnya')) + '" onclick="sertDaftarGeser(-1)"' + (idx <= 0 ? ' disabled' : '') + '>›</button></div>');
   var th = ['Nomor', 'Jenis', 'Periode', 'Penerima', 'Keterangan', 'Skor', 'Tgl terbit', 'Aksi'].map(function (h, n) { return '<th class="' + (n === 5 ? '' : 'kiri') + '">' + esc(tt(h)) + '</th>'; }).join('');
-  w.innerHTML = '<div class="kartu pf pk-t"><div class="srd-sc"><table class="pf-t srd-t"><thead><tr class="pf-jd"><th colspan="8"><div class="pf-jb"><h2>' + esc(tt('Daftar Nomor')) + '</h2><span class="grow"></span>' + kel.join('<span class="pt-sp" aria-hidden="true">|</span>') + '</div></th></tr><tr class="pf-k">' + th + '</tr></thead><tbody id="srdTb">' + sertDaftarTabel() + '</tbody></table></div>' +
+  w.innerHTML = '<div class="kartu pf pk-t"><div class="srd-sc"><table class="pf-t srd-t"><thead><tr class="pf-jd"><th colspan="8"><div class="pf-jb"><h2>' + esc(tt('Daftar Sertifikat')) + '</h2><span class="grow"></span>' + kel.join('<span class="pt-sp" aria-hidden="true">|</span>') + '</div></th></tr><tr class="pf-k">' + th + '</tr></thead><tbody id="srdTb">' + sertDaftarTabel() + '</tbody></table></div>' +
     '<p class="m" id="srdRingkas" style="padding:8px 18px 12px;margin:0">' + esc(sertDaftarRingkas()) + '</p></div>';
 }
 async function sertDaftarUnduh(i) {   // unduh PDF dari tabel: Student/Paklaring lewat jalur lengkap, bulanan lewat salinan beku di server
@@ -539,15 +539,14 @@ Object.assign(KAMUS, {'Riwayat': 'History', 'Riwayat dokumen': 'Document history
 var SRW = {d: null};   // d = riwayat semua dokumen (sertifikat_riwayat_semua), TERBIT dan DICABUT
 function sertBarHtml() {   // bilah atas: pilih bulan + Terbitkan semua + Student/Paklaring
   var d = SRT.b, h = '<div id="srtBar" class="kartu srt-bar">';
-  if (!d) { return h + skB('40%', 18) + '</div>'; }
+  if (!d) { return ''; }
   var siap = sertBulSemuaSiap(), tunda = (d.baris || []).filter(function (b) { return !b.siap && !(b.dokumen || []).some(function (x) { return x.status === 'TERBIT'; }); });
+  if (!(d.tersedia || []).length || (!siap.length && !tunda.length)) { return ''; }   // bilah hanya muncul bila ada yang perlu diterbitkan
   var opsi = (d.tersedia || []).map(function (p) { return '<option value="' + esc(p) + '"' + (p === d.periode ? ' selected' : '') + '>' + esc(sertBlnTeks(p)) + '</option>'; }).join('');
   h += '<div class="sk-hd" style="margin:0"><b>' + esc(tt('Terbitkan sertifikat bulanan')) + '</b><span class="sk-sp"></span>' +
     (opsi ? '<label class="m" for="srtBulPil" style="margin-right:6px">' + esc(tt('Bulan')) + '</label><select id="srtBulPil" onchange="sertBulMuat(this.value)">' + opsi + '</select>' : '') +
     (siap.length ? '<button type="button" id="srtBulSemua" onclick="sertBulSemuaDlg()">' + esc(tt('Terbitkan semua')) + ' (' + siap.length + ')</button>' : '') +
     '</div>';
-  if (!opsi) { h += '<p class="m" style="margin:6px 0 0">' + esc(tt('Belum ada bulan yang sudah di-reveal.')) + '</p>'; }
-  else if (!siap.length && !tunda.length) { h += '<p class="m" style="margin:6px 0 0">' + esc(tt('Semua sertifikat bulan ini sudah terbit.')) + '</p>'; }
   if (tunda.length) { h += '<p class="m" style="margin:6px 0 0">' + esc(tt('Belum lengkap')) + ': ' + esc(tunda.map(function (b) { return '#' + b.peringkat + ' ' + b.nama + ((b.kurang && b.kurang.length) ? ' (' + b.kurang.join('; ') + ')' : ''); }).join(' · ')) + '</p>'; }
   return h + '</div>';
 }
@@ -559,7 +558,7 @@ function sertGambar() {
 }
 function sertDaftarTempel() { var s = el('skpWadah'); if (!s || el('srdWadah') || SRT.sub === 'SELESAI') { return; } s.insertAdjacentHTML('beforeend', '<div id="srdWadah" style="margin-top:12px"></div>'); }
 function sertJam(t) { var m = /(\d{2}:\d{2})/.exec(String(t || '')); return m ? m[1] + ' WIB' : ''; }
-Object.assign(KAMUS, {'Terbitkan sertifikat': 'Issue certificates', 'Student / Paklaring': 'Student / Termination letter', 'Kembali ke daftar': 'Back to list', 'Semua sertifikat bulan ini sudah terbit.': 'All certificates this month are issued.', 'Keterangan': 'Description', 'Terbitkan sertifikat bulanan': 'Issue monthly certificates', 'Menunggu terbit': 'awaiting issue', 'Belum ada nomor': 'No number yet', 'Unduh': 'Download', 'Kode dokumen belum tersedia. Segarkan halaman lalu coba lagi.': 'Document code not available yet. Refresh the page and try again.'});
+Object.assign(KAMUS, {'Terbitkan sertifikat': 'Issue certificates', 'Student / Paklaring': 'Student / Termination letter', 'Kembali ke daftar': 'Back to list', 'Semua sertifikat bulan ini sudah terbit.': 'All certificates this month are issued.', 'Keterangan': 'Description', 'Daftar Sertifikat': 'Certificate List', 'Terbitkan sertifikat bulanan': 'Issue monthly certificates', 'Menunggu terbit': 'awaiting issue', 'Belum ada nomor': 'No number yet', 'Unduh': 'Download', 'Kode dokumen belum tersedia. Segarkan halaman lalu coba lagi.': 'Document code not available yet. Refresh the page and try again.'});
 function sertRiwayatBaris(x) {   // dokumen orang yang sama DAN jenis yang sama dengan baris yang ditekan (TERBIT dan DICABUT)
   var baris = (SRW.d && SRW.d.baris) || [], me = null;
   baris.forEach(function (r) { if (!me && r.id === x.id) { me = r; } });
