@@ -2372,3 +2372,10 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 @media(max-width:1100px){.srd-t.pf-t{table-layout:auto;min-width:900px!important}}
 /* Web 922: baris calon Student/Paklaring di tabel */
 .srd-t tbody tr.srd-tunda td{background:rgba(245,158,11,.13)!important}.srd-nn{color:var(--m);font-style:italic}.srd-t td .pn-chip{white-space:nowrap}
+/* Web 923: tombol aksi tabel Daftar Nomor berupa ikon */
+.pf-t.srd-t td.srd-ak{white-space:nowrap;text-align:center}
+.pf-t.srd-t button.pf-ik{width:30px!important;height:30px!important;min-width:30px!important;max-width:30px!important;min-height:30px!important;max-height:30px!important;margin:0 2px!important;display:inline-grid!important;width:30px;line-height:0!important}
+.pf-t.srd-t button.pf-ik svg{width:16px!important;height:16px!important}
+.pf-ik.bahaya{color:#b91c1c;border-color:#b91c1c}.pf-ik.bahaya:hover{background:rgba(185,28,28,.1)}
+.srd-t th:nth-child(8){width:118px!important;min-width:118px!important}
+.srd-t th:nth-child(1){width:19%!important}.srd-t th:nth-child(2){width:11%!important}.srd-t th:nth-child(3){width:15%!important}.srd-t th:nth-child(4){width:16%!important}.srd-t th:nth-child(5){width:15%!important}.srd-t th:nth-child(6){width:6%!important}.srd-t th:nth-child(7){width:10%!important}

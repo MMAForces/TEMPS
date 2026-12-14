@@ -409,6 +409,12 @@ async function sertDaftarMuat() {
 function sertDaftarThn(x) { var m = /^(\d{4})/.exec(String(x.periode || '')) || /^(\d{4})/.exec(String(x.tanggal_terbit || '')); return m ? m[1] : ''; }
 function sertDaftarTahunList() { var t = {}; (SRD.d.baris || []).forEach(function (x) { var y = sertDaftarThn(x); if (y) { t[y] = 1; } }); return Object.keys(t).sort().reverse(); }
 function sertDaftarUnik(k) { var t = {}, o = []; (SRD.d.baris || []).forEach(function (x) { var v = x[k]; if (v && !t[v]) { t[v] = 1; o.push(v); } }); return o.sort(function (a, b) { return a.localeCompare(b, 'id'); }); }
+var SRD_IK = {
+  unduh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>',
+  riwayat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  tarik: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+  terbit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'
+};
 function sertTundaBaris() {   // calon Student/Paklaring yang belum terbit: tampil di tabel sebagai baris "Menunggu terbit"
   var o = [];
   ((SRT.d && SRT.d.baris) || []).forEach(function (b, i) {
@@ -458,11 +464,11 @@ function sertDaftarTabel() {   // isi tbody
     if (x.tunda) {
       return '<tr class="srd-tunda"><td class="kiri"><span class="srd-nn">' + esc(tt('Belum ada nomor')) + '</span></td><td class="kiri">' + esc(tt(x.jenis || '')) + '</td><td class="kiri">' + esc(per) + '</td><td class="kiri">' + esc(x.nama || '') + '</td>' +
         '<td class="kiri"><span class="pn-chip ' + (x.siap ? 'pn-k2' : 'pn-k1') + '">' + esc(tt(x.siap ? 'Siap diterbitkan' : 'Belum lengkap')) + '</span>' + (x.kurang.length ? '<div class="m">' + esc(x.kurang.join('; ')) + '</div>' : '') + '</td><td class="pt-c">–</td><td class="kiri">–</td>' +
-        '<td class="kiri srd-ak"><button type="button" onclick="sertForm(' + x.si + ')">' + esc(tt('Terbitkan')) + '</button></td></tr>';
+        '<td class="kiri srd-ak">' + pfIkon('utama', tt('Terbitkan'), 'sertForm(' + x.si + ')', SRD_IK.terbit) + '</td></tr>';
     }
     return '<tr><td class="kiri"><b>' + esc(x.nomor) + '</b></td><td class="kiri">' + esc(tt(x.jenis || '')) + '</td><td class="kiri">' + esc(per) + '</td><td class="kiri">' + esc(x.nama || '') + '<div class="m">' + esc(x.tim_nama || '–') + '</div></td>' +
       '<td class="kiri">' + (x.peringkat ? pkLencana(x.peringkat) + ' ' : '') + esc(x.peringkat ? (x.keterangan || '') : sertKet(x)) + '</td><td class="pt-c"><b>' + esc(sk) + '</b></td><td class="kiri">' + esc(sertTgl(x.tanggal_terbit)) + '</td>' +
-      '<td class="kiri srd-ak"><button type="button" class="s" onclick="sertDaftarUnduh(' + i + ')">' + esc(tt('Unduh')) + '</button><button type="button" class="s" onclick="sertRiwayatDlg(' + i + ')">' + esc(tt('Riwayat')) + '</button>' + (x.boleh_tarik ? '<button type="button" class="s" onclick="sertDaftarTarikDlg(' + i + ')">' + esc(tt('Tarik')) + '</button>' : '') + '</td></tr>';
+      '<td class="kiri srd-ak">' + pfIkon('utama', tt('Unduh'), 'sertDaftarUnduh(' + i + ')', SRD_IK.unduh) + pfIkon('', tt('Riwayat'), 'sertRiwayatDlg(' + i + ')', SRD_IK.riwayat) + (x.boleh_tarik ? pfIkon('bahaya', tt('Tarik'), 'sertDaftarTarikDlg(' + i + ')', SRD_IK.tarik) : '') + '</td></tr>';
   }).join('');
 }
 function sertDaftarRingkas() { return (SRD.nBiasa || 0) + ' ' + tt('dari') + ' ' + (SRD.d.baris || []).length + ' ' + tt('dokumen') + (SRD.nTunda ? ' · ' + SRD.nTunda + ' ' + tt('menunggu terbit') : ''); }
