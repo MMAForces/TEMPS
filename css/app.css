@@ -2379,3 +2379,4 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 .pf-ik.bahaya{color:#b91c1c;border-color:#b91c1c}.pf-ik.bahaya:hover{background:rgba(185,28,28,.1)}
 .srd-t th:nth-child(8){width:118px!important;min-width:118px!important}
 .srd-t th:nth-child(1){width:19%!important}.srd-t th:nth-child(2){width:11%!important}.srd-t th:nth-child(3){width:15%!important}.srd-t th:nth-child(4){width:16%!important}.srd-t th:nth-child(5){width:15%!important}.srd-t th:nth-child(6){width:6%!important}.srd-t th:nth-child(7){width:10%!important}
+.srd-t .srd-semua{margin:0 0 0 6px;min-height:30px;padding:4px 14px;font-size:12.5px;border-radius:999px}
