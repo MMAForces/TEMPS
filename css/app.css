@@ -2352,3 +2352,9 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 @media(max-width:600px){#srwIsi .pj-dgt{margin-bottom:8px}}
 #srwIsi .pj-dg{grid-template-columns:96px minmax(0,1fr);padding-bottom:6px}#srwIsi .pj-dgt{padding-top:2px;font-size:12px}#srwIsi .pj-te{padding-bottom:16px}
 #srwIsi .srw-j{font-size:13px}#srwIsi .srw-terbit .srw-j{color:#15803d}#srwIsi .srw-cabut .srw-j{color:#b91c1c}#srwIsi .srw-n{font-weight:600;font-size:12.5px;overflow-wrap:anywhere}#srwIsi .pj-tc .pj-ww{margin-top:2px}
+/* CH-207: tabel Daftar Nomor gaya Peringkat; bilah terbit; titik timeline di atas garis */
+.srd-t.pf-t{min-width:0}.srd-t td.kiri{min-width:0;padding:9px 10px;white-space:normal;vertical-align:middle}.srd-t td.kiri .m{font-size:11.5px}.srd-t .srd-ak{white-space:nowrap}.srd-t .srd-ak button{margin:0 4px 0 0;min-height:30px;padding:4px 12px}
+.srd-t thead tr.pf-k th{top:64px}.srd-t tbody tr:nth-child(even) td{background:rgba(15,122,106,.05)}
+@media(max-width:1100px){.srd-sc{overflow-x:auto}.srd-t.pf-t{min-width:860px}}
+.srt-bar{margin:0}.srt-bar .sk-hd{gap:8px;flex-wrap:wrap}.srt-bar select{margin:0}.srt-bar button{margin:0}
+#srwIsi .pj-tk i{position:relative!important;z-index:2}#srwIsi .pj-tk::before{z-index:1}#srwIsi .srw-jam{font-weight:500;color:var(--m);font-size:12px}
