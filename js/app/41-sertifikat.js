@@ -521,7 +521,7 @@ async function sertDaftarTarik(i) {
   if (al.length < 5) { el('sfGalat').textContent = tt('Isi alasan minimal 5 huruf.'); return; }
   el('sfBTarik').disabled = true; el('sfGalat').textContent = '';
   var r = await tulisAman('sertifikat_cabut', {id: x.id, alasan: al}), m = pesanHasil(r);
-  if (m.ok) { tutupDlg(); SRD.d = null; SRT.d = null; SRT.b = null; sertDaftarMuat(); } else { el('sfGalat').textContent = m.teks; el('sfBTarik').disabled = false; }
+  if (m.ok) { tutupDlg(); SRD.d = null; SRW.d = null; SRT.d = null; SRT.b = null; sertBulMuat(); sertDaftarMuat(); } else { el('sfGalat').textContent = m.teks; el('sfBTarik').disabled = false; }
 }
 (function () {
   if (document.getElementById('srdCss')) { return; }
