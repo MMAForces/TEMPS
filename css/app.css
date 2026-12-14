@@ -2370,3 +2370,5 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 .kartu.pf.pk-t{overflow:hidden}
 .srt-bar{position:static!important;background:var(--solid,#fff)}
 @media(max-width:1100px){.srd-t.pf-t{table-layout:auto;min-width:900px!important}}
+/* Web 922: baris calon Student/Paklaring di tabel */
+.srd-t tbody tr.srd-tunda td{background:rgba(245,158,11,.13)!important}.srd-nn{color:var(--m);font-style:italic}.srd-t td .pn-chip{white-space:nowrap}
