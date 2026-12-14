@@ -514,9 +514,9 @@ function sertRiwayatIsi(x) {   // garis waktu seperti riwayat Project: dikelompo
   if (!b.length) { w.innerHTML = '<p class="m">' + esc(tt('Belum ada riwayat.')) + '</p>'; return; }
   var ev = [];
   b.forEach(function (r) {
-    var per = /^\d{4}-\d{2}$/.test(r.periode || '') ? sertBlnTeks(r.periode) : (r.periode || '');
-    ev.push({t: r.tanggal_terbit || '', k: 'terbit', judul: tt('Terbit'), isi: r.nomor + (per ? ' · ' + per : ''), alasan: '', o: 0});
-    if (r.status === 'DICABUT') { ev.push({t: r.dicabut_pada || r.tanggal_terbit || '', k: 'cabut', judul: tt('Dicabut'), isi: r.nomor + (per ? ' · ' + per : ''), alasan: r.alasan_cabut || '', o: 1}); }
+    var per = /^\d{4}-\d{2}$/.test(r.periode || '') ? sertBlnTeks(r.periode) : (/^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/.test(r.periode || '') ? r.periode.split('..').map(sertTgl).join(' – ') : (r.periode || ''));
+    ev.push({t: r.tanggal_terbit || '', k: 'terbit', judul: tt('Terbit'), nomor: r.nomor, per: per, alasan: '', o: 0});
+    if (r.status === 'DICABUT') { ev.push({t: r.dicabut_pada || r.tanggal_terbit || '', k: 'cabut', judul: tt('Dicabut'), nomor: r.nomor, per: per, alasan: r.alasan_cabut || '', o: 1}); }
   });
   ev.sort(function (a, c) { return a.t < c.t ? 1 : (a.t > c.t ? -1 : c.o - a.o); });
   var grup = [], idx = {};
@@ -524,7 +524,7 @@ function sertRiwayatIsi(x) {   // garis waktu seperti riwayat Project: dikelompo
   w.innerHTML = '<ol class="pj-tl">' + grup.map(function (g, gi) {
     return '<li class="pj-dg"><div class="pj-dgt">' + esc(g.t ? sertTgl(g.t) : '–') + '</div><ol class="pj-dgl">' + g.ev.map(function (e, ei) {
       var akhir = gi === grup.length - 1 && ei === g.ev.length - 1;
-      return '<li class="pj-te srw-' + e.k + (akhir ? ' pj-tlast' : '') + '"><div class="pj-tk"><i></i></div><div class="pj-tc"><b>' + esc(e.judul) + '</b><div>' + esc(e.isi) + '</div>' + (e.alasan ? '<div class="m pj-ww">' + esc(tt('Alasan pencabutan')) + ': ' + esc(e.alasan) + '</div>' : '') + '</div></li>';
+      return '<li class="pj-te srw-' + e.k + (akhir ? ' pj-tlast' : '') + '"><div class="pj-tk"><i></i></div><div class="pj-tc"><b class="srw-j">' + esc(e.judul) + '</b><div class="srw-n">' + esc(e.nomor) + '</div>' + (e.per ? '<div class="m">' + esc(e.per) + '</div>' : '') + (e.alasan ? '<div class="m pj-ww">' + esc(tt('Alasan pencabutan')) + ': ' + esc(e.alasan) + '</div>' : '') + '</div></li>';
     }).join('') + '</ol></li>';
   }).join('') + '</ol>';
 }
