@@ -522,7 +522,7 @@ async function timSaya() {
   var h = '<div class="kartu"><h3 style="margin:0 0 6px">' + esc(d.anggota.length ? d.jumlah + ' anggota' : 'Belum ada anggota') + '</h3>';
   AK.anggota = d.anggota;
   d.anggota.forEach(function (a, ai) {
-    h += '<div class="baris">' + fotoAvt(awalNama(a.nama), a) + '<div class="grow"><b>' + esc(a.nama) + '</b><div class="m">' + esc([a.nama_lengkap || a.nama, a.tipe === 'STUDENT' ? 'Student' : 'Employee', a.jabatan, a.institusi].filter(function (x) { return x; }).join(' · ')) + '</div></div><span class="m">' + esc('Sejak ' + a.mulai) + '</span><button class="s kc" onclick="bukaKontak(\'' + esc(a.id) + '\',event)">Kontak</button><button class="s kc ak-mn" aria-haspopup="menu" aria-label="' + esc(tt('Menu anggota')) + '" onclick="akMenu(' + ai + ',event)">⋯</button></div>' +
+    h += '<div class="baris">' + fotoAvt(awalNama(a.nama), a) + '<div class="grow"><b>' + esc(a.nama) + '</b>' + (a.bebas ? ' <span class="pill p-ok" style="position:static;margin-left:6px" title="' + esc(tt('Syarat final report dibebaskan')) + '">' + esc(tt('Dibebaskan')) + '</span>' : '') + '<div class="m">' + esc([a.nama_lengkap || a.nama, a.tipe === 'STUDENT' ? 'Student' : 'Employee', a.jabatan, a.institusi].filter(function (x) { return x; }).join(' · ')) + '</div></div><span class="m">' + esc('Sejak ' + a.mulai) + '</span><button class="s kc" onclick="bukaKontak(\'' + esc(a.id) + '\',event)">Kontak</button><button class="s kc ak-mn" aria-haspopup="menu" aria-label="' + esc(tt('Menu anggota')) + '" onclick="akMenu(' + ai + ',event)">⋯</button></div>' +
       (a.tipe === 'STUDENT' ? pndSubStudent(a) : '');
   });
   if (md.length) { h += pndHtmlMendampingi(md); }
@@ -537,7 +537,10 @@ function akMenu(i, ev) {
   ev.stopPropagation(); akTutupMenu();
   var r = ev.currentTarget.getBoundingClientRect(), m = document.createElement('div');
   m.id = 'akPop'; m.className = 'ak-pop'; m.setAttribute('role', 'menu');
-  m.innerHTML = '<button role="menuitem" onclick="akTutupMenu();akBuka(' + i + ')">' + esc(tt('Akhiri keterlibatan…')) + '</button>';
+  var a = AK.anggota[i] || {}, it = '';
+  if (a.tipe === 'STUDENT' && !a.bebas && !a.sertifikat_terbit) { it += '<button role="menuitem" onclick="akTutupMenu();bbBuka(' + i + ')">' + esc(tt('Bebaskan syarat final report…')) + '</button>'; }
+  if (a.tipe === 'STUDENT' && a.bebas && a.bebas_batal) { it += '<button role="menuitem" onclick="akTutupMenu();bbBatalBuka(' + i + ')">' + esc(tt('Batalkan pembebasan…')) + '</button>'; }
+  m.innerHTML = it + '<button role="menuitem" onclick="akTutupMenu();akBuka(' + i + ')">' + esc(tt('Akhiri keterlibatan…')) + '</button>';
   document.body.appendChild(m);
   var w = m.offsetWidth;
   m.style.top = (r.bottom + 4) + 'px'; m.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + 'px';
@@ -577,4 +580,45 @@ async function akKirim() {
   AK.ket = uuid(); b.disabled = false;
   var ga = r.data && r.data.galat;
   g.textContent = ga ? (ga.jenis || ga.alasan || ga.tanggal_efektif || pesanHasil(r).teks) : pesanHasil(r).teks;
+}
+
+// ---- CH-209: Pembebasan syarat final report oleh Staff pengampu (menu ⋯ di Tim Saya, baris Student). Server: bebas_tandai / bebas_batal (A_204) ----
+var BB = {i: -1, ket: null, alasan: ''};
+function bbBuka(i, alasan) {
+  var a = AK.anggota[i]; if (!a) { return; }
+  BB.i = i; BB.ket = alasan === undefined ? uuid() : BB.ket; BB.alasan = alasan || '';
+  dlg('<h3>' + esc(tt('Bebaskan syarat final report')) + '</h3><p class="m">' + esc(a.nama + ' · Student') + '</p>' +
+    '<p class="m">' + esc('Student ini dianggap sudah memenuhi syarat final report untuk Sertifikat. Feedback tetap wajib. Pembebasan boleh dibatalkan selama Sertifikat belum terbit.') + '</p>' +
+    '<label for="bbAlasan">Alasan <span>*</span></label><textarea id="bbAlasan" rows="3" maxlength="500" placeholder="Tulis alasan (minimal 10 huruf)"></textarea><div class="galat" id="bbGAlasan" role="alert"></div>' +
+    '<div class="galat" id="bbGalat" role="alert"></div><button onclick="bbLanjut()">Lanjut</button> <button class="s" onclick="tutupDlg()">Batal</button>');
+  el('bbAlasan').value = BB.alasan;
+}
+function bbLanjut() {
+  el('bbGAlasan').textContent = ''; var a = AK.anggota[BB.i], al = el('bbAlasan').value.trim();
+  if (al.length < 10) { el('bbGAlasan').textContent = tt('Alasan wajib diisi (minimal 10 huruf)'); return; }
+  BB.alasan = al;
+  dlg('<h3>' + esc(tt('Konfirmasi')) + '</h3><p>' + esc('Anda akan membebaskan ' + a.nama + ' dari syarat final report.') + '</p><p class="m">' + esc('Alasan: ' + al) + '</p>' +
+    '<div class="galat" id="bbGalat" role="alert"></div><button id="bbKirim" onclick="bbKirim()">Ya, bebaskan</button> <button class="s" onclick="bbBuka(BB.i, BB.alasan)">Kembali</button>');
+}
+async function bbKirim() {
+  var a = AK.anggota[BB.i], b = el('bbKirim'), g = el('bbGalat'); if (!a) { return; }
+  b.disabled = true; g.textContent = '';
+  var r = await tulisAman('bebas_tandai', {student_id: a.id, alasan: BB.alasan, kode_ketukan: BB.ket});
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { BB.ket = null; tutupDlg(); timSaya(); return; }
+  BB.ket = uuid(); b.disabled = false;
+  var ga = r.data && r.data.galat;
+  g.textContent = ga && ga.alasan ? ga.alasan : pesanHasil(r).teks;
+}
+function bbBatalBuka(i) {
+  var a = AK.anggota[i]; if (!a) { return; }
+  BB.i = i; BB.ket = uuid();
+  dlg('<h3>' + esc(tt('Batalkan pembebasan')) + '</h3><p>' + esc('Pembebasan ' + a.nama + ' dibatalkan. Syarat final report berlaku lagi (Project selesai atau Laporan Magang disetujui).') + '</p>' +
+    '<div class="galat" id="bbGalat" role="alert"></div><button id="bbKirim" onclick="bbBatalKirim()">Ya, batalkan</button> <button class="s" onclick="tutupDlg()">Tidak</button>');
+}
+async function bbBatalKirim() {
+  var a = AK.anggota[BB.i], b = el('bbKirim'), g = el('bbGalat'); if (!a) { return; }
+  b.disabled = true; g.textContent = '';
+  var r = await tulisAman('bebas_batal', {student_id: a.id, kode_ketukan: BB.ket});
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { BB.ket = null; tutupDlg(); timSaya(); return; }
+  BB.ket = uuid(); b.disabled = false; g.textContent = pesanHasil(r).teks;
 }
