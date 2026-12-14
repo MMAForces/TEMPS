@@ -2346,3 +2346,7 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 
 /* CH-207: riwayat dokumen (timeline seperti Project) */
 .pj-te.srw-terbit .pj-tk i{background:#16a34a}.pj-te.srw-cabut .pj-tk i{background:#dc2626}
+/* CH-207: di popup, titik dan tanggal tidak menempel (sticky) pada header halaman; isi bisa digulir */
+#srwIsi{max-height:min(60dvh,520px);overflow-y:auto;overscroll-behavior:contain;padding:4px 2px}
+#srwIsi .pj-tl{margin-top:4px}#srwIsi .pj-dgt{position:static;padding-top:0}#srwIsi .pj-tk i{position:static;top:auto}
+@media(max-width:600px){#srwIsi .pj-dgt{margin-bottom:8px}}
