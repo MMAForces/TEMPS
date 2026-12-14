@@ -503,22 +503,30 @@ function sertDaftarTempel() {   // wadah bagian Daftar Nomor di bawah isi tab Se
   s.insertAdjacentHTML('beforeend', '<div id="srdWadah" style="margin-top:14px"></div>');
 }
 function sertGambar() { sertGambarInti(); sertDaftarTempel(); if (SRD.d) { sertDaftarGambar(); } }
-function sertRiwayatBaris(x) {   // semua dokumen orang yang sama dengan baris x (TERBIT dan DICABUT)
+function sertRiwayatBaris(x) {   // dokumen orang yang sama DAN jenis yang sama dengan baris yang ditekan (TERBIT dan DICABUT)
   var baris = (SRW.d && SRW.d.baris) || [], me = null;
   baris.forEach(function (r) { if (!me && r.id === x.id) { me = r; } });
-  return me ? baris.filter(function (r) { return r.person_id === me.person_id; }) : [];
+  return me ? baris.filter(function (r) { return r.person_id === me.person_id && r.jenis === me.jenis; }) : [];
 }
-function sertRiwayatIsi(x) {
+function sertRiwayatIsi(x) {   // garis waktu seperti riwayat Project: dikelompokkan per tanggal, terbaru di atas
   var w = el('srwIsi'); if (!w || !SRW.d) { return; }
   var b = sertRiwayatBaris(x);
   if (!b.length) { w.innerHTML = '<p class="m">' + esc(tt('Belum ada riwayat.')) + '</p>'; return; }
-  w.innerHTML = b.map(function (r) {
-    var ok = r.status === 'TERBIT';
-    var per = /^\d{4}-\d{2}$/.test(r.periode || '') ? sertBlnTeks(r.periode) : (r.periode || '–');
-    return '<div class="srt-d"><div class="grow"><b>' + esc(r.nomor) + '</b><div class="m">' + esc(tt(r.jenis || '')) + ' · ' + esc(per) + ' · ' + esc(tt('Terbit')) + ' ' + esc(sertTgl(r.tanggal_terbit)) + '</div>' +
-      (ok ? '' : '<div class="m">' + esc(tt('Dicabut pada')) + ' ' + esc(sertTgl(r.dicabut_pada)) + (r.alasan_cabut ? ' · ' + esc(tt('Alasan pencabutan')) + ': ' + esc(r.alasan_cabut) : '') + '</div>') +
-      '</div><span class="pn-chip ' + (ok ? 'pn-k2' : 'pn-k0') + '">' + esc(tt(ok ? 'Terbit' : 'Dicabut')) + '</span></div>';
-  }).join('');
+  var ev = [];
+  b.forEach(function (r) {
+    var per = /^\d{4}-\d{2}$/.test(r.periode || '') ? sertBlnTeks(r.periode) : (r.periode || '');
+    ev.push({t: r.tanggal_terbit || '', k: 'terbit', judul: tt('Terbit'), isi: r.nomor + (per ? ' · ' + per : ''), alasan: '', o: 0});
+    if (r.status === 'DICABUT') { ev.push({t: r.dicabut_pada || r.tanggal_terbit || '', k: 'cabut', judul: tt('Dicabut'), isi: r.nomor + (per ? ' · ' + per : ''), alasan: r.alasan_cabut || '', o: 1}); }
+  });
+  ev.sort(function (a, c) { return a.t < c.t ? 1 : (a.t > c.t ? -1 : c.o - a.o); });
+  var grup = [], idx = {};
+  ev.forEach(function (e) { if (!Object.prototype.hasOwnProperty.call(idx, e.t)) { idx[e.t] = grup.length; grup.push({t: e.t, ev: []}); } grup[idx[e.t]].ev.push(e); });
+  w.innerHTML = '<ol class="pj-tl">' + grup.map(function (g, gi) {
+    return '<li class="pj-dg"><div class="pj-dgt">' + esc(g.t ? sertTgl(g.t) : '–') + '</div><ol class="pj-dgl">' + g.ev.map(function (e, ei) {
+      var akhir = gi === grup.length - 1 && ei === g.ev.length - 1;
+      return '<li class="pj-te srw-' + e.k + (akhir ? ' pj-tlast' : '') + '"><div class="pj-tk"><i></i></div><div class="pj-tc"><b>' + esc(e.judul) + '</b><div>' + esc(e.isi) + '</div>' + (e.alasan ? '<div class="m pj-ww">' + esc(tt('Alasan pencabutan')) + ': ' + esc(e.alasan) + '</div>' : '') + '</div></li>';
+    }).join('') + '</ol></li>';
+  }).join('') + '</ol>';
 }
 async function sertRiwayatSegar(x) {   // data dari cache tampil seketika; lalu diperbarui dari server di latar
   var w = el('srwIsi');
@@ -530,7 +538,7 @@ async function sertRiwayatSegar(x) {   // data dari cache tampil seketika; lalu 
 }
 function sertRiwayatDlg(i) {
   var x = SRD.tampil[i]; if (!x) { return; }
-  dlg('<h3>' + esc(tt('Riwayat dokumen')) + '</h3><p class="m">' + esc(x.nama || '') + '</p><div id="srwIsi"><p class="m">' + esc(tt('Memuat…')) + '</p></div><div class="srt-b"><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button></div>');
+  dlg('<h3>' + esc(tt('Riwayat dokumen')) + '</h3><p class="m">' + esc(x.nama || '') + ' · ' + esc(tt(x.jenis || '')) + '</p><div id="srwIsi"><p class="m">' + esc(tt('Memuat…')) + '</p></div><div class="srt-b"><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button></div>');
   var c = CA[caKunci('sertifikat_riwayat_semua', {})];
   if (c && c.r && c.r.kode_hasil === 'OK') { SRW.d = c.r.data; }
   sertRiwayatIsi(x);
