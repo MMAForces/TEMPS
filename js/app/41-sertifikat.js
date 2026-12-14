@@ -423,7 +423,7 @@ function sertStaffSaya() {   // calon terbit selalu anggota tim Staff yang sedan
 function sertTundaBaris() {   // calon Student/Paklaring yang belum terbit: tampil di tabel sebagai baris "Menunggu terbit"
   var o = [];
   ((SRT.d && SRT.d.baris) || []).forEach(function (b, i) {
-    if (sertAdaTerbit(b)) { return; }
+    if (sertAdaTerbit(b) || !b.siap) { return; }   // Web 929: hanya yang syaratnya lengkap (server: masa berakhir, final report, bukan Mundur/Lainnya)
     o.push({tunda: true, si: i, nomor: '', kode: '', jenis: b.jenis === 'STUDENT' ? 'Sertifikat Student' : 'Paklaring', nama: b.nama, tim_nama: '', periode: ((b.isi && b.isi.mulai) || '') + '..' + ((b.isi && b.isi.selesai) || ''), siap: !!b.siap, kurang: b.kurang || [], peringkat: null, keterangan: '', skor: null, tanggal_terbit: ''});
   });
   return o;
