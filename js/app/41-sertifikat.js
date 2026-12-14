@@ -252,9 +252,9 @@ function sertBulHtml() {
     }).join('');
     return '<div style="margin-top:10px"><div class="sk-hd" style="margin-bottom:4px"><b>#' + esc(b.peringkat) + ' ' + esc(b.nama) + '</b><span class="sk-sp"></span>' + chip + '</div><div class="m">' + esc(b.label) + ' · ' + esc(tt('Skor akhir')) + ' ' + esc(String(b.skor === null ? '–' : b.skor).replace('.', ',')) + '</div>' +
       (b.kurang && b.kurang.length ? '<div class="m">' + esc(b.kurang.join('; ')) + '</div>' : '') +
-      (terbit || !b.siap ? '' : '<div class="m" style="margin-top:4px">' + esc(tt('Belum terbit otomatis. Pastikan profil tanda tangan Anda terisi di Konfigurasi, lalu coba lagi.')) + '</div><div class="srt-b"><button type="button" id="srtBulCoba" onclick="sertBulCoba()">' + esc(tt('Coba terbitkan')) + '</button></div>') + dok + '</div>';
+      (terbit || !b.siap ? '' : '<div class="m" style="margin-top:4px">' + esc(tt('Belum terbit otomatis. Pastikan profil tanda tangan Anda terisi di Konfigurasi, lalu coba lagi.')) + '</div>') + dok + '</div>';
   }).join('');
-  return '<div class="kartu"><div class="sk-hd" style="margin-bottom:4px"><h3 style="margin:0">' + esc(tt('Sertifikat Bulanan')) + '</h3><span class="sk-sp"></span><label class="m" for="srtBulPil" style="margin-right:6px">' + esc(tt('Bulan')) + '</label><select id="srtBulPil" onchange="sertBulMuat(this.value)">' + opsi + '</select></div>' +
+  return '<div class="kartu"><div class="sk-hd" style="margin-bottom:4px"><h3 style="margin:0">' + esc(tt('Sertifikat Bulanan')) + '</h3><span class="sk-sp"></span><label class="m" for="srtBulPil" style="margin-right:6px">' + esc(tt('Bulan')) + '</label><select id="srtBulPil" onchange="sertBulMuat(this.value)">' + opsi + '</select>' + (sertBulSemuaSiap().length ? '<button type="button" id="srtBulSemua" onclick="sertBulSemuaDlg()">' + esc(tt('Terbitkan semua')) + '</button>' : '') + '</div>' +
     (isi || '<p class="m">' + esc(tt('Tidak ada anggota peringkat 1 sampai 3 pada bulan ini.')) + '</p>') + '</div>';
 }
 function sertBulGambar() { if (SRT.sub !== 'SELESAI') { sertGambar(); } }
@@ -362,14 +362,27 @@ async function sertRaportUnduh(k) {
   } catch (e) { pjInfoDlg(tt('Tidak dapat membuat PDF'), e.message); }
 }
 
-async function sertBulCoba() {   // cadangan: ulangi penerbitan otomatis untuk bulan yang dipilih
+function sertBulSemuaSiap() {   // baris bulan yang dipilih: siap diterbitkan dan belum ada yang berstatus TERBIT
+  return ((SRT.b && SRT.b.baris) || []).filter(function (b) { return b.siap && !(b.dokumen || []).some(function (x) { return x.status === 'TERBIT'; }); });
+}
+Object.assign(KAMUS, {'Terbitkan semua': 'Issue all', 'Akan menerbitkan': 'Will issue', 'sertifikat untuk bulan': 'certificates for the month', 'Berhasil': 'Succeeded', 'Gagal': 'Failed', 'Tidak ada yang gagal.': 'Nothing failed.', 'Selesai': 'Done'});
+function sertBulSemuaDlg() {   // konfirmasi sebelum menerbitkan semua calon #1-#3 yang siap pada bulan ini
   if (SRT.sibuk) { return; }
-  SRT.sibuk = 'coba'; var b = el('srtBulCoba'); if (b) { b.disabled = true; b.textContent = tt('Menerbitkan…'); }
-  var r; try { r = await panggil('sertifikat_bulanan_terbitkan', {periode: SRT.b.periode}, {tanpaUlang: true}); } catch (e) { r = null; }
+  var siap = sertBulSemuaSiap(); if (!siap.length || !SRT.b) { return; }
+  var daftar = siap.map(function (b) { return '#' + b.peringkat + ' ' + b.nama; }).join('; ');
+  dlg('<h3>' + esc(tt('Terbitkan semua')) + '</h3><p class="m">' + esc(tt('Akan menerbitkan')) + ' ' + siap.length + ' ' + esc(tt('sertifikat untuk bulan')) + ' ' + esc(sertBlnTeks(SRT.b.periode)) + ': ' + esc(daftar) + '.</p><p class="m">' + esc(tt('Nomor dikunci saat terbit dan tidak bisa diubah. Lanjutkan menerbitkan?')) + '</p><div class="srt-b"><button type="button" id="srtBulSemuaYa" onclick="sertBulSemuaJalan()">' + esc(tt('Ya, terbitkan')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Kembali')) + '</button></div>');
+}
+async function sertBulSemuaJalan() {   // menerbitkan semua calon #1-#3 yang siap pada bulan yang dipilih (satu panggilan ke server)
+  if (SRT.sibuk) { return; }
+  var siap = sertBulSemuaSiap(), periode = SRT.b && SRT.b.periode; if (!siap.length || !periode) { tutupDlg(); return; }
+  SRT.sibuk = 'semua'; var bt = el('srtBulSemuaYa'); if (bt) { bt.disabled = true; bt.textContent = tt('Menerbitkan…'); }
+  var r; try { r = await panggil('sertifikat_bulanan_terbitkan', {periode: periode}, {tanpaUlang: true}); } catch (e) { r = null; }
   SRT.sibuk = '';
-  var h = r && r.data, gagal = h && h.gagal && h.gagal.length ? h.gagal.map(function (x) { return x.nama + ': ' + x.alasan; }).join('; ') : '';
-  if (!r || r.kode_hasil !== 'OK') { pjInfoDlg(tt('Tidak dapat menerbitkan'), (h && (h.alasan || gagal)) || pesanHasil(r).teks); }
+  var h = r && r.data, gagal = (h && h.gagal) || [];
   SRT.b = null; sertBulMuat();
+  if (!r || r.kode_hasil !== 'OK') { pjInfoDlg(tt('Tidak dapat menerbitkan'), (h && h.alasan) || pesanHasil(r).teks); return; }
+  var teks = tt('Berhasil') + ': ' + (siap.length - gagal.length) + '. ' + (gagal.length ? tt('Gagal') + ': ' + gagal.map(function (x) { return x.nama + ': ' + x.alasan; }).join('; ') : tt('Tidak ada yang gagal.'));
+  pjInfoDlg(tt('Selesai'), teks);
 }
 
 
