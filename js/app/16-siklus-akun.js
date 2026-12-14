@@ -96,14 +96,21 @@ function skBukaTandai() {
   kand.forEach(function (x, i) { opt += '<option value="' + esc(x.person_id) + '"' + ((x.hambatan || x.terjadwal) ? ' disabled' : '') + '>' + esc(x.nama + ' · ' + ptLabel(x.tipe) + (x.hambatan ? ' (tidak bisa: ' + x.hambatan + ')' : (x.terjadwal ? ' (sudah terjadwal)' : ''))) + '</option>'; });
   dlg('<h3>Nonaktifkan akun</h3><p class="m">Akun menjadi Inactive pada tanggal efektif; peran dan penempatan ditutup. Student juga menjadi Inactive otomatis setelah masa magang berakhir.</p>' +
     '<label for="skOrang">Orang <span>*</span></label><select id="skOrang" onchange="skGantiOrang()">' + opt + '</select>' +
-    '<div id="skBlokJenis" hidden><label for="skJenis">Jenis penonaktifan Student <span>*</span></label><select id="skJenis"><option value="">Pilih…</option><option value="MUNDUR">Mundur (tanpa Sertifikat)</option><option value="BERAKHIR_AWAL">Masa berakhir lebih awal (tetap menempuh alur Sertifikat)</option></select><div class="galat" id="skGJenis" role="alert"></div></div>' +
+    '<div id="skBlokJenis" hidden><label for="skJenis" id="skLJenis">Jenis penonaktifan Student <span>*</span></label><select id="skJenis"><option value="">Pilih…</option><option value="MUNDUR">Mundur (tanpa Sertifikat)</option><option value="BERAKHIR_AWAL">Masa berakhir lebih awal (tetap menempuh alur Sertifikat)</option></select><div class="galat" id="skGJenis" role="alert"></div></div>' +
     '<label for="skTgl">Tanggal efektif</label>' + tglF('skTgl', SK.d.hari, SK.d.hari) + '<div class="galat" id="skGTgl" role="alert"></div>' +
     '<label for="skAlasan">Alasan <span>*</span></label><textarea id="skAlasan" rows="3" maxlength="200" placeholder="Tulis alasan (maks. 200 karakter)"></textarea><div class="galat" id="skGAlasan" role="alert"></div>' +
     '<div class="galat" id="skGalat" role="alert"></div><button id="skKirim" onclick="skTandai()">Nonaktifkan</button> <button class="s" onclick="tutupDlg()">Batal</button>');
 }
 function skGantiOrang() {
   var id = el('skOrang').value, x = SK.d.kandidat.filter(function (k) { return k.person_id === id; })[0];
-  el('skBlokJenis').hidden = !(x && x.tipe === 'STUDENT');
+  var stu = x && x.tipe === 'STUDENT', emp = x && x.tipe === 'EMPLOYEE';
+  el('skBlokJenis').hidden = !(stu || emp);
+  if (stu || emp) {   // Employee (CH-208): jenis opsional di jalur Administrator; Staff wajib memilih di Tim Saya
+    el('skLJenis').innerHTML = stu ? 'Jenis penonaktifan Student <span>*</span>' : 'Jenis penonaktifan Employee';
+    el('skJenis').innerHTML = '<option value="">' + (stu ? 'Pilih…' : '(tanpa jenis)') + '</option>' + (stu
+      ? '<option value="MUNDUR">Mundur (tanpa Sertifikat)</option><option value="BERAKHIR_AWAL">Masa berakhir lebih awal (tetap menempuh alur Sertifikat)</option>'
+      : '<option value="KETERLIBATAN_BERAKHIR">Keterlibatan berakhir (Surat Paklaring terbit)</option><option value="LAINNYA">Lainnya (tanpa dokumen)</option>');
+  }
 }
 async function skTandai() {
   ['skGTgl', 'skGAlasan', 'skGalat', 'skGJenis'].forEach(function (x) { el(x).textContent = ''; });
@@ -111,7 +118,8 @@ async function skTandai() {
   if (!p) { g.textContent = tt('Pilih orang yang akan dinonaktifkan'); return; }
   if (!al) { el('skGAlasan').textContent = tt('Alasan wajib diisi'); return; }
   var jn = el('skBlokJenis').hidden ? '' : el('skJenis').value;
-  if (!el('skBlokJenis').hidden && !jn) { el('skGJenis').textContent = tt('Pilih jenis penonaktifan Student'); return; }
+  var kand = SK.d.kandidat.filter(function (k) { return k.person_id === p; })[0];
+  if (!el('skBlokJenis').hidden && !jn && kand && kand.tipe === 'STUDENT') { el('skGJenis').textContent = tt('Pilih jenis penonaktifan Student'); return; }
   b.disabled = true;
   var r = await tulisAman('siklus_tandai', {person_id: p, tanggal_efektif: tg, alasan: al, jenis: jn, kode_ketukan: SK.ketukan.tandai});
   if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); tampilSiklus(r.data && r.data.langsung ? 'Akun dinonaktifkan.' : 'Penonaktifan dijadwalkan.'); return; }

@@ -520,11 +520,61 @@ async function timSaya() {
   var d = r.data, md = PND.d ? PND.d.mendampingi : [];
   if (!d.anggota.length && !md.length) { el('timIsi').innerHTML = '<div class="kartu kosong">Belum ada anggota.</div>'; return; }
   var h = '<div class="kartu"><h3 style="margin:0 0 6px">' + esc(d.anggota.length ? d.jumlah + ' anggota' : 'Belum ada anggota') + '</h3>';
-  d.anggota.forEach(function (a) {
-    h += '<div class="baris">' + fotoAvt(awalNama(a.nama), a) + '<div class="grow"><b>' + esc(a.nama) + '</b><div class="m">' + esc([a.nama_lengkap || a.nama, a.tipe === 'STUDENT' ? 'Student' : 'Employee', a.jabatan, a.institusi].filter(function (x) { return x; }).join(' · ')) + '</div></div><span class="m">' + esc('Sejak ' + a.mulai) + '</span><button class="s kc" onclick="bukaKontak(\'' + esc(a.id) + '\',event)">Kontak</button></div>' +
+  AK.anggota = d.anggota;
+  d.anggota.forEach(function (a, ai) {
+    h += '<div class="baris">' + fotoAvt(awalNama(a.nama), a) + '<div class="grow"><b>' + esc(a.nama) + '</b><div class="m">' + esc([a.nama_lengkap || a.nama, a.tipe === 'STUDENT' ? 'Student' : 'Employee', a.jabatan, a.institusi].filter(function (x) { return x; }).join(' · ')) + '</div></div><span class="m">' + esc('Sejak ' + a.mulai) + '</span><button class="s kc" onclick="bukaKontak(\'' + esc(a.id) + '\',event)">Kontak</button><button class="s kc ak-mn" aria-haspopup="menu" aria-label="' + esc(tt('Menu anggota')) + '" onclick="akMenu(' + ai + ',event)">⋯</button></div>' +
       (a.tipe === 'STUDENT' ? pndSubStudent(a) : '');
   });
   if (md.length) { h += pndHtmlMendampingi(md); }
   el('timIsi').innerHTML = h + '</div>';
   fotoMuat();
+}
+
+// ---- CH-208: Staff mengakhiri anggota timnya (menu ⋯ di Tim Saya). Server: aksi akhiri_tandai (A_45 v1.6), hanya anggota timnya ----
+var AK = {anggota: [], i: -1, ket: null, f: null};
+function akTutupMenu() { var m = el('akPop'); if (m) { m.remove(); } }
+function akMenu(i, ev) {
+  ev.stopPropagation(); akTutupMenu();
+  var r = ev.currentTarget.getBoundingClientRect(), m = document.createElement('div');
+  m.id = 'akPop'; m.className = 'ak-pop'; m.setAttribute('role', 'menu');
+  m.innerHTML = '<button role="menuitem" onclick="akTutupMenu();akBuka(' + i + ')">' + esc(tt('Akhiri keterlibatan…')) + '</button>';
+  document.body.appendChild(m);
+  var w = m.offsetWidth;
+  m.style.top = (r.bottom + 4) + 'px'; m.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + 'px';
+  setTimeout(function () { document.addEventListener('click', akTutupMenu, {once: true}); }, 0);
+}
+function akJenisLabel(j) {
+  return {KETERLIBATAN_BERAKHIR: 'Keterlibatan berakhir', LAINNYA: 'Lainnya', BERAKHIR_AWAL: 'Masa berakhir lebih awal', MUNDUR: 'Mundur'}[j] || j;
+}
+function akBuka(i, f) {
+  var a = AK.anggota[i]; if (!a) { return; }
+  AK.i = i; AK.ket = f ? AK.ket : uuid(); AK.f = null;
+  var stu = a.tipe === 'STUDENT', hari = hariIniISO(), o = '<option value="">Pilih…</option>';
+  o += stu ? '<option value="BERAKHIR_AWAL">Masa berakhir lebih awal (Sertifikat tetap bisa terbit)</option><option value="MUNDUR">Mundur (tanpa Sertifikat)</option>'
+           : '<option value="KETERLIBATAN_BERAKHIR">Keterlibatan berakhir (Surat Paklaring terbit)</option><option value="LAINNYA">Lainnya (tanpa dokumen)</option>';
+  dlg('<h3>' + esc(tt('Akhiri keterlibatan')) + '</h3><p class="m">' + esc(a.nama + ' · ' + (stu ? 'Student' : 'Employee')) + '</p>' +
+    '<label for="akJenis">Jenis <span>*</span></label><select id="akJenis">' + o + '</select><div class="galat" id="akGJenis" role="alert"></div>' +
+    '<label for="akTgl">Tanggal efektif</label>' + tglF('akTgl', (f && f.tgl) || hari, hari) + '<div class="galat" id="akGTgl" role="alert"></div>' +
+    '<label for="akAlasan">Alasan <span>*</span></label><textarea id="akAlasan" rows="3" maxlength="200" placeholder="Tulis alasan (maks. 200 karakter)"></textarea><div class="galat" id="akGAlasan" role="alert"></div>' +
+    '<div class="galat" id="akGalat" role="alert"></div><button onclick="akLanjut()">Lanjut</button> <button class="s" onclick="tutupDlg()">Batal</button>');
+  if (f) { el('akJenis').value = f.jenis; el('akAlasan').value = f.alasan; }
+}
+function akLanjut() {
+  ['akGJenis', 'akGTgl', 'akGAlasan', 'akGalat'].forEach(function (x) { el(x).textContent = ''; });
+  var a = AK.anggota[AK.i], jn = el('akJenis').value, tg = el('akTgl').value, al = el('akAlasan').value.trim();
+  if (!jn) { el('akGJenis').textContent = tt('Pilih jenis'); return; }
+  if (!al) { el('akGAlasan').textContent = tt('Alasan wajib diisi'); return; }
+  AK.f = {jenis: jn, tgl: tg, alasan: al};
+  dlg('<h3>' + esc(tt('Konfirmasi')) + '</h3><p>' + esc('Anda akan mengakhiri ' + a.nama + ' (' + akJenisLabel(jn) + ') mulai ' + tglPendek(tg) + '.') + '</p>' +
+    '<p class="m">' + esc('Akun menjadi Inactive; peran dan hubungan tim ditutup. Hanya Administrator yang bisa mengaktifkannya kembali.') + '</p>' +
+    '<div class="galat" id="akGalat" role="alert"></div><button id="akKirim" onclick="akKirim()">Ya, akhiri</button> <button class="s" onclick="akBuka(AK.i, AK.f)">Kembali</button>');
+}
+async function akKirim() {
+  var f = AK.f, a = AK.anggota[AK.i], b = el('akKirim'), g = el('akGalat'); if (!f || !a) { return; }
+  b.disabled = true; g.textContent = '';
+  var r = await tulisAman('akhiri_tandai', {person_id: a.id, jenis: f.jenis, tanggal_efektif: f.tgl, alasan: f.alasan, kode_ketukan: AK.ket});
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { AK.ket = null; AK.f = null; tutupDlg(); timSaya(); return; }
+  AK.ket = uuid(); b.disabled = false;
+  var ga = r.data && r.data.galat;
+  g.textContent = ga ? (ga.jenis || ga.alasan || ga.tanggal_efektif || pesanHasil(r).teks) : pesanHasil(r).teks;
 }

@@ -2402,3 +2402,5 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 .pf-t.srd-t thead tr.pf-k th{position:sticky!important;top:calc(var(--stk) + 56px)!important;z-index:4;height:44px!important;background:var(--hd1)}
 .pf-t.srd-t .pf-jb{flex-wrap:nowrap}
 @media(max-width:1200px){.pf-t.srd-t thead tr.pf-jd th,.pf-t.srd-t thead tr.pf-k th{position:static!important;height:auto!important}.pf-t.srd-t .pf-jb{flex-wrap:wrap;row-gap:8px;padding:10px 0}}
+
+.ak-mn{padding:6px 10px;font-weight:700;letter-spacing:1px}.ak-pop{position:fixed;z-index:3000;min-width:190px;padding:6px;border-radius:12px;background:var(--card,#fff);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.18)}.ak-pop button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 12px;border-radius:8px;font:inherit;color:inherit;cursor:pointer}.ak-pop button:hover,.ak-pop button:focus-visible{background:rgba(127,127,127,.14)}
