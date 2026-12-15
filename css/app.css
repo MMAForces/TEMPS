@@ -2408,3 +2408,6 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 .pf.tg{display:flex;align-items:stretch;flex-direction:row;overflow:hidden;max-height:none;margin:4px 0;border:1px solid var(--fline);border-radius:14px;background:var(--field)}
 .pf.tg .tg-b{order:-1;flex:none;width:46px;border-left:0;border-right:1px solid var(--fline)}
 .pf.tg .tgl-i{order:1;flex:1;min-width:0;padding:12px 14px!important;background:transparent;border:0}
+
+/* WEB 934: semua tombol sejajar tengah. Tombol yang otomatis diberi ikon (Batal, Simpan, Hapus, dst.) memakai inline-flex, tombol tanpa ikon inline-block; tanpa ini keduanya sejajar menurut garis dasar teks sehingga bergeser 3-4 px di satu baris. */
+button{vertical-align:middle}
