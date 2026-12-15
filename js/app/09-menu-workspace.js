@@ -603,11 +603,16 @@ async function bbSegar() {   // Web 935: tab Sertifikat hanya perlu memuat ulang
   if (!el('srdWadah') || r.kode_hasil !== 'OK') { return; }
   SRT.d = r.data; if (SRD.d) { sertDaftarGambar(); }
 }
-function bbLokal(id) {   // Web 935: setelah pembebasan berhasil, baris calon langsung berubah di layar (syarat final report dianggap terpenuhi); data server menyusul lewat bbSegar
+var BB_KURANG_FINAL = 'final report belum terpenuhi (Project Completed, Laporan Magang disetujui, atau dibebaskan)';
+function bbLokal(id, batal) {   // Web 935/936: setelah pembebasan dibuat atau dibatalkan, baris calon langsung berubah di layar; data server menyusul lewat bbSegar
   try {
     if (!el('srdWadah') || !SRT.d) { return; }
     var ubah = function (d) { ((d && d.baris) || []).forEach(function (b) {
-      if (b.person_id === id && b.jenis === 'STUDENT') { b.kurang = (b.kurang || []).filter(function (k) { return !/final report/.test(k); }); b.siap = b.kurang.length === 0 && !b.terlarang; }
+      if (b.person_id !== id || b.jenis !== 'STUDENT') { return; }
+      var k = (b.kurang || []).filter(function (t) { return !/final report/.test(t); });
+      if (batal) { b.bebas = false; b.bebas_batal = false; if (!b.final_lain) { k.push(BB_KURANG_FINAL); } }
+      else { b.bebas = true; b.bebas_batal = true; }
+      b.kurang = k; b.siap = k.length === 0 && !b.terlarang;
     }); };
     ubah(SRT.d); var c = CA[caKunci('sertifikat_daftar', {})]; if (c && c.r && c.r.data && c.r.data !== SRT.d) { ubah(c.r.data); }
     if (SRD.d) { sertDaftarGambar(); }
@@ -631,14 +636,17 @@ async function bbKirim() {
 }
 function bbBatalBuka(i) {
   var a = AK.anggota[i]; if (!a) { return; }
-  BB.i = i; BB.o = {id: a.id, nama: a.nama}; BB.ket = uuid();
-  dlg('<h3>' + esc(tt('Batalkan pembebasan')) + '</h3><p>' + esc('Pembebasan ' + a.nama + ' dibatalkan. Syarat final report berlaku lagi (Project selesai atau Laporan Magang disetujui).') + '</p>' +
+  BB.i = i; bbBatalDialog({id: a.id, nama: a.nama});
+}
+function bbBatalDialog(o) {   // dipakai Tim Saya dan Daftar Sertifikat
+  BB.o = o; BB.ket = uuid();
+  dlg('<h3>' + esc(tt('Batalkan pembebasan')) + '</h3><p>' + esc('Pembebasan ' + o.nama + ' dibatalkan. Syarat final report berlaku lagi (Project selesai atau Laporan Magang disetujui).') + '</p>' +
     '<div class="galat" id="bbGalat" role="alert"></div><button id="bbKirim" onclick="bbBatalKirim()">Ya, batalkan</button> <button class="s" onclick="tutupDlg()">Tidak</button>');
 }
 async function bbBatalKirim() {
   var a = BB.o, b = el('bbKirim'), g = el('bbGalat'); if (!a) { return; }
   b.disabled = true; g.textContent = '';
   var r = await tulisAman('bebas_batal', {student_id: a.id, kode_ketukan: BB.ket});
-  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { BB.ket = null; tutupDlg(); bbSegar(); return; }
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { BB.ket = null; tutupDlg(); bbLokal(a.id, true); bbSegar(); return; }
   BB.ket = uuid(); b.disabled = false; g.textContent = pesanHasil(r).teks;
 }

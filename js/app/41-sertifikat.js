@@ -420,13 +420,14 @@ function sertStaffSaya() {   // calon terbit selalu anggota tim Staff yang sedan
   for (i = 0; i < b.length; i++) { if (b[i].boleh_tarik && b[i].tim_nama) { return b[i].tim_nama; } }
   return (typeof SAYA !== 'undefined' && SAYA && SAYA.nama) || '–';
 }
+Object.assign(KAMUS, {'Batalkan pembebasan': 'Cancel exemption', 'Final report dibebaskan': 'Final report waived'});
 function sertTundaBaris() {   // calon Student/Paklaring yang belum terbit: tampil di tabel sebagai baris "Menunggu terbit"
   var o = [];
   ((SRT.d && SRT.d.baris) || []).forEach(function (b, i) {
     // Web 932: Student yang masa magangnya sudah berakhir dan HANYA kurang final report tetap tampil, dengan tombol Bebaskan (Staff pengampu)
     var kurang = b.kurang || [], bebasSaja = b.jenis === 'STUDENT' && !b.siap && !!b.berakhir && !b.terlarang && kurang.length > 0 && kurang.every(function (k) { return /final report/.test(k); });
     if (sertAdaTerbit(b) || (!b.siap && !bebasSaja)) { return; }   // Web 929: hanya yang syaratnya lengkap (server: masa berakhir, final report, bukan Mundur/Lainnya)
-    o.push({tunda: true, si: i, bebas: bebasSaja, nomor: '', kode: '', jenis: b.jenis === 'STUDENT' ? 'Sertifikat Student' : 'Paklaring', nama: b.nama, tim_nama: '', periode: ((b.isi && b.isi.mulai) || '') + '..' + ((b.isi && b.isi.selesai) || ''), siap: !!b.siap, kurang: kurang, peringkat: null, keterangan: '', skor: null, tanggal_terbit: ''});
+    o.push({tunda: true, si: i, bebas: bebasSaja, bebasAda: !!b.bebas, bebasBatal: !!b.bebas_batal, nomor: '', kode: '', jenis: b.jenis === 'STUDENT' ? 'Sertifikat Student' : 'Paklaring', nama: b.nama, tim_nama: '', periode: ((b.isi && b.isi.mulai) || '') + '..' + ((b.isi && b.isi.selesai) || ''), siap: !!b.siap, kurang: kurang, peringkat: null, keterangan: '', skor: null, tanggal_terbit: ''});
   });
   return o;
 }
@@ -470,8 +471,8 @@ function sertDaftarTabel() {   // isi tbody
     var sk = (x.skor !== null && x.skor !== undefined && x.skor !== '') ? String(x.skor).replace('.', ',') : '–';
     if (x.tunda) {
       return '<tr class="srd-tunda"><td class="kiri"><span class="srd-nn">' + esc(tt('Belum ada nomor')) + '</span></td><td class="kiri">' + esc(tt(x.jenis || '')) + '</td><td class="kiri">' + esc(per) + '</td><td class="kiri">' + esc(x.nama || '') + '<div class="m">' + esc(tt('Tim staff')) + ': ' + esc(sertStaffSaya()) + '</div></td>' +
-        '<td class="kiri"><span class="pn-chip ' + (x.siap ? 'pn-k2' : 'pn-k1') + '">' + esc(tt(x.siap ? 'Siap diterbitkan' : 'Belum lengkap')) + '</span>' + (x.kurang.length ? '<div class="m">' + esc(x.kurang.join('; ')) + '</div>' : '') + '</td><td class="pt-c">–</td><td class="kiri">–</td>' +
-        '<td class="kiri srd-ak">' + (x.bebas ? '<button type="button" class="s" onclick="sertBebasBuka(' + x.si + ')">' + esc(tt('Bebaskan…')) + '</button>' : pfIkon('utama', tt('Terbitkan'), 'sertForm(' + x.si + ')', SRD_IK.terbit)) + '</td></tr>';
+        '<td class="kiri"><span class="pn-chip ' + (x.siap ? 'pn-k2' : 'pn-k1') + '">' + esc(tt(x.siap ? 'Siap diterbitkan' : 'Belum lengkap')) + '</span>' + (x.kurang.length ? '<div class="m">' + esc(x.kurang.join('; ')) + '</div>' : '') + (x.bebasAda ? '<div class="m">' + esc(tt('Final report dibebaskan')) + '</div>' : '') + '</td><td class="pt-c">–</td><td class="kiri">–</td>' +
+        '<td class="kiri srd-ak">' + (x.bebas ? '<button type="button" class="s" onclick="sertBebasBuka(' + x.si + ')">' + esc(tt('Bebaskan…')) + '</button>' : pfIkon('utama', tt('Terbitkan'), 'sertForm(' + x.si + ')', SRD_IK.terbit) + (x.bebasBatal ? pfIkon('', tt('Batalkan pembebasan'), 'sertBebasBatalBuka(' + x.si + ')', SRD_IK.tarik) : '')) + '</td></tr>';
     }
     return '<tr><td class="kiri"><b>' + esc(x.nomor) + '</b></td><td class="kiri">' + esc(tt(x.jenis || '')) + '</td><td class="kiri">' + esc(per) + '</td><td class="kiri">' + esc(x.nama || '') + '<div class="m">' + esc(tt('Tim staff')) + ': ' + esc(x.tim_nama || '–') + '</div></td>' +
       '<td class="kiri">' + (x.peringkat ? pkLencana(x.peringkat) + ' ' : '') + esc(x.peringkat ? (x.keterangan || '') : sertKet(x)) + '</td><td class="pt-c"><b>' + esc(sk) + '</b></td><td class="kiri">' + esc(sertTgl(x.tanggal_terbit)) + '</td>' +
@@ -629,6 +630,10 @@ function sertRiwayatDlg(i) {
 }
 
 // Web 932: Staff membebaskan syarat final report dari Daftar Sertifikat (dialog sama dengan Tim Saya, server bebas_tandai)
+function sertBebasBatalBuka(i) {   // Web 936: Staff yang membebaskan dapat membatalkan dari tab ini (juga untuk Student yang sudah Inactive), selama Sertifikat belum terbit
+  var b = (SRT.d && SRT.d.baris || [])[i]; if (!b || !b.person_id || !b.bebas_batal) { return; }
+  bbBatalDialog({id: b.person_id, nama: b.nama});
+}
 function sertBebasBuka(i) {
   var b = (SRT.d && SRT.d.baris || [])[i]; if (!b || !b.person_id) { return; }
   bbDialog({id: b.person_id, nama: b.nama}, '');
