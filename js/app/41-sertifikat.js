@@ -427,7 +427,7 @@ function sertTundaBaris() {   // calon Student/Paklaring yang belum terbit: tamp
     // Web 932: Student yang masa magangnya sudah berakhir dan HANYA kurang final report tetap tampil, dengan tombol Bebaskan (Staff pengampu)
     var kurang = b.kurang || [], bebasSaja = b.jenis === 'STUDENT' && !b.siap && !!b.berakhir && !b.terlarang && kurang.length > 0 && kurang.every(function (k) { return /final report/.test(k); });
     if (sertAdaTerbit(b) || (!b.siap && !bebasSaja)) { return; }   // Web 929: hanya yang syaratnya lengkap (server: masa berakhir, final report, bukan Mundur/Lainnya)
-    o.push({tunda: true, si: i, bebas: bebasSaja, bebasAda: !!b.bebas, bebasBatal: !!b.bebas_batal, nomor: '', kode: '', jenis: b.jenis === 'STUDENT' ? 'Sertifikat Student' : 'Paklaring', nama: b.nama, tim_nama: '', periode: ((b.isi && b.isi.mulai) || '') + '..' + ((b.isi && b.isi.selesai) || ''), siap: !!b.siap, kurang: kurang, peringkat: null, keterangan: '', skor: null, tanggal_terbit: ''});
+    o.push({tunda: true, si: i, bebas: bebasSaja, bebasAda: !!b.bebas, bebasBatal: !!b.bebas_batal, jendela: !!b.jendela, sisa: b.sisa_hari, nomor: '', kode: '', jenis: b.jenis === 'STUDENT' ? 'Sertifikat Student' : 'Paklaring', nama: b.nama, tim_nama: '', periode: ((b.isi && b.isi.mulai) || '') + '..' + ((b.isi && b.isi.selesai) || ''), siap: !!b.siap, kurang: kurang, peringkat: null, keterangan: '', skor: null, tanggal_terbit: ''});
   });
   return o;
 }
@@ -471,12 +471,12 @@ function sertDaftarTabel() {   // isi tbody
     var sk = (x.skor !== null && x.skor !== undefined && x.skor !== '') ? String(x.skor).replace('.', ',') : '–';
     if (x.tunda) {
       return '<tr class="srd-tunda"><td class="kiri"><span class="srd-nn">' + esc(tt('Belum ada nomor')) + '</span></td><td class="kiri">' + esc(tt(x.jenis || '')) + '</td><td class="kiri">' + esc(per) + '</td><td class="kiri">' + esc(x.nama || '') + '<div class="m">' + esc(tt('Tim staff')) + ': ' + esc(sertStaffSaya()) + '</div></td>' +
-        '<td class="kiri"><span class="pn-chip ' + (x.siap ? 'pn-k2' : 'pn-k1') + '">' + esc(tt(x.siap ? 'Siap diterbitkan' : 'Belum lengkap')) + '</span>' + (x.kurang.length ? '<div class="m">' + esc(x.kurang.join('; ')) + '</div>' : '') + (x.bebasAda ? '<div class="m">' + esc(tt('Final report dibebaskan')) + '</div>' : '') + '</td><td class="pt-c">–</td><td class="kiri">–</td>' +
+        '<td class="kiri"><span class="pn-chip ' + (x.siap ? 'pn-k2' : 'pn-k1') + '">' + esc(tt(x.siap ? 'Siap diterbitkan' : 'Belum lengkap')) + '</span>' + (x.kurang.length ? '<div class="m">' + esc(x.kurang.join('; ')) + '</div>' : '') + (x.bebasAda ? '<div class="m">' + esc(tt('Final report dibebaskan')) + '</div>' : '') + (x.jendela ? '<div class="m">' + esc(tt('Terbit lebih awal') + ' · H-' + x.sisa + ' · ' + tt('skor dihitung sampai hari terbit')) + '</div>' : '') + '</td><td class="pt-c">–</td><td class="kiri">–</td>' +
         '<td class="kiri srd-ak">' + (x.bebas ? '<button type="button" class="s" onclick="sertBebasBuka(' + x.si + ')">' + esc(tt('Bebaskan…')) + '</button>' : pfIkon('utama', tt('Terbitkan'), 'sertForm(' + x.si + ')', SRD_IK.terbit) + (x.bebasBatal ? pfIkon('', tt('Batalkan pembebasan'), 'sertBebasBatalBuka(' + x.si + ')', SRD_IK.tarik) : '')) + '</td></tr>';
     }
     return '<tr><td class="kiri"><b>' + esc(x.nomor) + '</b></td><td class="kiri">' + esc(tt(x.jenis || '')) + '</td><td class="kiri">' + esc(per) + '</td><td class="kiri">' + esc(x.nama || '') + '<div class="m">' + esc(tt('Tim staff')) + ': ' + esc(x.tim_nama || '–') + '</div></td>' +
       '<td class="kiri">' + (x.peringkat ? pkLencana(x.peringkat) + ' ' : '') + esc(x.peringkat ? (x.keterangan || '') : sertKet(x)) + '</td><td class="pt-c"><b>' + esc(sk) + '</b></td><td class="kiri">' + esc(sertTgl(x.tanggal_terbit)) + '</td>' +
-      '<td class="kiri srd-ak">' + pfIkon('utama', tt('Unduh'), 'sertDaftarUnduh(' + i + ')', SRD_IK.unduh) + pfIkon('', tt('Riwayat'), 'sertRiwayatDlg(' + i + ')', SRD_IK.riwayat) + (x.boleh_tarik ? pfIkon('bahaya', tt('Tarik'), 'sertDaftarTarikDlg(' + i + ')', SRD_IK.tarik) : '') + '</td></tr>';
+      '<td class="kiri srd-ak">' + pfIkon('utama', tt('Unduh'), 'sertDaftarUnduh(' + i + ')', SRD_IK.unduh) + pfIkon('', tt('Riwayat'), 'sertRiwayatDlg(' + i + ')', SRD_IK.riwayat) + (x.boleh_tarik ? pfIkon('bahaya', tt('Tarik'), 'sertDaftarTarikDlg(' + i + ')', SRD_IK.tarik) : '') + (x.boleh_tarik && sertDaftarKode(x) === 'STUDENT' && sertSudahSelesai(x) ? pfIkon('', tt('Perbarui skor'), 'sertPerbaruiDlg(' + i + ')', SRD_IK.terbit) : '') + '</td></tr>';
   }).join('');
 }
 function sertDaftarRingkas() { return (SRD.nBiasa || 0) + ' ' + tt('dari') + ' ' + (SRD.d.baris || []).length + ' ' + tt('dokumen') + (SRD.nTunda ? ' · ' + SRD.nTunda + ' ' + tt('menunggu terbit') : ''); }
@@ -532,6 +532,19 @@ function sertDaftarSet(k, v) { SRD[k] = v; sertDaftarGambar(); }
 function srdPJenis(v) { sertDaftarSet('jenis', v); } function srdPTim(v) { sertDaftarSet('tim', v); } function srdPPenerima(v) { sertDaftarSet('penerima', v); } function srdPPeringkat(v) { sertDaftarSet('peringkat', v); }
 function sertDaftarGeser(d) { var l = sertDaftarTahunList(), i = l.indexOf(SRD.tahun) + d; if (i < 0 || i >= l.length) { return; } SRD.tahun = l[i]; sertDaftarGambar(); }
 function sertDaftarCari(v) { SRD.q = String(v || ''); if (!SRD.d || !el('srdTb')) { return; } sertDaftarSaring(); el('srdTb').innerHTML = sertDaftarTabel(); if (el('srdRingkas')) { el('srdRingkas').textContent = sertDaftarRingkas(); } }
+function sertSudahSelesai(x) { var m = /\.\.(\d{4}-\d{2}-\d{2})$/.exec(String(x.periode || '')); return !!m && m[1] < new Date(Date.now() + 7 * 3600000).toISOString().substring(0, 10); }
+function sertPerbaruiDlg(i) {
+  var x = SRD.tampil[i]; if (!x) { return; }
+  dlg('<h3>' + esc(tt('Perbarui skor (versi final)')) + '</h3><p class="m">' + esc(x.nomor) + ' · ' + esc(x.nama || '') + '</p><p class="m">' + esc(tt('Skor, jumlah bulan, dan Raport diambil ulang dari data terbaru. Nomor dan QR tetap sama; versi lama disimpan sebagai riwayat. Versi final juga dibuat otomatis beberapa hari setelah periode selesai.')) + '</p><div class="galat" id="sfGalat"></div>' +
+    '<div class="srt-b"><button type="button" id="sfBPerbarui" onclick="sertPerbarui(' + i + ')">' + esc(tt('Perbarui skor')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button></div>');
+}
+async function sertPerbarui(i) {
+  var x = SRD.tampil[i]; if (!x) { return; }
+  el('sfBPerbarui').disabled = true; el('sfGalat').textContent = '';
+  var r = await tulisAman('sertifikat_perbarui', {id: x.id}), m = pesanHasil(r);
+  if (m.ok) { tutupDlg(); SRD.d = null; SRW.d = null; SRT.d = null; SRT.b = null; sertBulMuat(); sertDaftarMuat(); } else { el('sfGalat').textContent = m.teks; el('sfBPerbarui').disabled = false; }
+}
+Object.assign(KAMUS, {'Terbit lebih awal': 'Issued early', 'skor dihitung sampai hari terbit': 'score counted up to issue date', 'Perbarui skor': 'Update score', 'Perbarui skor (versi final)': 'Update score (final version)', 'Skor, jumlah bulan, dan Raport diambil ulang dari data terbaru. Nomor dan QR tetap sama; versi lama disimpan sebagai riwayat. Versi final juga dibuat otomatis beberapa hari setelah periode selesai.': 'Score, month count and Raport are re-pulled from the latest data. Number and QR stay the same; the old version is kept as history. A final version is also created automatically a few days after the period ends.'});
 function sertDaftarTarikDlg(i) {
   var x = SRD.tampil[i]; if (!x || !x.boleh_tarik) { return; }
   dlg('<h3>' + esc(tt('Tarik dokumen')) + '</h3><p class="m">' + esc(x.nomor) + ' · ' + esc(x.nama || '') + '</p><p class="m">' + esc(tt('Dokumen yang ditarik tidak berlaku lagi dan halaman verifikasinya menampilkan Dicabut. Nomornya bisa dipakai lagi oleh dokumen pengganti.')) + '</p>' +
