@@ -243,6 +243,7 @@ function tujuanNotif(n) {
   if (/^N-(22|27|41)$/.test(n.jenis)) { return (adm || !khStaff()) ? '' : 'smKeKatalog()'; }   // Index 642: notifikasi usulan activity menunggu keputusan membuka Katalog Technical Activity (menu Profil)
   if (/^N-(78|79|80|81|82)$/.test(n.jenis)) { return adm ? '' : 'bukaLencana()'; }   // T3.7c: lencana dan fokus pengembangan
   var mn = MENU_NOTIF[n.jenis]; if (mn) { return menuNotifAda(mn) ? "buka('" + mn + "')" : ''; }   // CH-116: notifikasi yang punya halaman (menurut hak pengguna) membuka menu terkait
+  if (/^N-(87|89)$/.test(n.jenis) && /^laporan-magang\//.test(String(n.tautan || ''))) { return (adm || khStaff()) ? '' : 'lmBuka()'; }   // Web 940: pengingat dan pembaruan status Laporan Magang membuka halaman Student
   var tl = String(n.tautan || ''), ik = tl.replace(/^[a-z]+\//, '').replace(/[^A-Za-z0-9_-]/g, '');   // T4.18: Task dan Project dibuka dari notifikasi (tautan 'task/ID' atau 'proyek/ID')
   if (/^N-(6[7-9]|7[0-7])$/.test(n.jenis) && /^task\//.test(tl) && ik) { return "tkDariNotif('" + ik + "')"; }
   if (/^N-(5[7-9]|6[0-6])$/.test(n.jenis) && /^proyek\//.test(tl) && ik) { return "pjDariNotif('" + ik + "')"; }

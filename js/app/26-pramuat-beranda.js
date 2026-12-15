@@ -33,7 +33,7 @@ async function praIsi(gen, paksa) {
   function isi(aksi, data, f) { tp(async function () { if (!ok()) { return; } var r = await ambil(aksi, data, o); if (ok() && r && r.kode_hasil === 'OK' && r.data) { f(r.data); } }); }
   P = 1; if (!adm && rkBolehLihat()) { tp(function () { return ok() ? rkPraMuat(paksa, 1) : null; }); }   // Index 490: rencana RKH hari ini = tugas pertama dari semua (menu paling sering dibuka)
   ca('kebijakan_privasi'); ca('tim_saya'); if (!adm) { ca('pendamping_daftar'); } ca('struktur_tim'); ca('profil_opsi'); ca('foto_status'); ca('arsip_saya');   // 1 DASAR: dipakai hampir semua layar
-  P = 2; ca('beranda');
+  P = 2; ca('beranda'); if (lmPeran()) { ca('lapmag_saya'); }   // Web 940: kartu Laporan Magang di Beranda Student
   P = 3; if (khStaff()) { ca('proyek_menunggu'); }
   tp(async function () {   // daftar Project lalu detail tiap Project (dibuka dari daftar langsung tampil)
     if (!ok()) { return; } var r = await ambil('proyek_daftar', {}, o); if (!ok() || r.kode_hasil !== 'OK') { return; }

@@ -753,12 +753,12 @@ async function tampilBeranda() {
     return;
   }
   if (d.jenis === 'TIM' || d.jenis === 'RINGKASAN' || d.jenis === 'SAYA') {   // CH-102: tata letak 3 kolom
-    h += sapaBeranda() + acPita() + ((khWm() || khStaff()) ? '<div id="khKabar" class="pita" role="status" hidden></div>' : '') + '<div class="bd-w' + (khWm() ? ' bd-wm' : (khStaff() ? ' bd-wm bd-st' : '')) + '">' + bdAngka(d.angka) +
+    h += sapaBeranda() + acPita() + lmSlot() + ((khWm() || khStaff()) ? '<div id="khKabar" class="pita" role="status" hidden></div>' : '') + '<div class="bd-w' + (khWm() ? ' bd-wm' : (khStaff() ? ' bd-wm bd-st' : '')) + '">' + bdAngka(d.angka) +
       (d.jenis === 'RINGKASAN' ? '<div class="ban"><p style="font-weight:700">Hanya lihat</p><p class="cap">Ringkasan seluruh tim. Kamu tidak dapat mengubah data.</p></div>' : '') +
       (d.hanya_lihat ? '<div class="pita">Periode kamu belum dimulai. Kamu hanya dapat melihat data.</div>' : '') + bdKolom(d) + '</div>';
     if (HAL !== 'beranda') { return; }
     el('isi').innerHTML = h; angHitung();
-    kartuFoto(); ciInit(); khKartuIzin(); rbInit(); bsInit(); try { fotoMuat(); } catch (e) {}
+    kartuFoto(); ciInit(); khKartuIzin(); rbInit(); bsInit(); try { fotoMuat(); } catch (e) {} lmBerandaInit();
     return;
   }
   h += sapaBeranda() + acPita() + (khWm() ? '<div id="ciWadah"></div>' : '') + ((khWm() || khStaff()) ? '<div id="khKabar" class="pita" role="status" hidden></div>' : '') + (khWm() ? '<div id="khIzin"></div>' : '');

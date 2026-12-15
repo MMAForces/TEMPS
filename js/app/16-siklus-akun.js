@@ -15,6 +15,7 @@ async function tampilInactive() {
 function gambarInactive(pesan) {
   var s = SI.st, a = s.pengajuan, h = kepala('Akun tidak aktif');
   h += '<div class="ban"><p style="font-weight:700">Akun kamu sedang tidak aktif</p><p class="cap">Data dan sertifikat kamu tetap tersimpan. Kamu dapat mengajukan aktivasi ulang kepada Administrator.</p></div>';
+  h += lmSlot();   // Web 940: Laporan Magang tetap dapat dikirim setelah akun Inactive
   if (s.ada_arsip) { h += '<div class="kartu">' + barisMenu('Lihat arsip Group Department lama', 'tampilArsip()') + '</div>'; }
   h += '<div class="kartu"><h3>Rincian</h3>' + (s.sejak ? '<p>Tidak aktif sejak ' + tglPendek(s.sejak) + '</p>' : '') +
     (s.alasan_inactive ? '<p class="m">' + esc('Alasan: ' + s.alasan_inactive) + '</p>' : '') + '</div>';
@@ -29,7 +30,7 @@ function gambarInactive(pesan) {
     } else { h += '<p class="m">Belum ada pengajuan.</p>'; }
     if (s.bisa_ajukan) { h += '<button onclick="siBukaAjukan()">Ajukan aktivasi ulang</button>'; }
   }
-  el('isi').innerHTML = h + '</div>';
+  el('isi').innerHTML = h + '</div>'; lmBerandaInit();
 }
 function siBukaAjukan() {
   SI.ketukan = uuid();

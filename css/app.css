@@ -2411,3 +2411,20 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 
 /* WEB 934: semua tombol sejajar tengah. Tombol yang otomatis diberi ikon (Batal, Simpan, Hapus, dst.) memakai inline-flex, tombol tanpa ikon inline-block; tanpa ini keduanya sejajar menurut garis dasar teks sehingga bergeser 3-4 px di satu baris. */
 button{vertical-align:middle}
+/* Web 940 (CH-211): Laporan Magang Student */
+.lm-kh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.lm-stp{display:flex;margin:12px 0 4px}.lm-st{flex:1;min-width:0;text-align:center;position:relative;font-size:11.5px;color:var(--m)}
+.lm-dot{width:26px;height:26px;border-radius:50%;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:1px solid var(--fline);background:var(--field);color:var(--m);position:relative;z-index:1}
+.lm-st.sel .lm-dot{background:var(--ok);border-color:var(--ok);color:var(--onb)}.lm-st.aktif .lm-dot{background:var(--b);border-color:var(--b);color:var(--onb)}.lm-st.aktif .lm-sn{color:var(--t);font-weight:700}
+.lm-ln{position:absolute;top:13px;left:-50%;width:100%;height:2px;background:var(--fline)}.lm-ln.sel{background:var(--ok)}
+.lm-kb{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}.lm-kb button{margin:0;flex:none}
+.lm-nilai{font-weight:700;font-size:15px}.lm-besar{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:24px;margin:2px 0}
+.lm-tl{color:var(--e);font-weight:600}
+.lm-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px;align-items:start}.lm-kol{min-width:0}
+@media(min-width:900px){.lm-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.lm-kembali button{margin:4px 0 0;min-height:34px;padding:6px 14px;font-size:12.5px}
+.lm-fi{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap}.lm-fn{flex:1;min-width:120px}.lm-fnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm-mini{min-height:32px;padding:5px 12px;font-size:12px;margin:0}
+.lm-drop{display:block;position:relative;border:1.5px dashed var(--fline);border-radius:18px;padding:14px;text-align:center;color:var(--m);background:var(--field);margin:10px 0;cursor:pointer}.lm-drop b{display:block;color:var(--t);font-size:13.5px}.lm-drop.seret{border-color:var(--b);background:var(--mintbg)}.lm-drop.sibuk{opacity:.6;pointer-events:none}
+.lm-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.lm-pp{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.lm-pp:first-of-type{border-top:0}

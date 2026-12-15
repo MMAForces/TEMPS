@@ -17,7 +17,7 @@ function mnLabel(k) {   // CH-094: label menu utama yang bergantung pada bahasa 
 function judulHal(k) {
   if (WS_ANAK.indexOf(k) >= 0 && !(k === 'tim' && MODE === 'ADMINISTRATOR')) { return wsJudul(k); }
   if (k === 'nilai' || k === 'performa') { return mnLabel(k); }
-  return {beranda: 'Beranda', approval: 'Approval', tim: 'Tim', profil: 'Profil', sistem: 'Sistem', konfigurasi: 'Konfigurasi', audit: 'Audit', lainnya: 'Lainnya'}[k] || '';
+  return {beranda: 'Beranda', approval: 'Approval', tim: 'Tim', profil: 'Profil', sistem: 'Sistem', konfigurasi: 'Konfigurasi', audit: 'Audit', lainnya: 'Lainnya', laporan_magang: 'Laporan Magang'}[k] || '';
 }
 function wsAnakAktif(g) {   // submenu menurut hak pengguna. Workspace: RKH, Submission, Kehadiran, Approval (Staff), Jadwal, Tim Saya. Project & Task: Project, Task
   var o = [];
@@ -81,6 +81,7 @@ function gambarMenu() {
   var AKT = HAL;   // T1.79: halaman yang tidak ada di menu (mis. Struktur Tim / Profil dari Lainnya) menandai 'Lainnya' agar tombol aktif tidak kehilangan warna
   if (punyaWs && WS_ANAK.indexOf(HAL) >= 0) { AKT = wsGrup(HAL); }   // CH-093: induk menyala bila salah satu submenunya sedang dibuka
   else if (!daftar.some(function (d) { return d[0] === HAL; })) { AKT = daftar.some(function (d) { return d[0] === 'lainnya'; }) ? 'lainnya' : HAL; }
+  if (HAL === 'laporan_magang') { AKT = (ASAL === 'profil') ? 'profil' : 'beranda'; }   // Web 940: halaman Laporan Magang tidak ada di menu; menu asalnya tetap menyala
   var tb = {workspace: punyaWs && WS.buka && dsk, pt: punyaWs && WS.ptBuka && dsk};
   var sig = daftar.map(function (d) { return d[0]; }).join('|') + '|' + BAHASA + '|' + (dsk ? 'd' : 'm') + '|' + (tb.workspace ? 'o:' + wsAnakAktif('workspace').join(',') : 'x') + '|' + (tb.pt ? 'o:' + wsAnakAktif('pt').join(',') : 'x'), m = el('menu');
   var pop = el('wsPop');

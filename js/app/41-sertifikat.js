@@ -651,3 +651,189 @@ function sertBebasBuka(i) {
   var b = (SRT.d && SRT.d.baris || [])[i]; if (!b || !b.person_id) { return; }
   bbDialog({id: b.person_id, nama: b.nama}, '');
 }
+
+/* ===== Web 940 (CH-211): Laporan Magang untuk Student (Modul 24, M24-BR-16..19).
+   Pintu: kartu di Beranda (aktif dan Inactive), baris di Profil, tautan notifikasi N-87/N-89. Halaman penuh 'laporan_magang' tidak ada di menu bawah (menu Beranda/Profil tetap menyala).
+   Data: lapmag_saya (cache menu + pra-muat; awalan 'lapmag' = kelompok kerja). Tulis: lapmag_berkas_tambah/hapus, lapmag_ajukan, lapmag_perpanjangan_ajukan; baca berkas: lapmag_unduh (lewat pjLihatBerkas/pjUnduhBerkas). ===== */
+var LM = {d: null, tolak: false, sibuk: false, galat: '', ketukan: ''};
+var LM_LANGKAH = ['Siapkan berkas', 'Ajukan', 'Ditinjau Staff', 'Disetujui'];
+function lmPeran() { return !!SAYA && MODE !== 'ADMINISTRATOR' && ((SAYA.roles || []).indexOf('WM_STUDENT') >= 0 || SAYA.status === 'INACTIVE'); }
+function lmCache() { var e = CA[caKunci('lapmag_saya', {})]; return (e && e.r && e.r.kode_hasil === 'OK') ? e.r.data : null; }
+function lmAda(d) { return !!d && !!d.sudah_dibuka && !(d.final_lain && (d.final_lain.project_completed || d.final_lain.dibebaskan)); }
+function lmSelisih(a, b) { var x = String(a).split('-'), y = String(b).split('-'); return Math.round((Date.UTC(+x[0], x[1] - 1, +x[2]) - Date.UTC(+y[0], y[1] - 1, +y[2])) / 864e5); }
+function lmPil(d) {
+  if (d.status === 'DISETUJUI') { return ['p-ok', 'Disetujui']; }
+  if (d.status === 'DIAJUKAN') { return ['p-off', 'Menunggu tinjauan']; }
+  if (d.tingkat === 'TERLAMBAT_BERAT') { return ['p-bad', 'Terlambat berat']; }
+  if (d.tingkat === 'TERLAMBAT') { return ['p-wait', 'Terlambat']; }
+  if (d.status === 'DIKEMBALIKAN') { return ['p-wait', 'Perlu revisi']; }
+  return ['p-off', 'Draf'];
+}
+function lmInfo(d) {   // {label, nilai, sub, telat}
+  if (d.status === 'DISETUJUI') { return {label: 'Selesai', nilai: 'Disetujui', sub: 'Syarat final report terpenuhi.', telat: false}; }
+  if (d.status === 'DIAJUKAN') { return {label: 'Sedang ditinjau', nilai: 'Menunggu Staff', sub: 'Hitungan batas berhenti selama laporan ditinjau.', telat: false}; }
+  var label = d.fase === 'REVISI' ? 'Batas revisi' : 'Batas pengajuan', nilai = d.batas ? tglPendek(d.batas) : '–', sub = '', telat = false;
+  if (d.hari_lewat > 0) { sub = (d.tingkat === 'TERLAMBAT_BERAT' ? 'Terlambat berat ' : 'Terlambat ') + d.hari_lewat + ' hari'; telat = true; }
+  else if (d.batas) { var n = lmSelisih(d.batas, rkIsoHariIni()); sub = n > 0 ? 'Sisa ' + n + ' hari' : 'Batas hari ini'; }
+  return {label: label, nilai: nilai, sub: sub, telat: telat};
+}
+function lmLangkahHtml(d) {
+  var cur = d.status === 'DISETUJUI' ? 5 : (d.status === 'DIAJUKAN' ? 3 : 1), h = '<div class="lm-stp" role="list">';
+  LM_LANGKAH.forEach(function (n, i) {
+    var no = i + 1, sel = no < cur, aktif = no === cur;
+    h += '<div class="lm-st' + (sel ? ' sel' : '') + (aktif ? ' aktif' : '') + '" role="listitem"' + (aktif ? ' aria-current="step"' : '') + '>' + (no > 1 ? '<i class="lm-ln' + (no <= cur ? ' sel' : '') + '"></i>' : '') +
+      '<span class="lm-dot">' + (sel ? '&#10003;' : no) + '</span><span class="lm-sn">' + esc(tt(n)) + '</span></div>';
+  });
+  return h + '</div>';
+}
+function lmPeriode(d) { return tt('Masa magang') + ' ' + tglPendek(d.masa.mulai) + ' ' + tt('s.d.') + ' ' + tglPendek(d.masa.selesai); }
+function lmKartuBeranda(d) {
+  if (!lmAda(d) || d.status === 'DISETUJUI') { return ''; }
+  var p = lmPil(d), f = lmInfo(d);
+  return '<div class="kartu lm-k"><div class="lm-kh"><div style="min-width:0"><h3 style="margin:0">' + esc(tt('Laporan Magang')) + '</h3><div class="cap">' + esc(lmPeriode(d)) + '</div></div><span class="pill ' + p[0] + '">' + esc(tt(p[1])) + '</span></div>' + lmLangkahHtml(d) +
+    '<div class="lm-kb"><div style="min-width:0"><div class="lm-nilai">' + esc(f.nilai) + '</div><div class="cap' + (f.telat ? ' lm-tl' : '') + '">' + esc(tt(f.label) + (f.sub ? ' · ' + tt(f.sub) : '')) + '</div></div><button type="button" onclick="lmBuka()">' + esc(tt('Buka')) + '</button></div></div>';
+}
+function lmSlot() { return '<div id="lmBeranda">' + ((lmPeran() && !LM.tolak) ? lmKartuBeranda(lmCache()) : '') + '</div>'; }
+async function lmBerandaInit() {
+  if (!lmPeran() || LM.tolak) { return; }
+  var r = await ambil('lapmag_saya', {}, {cache: true, senyap: true});
+  if (r.kode_hasil === 'DITOLAK') { LM.tolak = true; return; }
+  if (r.kode_hasil !== 'OK') { return; }
+  var s = el('lmBeranda'); if (!s) { return; }
+  var h = lmKartuBeranda(r.data); if (s.innerHTML !== h) { s.innerHTML = h; }
+}
+function lmProfSlot() { var d = (lmPeran() && !LM.tolak) ? lmCache() : null; return '<div id="lmProfBaris">' + (lmAda(d) ? lmProfBaris(d) : '') + '</div>'; }
+function lmProfBaris(d) {
+  var p = lmPil(d), f = lmInfo(d);
+  return '<div class="baris" onclick="lmBuka()"><div class="grow">' + esc(tt('Laporan Magang')) + '<div class="cap">' + esc(d.status === 'DISETUJUI' ? tt('Disetujui') : tt(f.label) + ' ' + f.nilai) + '</div></div><span class="pill ' + p[0] + '">' + esc(tt(p[1])) + '</span><span aria-hidden="true">›</span></div>';
+}
+async function lmProfInit() {
+  if (!lmPeran() || LM.tolak) { return; }
+  var r = await ambil('lapmag_saya', {}, {cache: true, senyap: true});
+  if (r.kode_hasil === 'DITOLAK') { LM.tolak = true; return; }
+  if (r.kode_hasil !== 'OK') { return; }
+  var s = el('lmProfBaris'); if (!s) { return; }
+  var h = lmAda(r.data) ? lmProfBaris(r.data) : ''; if (s.innerHTML !== h) { s.innerHTML = h; }
+}
+function lmBuka() { if (HAL !== 'laporan_magang') { DARI_BARIS = true; ASAL = HAL; ASAL_Y = window.scrollY || 0; } buka('laporan_magang'); }
+function lmKembali() { ASAL = ASAL || 'beranda'; kembaliAsal(); }
+function lmRangka() {
+  var dot = [1, 2, 3, 4].map(function () { return '<div style="flex:1">' + skB('28px', 28, ';border-radius:50%;margin:0 auto') + skB('70%', 10, ';margin:8px auto 0') + '</div>'; }).join('');
+  return skKartu(skB('40%', 20) + skB('56%', 12, ';margin-top:6px') + '<div style="display:flex;gap:10px;margin-top:16px">' + dot + '</div>') +
+    '<div class="lm-grid"><div>' + skKartu(skB('30%', 12) + skB('50%', 28, ';margin:8px 0') + skB('40%', 12)) + skKartu(skB('44%', 18) + skB('86%', 12, ';margin-top:8px') + skB('64%', 12, ';margin-top:6px')) + '</div>' + skKartu(skB('44%', 18) + skBaris() + skBaris() + skB('100%', 78, ';border-radius:18px;margin-top:10px')) + '</div>';
+}
+function lmIsiHtml(d) {
+  var h = '<div class="lm-kembali"><button type="button" class="s" onclick="lmKembali()">‹ ' + esc(tt('Kembali')) + '</button></div>';
+  if (!lmAda(d)) {
+    var f0 = d && d.final_lain || {}, t = f0.project_completed ? 'Project kamu sudah COMPLETED, jadi Laporan Magang tidak diperlukan.' : (f0.dibebaskan ? 'Syarat final report kamu dibebaskan oleh Staff pengampu, jadi Laporan Magang tidak diperlukan.' : (d && d.buka_mulai ? 'Laporan Magang baru dapat dikirim mulai ' + tglPendek(d.buka_mulai) + '.' : 'Laporan Magang belum tersedia untuk akun ini.'));
+    return h + '<div class="kartu"><h3>' + esc(tt('Laporan Magang')) + '</h3><p class="m">' + esc(tt(t)) + '</p></div>';
+  }
+  var p = lmPil(d), f = lmInfo(d), ed = d.boleh_ubah;
+  h += '<div class="kartu"><div class="lm-kh"><div style="min-width:0"><div class="cap">' + esc(lmPeriode(d)) + '</div></div><span class="pill ' + p[0] + '">' + esc(tt(p[1])) + '</span></div>' + lmLangkahHtml(d) + '</div>';
+  h += '<div class="lm-grid"><div class="lm-kol">';
+  h += '<div class="kartu"><div class="cap">' + esc(tt(f.label)) + '</div><div class="lm-nilai lm-besar">' + esc(f.nilai) + '</div>' + (f.sub ? '<div class="' + (f.telat ? 'lm-tl' : 'm') + '">' + esc(tt(f.sub)) + '</div>' : '') + '<div class="cap" style="margin-top:6px">' + esc(tt('Keterlambatan tidak memengaruhi skor dan tidak ada sanksi.')) + '</div></div>';
+  if (d.status === 'DIKEMBALIKAN' && d.catatan) { h += '<div class="pita" role="status"><b>' + esc(tt('Catatan Staff pengampu')) + '</b><div style="margin-top:3px">' + esc(d.catatan) + '</div></div>'; }
+  if (d.status === 'BELUM_DIAJUKAN' || d.status === 'DIKEMBALIKAN' || (d.perpanjangan || []).length) { h += lmPerpHtml(d); }
+  h += '</div><div class="kartu lm-berkas"><h3>' + esc(tt('Berkas laporan')) + ' <span class="cap">(' + d.jumlah_berkas + ' ' + esc(tt('dari')) + ' ' + d.maks.berkas + ')</span></h3>';
+  if (!d.berkas.length) { h += '<p class="m">' + esc(tt('Belum ada berkas.')) + '</p>'; }
+  d.berkas.forEach(function (b) {
+    var q = '{bid:' + pjQ(b.bid) + ',lampiran_id:' + pjQ(b.bid) + '}';
+    h += '<div class="lm-fi"><span class="pj-ex">' + esc((pjEkstensi(b.nama) || 'file').toUpperCase()) + '</span><div class="lm-fn"><div class="lm-fnm" title="' + esc(b.nama) + '">' + esc(b.nama) + '</div><div class="cap">' + esc(pjUk(b.ukuran)) + '</div></div>' +
+      '<button type="button" class="s lm-mini" onclick="pjLihatBerkas(\'lapmag_unduh\',' + q + ',this)">' + esc(tt('Lihat')) + '</button><button type="button" class="s lm-mini" onclick="pjUnduhBerkas(\'lapmag_unduh\',' + q + ',this)">' + esc(tt('Unduh')) + '</button>' +
+      (ed ? '<button type="button" class="s lm-mini dg" onclick="lmHapusBuka(' + pjQ(b.bid) + ')">' + esc(tt('Hapus')) + '</button>' : '') + '</div>';
+  });
+  if (ed) {
+    h += '<label class="lm-drop" id="lmDrop" ondragover="event.preventDefault();this.classList.add(\'seret\')" ondragleave="this.classList.remove(\'seret\')" ondrop="event.preventDefault();this.classList.remove(\'seret\');lmUnggah(Array.prototype.slice.call(event.dataTransfer.files))">' +
+      '<input type="file" id="lmBerkas" multiple accept=".pdf,.docx,.xlsx,.pptx,.csv,.jpg,.jpeg,.png" onchange="lmPilih(this)"><b>' + esc(tt('Tarik berkas ke sini atau pilih berkas')) + '</b><span class="cap">' + esc(tt('PDF, Word, Excel, PowerPoint, CSV, atau gambar. Maksimal 20 MB per berkas, total 50 MB.')) + '</span></label>';
+  }
+  h += '<div class="cap" id="lmProg" role="status"></div><div class="galat" id="lmGalat" role="alert">' + esc(LM.galat) + '</div>';
+  if (ed) { h += '<button type="button" id="lmAjukan" style="width:100%" onclick="lmAjukanBuka()">' + esc(tt(d.status === 'DIKEMBALIKAN' ? 'Ajukan revisi' : 'Ajukan laporan')) + '</button>'; }
+  h += '</div></div>';
+  return h;
+}
+function lmPerpHtml(d) {
+  var h = '<div class="kartu"><h3>' + esc(tt('Perpanjangan waktu')) + '</h3>';
+  (d.perpanjangan || []).forEach(function (x) {
+    var k = {MENUNGGU: ['p-wait', 'Menunggu Staff'], DISETUJUI: ['p-ok', 'Disetujui'], DITOLAK: ['p-bad', 'Ditolak']}[x.status] || ['p-off', x.status];
+    h += '<div class="lm-pp"><div style="flex:1;min-width:0"><b>+' + x.hari + ' ' + esc(tt('hari')) + '</b> <span class="cap">' + esc(tt(x.jenis === 'REVISI' ? 'revisi' : 'pengajuan')) + '</span><div class="cap">' + esc(x.alasan) + '</div>' + (x.catatan_putusan ? '<div class="cap">' + esc(tt('Catatan Staff') + ': ' + x.catatan_putusan) + '</div>' : '') + '</div><span class="pill ' + k[0] + '">' + esc(tt(k[1])) + '</span></div>';
+  });
+  if (d.boleh_perpanjang) { h += '<button type="button" class="s" onclick="lmPerpBuka()">' + esc(tt('Minta perpanjangan') + ' ' + d.hari_perpanjangan + ' ' + tt('hari')) + '</button>'; }
+  else if (!(d.perpanjangan || []).length) { h += '<p class="m">' + esc(tt('Belum ada permintaan perpanjangan.')) + '</p>'; }
+  return h + '</div>';
+}
+function lmGambar(d) {
+  if (HAL !== 'laporan_magang') { return; }
+  LM.d = d; el('isi').innerHTML = kepala('Laporan Magang') + lmIsiHtml(d);
+}
+async function tampilLaporanMagang() {
+  if (LM.sibuk) { return; }
+  var h0 = kepala('Laporan Magang'), c = lmCache();
+  if (c) { lmGambar(c); } else { el('isi').innerHTML = h0 + lmRangka(); }
+  var r = await ambil('lapmag_saya', {}, {langsung: true, senyap: !!c});   // layar ini selalu membaca segar di latar (cache hanya untuk gambar pertama)
+  if (HAL !== 'laporan_magang' || LM.sibuk) { return; }
+  if (r.kode_hasil === 'DITOLAK') { LM.tolak = true; LM.d = null; el('isi').innerHTML = h0 + '<div class="lm-kembali"><button type="button" class="s" onclick="lmKembali()">‹ ' + esc(tt('Kembali')) + '</button></div><div class="kartu"><h3>' + esc(tt('Laporan Magang')) + '</h3><p class="m">' + esc((r.data && r.data.alasan) || tt('Laporan Magang hanya untuk Student.')) + '</p></div>'; return; }
+  if (r.kode_hasil !== 'OK') { if (!c) { el('isi').innerHTML = h0 + galatBox(r); } return; }
+  if (!c || JSON.stringify(c) !== JSON.stringify(r.data)) { lmGambar(r.data); }
+}
+async function lmSegar(pesan) {
+  LM.galat = pesan || '';
+  var r = await ambil('lapmag_saya', {}, {langsung: true, senyap: true});
+  if (r.kode_hasil === 'OK') { lmGambar(r.data); } else if (el('lmGalat')) { el('lmGalat').textContent = pesan || pesanHasil(r).teks; }
+}
+function lmGalatTampil(t) { LM.galat = t; var g = el('lmGalat'); if (g) { g.textContent = t; } }
+function lmPilih(inp) { var fs = Array.prototype.slice.call(inp.files || []); inp.value = ''; if (fs.length) { lmUnggah(fs); } }
+async function lmUnggah(fs) {
+  var d = LM.d; if (!d || !d.boleh_ubah || LM.sibuk || !fs.length) { return; }
+  lmGalatTampil('');
+  var sisa = d.maks.berkas - d.jumlah_berkas;
+  if (fs.length > sisa) { lmGalatTampil(tt('Maksimal') + ' ' + d.maks.berkas + ' ' + tt('berkas per laporan') + '. ' + tt('Sisa tempat') + ': ' + Math.max(0, sisa) + '.'); return; }
+  var tot = d.total_ukuran || 0, i, e;
+  for (i = 0; i < fs.length; i++) { e = pjBerkasCek(fs[i], false); if (e) { lmGalatTampil(fs[i].name + ': ' + e); return; } tot += fs[i].size; }
+  if (tot > d.maks.total) { lmGalatTampil(tt('Total ukuran berkas laporan maksimal') + ' ' + Math.round(d.maks.total / 1048576) + ' MB.'); return; }
+  LM.sibuk = true; var dr = el('lmDrop'), pr = el('lmProg'), gagal = '';
+  if (dr) { dr.classList.add('sibuk'); }
+  for (i = 0; i < fs.length; i++) {
+    if (pr) { pr.textContent = tt('Mengunggah') + ' ' + (i + 1) + ' ' + tt('dari') + ' ' + fs.length + ': ' + fs[i].name + '…'; }
+    var r, data = {nama_berkas: fs[i].name, tipe_mime: PJ_MIME_EXT[pjEkstensi(fs[i].name)], kode_ketukan: uuid()};
+    try { data.isi_base64 = await pjBacaBerkas(fs[i]); r = await panggil('lapmag_berkas_tambah', data, {batasMs: 170000, tanpaUlang: true}); }
+    catch (x) { r = {kode_hasil: 'GALAT_JARINGAN', data: {alasan: x.message === 'baca' ? tt('Berkas tidak dapat dibaca.') : x.message}}; }
+    if (r.kode_hasil !== 'OK' && r.kode_hasil !== 'SUDAH_TERCATAT') { gagal = fs[i].name + ': ' + (r.kode_hasil === 'GALAT_JARINGAN' ? tt('Unggahan terputus atau terlalu lama. Cek jaringan lalu coba lagi.') : pesanHasil(r).teks); break; }
+  }
+  LM.sibuk = false;
+  await lmSegar(gagal);
+}
+function lmHapusBuka(bid) {
+  var b = ((LM.d && LM.d.berkas) || []).filter(function (x) { return x.bid === bid; })[0]; if (!b) { return; }
+  LM.ketukan = uuid();
+  dlg('<h3>' + esc(tt('Buang berkas?')) + '</h3><p class="m">' + esc(b.nama) + '</p><div class="galat" id="lmDGalat" role="alert"></div><button id="lmKirim" class="dg" onclick="lmAksi(\'lapmag_berkas_hapus\',{bid:' + pjQ(bid) + '})">' + esc(tt('Ya, buang')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
+}
+function lmAjukanBuka() {
+  var d = LM.d; if (!d || !d.boleh_ubah) { return; }
+  if (!d.jumlah_berkas) { lmGalatTampil(tt('Tambahkan minimal satu berkas dulu.')); return; }
+  LM.ketukan = uuid();
+  var rev = d.status === 'DIKEMBALIKAN', f = lmInfo(d);
+  dlg('<h3>' + esc(tt(rev ? 'Ajukan revisi laporan?' : 'Ajukan laporan?')) + '</h3><p class="m">' + esc(tt('Setelah diajukan, berkas tidak bisa diubah sampai Staff pengampu menyetujui atau mengembalikan laporan. Hitungan batas berhenti selama laporan ditinjau.')) + '</p>' +
+    (f.telat ? '<p class="m">' + esc(tt(f.sub) + '. ' + tt('Tidak ada sanksi dan tidak memengaruhi skor.')) + '</p>' : '') +
+    '<div class="galat" id="lmDGalat" role="alert"></div><button id="lmKirim" onclick="lmAksi(\'lapmag_ajukan\',{})">' + esc(tt('Ajukan')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
+}
+function lmPerpBuka() {
+  var d = LM.d; if (!d || !d.boleh_perpanjang) { return; }
+  LM.ketukan = uuid();
+  dlg('<h3>' + esc(tt('Minta perpanjangan')) + ' ' + d.hari_perpanjangan + ' ' + esc(tt('hari')) + '</h3><p class="m">' + esc(tt('Staff pengampu akan memutuskan. Permintaan boleh diajukan lagi bila masih perlu.')) + '</p><label for="lmAlasan">' + esc(tt('Alasan')) + ' <span>*</span></label><textarea id="lmAlasan" rows="3" maxlength="1000"></textarea>' +
+    '<div class="galat" id="lmDGalat" role="alert"></div><button id="lmKirim" onclick="lmPerpKirim()">' + esc(tt('Kirim permintaan')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
+  var a = el('lmAlasan'); if (a) { a.focus(); }
+}
+function lmPerpKirim() {
+  var a = (el('lmAlasan').value || '').trim();
+  if (a.length < 5) { el('lmDGalat').textContent = tt('Alasan wajib diisi (minimal 5 huruf).'); el('lmAlasan').focus(); return; }
+  lmAksi('lapmag_perpanjangan_ajukan', {alasan: a});
+}
+async function lmAksi(aksi, data) {
+  var b = el('lmKirim'), g = el('lmDGalat'), t0 = b ? b.textContent : ''; if (b) { b.disabled = true; b.classList.add('sibuk'); } if (g) { g.textContent = ''; }
+  data.kode_ketukan = LM.ketukan; var r;
+  try { r = await panggil(aksi, data, {tanpaUlang: true}); } catch (e) { r = {kode_hasil: 'GALAT_JARINGAN', data: {alasan: e.message}}; }
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); await lmSegar(''); return; }
+  if (b) { b.disabled = false; b.classList.remove('sibuk'); b.textContent = t0; }
+  if (g) { g.textContent = pesanHasil(r).teks; }
+  if (r.kode_hasil !== 'GALAT_JARINGAN') { LM.ketukan = uuid(); }
+}

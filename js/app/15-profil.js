@@ -186,8 +186,8 @@ function gambarProfil() {
     });
     h += '</div>';
   }
-  h += '<div class="kartu">' + barisMenu('Akun saya', 'tampilAkun()') + (SAYA && SAYA.status === 'INACTIVE' ? '' : barisMenu('Email login tambahan', 'etBuka()')) + barisMenu('Ganti email login', 'geBuka()') + barisMenu('Kebijakan Privasi', 'tampilPrivasi()') + barisMenu('Keluar', 'keluar()') + '</div></div></div>';
-  el('isi').innerHTML = h;   // Index 790: katalog, lokasi, RKH Generator, dan titik lokasi Staff pindah ke menu Konfigurasi
+  h += '<div class="kartu">' + barisMenu('Akun saya', 'tampilAkun()') + lmProfSlot() + (SAYA && SAYA.status === 'INACTIVE' ? '' : barisMenu('Email login tambahan', 'etBuka()')) + barisMenu('Ganti email login', 'geBuka()') + barisMenu('Kebijakan Privasi', 'tampilPrivasi()') + barisMenu('Keluar', 'keluar()') + '</div></div></div>';
+  el('isi').innerHTML = h; try { lmProfInit(); } catch (e) {}   // Index 790: katalog, lokasi, RKH Generator, dan titik lokasi Staff pindah ke menu Konfigurasi
 }
 
 function pfFotoPopup() {
