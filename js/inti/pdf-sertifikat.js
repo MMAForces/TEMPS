@@ -143,7 +143,7 @@ function sertHalStudent(d, o) {
   var lebarSkor = d.getTextWidth(skor) / 0.75;
   sertT(d, skor, 130, 606, 34, SRT_SERIF_B, SRT_EMAS);
   sertT(d, '/ 100', 130 + lebarSkor + 4, 606, 13, SRT_SANS, SRT_MUTED);
-  if (x.skor_per) { sertT(d, 'per ' + sertTgl(x.skor_per) + (x.bulan_sebagian ? ' · ' + (x.bulan_penuh || 0) + ' bulan penuh + ' + x.bulan_sebagian + ' sebagian' : ''), 130, 632, 9.5, SRT_SANS, SRT_MUTED); }
+  if (x.skor_per) { sertT(d, 'per ' + sertTgl(x.skor_per), 130, 632, 9.5, SRT_SANS, SRT_MUTED); }
   var garis = 130 + lebarSkor + 46;
   sertKotak(d, garis, 566, 1, 46, [201, 195, 179]);
   sertT(d, 'PROJECT', garis + 27, 570, 11, SRT_SANS_B, SRT_MUTED, null, 2);
@@ -276,7 +276,7 @@ function sertHalRaport(d, o) {
   sertT(d, (o.jenis === 'RAPORT' || o.jenis === 'BULANAN') ? ((x.label ? x.label + ' · ' : '') + (x.peringkat ? 'Peringkat #' + x.peringkat + (x.dari_n ? ' dari ' + x.dari_n : '') + ' · ' : '') + sertBln(x.periode)) : ((x.institusi || '') + ' · ' + sertTgl(x.mulai) + ' - ' + sertTgl(x.selesai)), 124, 104, 12.5, SRT_SANS, SRT_MUTED);
   sertT(d, String(SRT_PEN.departemen || '').toUpperCase(), 1066, 52, 11, SRT_SANS_B, SRT_TINTA, {align: 'right'}, 0);
   sertT(d, String(SRT_PEN.nama_perusahaan || '').toUpperCase(), 1066, 68, 9.5, SRT_SANS_B, SRT_EMAS_T, {align: 'right'}, 0);
-  var kartu = [['SKOR AKHIR', (o.jenis === 'RAPORT' || o.jenis === 'BULANAN') ? 'bulan ' + sertBln(x.periode) : (x.bulan_sebagian ? 'dari ' + (x.bulan_penuh || 0) + ' penuh + ' + x.bulan_sebagian + ' sebagian' : 'dari ' + jb + ' bulan'), skor], ['ATTENDANCE', 'rata-rata bulan', sertNil(x.att)], ['SUBMISSION', 'rata-rata bulan', sertNil(x.sub)], ['ASSESSMENT', 'Peer + Staff', sertNil(x.ass)]];
+  var kartu = [['SKOR AKHIR', (o.jenis === 'RAPORT' || o.jenis === 'BULANAN') ? 'bulan ' + sertBln(x.periode) : 'dari ' + jb + ' bulan', skor], ['ATTENDANCE', 'rata-rata bulan', sertNil(x.att)], ['SUBMISSION', 'rata-rata bulan', sertNil(x.sub)], ['ASSESSMENT', 'Peer + Staff', sertNil(x.ass)]];
   var ind = x.ind || {}, top = (x.top || []).map(function (t) { return t.k; });
   kartu.forEach(function (k, i) {
     var kx = 124 + i * 240;
