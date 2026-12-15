@@ -597,7 +597,22 @@ function bbDialog(o, alasan) {   // dialog alasan (dipakai Tim Saya dan Daftar S
     '<div class="galat" id="bbGalat" role="alert"></div><button onclick="bbLanjut()">Lanjut</button> <button class="s" onclick="tutupDlg()">Batal</button>');
   el('bbAlasan').value = BB.alasan;
 }
-function bbSegar() { if (el('srdWadah')) { sertDaftarMuat(); } else { timSaya(); } }
+async function bbSegar() {   // Web 935: tab Sertifikat hanya perlu memuat ulang daftar CALON (sertifikat_daftar); sebelumnya yang dimuat hanya daftar nomor sehingga baris calon baru berubah setelah sinkron berkala
+  if (!el('srdWadah')) { timSaya(); return; }
+  var r = await ambil('sertifikat_daftar', {});
+  if (!el('srdWadah') || r.kode_hasil !== 'OK') { return; }
+  SRT.d = r.data; if (SRD.d) { sertDaftarGambar(); }
+}
+function bbLokal(id) {   // Web 935: setelah pembebasan berhasil, baris calon langsung berubah di layar (syarat final report dianggap terpenuhi); data server menyusul lewat bbSegar
+  try {
+    if (!el('srdWadah') || !SRT.d) { return; }
+    var ubah = function (d) { ((d && d.baris) || []).forEach(function (b) {
+      if (b.person_id === id && b.jenis === 'STUDENT') { b.kurang = (b.kurang || []).filter(function (k) { return !/final report/.test(k); }); b.siap = b.kurang.length === 0 && !b.terlarang; }
+    }); };
+    ubah(SRT.d); var c = CA[caKunci('sertifikat_daftar', {})]; if (c && c.r && c.r.data && c.r.data !== SRT.d) { ubah(c.r.data); }
+    if (SRD.d) { sertDaftarGambar(); }
+  } catch (e) { /* tampilan menyusul dari server */ }
+}
 function bbLanjut() {
   el('bbGAlasan').textContent = ''; var a = BB.o, al = el('bbAlasan').value.trim();
   if (al.length < 10) { el('bbGAlasan').textContent = tt('Alasan wajib diisi (minimal 10 huruf)'); return; }
@@ -609,7 +624,7 @@ async function bbKirim() {
   var a = BB.o, b = el('bbKirim'), g = el('bbGalat'); if (!a) { return; }
   b.disabled = true; g.textContent = '';
   var r = await tulisAman('bebas_tandai', {student_id: a.id, alasan: BB.alasan, kode_ketukan: BB.ket});
-  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { BB.ket = null; tutupDlg(); bbSegar(); return; }
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { BB.ket = null; tutupDlg(); bbLokal(a.id); bbSegar(); return; }
   BB.ket = uuid(); b.disabled = false;
   var ga = r.data && r.data.galat;
   g.textContent = ga && ga.alasan ? ga.alasan : pesanHasil(r).teks;
