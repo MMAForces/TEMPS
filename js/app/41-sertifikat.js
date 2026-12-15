@@ -424,8 +424,8 @@ Object.assign(KAMUS, {'Batalkan pembebasan': 'Cancel exemption', 'Final report d
 function sertTundaBaris() {   // calon Student/Paklaring yang belum terbit: tampil di tabel sebagai baris "Menunggu terbit"
   var o = [];
   ((SRT.d && SRT.d.baris) || []).forEach(function (b, i) {
-    // Web 932: Student yang masa magangnya sudah berakhir dan HANYA kurang final report tetap tampil, dengan tombol Bebaskan (Staff pengampu)
-    var kurang = b.kurang || [], bebasSaja = b.jenis === 'STUDENT' && !b.siap && !!b.berakhir && !b.terlarang && kurang.length > 0 && kurang.every(function (k) { return /final report/.test(k); });
+    // Web 939: juga di jendela H-7 (terbit lebih awal). Web 932: Student yang masa magangnya sudah berakhir atau di jendela H-7 dan HANYA kurang final report tetap tampil, dengan tombol Bebaskan (Staff pengampu)
+    var kurang = b.kurang || [], bebasSaja = b.jenis === 'STUDENT' && !b.siap && (!!b.berakhir || !!b.jendela) && !b.terlarang && kurang.length > 0 && kurang.every(function (k) { return /final report/.test(k); });
     if (sertAdaTerbit(b) || (!b.siap && !bebasSaja)) { return; }   // Web 929: hanya yang syaratnya lengkap (server: masa berakhir, final report, bukan Mundur/Lainnya)
     o.push({tunda: true, si: i, bebas: bebasSaja, bebasAda: !!b.bebas, bebasBatal: !!b.bebas_batal, jendela: !!b.jendela, sisa: b.sisa_hari, nomor: '', kode: '', jenis: b.jenis === 'STUDENT' ? 'Sertifikat Student' : 'Paklaring', nama: b.nama, tim_nama: '', periode: ((b.isi && b.isi.mulai) || '') + '..' + ((b.isi && b.isi.selesai) || ''), siap: !!b.siap, kurang: kurang, peringkat: null, keterangan: '', skor: null, tanggal_terbit: ''});
   });
