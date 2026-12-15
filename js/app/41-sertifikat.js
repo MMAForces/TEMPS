@@ -210,10 +210,13 @@ function sertSayaGambar() {
   var bul = SRT.sub !== 'SELESAI', daftar = (d.dokumen || []).map(function (x, j) { return {x: x, j: j}; }).filter(function (o) { return (o.x.jenis === 'BULANAN') === bul; });
   var isi = daftar.map(function (o) {
     var x = o.x, j = o.j, ok = x.status === 'TERBIT', m = String(x.masa_peran || '').split('..');
-    return '<div class="kartu"><div class="sk-hd" style="margin-bottom:4px"><b>' + esc(tt(x.jenis === 'STUDENT' ? 'Sertifikat Student' : (x.jenis === 'BULANAN' ? 'Sertifikat Bulanan' : 'Surat Paklaring'))) + '</b><span class="sk-sp"></span>' +
+    return '<div class="kartu"><div class="sk-hd" style="margin-bottom:4px"><b>' + esc(tt(x.jenis === 'STUDENT' ? (x.kode_ringkas ? 'Sertifikat Penelitian' : 'Sertifikat Student') : (x.jenis === 'BULANAN' ? 'Sertifikat Bulanan' : 'Surat Paklaring'))) + '</b><span class="sk-sp"></span>' +
       '<span class="pn-chip ' + (ok ? 'pn-k2' : 'pn-k0') + '">' + esc(tt(ok ? 'Terbit' : 'Dicabut')) + '</span></div>' +
       '<div><b>' + esc(x.nomor) + '</b></div><div class="m">' + esc(sertTgl(x.tanggal_terbit)) + (m.length === 2 ? ' · ' + esc(sertTgl(m[0])) + ' – ' + esc(sertTgl(m[1])) : (/^\d{4}-\d{2}$/.test(x.masa_peran || '') ? ' · ' + esc(sertBln(x.masa_peran)) : '')) + '</div>' +
-      (ok ? '<div class="srt-b"><button type="button" onclick="sertSayaUnduh(' + j + ')">' + esc(tt('Unduh PDF')) + '</button><a href="' + esc(sertUrlVerifikasi(x.kode)) + '" target="_blank" rel="noopener">' + esc(tt('Halaman verifikasi')) + '</a></div>' : '<p class="m" style="margin-top:6px">' + esc(tt('Dokumen ini sudah dicabut dan tidak berlaku.')) + '</p>') + '</div>';
+      (ok ? (x.kode_ringkas   // Web 941: Sertifikat Penelitian = dua berkas (Lengkap dengan skor dan Raport; Ringkas tanpa keduanya), dua kode verifikasi
+        ? '<div class="srt-b"><button type="button" onclick="sertSayaUnduh(' + j + ')">' + esc(tt('Unduh Versi Lengkap')) + '</button><button type="button" class="s" onclick="sertSayaUnduh(' + j + ', true)">' + esc(tt('Unduh Versi Ringkas')) + '</button></div>' +
+          '<div class="srt-b"><a href="' + esc(sertUrlVerifikasi(x.kode)) + '" target="_blank" rel="noopener">' + esc(tt('Verifikasi Versi Lengkap')) + '</a><a href="' + esc(sertUrlVerifikasi(x.kode_ringkas)) + '" target="_blank" rel="noopener">' + esc(tt('Verifikasi Versi Ringkas')) + '</a></div>'
+        : '<div class="srt-b"><button type="button" onclick="sertSayaUnduh(' + j + ')">' + esc(tt('Unduh PDF')) + '</button><a href="' + esc(sertUrlVerifikasi(x.kode)) + '" target="_blank" rel="noopener">' + esc(tt('Halaman verifikasi')) + '</a></div>') : '<p class="m" style="margin-top:6px">' + esc(tt('Dokumen ini sudah dicabut dan tidak berlaku.')) + '</p>') + '</div>';
   }).join('');
   if (!isi) { isi = '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt(bul ? 'Sertifikat Bulanan' : 'Sertifikat Penyelesaian')) + '</h3><p class="m">' + esc(tt('Belum ada dokumen yang terbit untuk kamu.')) + '</p></div>'; }
   w.innerHTML = sertSubHtml() + (bul ? sertRaportHtml() : '') + isi;
@@ -224,16 +227,16 @@ function sertSubHtml() {   // pemilih dua bagian: Sertifikat Bulanan | Sertifika
     '<button type="button" role="tab" aria-selected="' + (!a) + '" class="' + (a ? '' : 'on') + '" onclick="sertSub(\'SELESAI\')">' + esc(tt('Sertifikat Penyelesaian')) + '</button></div>';
 }
 function sertSub(v) { SRT.sub = v; if (khStaff()) { sertGambar(); } else { sertSayaGambar(); } }
-async function sertSayaUnduh(j) {
-  var x = SRS.d.dokumen[j], r = null;
-  try { r = await panggil('sertifikat_verifikasi', {kode: x.kode}); } catch (e) { r = null; }
+async function sertSayaUnduh(j, ringkas) {
+  var x = SRS.d.dokumen[j], r = null, kd = ringkas ? x.kode_ringkas : x.kode;
+  try { r = await panggil('sertifikat_verifikasi', {kode: kd}); } catch (e) { r = null; }
   if (!r || r.kode_hasil !== 'OK' || !r.data || r.data.status !== 'TERBIT' || !r.data.salinan) { pjInfoDlg(tt('Tidak dapat membuat PDF'), tt('Dokumen ini belum bisa diunduh sendiri. Hubungi Staff pengampu.')); return; }
   try {
-    var v = r.data, doc = await sertPdf({jenis: v.jenis, isi: v.isi, nomor: v.nomor, kode: x.kode, tanggal_terbit: v.tanggal_terbit, kota: (v.penanda[0] || {}).kota || '', group: '', penanda: v.penanda, penerbit: v.penerbit});
-    doc.save(sertNamaBerkas(v.jenis, v.nama));
+    var v = r.data, doc = await sertPdf({jenis: v.jenis, isi: v.isi, nomor: v.nomor, kode: kd, tanggal_terbit: v.tanggal_terbit, kota: (v.penanda[0] || {}).kota || '', group: '', penanda: v.penanda, penerbit: v.penerbit});
+    doc.save(ringkas ? sertNamaBerkas(v.jenis, v.nama).replace(/\.pdf$/, ' Ringkas.pdf') : sertNamaBerkas(v.jenis, v.nama));
   } catch (e) { pjInfoDlg(tt('Tidak dapat membuat PDF'), e.message); }
 }
-Object.assign(KAMUS, {'Belum ada dokumen yang terbit untuk kamu.': 'No documents have been issued for you yet.', 'Halaman verifikasi': 'Verification page', 'Dokumen ini sudah dicabut dan tidak berlaku.': 'This document has been revoked and is not valid.', 'Dokumen ini belum bisa diunduh sendiri. Hubungi Staff pengampu.': 'This document cannot be downloaded yet. Please contact your Staff.', 'Sertifikat': 'Certificate'});
+Object.assign(KAMUS, {'Unduh Versi Lengkap': 'Download Full Version', 'Unduh Versi Ringkas': 'Download Summary Version', 'Verifikasi Versi Lengkap': 'Verify Full Version', 'Verifikasi Versi Ringkas': 'Verify Summary Version', 'Sertifikat Penelitian': 'Research Certificate', 'Belum ada dokumen yang terbit untuk kamu.': 'No documents have been issued for you yet.', 'Halaman verifikasi': 'Verification page', 'Dokumen ini sudah dicabut dan tidak berlaku.': 'This document has been revoked and is not valid.', 'Dokumen ini belum bisa diunduh sendiri. Hubungi Staff pengampu.': 'This document cannot be downloaded yet. Please contact your Staff.', 'Sertifikat': 'Certificate'});
 
 
 /* ---------- CH-198: Sertifikat bulanan (Staff menerbitkan #1-#3 setelah Reveal + FINAL) ---------- */

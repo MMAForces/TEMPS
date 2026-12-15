@@ -1,6 +1,7 @@
 /* TEMPS-Web | js/app/10-registrasi.js | dipecah dari Index.html v860 (baris 7170-7277) | Web 861 | 7 Des 2026 */
 /* ---------- T1.4: Registrasi mandiri ---------- */
 var REG = {opsi: null, jenis: '', inst: '', foto: '', ketukan: '', galat: {}};
+var JENJANG_OPSI = [['D1', 'D1 (Diploma I)'], ['D2', 'D2 (Diploma II)'], ['D3', 'D3 (Diploma III)'], ['D4', 'D4 (Diploma IV)'], ['S1', 'S1 (Sarjana)'], ['S2', 'S2 (Magister)'], ['S3', 'S3 (Doktor)']];   // Web 941: jenjang mahasiswa (wajib)
 var PENDIDIKAN_OPSI = [['SMA', 'SMA'], ['SMK', 'SMK'], ['D1', 'D1'], ['D2', 'D2'], ['D3', 'D3'], ['D4', 'D4'], ['S1', 'S1'], ['S2', 'S2'], ['S3', 'S3'], ['LAINNYA', 'Lainnya']];
 var JUDUL_KARYA = {D1: 'Judul Tugas Akhir', D2: 'Judul Tugas Akhir', D3: 'Judul Tugas Akhir', D4: 'Judul Tugas Akhir', S1: 'Judul Skripsi', S2: 'Judul Tesis', S3: 'Judul Disertasi'};
 

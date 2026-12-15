@@ -14,6 +14,7 @@ function dfSinkronPemilik() {
     tgt.value = src; tgt.readOnly = true;
   } else { tgt.readOnly = false; }
 }
+function lblJenjang(j) { var x = JENJANG_OPSI.filter(function (o) { return o[0] === j; })[0]; return x ? x[1] : (j || ''); }
 function lblKet(x) { return {INTERNSHIP: 'Magang/PKL (Internship)', RESEARCH: 'Penelitian (Research)', INTERNSHIP_RESEARCH: 'Magang/PKL dan Penelitian (Internship dan Research)'}[x] || x || ''; }
 // T1.43: saran menurut jenis institusi (sekolah atau kampus); cadangan ke daftar gabungan
 function srn(op, f, sekolah) { var s = (op && op.saran) || {}; return s[f + (sekolah ? '_sekolah' : '_kampus')] || s[f] || []; }
@@ -58,7 +59,7 @@ function gambarFormDaftar(v) {
     h += '<h4>Kontak Darurat</h4>' + dfIn('Nama', 'kontak_nama', v) + dfIn('Telepon', 'kontak_telp', v, {tipe: 'tel', maks: 20}) + dfPilihLain('Hubungan', 'kontak_hubungan', HUBUNGAN_DEWASA, v, {opsional: true, maks: 50});
   } else {
     h += '<h4>' + (sm ? 'Sekolah' : 'Perguruan Tinggi') + '</h4>' + dfIn(sm ? 'Nama Sekolah' : 'Nama Perguruan Tinggi', 'institusi', v, {maks: 150, daftar: 'inst'}) + dfDaftarSaran('inst', srn(op, 'institusi', sm));
-    if (pt) { h += dfIn('Fakultas', 'fakultas', v, {daftar: 'fak'}) + dfDaftarSaran('fak', srn(op, 'fakultas', false)) + dfIn('Jurusan', 'jurusan', v, {daftar: 'jur'}) + dfDaftarSaran('jur', srn(op, 'jurusan', false)) + dfIn('NIM', 'nim', v, {maks: 30}) +
+    if (pt) { h += dfIn('Fakultas', 'fakultas', v, {daftar: 'fak'}) + dfDaftarSaran('fak', srn(op, 'fakultas', false)) + dfIn('Jurusan', 'jurusan', v, {daftar: 'jur'}) + dfDaftarSaran('jur', srn(op, 'jurusan', false)) + dfIn('NIM', 'nim', v, {maks: 30}) + dfPilih('Jenjang', 'jenjang', JENJANG_OPSI, v) +
       dfPilih('Jenis Keterlibatan', 'jenis_keterlibatan', [['INTERNSHIP', 'Magang/PKL (Internship)'], ['RESEARCH', 'Penelitian (Research)'], ['INTERNSHIP_RESEARCH', 'Magang/PKL dan Penelitian (Internship dan Research)']], v); }
     else { h += dfIn('Jurusan', 'jurusan', v, {opsional: true, daftar: 'jur'}) + dfDaftarSaran('jur', srn(op, 'jurusan', true)) + '<p class="m">Jenis keterlibatan: Magang/PKL (Internship).</p>'; }
     h += '<h4>Periode</h4>' + dfPeriode(v, sm);

@@ -133,7 +133,7 @@ function dfBagianInstitusi(tipe, v) {
   }
   if (tipe === 'PERGURUAN_TINGGI') {
     return dfIn('Nama Perguruan Tinggi', 'institusi', v, {maks: 150, daftar: 'inst'}) + dfDaftarSaran('inst', srn(op, 'institusi', false)) + dfIn('Fakultas', 'fakultas', v, {daftar: 'fak'}) + dfDaftarSaran('fak', srn(op, 'fakultas', false)) +
-      dfIn('Jurusan', 'jurusan', v, {daftar: 'jur'}) + dfDaftarSaran('jur', srn(op, 'jurusan', false)) + dfIn('NIM', 'nim', v, {maks: 30}) +
+      dfIn('Jurusan', 'jurusan', v, {daftar: 'jur'}) + dfDaftarSaran('jur', srn(op, 'jurusan', false)) + dfIn('NIM', 'nim', v, {maks: 30}) + dfPilih('Jenjang', 'jenjang', JENJANG_OPSI, v) +
       dfPilih('Jenis Keterlibatan', 'jenis_keterlibatan', [['INTERNSHIP', 'Magang/PKL (Internship)'], ['RESEARCH', 'Penelitian (Research)'], ['INTERNSHIP_RESEARCH', 'Magang/PKL dan Penelitian (Internship dan Research)']], v) +
       '<h4>Rekening Bank</h4>' + dfPilihLain('Nama Bank', 'bank', op.saran.bank, v, {maks: 100, pilih: 'Pilih nama bank'}) + dfIn('Nomor Rekening', 'no_rekening', v, {tipe: 'text', maks: 25}) + dfPemilik(v, v.nama_lengkap || REG.namaLengkap || '');
   }

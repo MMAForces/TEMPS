@@ -758,3 +758,50 @@ async function ggLanjutkan() {
   if (r.kode_hasil === 'OK') { GG.hasil.dept_awal_ok = true; GG.hasil.lanjut_alasan = ''; GG.hasil.dept_awal = (r.data && r.data.dept_awal) || GG.hasil.dept_awal; GG.hasil.pemilik_ditempatkan = !!(r.data && r.data.pemilik_ditempatkan); ggGambar(''); return; }
   if (g) { g.textContent = pesanHasil(r).teks; }
 }
+
+/* ---------- Web 941: Jenjang Student (Administrator mengisi atas nama) ---------- */
+var JN = {d: null, ketukan: {}, i: -1};
+async function tampilJenjang(pesan) {
+  var ada = !!JN.d;   // aturan preload: tampil dari cache bila ada; kerangka seukuran asli hanya bila belum ada
+  if (!pesan && !ada) { el('isi').innerHTML = kepala('Jenjang Student') + skKartu(skB('44%', 20) + skB('100%', 12) + skB('100%', 44, ';border-radius:14px;margin:8px 0') + skB('100%', 44, ';border-radius:14px;margin:8px 0')); }
+  var r = await ambil('jenjang_kosong_daftar', {});
+  if (r.kode_hasil !== 'OK') { el('isi').innerHTML = galatBox(r); return; }
+  JN.d = r.data; jnGambar(pesan);
+}
+function jnGambar(pesan) {
+  var d = JN.d, h = kepala('Jenjang Student') + '<div class="kartu"><button class="s k" onclick="kembaliAsal()">‹ Kembali</button>' +
+    '<p class="m">Student Perguruan Tinggi yang jenjangnya (D1 sampai S3) masih kosong. Sertifikat menunggu sampai jenjang terisi. Student yang masih Active bisa mengisi sendiri di Profil; Student yang sudah Inactive hanya bisa diisi di sini.</p>' +
+    (pesan ? '<p class="hijau" role="status">' + esc(pesan) + '</p>' : '') + '</div><div class="kartu">';
+  if (!d.daftar.length) { h += '<p class="m">Semua Student Perguruan Tinggi sudah berjenjang.</p>'; }
+  d.daftar.forEach(function (x, i) {
+    h += '<div class="baris" style="cursor:default;align-items:flex-start"><div class="grow"><b>' + esc(x.nama) + '</b>' +
+      '<div class="m">' + esc((x.institusi || '—') + (x.periode_selesai ? ' · selesai ' + tglPendek(x.periode_selesai) : '')) + '</div>' +
+      '<div style="margin-top:6px"><span class="pill ' + (x.status === 'INACTIVE' ? 'p-bad' : 'p-wait') + '" style="position:static">' + esc(x.status === 'INACTIVE' ? 'Inactive' : 'Active') + '</span> <span class="pill p-wait" style="position:static">' + esc('Jenjang belum diisi') + '</span></div>' +
+      '<div style="margin-top:8px"><button onclick="jnBuka(' + i + ')">Isi jenjang</button></div></div></div>';
+  });
+  el('isi').innerHTML = h + '</div>';
+}
+function jnBuka(i) {
+  var x = JN.d.daftar[i]; JN.i = i; JN.ketukan.isi = uuid();
+  var opt = '<option value="">Pilih jenjang…</option>' + JN.d.opsi.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('');
+  dlg('<h3>Isi jenjang</h3><p class="m">' + esc('Atas nama ' + x.nama + '. Jenjang hanya bisa diisi bila masih kosong; tercatat di audit dan Student diberi tahu.') + '</p>' +
+    '<label for="jnJenjang">Jenjang <span>*</span></label><select id="jnJenjang">' + opt + '</select><div class="galat" id="jnGJ" role="alert"></div>' +
+    '<label for="jnAlasan">Alasan <span>*</span></label><textarea id="jnAlasan" maxlength="200" rows="3" placeholder="Contoh: Student sudah Inactive, dikonfirmasi lewat WhatsApp"></textarea><div class="galat" id="jnGA" role="alert"></div>' +
+    '<div class="galat" id="jnGU" role="alert"></div><button id="jnLanjut" onclick="jnKonfirmasi()">Lanjut</button> <button class="s" onclick="tutupDlg()">Batal</button>');
+}
+function jnKonfirmasi() {
+  var x = JN.d.daftar[JN.i], j = el('jnJenjang').value, a = el('jnAlasan').value.trim();
+  el('jnGJ').textContent = j ? '' : tt('Pilih jenjang'); el('jnGA').textContent = a.length >= 5 ? '' : tt('Alasan minimal 5 karakter');
+  if (!j || a.length < 5) { return; }
+  var lbl = (JN.d.opsi.filter(function (o) { return o[0] === j; })[0] || [j, j])[1];
+  JN.pilih = {j: j, a: a};
+  dlg('<h3>Konfirmasi</h3><p>' + esc('Isi jenjang ' + x.nama + ' dengan ' + lbl + '?') + '</p><p class="m">' + esc('Alasan: ' + a) + '</p>' +
+    '<div class="galat" id="jnGU" role="alert"></div><button id="jnSimpan" onclick="jnSimpan()">Ya, isi jenjang</button> <button class="s" onclick="tutupDlg()">Batal</button>');
+}
+async function jnSimpan() {
+  var x = JN.d.daftar[JN.i], b = el('jnSimpan'); b.disabled = true; el('jnGU').textContent = '';
+  var r = await tulisAman('jenjang_isi_admin', {person_id: x.person_id, jenjang: JN.pilih.j, alasan: JN.pilih.a, kode_ketukan: JN.ketukan.isi});
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); tampilJenjang('Jenjang ' + x.nama + ' sudah diisi.'); return; }
+  JN.ketukan.isi = uuid(); b.disabled = false; el('jnGU').textContent = pesanHasil(r).teks;
+}
+Object.assign(KAMUS, {'Jenjang Student': 'Student Level', 'Isi jenjang': 'Set level', 'Jenjang belum diisi': 'Level not set', 'Pilih jenjang': 'Choose a level', 'Alasan minimal 5 karakter': 'Reason must be at least 5 characters', 'Belum diisi': 'Not set', 'Lengkapi jenjang Anda agar Sertifikat dapat diterbitkan.': 'Please set your level so your Certificate can be issued.', 'Jenjang belum diisi. Hubungi Administrator agar Sertifikat dapat diterbitkan.': 'Level not set. Contact the Administrator so your Certificate can be issued.'});

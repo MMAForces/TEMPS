@@ -64,7 +64,7 @@ async function bukaReg(id) {
     h += '<h4>Kepegawaian</h4>' + psRow('No. Karyawan', p.no_karyawan) + psRow('Tanggal Masuk Kerja', p.tanggal_masuk) + psRow('Pendidikan Terakhir', p.pendidikan_terakhir === 'LAINNYA' ? p.pendidikan_lainnya : p.pendidikan_terakhir) +
       psRow(['SMA', 'SMK'].indexOf(p.pendidikan_terakhir) >= 0 ? 'Nama Sekolah' : 'Kampus', p.institusi) + psRow('Jurusan', p.jurusan);
   } else {
-    h += '<h4>' + (sm ? 'Sekolah' : 'Perguruan Tinggi') + '</h4>' + psRow(sm ? 'Nama Sekolah' : 'Nama Perguruan Tinggi', p.institusi) + psRow('Fakultas', p.fakultas) + psRow('Jurusan', p.jurusan) + psRow('NIM', p.nim) +
+    h += '<h4>' + (sm ? 'Sekolah' : 'Perguruan Tinggi') + '</h4>' + psRow(sm ? 'Nama Sekolah' : 'Nama Perguruan Tinggi', p.institusi) + psRow('Fakultas', p.fakultas) + psRow('Jurusan', p.jurusan) + psRow('NIM', p.nim) + psRow('Jenjang', lblJenjang(p.jenjang)) +
       psRow('Jenis Keterlibatan', lblKet(p.jenis_keterlibatan)) + psRow('Periode mulai', p.periode_mulai) + psRow('Periode selesai', p.periode_selesai);
   }
   h += '<h4>' + (sm ? 'Wali' : 'Kontak Darurat') + '</h4>' + psRow('Nama', d.kontak_darurat.nama) + psRow('Telepon', d.kontak_darurat.telp) + psRow('Hubungan', d.kontak_darurat.hubungan);

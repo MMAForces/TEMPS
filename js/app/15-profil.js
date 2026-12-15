@@ -9,10 +9,11 @@ var GRUP_BEBAS = {
   masuk: {judul: 'Tanggal Masuk Kerja', f: ['tanggal_masuk']},
   ipk: {judul: 'IPK dan Judul Karya', f: ['ipk', 'judul_karya']},
   rekening: {judul: 'Rekening Bank', f: ['bank', 'no_rekening', 'nama_pemilik']},
-  jabatan: {judul: 'Jabatan Formal', f: ['jabatan_formal_teks']}
+  jabatan: {judul: 'Jabatan Formal', f: ['jabatan_formal_teks']},
+  jenjang: {judul: 'Jenjang', f: ['jenjang']}
 };
 var LBL_PF = {telp: 'No. Telp/WhatsApp', linkedin: 'LinkedIn', instagram: 'Instagram', alamat: 'Alamat', nama_panggilan: 'Nama Panggilan', kontak_nama: 'Nama', kontak_telp: 'Telepon', kontak_hubungan: 'Hubungan',
-  tanggal_masuk: 'Tanggal Masuk Kerja', ipk: 'IPK', judul_karya: 'Judul Karya', bank: 'Nama Bank', no_rekening: 'Nomor Rekening', nama_pemilik: 'Nama Pemilik Rekening', jabatan_formal_teks: 'Jabatan Formal'};
+  tanggal_masuk: 'Tanggal Masuk Kerja', ipk: 'IPK', judul_karya: 'Judul Karya', bank: 'Nama Bank', no_rekening: 'Nomor Rekening', nama_pemilik: 'Nama Pemilik Rekening', jabatan_formal_teks: 'Jabatan Formal', jenjang: 'Jenjang'};
 var LBL_KOLOM_PF = {nama_lengkap: 'Nama Lengkap', jenis_kelamin: 'Jenis Kelamin', agama: 'Agama', tempat_lahir: 'Tempat Lahir', tanggal_lahir: 'Tanggal Lahir', no_induk: 'Nomor Induk', institusi: 'Institusi', pendidikan: 'Pendidikan'};
 
 function kosongStrip(s) { return s ? esc(s) : '—'; }
@@ -132,6 +133,10 @@ function pfBarisSemua(p) {
     h += aju('pendidikan', 'Pendidikan Terakhir', kosongStrip(pd));
   }
   if (ada(A, 'institusi')) { h += aju('institusi', p.institusi_tipe === 'PERGURUAN_TINGGI' ? 'Perguruan Tinggi' : 'Sekolah', kosongStrip([n.institusi, n.fakultas, n.jurusan].filter(function (x) { return x; }).join(' · '))); }
+  if (t === 'STUDENT' && p.institusi_tipe === 'PERGURUAN_TINGGI') {   // Web 941: jenjang mahasiswa; Student Active mengisi sendiri, Inactive hanya Administrator
+    h += pfBaris('Jenjang', n.jenjang ? esc(lblJenjang(n.jenjang)) : '<span class="pill p-wait" style="position:static">' + esc(tt('Belum diisi')) + '</span>', can && ada(B, 'jenjang') ? "bukaEditBebas('jenjang')" : '', false, 'bebas') +
+      (!n.jenjang ? '<p class="m">' + esc(tt(can ? 'Lengkapi jenjang Anda agar Sertifikat dapat diterbitkan.' : 'Jenjang belum diisi. Hubungi Administrator agar Sertifikat dapat diterbitkan.')) + '</p>' : '');
+  }
   if (t === 'STUDENT') { h += pfBaris('Jenis Keterlibatan', kosongStrip(p.institusi_tipe === 'PERGURUAN_TINGGI' ? lblKet(n.jenis_keterlibatan) : 'Magang/PKL (Internship)'), '', false); }
   if (ada(B, 'ipk')) { h += beb('ipk', 'IPK dan Judul Karya', kosongStrip(n.ipk) + (n.judul_karya ? '<br>' + esc(n.judul_karya) : '')); }
   if (ada(B, 'tanggal_masuk')) { h += beb('masuk', 'Tanggal Masuk Kerja', kosongStrip(n.tanggal_masuk)); }
@@ -248,6 +253,7 @@ function gambarEditBebas(v) {
     if (f === 'no_rekening') { o.maks = 25; }
     if (f === 'nama_panggilan') { o.maks = 30; }
     if (f === 'kontak_hubungan') { h += dfPilihLain(LBL_PF[f], f, p.institusi_tipe === 'SEKOLAH_MENENGAH' ? HUBUNGAN_WALI : HUBUNGAN_DEWASA, v, {maks: 50, opsional: p.tipe === 'EMPLOYEE'}); return; }
+    if (f === 'jenjang') { h += dfPilih('Jenjang', 'jenjang', JENJANG_OPSI, v); return; }
     if (f === 'bank') { h += dfPilihLain(LBL_PF[f], f, op.saran.bank, v, {maks: 100, pilih: 'Pilih nama bank'}); return; }
     if (f === 'nama_pemilik') { h += dfPemilik(v, p.nilai.nama_lengkap || ''); return; }
     h += dfIn(LBL_PF[f], f, v, o);

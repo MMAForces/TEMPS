@@ -238,7 +238,7 @@ function tujuanNotif(n) {
   if (n.jenis === 'N-01' || n.jenis === 'N-15') { return 'tampilPersetujuan()'; }
   if (n.jenis === 'N-84') { return adm ? 'tampilEmail()' : ''; }
   if (n.jenis === 'N-96') { return adm ? 'tampilPengajuan()' : (khStaff() ? "apBuka('PRF')" : ''); }   // Index 747 (CH-171): pengajuan perubahan data anggota
-  if (n.jenis === 'N-11') { return adm ? '' : "buka('profil')"; }
+  if (n.jenis === 'N-11' || n.jenis === 'N-98') { return adm ? '' : "buka('profil')"; }
   if (n.jenis === 'N-14') { return adm ? '' : "buka('tim')"; }
   if (/^N-(22|27|41)$/.test(n.jenis)) { return (adm || !khStaff()) ? '' : 'smKeKatalog()'; }   // Index 642: notifikasi usulan activity menunggu keputusan membuka Katalog Technical Activity (menu Profil)
   if (/^N-(78|79|80|81|82)$/.test(n.jenis)) { return adm ? '' : 'bukaLencana()'; }   // T3.7c: lencana dan fokus pengembangan

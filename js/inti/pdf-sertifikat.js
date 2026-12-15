@@ -1,4 +1,5 @@
-/* TEMPS-Web | js/inti/pdf-sertifikat.js | Web 888 (CH-198, Modul 24) | 9 Des 2026
+/* TEMPS-Web | js/inti/pdf-sertifikat.js | Web 941 (CH-212, Modul 24) | 15 Des 2026
+   Web 941: varian Penelitian ("OF RESEARCH", kalimat penelitian), jenjang di baris identitas, berkas Ringkas (halaman 1 tanpa skor akhir, tanpa Raport).
    CH-198: jenis BULANAN (sertifikat bulanan #1-#3 + raport 1 bulan) dan RAPORT (raport bulanan saja, tanpa nomor/QR).
    Penggambar PDF sertifikat, raport, dan paklaring (jsPDF) dipakai bersama aplikasi (js/app/41-sertifikat.js) dan halaman publik verifikasi (verifikasi.html).
    Murni gambar: TIDAK memanggil server dan tidak membaca konfigurasi. Semua data datang lewat parameter:
@@ -128,16 +129,27 @@ function sertNamaBesar(d, nama) {   // nama lengkap: tebal, muat satu baris (men
 }
 function sertHalStudent(d, o) {
   var x = o.isi, skor = (x.skor !== null && x.skor !== undefined) ? String(x.skor) : '–';
+  var pen = x.varian === 'PENELITIAN', ringkas = !!x.ringkas;   // Web 941: varian Penelitian ("OF RESEARCH") dan berkas Ringkas (tanpa skor akhir dan Raport)
   sertLatarDesain(d, SRT_LINGKAR_DEPAN); sertKolomTile(d); sertBingkaiDesain(d, 806);
   if (o.pratinjau) { sertWatermark(d); }
   sertHeaderPerusahaan(d, 130, 58, 74);
   sertT(d, 'CERTIFICATE', 130, 231, 74, SRT_SERIF, SRT_TINTA);
-  sertT(d, 'OF COMPLETION', 130, 277, 24, SRT_SANS_B, SRT_EMAS, null, 14);
+  sertT(d, pen ? 'OF RESEARCH' : 'OF COMPLETION', 130, 277, 24, SRT_SANS_B, SRT_EMAS, null, 14);
   sertKotak(d, 130, 299, 96, 3, SRT_EMAS_GARIS);
   sertT(d, 'This certificate is proudly presented to', 130, 333, 15, SRT_SANS, SRT_MUTED, null, 1);
   sertNamaBesar(d, x.nama || '');
-  sertT(d, sertPotongTeks(((x.status_peserta ? x.status_peserta + ' ' : '') + (x.institusi || 'Peserta') + (x.nim ? ' (' + x.nim + ')' : '')), 80), 130, 424, 17, SRT_SANS_B, SRT_BADAN);
-  sertPar(d, 'atas partisipasinya dalam kegiatan ' + (x.keterlibatan || 'magang') + ' di ' + (x.lokasi || o.group || sertJudul(SRT_PEN.departemen)) + ' pada ' + sertTgl(x.mulai) + ' - ' + sertTgl(x.selesai) + ', dengan menunjukkan sikap disiplin, bertanggung jawab, dan aktif dalam kegiatan yang diberikan.', 130, 458, 650, 17, SRT_BADAN, 1.6, SRT_SANS);
+  var idn = ((x.status_peserta ? x.status_peserta + ' ' : '') + (x.jenjang_label ? x.jenjang_label + ' ' : '') + (x.institusi || 'Peserta') + (x.nim ? ' (' + x.nim + ')' : '')), ukI = 17;   // jenjang (bila ada) setelah Mahasiswa/Mahasiswi
+  while (ukI > 12) { d.setFont(SRT_SANS_B[0], SRT_SANS_B[1]); d.setFontSize(sertP(ukI)); if (d.getTextWidth(idn) / 0.75 <= 650) { break; } ukI -= 1; }
+  sertT(d, sertPotongTeks(idn, 110), 130, 424, ukI, SRT_SANS_B, SRT_BADAN);
+  var lokasi = (x.lokasi || o.group || sertJudul(SRT_PEN.departemen)), periode = sertTgl(x.mulai) + (pen ? ' sampai ' : ' - ') + sertTgl(x.selesai);
+  sertPar(d, pen ? ('telah menyelesaikan kegiatan penelitian di ' + lokasi + ' pada periode ' + periode + ', dengan menunjukkan sikap disiplin, bertanggung jawab, dan aktif dalam kegiatan yang diberikan.')
+    : ('atas partisipasinya dalam kegiatan ' + (x.keterlibatan || 'magang') + ' di ' + lokasi + ' pada ' + periode + ', dengan menunjukkan sikap disiplin, bertanggung jawab, dan aktif dalam kegiatan yang diberikan.'), 130, 458, 650, 17, SRT_BADAN, 1.6, SRT_SANS);
+  if (ringkas) {   // Ringkas: tanpa SKOR AKHIR; PROJECT naik ke kolom kiri
+    sertT(d, 'PROJECT', 130, 570, 11, SRT_SANS_B, SRT_MUTED, null, 2);
+    sertT(d, (x.project && x.project[0]) || '–', 130, 600, 20, SRT_SERIF_B, SRT_HIJAU);
+    sertBlokQrDesain(d, o, 130, 666); sertBlokTtdDesain(d, o);
+    return;
+  }
   sertT(d, 'SKOR AKHIR', 130, 570, 11, SRT_SANS_B, SRT_MUTED, null, 2);
   d.setFont('times', 'bold'); d.setFontSize(sertP(34));
   var lebarSkor = d.getTextWidth(skor) / 0.75;
@@ -410,8 +422,8 @@ async function sertPdf(o) {
   o = Object.assign({}, o, {penanda: (o.penanda || []).map(function (x) { return Object.assign({ttd_data: x.ttd || ''}, x); })});   // ttd (dari server) atau ttd_data (dari layar)
   if ((o.jenis === 'STUDENT' || o.jenis === 'BULANAN' || o.jenis === 'RAPORT') && o.isi) { try { await sertSiapLencana(o.isi); } catch (e) { } }
   var d = new window.jspdf.jsPDF({orientation: 'landscape', unit: 'pt', format: 'a4'});
-  if (o.jenis === 'STUDENT') { sertHalStudent(d, o); d.addPage(); sertHalRaport(d, o); } else if (o.jenis === 'BULANAN') { sertHalBulanan(d, o); d.addPage(); sertHalRaport(d, o); } else if (o.jenis === 'RAPORT') { sertHalRaport(d, o); } else { sertHalPaklaring(d, o); }
-  d.setProperties({title: (o.jenis === 'STUDENT' ? 'Sertifikat ' : (o.jenis === 'BULANAN' ? 'Sertifikat Bulanan ' : (o.jenis === 'RAPORT' ? 'Raport ' : 'Paklaring '))) + (o.isi.nama || ''), subject: o.nomor || 'Pratinjau', creator: 'TEMPS'});
+  if (o.jenis === 'STUDENT') { sertHalStudent(d, o); if (!(o.isi && o.isi.ringkas)) { d.addPage(); sertHalRaport(d, o); } } else if (o.jenis === 'BULANAN') { sertHalBulanan(d, o); d.addPage(); sertHalRaport(d, o); } else if (o.jenis === 'RAPORT') { sertHalRaport(d, o); } else { sertHalPaklaring(d, o); }
+  d.setProperties({title: (o.jenis === 'STUDENT' ? 'Sertifikat ' : (o.jenis === 'BULANAN' ? 'Sertifikat Bulanan ' : (o.jenis === 'RAPORT' ? 'Raport ' : 'Paklaring '))) + (o.isi.nama || '') + (o.isi.ringkas ? ' (Ringkas)' : ''), subject: o.nomor || 'Pratinjau', creator: 'TEMPS'});
   return d;
 }
 

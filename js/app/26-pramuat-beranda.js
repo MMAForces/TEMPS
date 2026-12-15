@@ -119,7 +119,7 @@ async function praIsi(gen, paksa) {
   }
   P = 4;
   if (adm) {   // seluruh sub menu Lainnya, Approval, Jadwal Tim, Sistem
-    ['tindak_daftar', 'akun_staff_daftar', 'akun_staff_opsi', 'titik_staff_daftar', 'email_orang_daftar', 'email_tautan_daftar', 'aktivasi_status', 'registrasi_status', 'arsip_peran_daftar',
+    ['tindak_daftar', 'akun_staff_daftar', 'akun_staff_opsi', 'titik_staff_daftar', 'email_orang_daftar', 'email_tautan_daftar', 'aktivasi_status', 'registrasi_status', 'arsip_peran_daftar', 'jenjang_kosong_daftar',
       'tipe_opsi', 'pindah_opsi', 'mutasi_opsi', 'gabung_opsi', 'pisah_opsi', 'ganti_jabatan_opsi', 'penjadwal_status', 'jadwal_tim_daftar', 'ta_staff_daftar'].forEach(function (a) { ca(a); });
     P = 5; ca('audit_lihat', {kode: '', batas: 100, sebelum_nomor: ''});
   }
