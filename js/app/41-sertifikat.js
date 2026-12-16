@@ -603,15 +603,15 @@ function sertDaftarGambar() {
   sertDaftarSaring();
   var idx = daftarTahun.indexOf(SRD.tahun), uk = function (k) { return sertDaftarUnik(k).map(function (v) { return [v, v]; }); }, sm = tt('Semua');
   var tim = '<span class="pt-kel"><span class="pt-lb">' + esc(tt('Tim staff')) + ':</span>' + ddHtml(tt('Tim staff'), [['', tt('Semua tim')]].concat(uk('tim_nama')), SRD.tim, 'srdPTim') + '</span>';
-  var cari = '<input id="srdQ" type="search" value="' + esc(SRD.q) + '" placeholder="' + esc(tt('Cari nomor atau nama')) + '" oninput="sertDaftarCari(this.value)" class="srd-cari">';
-  var pager = '<div class="pf-pb"><button type="button" aria-label="' + esc(tt('Tahun sebelumnya')) + '" onclick="sertDaftarGeser(1)"' + (idx >= daftarTahun.length - 1 ? ' disabled' : '') + '>‹</button><span class="pf-lb" style="min-width:56px">' + esc(SRD.tahun || '–') + '</span><button type="button" aria-label="' + esc(tt('Tahun berikutnya')) + '" onclick="sertDaftarGeser(-1)"' + (idx <= 0 ? ' disabled' : '') + '>›</button></div>';
+  var cari = '<span class="srd-cw"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="srdQ" type="search" value="' + esc(SRD.q) + '" placeholder="' + esc(tt('Cari nomor atau nama')) + '" aria-label="' + esc(tt('Cari nomor atau nama')) + '" oninput="sertDaftarCari(this.value)" class="srd-cari"></span>';
+  var pager = '<span class="pt-kel"><span class="pt-lb">' + esc(tt('Tahun')) + ':</span>' + ddHtml(tt('Tahun'), daftarTahun.length ? daftarTahun.map(function (y) { return [y, y]; }) : [['', '–']], SRD.tahun, 'srdPTahun') + '</span>';   // Web 967: pemilih tahun berupa dropdown
   var hf = {
     1: srdHf('Jenis', [['', sm], ['BULANAN', tt('Sertifikat Bulanan')], ['STUDENT', tt('Sertifikat Student')], ['PAKLARING', 'Paklaring']], SRD.jenis, 'srdPJenis'),
     3: srdHf('Penerima', [['', sm]].concat(uk('nama')), SRD.penerima, 'srdPPenerima'),
     4: srdHf('Keterangan', [['', sm], ['1', '#1 Squad of the Month'], ['2', '#2 Runner-up'], ['3', '#3 Third Place'], ['TANPA', tt('Tanpa peringkat')]], SRD.peringkat, 'srdPPeringkat')
   };
   var th = SRD_KOL.map(function (h, n) { return '<th class="' + (n === 5 ? '' : 'kiri') + (hf[n] ? ' hf-th' : '') + '">' + (hf[n] || esc(tt(h))) + '</th>'; }).join('');
-  w.innerHTML = '<div class="kartu pf pk-t"><div class="srd-sc"><table class="pf-t srd-t">' + sertDaftarColgroup() + '<thead><tr class="pf-jd"><th colspan="8"><div class="pf-jb"><h2>' + esc(tt('Daftar Sertifikat')) + '</h2>' + sertSemuaTombol() + '<span class="grow"></span>' + tim + '<span class="pt-sp" aria-hidden="true">|</span>' + cari + '<span class="pt-sp" aria-hidden="true">|</span>' + pager + '</div></th></tr><tr class="pf-k">' + th + '</tr></thead><tbody id="srdTb">' + sertDaftarTabel() + '</tbody></table></div>' +
+  w.innerHTML = '<div class="kartu pf pk-t"><div class="srd-sc"><table class="pf-t srd-t">' + sertDaftarColgroup() + '<thead><tr class="pf-jd"><th colspan="8"><div class="pf-jb"><h2>' + esc(tt('Daftar Sertifikat')) + '</h2>' + sertSemuaTombol() + '<span class="grow"></span>' + cari + '<span class="pt-sp" aria-hidden="true">|</span>' + tim + '<span class="pt-sp" aria-hidden="true">|</span>' + pager + '</div></th></tr><tr class="pf-k">' + th + '</tr></thead><tbody id="srdTb">' + sertDaftarTabel() + '</tbody></table></div>' +
     '<p class="m" id="srdRingkas" style="padding:8px 18px 12px;margin:0">' + esc(sertDaftarRingkas()) + '</p></div>';
 }
 async function sertDaftarUnduh(i, ringkas) {   // unduh PDF dari tabel: Student/Paklaring lewat jalur lengkap, bulanan lewat salinan beku di server
@@ -634,6 +634,7 @@ function sertSemuaTombol() {   // Terbitkan semua (sertifikat bulanan siap terbi
 }
 function sertDaftarSet(k, v) { SRD[k] = v; sertDaftarGambar(); }
 function srdPJenis(v) { sertDaftarSet('jenis', v); } function srdPTim(v) { sertDaftarSet('tim', v); } function srdPPenerima(v) { sertDaftarSet('penerima', v); } function srdPPeringkat(v) { sertDaftarSet('peringkat', v); }
+function srdPTahun(v) { SRD.tahun = v; sertDaftarGambar(); }
 function sertDaftarGeser(d) { var l = sertDaftarTahunList(), i = l.indexOf(SRD.tahun) + d; if (i < 0 || i >= l.length) { return; } SRD.tahun = l[i]; sertDaftarGambar(); }
 function sertDaftarCari(v) { SRD.q = String(v || ''); if (!SRD.d || !el('srdTb')) { return; } sertDaftarSaring(); el('srdTb').innerHTML = sertDaftarTabel(); if (el('srdRingkas')) { el('srdRingkas').textContent = sertDaftarRingkas(); } }
 function sertSudahSelesai(x) { var m = /\.\.(\d{4}-\d{2}-\d{2})$/.exec(String(x.periode || '')); return !!m && m[1] < new Date(Date.now() + 7 * 3600000).toISOString().substring(0, 10); }

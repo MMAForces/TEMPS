@@ -145,6 +145,7 @@ var PK = {d: null, periode: '', tampilan: 'OVERALL', tim: null, group: ''};
 function pkData() { var o = {tampilan: PK.tampilan}; if (PK.periode) { o.periode = PK.periode; } if (PK.tim !== null) { o.tim = PK.tim; } if (PK.group) { o.group_id = PK.group; } return o; }
 function pkTimEf() { return PK.tim !== null ? PK.tim : (PK.d && PK.d.tim ? PK.d.tim : ''); }
 function pkPilihTampilan(v) { PK.tampilan = v; skpMuat(); }
+function pkPilihBulan(v) { PK.periode = v; skpMuat(); }
 function pkPilihTim(v) { PK.tim = v; skpMuat(); }
 function pkPilihGroup(v) { PK.group = v; PK.tim = null; skpMuat(); }
 function pkGeser(a) {   // a = 1: bulan lebih lama; -1: lebih baru
@@ -196,7 +197,7 @@ function pkKepala(d, per, mg, tampilan, tim, memuat) {   // judul + pemilih di k
   kel.push('<span class="pt-kel"><span class="pt-lb">' + esc(tt('Tampilan')) + ':</span>' + ddHtml(tt('Tampilan'), [['OVERALL', 'Overall'], ['EMPLOYEE', 'Employee'], ['STUDENT', 'Student']], tampilan, 'pkPilihTampilan') + '</span>');
   if (d.tim_daftar && d.tim_daftar.length) { kel.push('<span class="pt-kel"><span class="pt-lb">' + esc(tt('Tim')) + ':</span>' + ddHtml(tt('Tim'), [['', tt('Lintas tim')]].concat(d.tim_daftar.map(function (t) { return [t.id, t.nama]; })), tim, 'pkPilihTim') + '</span>'); }
   if (d.group && d.group.bebas && d.group.daftar && d.group.daftar.length > 1) { kel.push('<span class="pt-kel"><span class="pt-lb">Group:</span>' + ddHtml('Group Department', d.group.daftar.map(function (g) { return [g.id, g.nama]; }), d.group.pilih, 'pkPilihGroup') + '</span>'); }
-  kel.push('<div class="pf-pb"><button type="button" aria-label="' + esc(tt('Bulan sebelumnya')) + '" onclick="pkGeser(1)"' + (i + 1 >= l.length ? ' disabled' : '') + '>‹</button><span class="pf-lb">' + esc(skpPeriodeTeks('BULAN', per)) + '</span><button type="button" aria-label="' + esc(tt('Bulan berikutnya')) + '" onclick="pkGeser(-1)"' + (i <= 0 ? ' disabled' : '') + '>›</button></div>');
+  kel.push('<span class="pt-kel"><span class="pt-lb">' + esc(tt('Bulan')) + ':</span>' + ddHtml(tt('Bulan'), l.length ? l.map(function (b) { return [b, skpPeriodeTeks('BULAN', b)]; }) : [[per, skpPeriodeTeks('BULAN', per)]], per, 'pkPilihBulan') + '</span>');   // Web 967: pemilih bulan berupa dropdown
   var sel = kel.join('<span class="pt-sp" aria-hidden="true">|</span>'), kol = mg.length + 2 + (wm ? 1 : 0);
   return '<div class="kartu pf pk-t"' + (memuat ? ' aria-busy="true"' : '') + '><table class="pf-t"><thead>' +
     '<tr class="pf-jd"><th colspan="' + kol + '"><div class="pf-jb"><h2>' + esc(tt('Peringkat')) + '</h2><span class="grow"></span>' + sel + '</div></th></tr>' +
