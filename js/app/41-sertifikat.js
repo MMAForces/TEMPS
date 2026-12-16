@@ -72,7 +72,7 @@ function sertForm(i) {
   var b = SRT.d.baris[i], x = b.isi, st = b.jenis === 'STUDENT', pn0 = (ADK.d && ADK.d.penanda) || {}, pf = (ADK.d && ADK.d.profil) || {}, pn = Object.assign({}, pn0, {nama_cetak: sertNamaAwal(pn0.nama_cetak, pf.nama), jabatan: pn0.jabatan || pf.jabatan || ''});
   var h = '<h3>' + esc(tt(st ? 'Sertifikat Student' : 'Surat Paklaring')) + '</h3>' + (b.terbit_beda ? '<p class="m"><b>' + esc(tt('Terbitkan ulang')) + '</b>: ' + esc(b.terbit_beda.nomor + ' (' + String(b.terbit_beda.masa_peran).replace('..', ' – ') + ') ' + tt('akan ditarik dan diganti sertifikat baru dengan periode sekarang.')) + '</p>' : '') + '<div class="srt-f">' +
     sertIn('sfNama', 'Nama tercetak', x.nama) +
-    (st ? sertIn('sfInst', 'Institusi', x.institusi) + sertIn('sfNim', 'NIM', x.nim) : sertIn('sfJab', 'Jabatan', x.jabatan)) +
+    (st ? sertIn('sfInst', 'Institusi', x.institusi) + (/^Sis/.test(x.status_peserta || '') ? '' : sertIn('sfNim', 'NIM', x.nim)) : sertIn('sfJab', 'Jabatan', x.jabatan)) +
     sertIn('sfMulai', 'Mulai', x.mulai, 'date') + sertIn('sfSelesai', 'Selesai', x.selesai, 'date') + sertIn('sfTerbit', 'Tanggal terbit', rkIsoHariIni(), 'date') +
     sertIn('sfKota', 'Kota', pn.kota) + sertIn('sfGrup', 'Unit / Group', 'Corporate Development Group') +
     sertIn('sfTtdN', 'Nama penanda tangan', pn.nama_cetak) + sertIn('sfTtdJ', 'Jabatan penanda tangan', pn.jabatan) + '</div>' +
@@ -85,7 +85,7 @@ function sertBaca(i) {   // isi dari layar -> {isi, meta} atau null bila belum l
   var b = SRT.d.baris[i], st = b.jenis === 'STUDENT', v = function (id) { var e = el(id); return e ? String(e.value || '').trim() : ''; };
   var isi = JSON.parse(JSON.stringify(b.isi));
   isi.nama = v('sfNama'); isi.mulai = v('sfMulai'); isi.selesai = v('sfSelesai');
-  if (st) { isi.institusi = v('sfInst'); isi.nim = v('sfNim'); } else { isi.jabatan = v('sfJab'); isi.masa_kerja = sertMasaKerja(isi.mulai, isi.selesai); }
+  if (st) { isi.institusi = v('sfInst'); isi.nim = el('sfNim') ? v('sfNim') : ''; } else { isi.jabatan = v('sfJab'); isi.masa_kerja = sertMasaKerja(isi.mulai, isi.selesai); }
   var meta = {ganti_id: b.terbit_beda ? b.terbit_beda.id : '', ganti_nomor: b.terbit_beda ? b.terbit_beda.nomor : '', jenis: b.jenis, person_id: b.person_id, tanggal_terbit: v('sfTerbit'), kota: v('sfKota'), group: v('sfGrup'), penanda: (v('sfTtdN') || v('sfKota')) ? [{nama: v('sfTtdN'), jabatan: v('sfTtdJ'), kota: v('sfKota')}] : []};
   if (!isi.nama || !isi.mulai || !isi.selesai || !meta.tanggal_terbit || isi.selesai < isi.mulai) { return null; }
   return {isi: isi, meta: meta};
