@@ -182,17 +182,20 @@ async function sertTerbit(i) {
   sertPvSetelahTerbit(r.data, a.meta.jenis, a.isi.nama, tglPanjang(a.isi.mulai) + ' – ' + tglPanjang(a.isi.selesai));
 }
 var SBARU = null;
-function sertPvSetelahTerbit(d, jenis, nama, masa) {   // Web 960: setelah terbit tampil dialog "Sertifikat diterbitkan" (nomor, penerima, masa, kode) dengan tombol Pratinjau dan Unduh PDF
-  SBARU = {d: d, jenis: jenis}; SERT_LIHAT = false;
+function sertPvSetelahTerbit(d, jenis, nama, masa) {   // Web 961: setelah terbit: satu dialog "Sertifikat diterbitkan" = info (nomor, penerima, periode, kode) + pratinjau PDF otomatis + tombol Unduh PDF
+  SBARU = {d: d, jenis: jenis}; SERT_LIHAT = true; clearInterval(SPV.tm); SPV.p = 0; SPV.batal = false;
   var st = jenis === 'STUDENT', bln = jenis === 'BULANAN';
   var br = function (k, v) { return v ? '<tr><td class="m" style="padding:3px 12px 3px 0">' + esc(tt(k)) + '</td><td><b>' + esc(v) + '</b></td></tr>' : ''; };
-  dlg('<h3 class="dlg-bisa-x">' + esc(tt('Sertifikat diterbitkan')) + '</h3><table style="margin:8px 0 12px;text-align:left">' +
+  dlg('<h3 class="dlg-bisa-x">' + esc(tt('Sertifikat diterbitkan')) + '</h3><table style="margin:8px 0 10px;text-align:left">' +
     br('Nomor', d.nomor) + br('Jenis', tt(bln ? 'Sertifikat Bulanan' : (st ? 'Sertifikat Student' : 'Paklaring'))) + br('Penerima', nama || '') + br('Periode', masa) + br('Kode verifikasi', d.kode_ringkas || d.kode || '') + '</table>' +
-    '<div class="srt-b"><button type="button" onclick="sertBaruAksi(true)">' + esc(tt('Pratinjau')) + '</button><button type="button" class="s" onclick="sertBaruAksi(false)">' + esc(tt('Unduh PDF')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button></div>');
+    '<div id="sertPvIsi" style="text-align:center;padding:10px 0 4px"><div class="ml-bar" role="progressbar" style="margin:6px auto"><i id="sertPvBar"></i></div><div class="ml-t">' + esc(tt('Menyiapkan pratinjau…')) + '</div></div>' +
+    '<div class="srt-b"><button type="button" onclick="sertBaruAksi(false)">' + esc(tt('Unduh PDF')) + '</button><button type="button" class="s" onclick="sertPvTutup()">' + esc(tt('Tutup')) + '</button></div>');
+  SPV.tm = setInterval(function () { var x = el('sertPvBar'); if (!x) { clearInterval(SPV.tm); return; } SPV.p += (92 - SPV.p) * 0.08; x.style.width = SPV.p.toFixed(1) + '%'; }, 300);
+  sertBaruAksi(true, true);
 }
-async function sertBaruAksi(lihat) {   // pratinjau atau unduhan sertifikat yang baru terbit (salinan beku dari server)
+async function sertBaruAksi(lihat, sudahBuka) {   // pratinjau (di dialog yang sama) atau unduhan sertifikat yang baru terbit (salinan beku dari server)
   var b = SBARU; if (!b) { return; }
-  SERT_LIHAT = !!lihat; if (lihat) { sertPvBuka(); }
+  SERT_LIHAT = !!lihat; if (lihat && !sudahBuka) { return; }
   var r = null; try { r = await panggil('sertifikat_verifikasi', {kode: b.d.kode}); } catch (e) { r = null; }
   if (!r || r.kode_hasil !== 'OK' || !r.data || r.data.status !== 'TERBIT' || !r.data.salinan) { SERT_LIHAT = false; pjInfoDlg(tt('Tidak dapat membuat PDF'), tt('Gunakan Pratinjau atau Unduh PDF di daftar.')); return; }
   try {
