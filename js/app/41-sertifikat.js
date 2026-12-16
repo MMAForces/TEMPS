@@ -153,14 +153,22 @@ async function sertTerbit(i) {
   } catch (e) { pjInfoDlg(tt('Tidak dapat membuat PDF'), e.message); }
   tutupDlg(); SRT.d = null; SRD.d = null; SRW.d = null; if (SKP.jenis === 'SERTIFIKAT') { sertMuat(); }
 }
-async function sertUnduh(i, j) {   // dokumen terbit: PDF digambar dari SALINAN BEKU di server (isi, penerbit, penanda saat terbit). Dokumen lama tanpa salinan: dari catatan + profil aktif.
+function sertPilihUnduh(panggilan) {   // Web 942: Sertifikat Penelitian = dua berkas; pilihan Lengkap/Ringkas muncul saat tombol Unduh ditekan. panggilan = awal pemanggilan fungsi, mis. 'sertUnduh(1,0'
+  dlg('<h3>' + esc(tt('Pilih versi sertifikat')) + '</h3><p class="m">' + esc(tt('Versi Lengkap memuat skor akhir dan Raport (2 halaman). Versi Ringkas tanpa keduanya (1 halaman).')) + '</p>' +
+    '<div class="srt-b"><button type="button" onclick="tutupDlg();' + panggilan + ',false)">' + esc(tt('Unduh Versi Lengkap')) + '</button><button type="button" class="s" onclick="tutupDlg();' + panggilan + ',true)">' + esc(tt('Unduh Versi Ringkas')) + '</button></div>' +
+    '<div class="srt-b"><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button></div>');
+}
+Object.assign(KAMUS, {'Pilih versi sertifikat': 'Choose certificate version', 'Versi Lengkap memuat skor akhir dan Raport (2 halaman). Versi Ringkas tanpa keduanya (1 halaman).': 'The Full version includes the final score and the Report (2 pages). The Summary version has neither (1 page).'});
+async function sertUnduh(i, j, ringkas) {   // dokumen terbit: PDF digambar dari SALINAN BEKU di server (isi, penerbit, penanda saat terbit). Dokumen lama tanpa salinan: dari catatan + profil aktif.
   var b = SRT.d.baris[i], x = b.dokumen[j], r = null;
-  try { r = await panggil('sertifikat_verifikasi', {kode: x.kode}); } catch (e) { r = null; }
+  if (x.kode_ringkas && ringkas === undefined) { sertPilihUnduh('sertUnduh(' + i + ',' + j); return; }
+  var kd = ringkas ? x.kode_ringkas : x.kode;
+  try { r = await panggil('sertifikat_verifikasi', {kode: kd}); } catch (e) { r = null; }
   try {
     var doc;
     if (r && r.kode_hasil === 'OK' && r.data && r.data.status === 'TERBIT' && r.data.salinan) {
       var v = r.data;
-      doc = await sertPdf({jenis: v.jenis, isi: v.isi, nomor: v.nomor, kode: x.kode, tanggal_terbit: v.tanggal_terbit, kota: (v.penanda[0] || {}).kota || '', group: x.group_cetak || '', penanda: v.penanda, penerbit: v.penerbit});
+      doc = await sertPdf({jenis: v.jenis, isi: v.isi, nomor: v.nomor, kode: kd, tanggal_terbit: v.tanggal_terbit, kota: (v.penanda[0] || {}).kota || '', group: x.group_cetak || '', penanda: v.penanda, penerbit: v.penerbit});
     } else if (r && r.kode_hasil === 'OK' && r.data && r.data.status === 'TIDAK_SAH') {
       pjInfoDlg(tt('Tidak dapat membuat PDF'), tt('Catatan dokumen ini tidak cocok dengan hash. PDF tidak dibuat.')); return;
     } else {
@@ -170,7 +178,8 @@ async function sertUnduh(i, j) {   // dokumen terbit: PDF digambar dari SALINAN 
       if (b.jenis === 'STUDENT') { if (x.skor_akhir !== null && x.skor_akhir !== undefined) { isi.skor = x.skor_akhir; } if (x.jumlah_bulan !== null && x.jumlah_bulan !== undefined) { isi.jumlah_bulan = x.jumlah_bulan; } }
       doc = await sertPdf(await sertDataLayar({jenis: b.jenis, isi: isi, nomor: x.nomor, kode: x.kode, tanggal_terbit: x.tanggal_terbit, kota: ((x.penanda_tangan && x.penanda_tangan[0]) || {}).kota || '', group: x.group_cetak || '', penanda: x.penanda_tangan || []}));
     }
-    doc.save(sertNamaBerkas(b.jenis, (doc.getProperties().title || '').replace(/^(Sertifikat Bulanan|Sertifikat|Paklaring|Raport) /, '') || b.isi.nama));
+    var nm = sertNamaBerkas(b.jenis, x.nama_cetak || b.isi.nama || b.nama);   // Web 942: tidak lagi membaca judul dari objek PDF (doc.getProperties tidak ada di jsPDF)
+    doc.save(ringkas ? nm.replace(/\.pdf$/, ' Ringkas.pdf') : nm);
   } catch (e) { pjInfoDlg(tt('Tidak dapat membuat PDF'), e.message); }
 }
 function sertTarikDlg(i, j) {
@@ -213,8 +222,8 @@ function sertSayaGambar() {
     return '<div class="kartu"><div class="sk-hd" style="margin-bottom:4px"><b>' + esc(tt(x.jenis === 'STUDENT' ? (x.kode_ringkas ? 'Sertifikat Penelitian' : 'Sertifikat Student') : (x.jenis === 'BULANAN' ? 'Sertifikat Bulanan' : 'Surat Paklaring'))) + '</b><span class="sk-sp"></span>' +
       '<span class="pn-chip ' + (ok ? 'pn-k2' : 'pn-k0') + '">' + esc(tt(ok ? 'Terbit' : 'Dicabut')) + '</span></div>' +
       '<div><b>' + esc(x.nomor) + '</b></div><div class="m">' + esc(sertTgl(x.tanggal_terbit)) + (m.length === 2 ? ' · ' + esc(sertTgl(m[0])) + ' – ' + esc(sertTgl(m[1])) : (/^\d{4}-\d{2}$/.test(x.masa_peran || '') ? ' · ' + esc(sertBln(x.masa_peran)) : '')) + '</div>' +
-      (ok ? (x.kode_ringkas   // Web 941: Sertifikat Penelitian = dua berkas (Lengkap dengan skor dan Raport; Ringkas tanpa keduanya), dua kode verifikasi
-        ? '<div class="srt-b"><button type="button" onclick="sertSayaUnduh(' + j + ')">' + esc(tt('Unduh Versi Lengkap')) + '</button><button type="button" class="s" onclick="sertSayaUnduh(' + j + ', true)">' + esc(tt('Unduh Versi Ringkas')) + '</button></div>' +
+      (ok ? (x.kode_ringkas   // Web 941: Sertifikat Penelitian = dua berkas (Lengkap dengan skor dan Raport; Ringkas tanpa keduanya), dua kode verifikasi. Web 942: satu tombol Unduh PDF, pilihan versi muncul saat ditekan
+        ? '<div class="srt-b"><button type="button" onclick="sertSayaUnduh(' + j + ')">' + esc(tt('Unduh PDF')) + '</button></div>' +
           '<div class="srt-b"><a href="' + esc(sertUrlVerifikasi(x.kode)) + '" target="_blank" rel="noopener">' + esc(tt('Verifikasi Versi Lengkap')) + '</a><a href="' + esc(sertUrlVerifikasi(x.kode_ringkas)) + '" target="_blank" rel="noopener">' + esc(tt('Verifikasi Versi Ringkas')) + '</a></div>'
         : '<div class="srt-b"><button type="button" onclick="sertSayaUnduh(' + j + ')">' + esc(tt('Unduh PDF')) + '</button><a href="' + esc(sertUrlVerifikasi(x.kode)) + '" target="_blank" rel="noopener">' + esc(tt('Halaman verifikasi')) + '</a></div>') : '<p class="m" style="margin-top:6px">' + esc(tt('Dokumen ini sudah dicabut dan tidak berlaku.')) + '</p>') + '</div>';
   }).join('');
@@ -229,6 +238,7 @@ function sertSubHtml() {   // pemilih dua bagian: Sertifikat Bulanan | Sertifika
 function sertSub(v) { SRT.sub = v; if (khStaff()) { sertGambar(); } else { sertSayaGambar(); } }
 async function sertSayaUnduh(j, ringkas) {
   var x = SRS.d.dokumen[j], r = null, kd = ringkas ? x.kode_ringkas : x.kode;
+  if (x.kode_ringkas && ringkas === undefined) { sertPilihUnduh('sertSayaUnduh(' + j); return; }
   try { r = await panggil('sertifikat_verifikasi', {kode: kd}); } catch (e) { r = null; }
   if (!r || r.kode_hasil !== 'OK' || !r.data || r.data.status !== 'TERBIT' || !r.data.salinan) { pjInfoDlg(tt('Tidak dapat membuat PDF'), tt('Dokumen ini belum bisa diunduh sendiri. Hubungi Staff pengampu.')); return; }
   try {
@@ -515,16 +525,17 @@ function sertDaftarGambar() {
   w.innerHTML = '<div class="kartu pf pk-t"><div class="srd-sc"><table class="pf-t srd-t">' + sertDaftarColgroup() + '<thead><tr class="pf-jd"><th colspan="8"><div class="pf-jb"><h2>' + esc(tt('Daftar Sertifikat')) + '</h2>' + sertSemuaTombol() + '<span class="grow"></span>' + tim + '<span class="pt-sp" aria-hidden="true">|</span>' + cari + '<span class="pt-sp" aria-hidden="true">|</span>' + pager + '</div></th></tr><tr class="pf-k">' + th + '</tr></thead><tbody id="srdTb">' + sertDaftarTabel() + '</tbody></table></div>' +
     '<p class="m" id="srdRingkas" style="padding:8px 18px 12px;margin:0">' + esc(sertDaftarRingkas()) + '</p></div>';
 }
-async function sertDaftarUnduh(i) {   // unduh PDF dari tabel: Student/Paklaring lewat jalur lengkap, bulanan lewat salinan beku di server
+async function sertDaftarUnduh(i, ringkas) {   // unduh PDF dari tabel: Student/Paklaring lewat jalur lengkap, bulanan lewat salinan beku di server
   var x = SRD.tampil[i]; if (!x || x.tunda) { return; }
-  var jk = sertDaftarKode(x), b = (SRT.d && SRT.d.baris) || [], a, j;
-  if (jk !== 'BULANAN') { for (a = 0; a < b.length; a++) { for (j = 0; j < (b[a].dokumen || []).length; j++) { if (b[a].dokumen[j].id === x.id) { return sertUnduh(a, j); } } } }
-  if (!x.kode) { pjInfoDlg(tt('Tidak dapat membuat PDF'), tt('Kode dokumen belum tersedia. Segarkan halaman lalu coba lagi.')); return; }
-  var r = null; try { r = await panggil('sertifikat_verifikasi', {kode: x.kode}); } catch (e) { r = null; }
+  if (x.kode_ringkas && ringkas === undefined) { sertPilihUnduh('sertDaftarUnduh(' + i); return; }   // Sertifikat Penelitian: pilih Lengkap/Ringkas dulu
+  var jk = sertDaftarKode(x), b = (SRT.d && SRT.d.baris) || [], a, j, kd = ringkas ? x.kode_ringkas : x.kode;
+  if (jk !== 'BULANAN') { for (a = 0; a < b.length; a++) { for (j = 0; j < (b[a].dokumen || []).length; j++) { if (b[a].dokumen[j].id === x.id) { return sertUnduh(a, j, !!ringkas); } } } }
+  if (!kd) { pjInfoDlg(tt('Tidak dapat membuat PDF'), tt('Kode dokumen belum tersedia. Segarkan halaman lalu coba lagi.')); return; }
+  var r = null; try { r = await panggil('sertifikat_verifikasi', {kode: kd}); } catch (e) { r = null; }
   if (!r || r.kode_hasil !== 'OK' || !r.data || r.data.status !== 'TERBIT' || !r.data.salinan) { pjInfoDlg(tt('Tidak dapat membuat PDF'), tt('Catatan dokumen ini tidak cocok dengan hash. PDF tidak dibuat.')); return; }
   try {
-    var v = r.data, doc = await sertPdf({jenis: v.jenis, isi: v.isi, nomor: v.nomor, kode: x.kode, tanggal_terbit: v.tanggal_terbit, kota: (v.penanda[0] || {}).kota || '', group: '', penanda: v.penanda, penerbit: v.penerbit});
-    doc.save(sertNamaBerkas(jk, v.nama));
+    var v = r.data, doc = await sertPdf({jenis: v.jenis, isi: v.isi, nomor: v.nomor, kode: kd, tanggal_terbit: v.tanggal_terbit, kota: (v.penanda[0] || {}).kota || '', group: '', penanda: v.penanda, penerbit: v.penerbit});
+    var nm2 = sertNamaBerkas(jk, v.nama); doc.save(ringkas ? nm2.replace(/\.pdf$/, ' Ringkas.pdf') : nm2);
   } catch (e) { pjInfoDlg(tt('Tidak dapat membuat PDF'), e.message); }
 }
 function sertSemuaTombol() {   // Terbitkan semua (sertifikat bulanan siap terbit, bulan terpilih) di judul tabel; hanya bila ada
