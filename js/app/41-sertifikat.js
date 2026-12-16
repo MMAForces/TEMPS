@@ -178,7 +178,16 @@ async function sertTerbit(i) {
   }
   if (!r || r.kode_hasil !== 'OK') { pjInfoDlg(tt('Tidak dapat menerbitkan'), pesanHasil(r).teks); return; }
   tutupDlg(); SRT.d = null; SRD.d = null; SRW.d = null; if (SKP.jenis === 'SERTIFIKAT') { sertMuat(); }   // Web 943: dialog ditutup dan daftar dimuat SEGERA setelah server mencatat; PDF dibuat sesudahnya
-  pjInfoDlg(tt('Sertifikat diterbitkan'), tt('Nomor') + ': ' + r.data.nomor + '. ' + tt('Gunakan Pratinjau atau Unduh PDF di daftar.'));   // Web 946: tidak ada unduhan otomatis
+  sertPvSetelahTerbit(r.data, a.meta.jenis);   // Web 957: pratinjau otomatis, tanpa unduhan
+}
+async function sertPvSetelahTerbit(d, jenis) {   // Web 957: setelah terbit, pratinjau terbuka otomatis (versi Lengkap bila dua berkas); tanpa unduhan
+  SERT_LIHAT = true; sertPvBuka();
+  var r = null; try { r = await panggil('sertifikat_verifikasi', {kode: d.kode}); } catch (e) { r = null; }
+  if (!r || r.kode_hasil !== 'OK' || !r.data || r.data.status !== 'TERBIT' || !r.data.salinan) { SERT_LIHAT = false; pjInfoDlg(tt('Sertifikat diterbitkan'), tt('Nomor') + ': ' + d.nomor + '. ' + tt('Gunakan Pratinjau atau Unduh PDF di daftar.')); return; }
+  try {
+    var v = r.data, doc = await sertPdf({jenis: v.jenis, isi: v.isi, nomor: v.nomor, kode: d.kode, tanggal_terbit: v.tanggal_terbit, kota: (v.penanda[0] || {}).kota || '', group: '', penanda: v.penanda, penerbit: v.penerbit});
+    sertKeluar(doc, sertNamaBerkas(jenis, v.nama));
+  } catch (e) { SERT_LIHAT = false; pjInfoDlg(tt('Tidak dapat membuat PDF'), e.message); }
 }
 var SERT_LIHAT = false;   // Web 946: true = tampilkan PDF di dialog (pratinjau) tanpa mengunduh
 function sertLihat(fn) { SERT_LIHAT = true; var a = Array.prototype.slice.call(arguments, 1); window[fn].apply(null, a); }
@@ -388,7 +397,7 @@ async function sertBulTerbit(i) {
   if (r && r.kode_hasil === 'GALAT_JARINGAN') { SRT.b = null; sertBulMuat(); pjInfoDlg(tt('Koneksi lambat'), tt('Penerbitan mungkin sudah tercatat. Cek daftar: bila sudah berstatus Terbit, tekan Unduh PDF. Jangan menerbitkan ulang sebelum memeriksa.')); return; }
   if (!r || r.kode_hasil !== 'OK') { pjInfoDlg(tt('Tidak dapat menerbitkan'), pesanHasil(r).teks); return; }
   tutupDlg(); SRT.b = null; sertBulMuat();   // Web 946: tidak ada unduhan otomatis
-  pjInfoDlg(tt('Sertifikat diterbitkan'), tt('Nomor') + ': ' + r.data.nomor + '. ' + tt('Gunakan Pratinjau atau Unduh PDF di daftar.'));
+  sertPvSetelahTerbit(r.data, 'BULANAN');   // Web 957: pratinjau otomatis, tanpa unduhan
 }
 async function sertBulUnduh(i, j) {
   var x = SRT.b.baris[i].dokumen[j], r = null;
