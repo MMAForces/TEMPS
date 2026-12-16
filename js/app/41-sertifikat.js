@@ -620,10 +620,13 @@ function srdOpsi(k) {
 }
 function srdKolMenu(k, label, filter, kunciUrut) {   // k = kunci filter; kunciUrut = kunci urutan; semua di dalam satu menu
   var on = (filter && SRD.f[k] && SRD.f[k].length) || SRD.ob.k === kunciUrut && kunciUrut !== 'tgl', ar = SRD.ob.k === kunciUrut ? (SRD.ob.a > 0 ? '↑' : '↓') : '';
-  return '<div class="th-in"><span class="th-l">' + esc(tt(label)) + '</span><span class="srd-ar" data-u="' + kunciUrut + '">' + ar + '</span>' +
-    '<div class="srd-mw" data-k="' + k + '" data-f="' + (filter ? 1 : 0) + '" data-u="' + kunciUrut + '"><button type="button" class="srd-mb' + (on ? ' on' : '') + '" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(tt(filter ? 'Filter dan urutkan' : 'Urutkan')) + ' ' + esc(tt(label)) + '" title="' + esc(tt(filter ? 'Filter dan urutkan' : 'Urutkan')) + '" onclick="srdMBuka(this)">' + (filter ? SRD_FUNNEL : SRD_SORT) + '</button></div></div>';
+  return '<div class="th-in"><span class="th-l">' + esc(tt(label)) + '</span>' +
+    '<div class="srd-mw" data-k="' + k + '" data-f="' + (filter ? 1 : 0) + '" data-u="' + kunciUrut + '"><button type="button" class="srd-mb' + (on ? ' on' : '') + '" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(tt(filter ? 'Filter dan urutkan' : 'Urutkan')) + ' ' + esc(tt(label)) + '" title="' + esc(tt(filter ? 'Filter dan urutkan' : 'Urutkan')) + '" onclick="srdMBuka(this)">' + (filter ? SRD_FUNNEL : srdIkonUrut(kunciUrut)) + '</button></div></div>';
 }
 var SRD_SORT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4 16l4 4 4-4M16 20V4m-4 4l4-4 4 4"/></svg>';
+var SRD_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+var SRD_DN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
+function srdIkonUrut(u) { var a = SRD.ob.k === u ? SRD.ob.a : 0; return a > 0 ? SRD_UP : (a < 0 ? SRD_DN : SRD_SORT); }   // kolom urut-saja: ikon ↑↓ bila tidak dipilih, satu panah bila dipilih
 function srdUrutTeks(u, a) {
   var t = u === 'tgl' || u === 'periode' ? (a > 0 ? 'Terlama → terbaru' : 'Terbaru → terlama') : (u === 'skor' || u === 'ket' ? (a > 0 ? 'Terendah → tertinggi' : 'Tertinggi → terendah') : (a > 0 ? 'A → Z' : 'Z → A'));
   return tt(t);
@@ -649,7 +652,7 @@ function srdTerap() {   // hanya isi tabel, ringkasan, dan penanda header yang d
   if (!SRD.d || !el('srdTb')) { return; }
   sertDaftarSaring(); el('srdTb').innerHTML = sertDaftarTabel(); if (el('srdRingkas')) { el('srdRingkas').textContent = sertDaftarRingkas(); }
   Array.prototype.forEach.call(document.querySelectorAll('.srd-mw'), function (w) { var kk = w.getAttribute('data-k'), uu = w.getAttribute('data-u'); w.querySelector('.srd-mb').classList.toggle('on', (w.getAttribute('data-f') === '1' && SRD.f[kk].length > 0) || (SRD.ob.k === uu && uu !== 'tgl')); });
-  Array.prototype.forEach.call(document.querySelectorAll('.srd-ar'), function (a) { var u = a.getAttribute('data-u'); a.textContent = SRD.ob.k === u ? (SRD.ob.a > 0 ? '↑' : '↓') : ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.srd-mw[data-f="0"] .srd-mb'), function (bt) { bt.innerHTML = srdIkonUrut(bt.parentNode.getAttribute('data-u')); });
 }
 function srdMCek(cb) { var m = el('srdMenu'), k = m.getAttribute('data-k'), v = cb.getAttribute('data-v'), a = SRD.f[k], i = a.indexOf(v); if (cb.checked && i < 0) { a.push(v); } if (!cb.checked && i >= 0) { a.splice(i, 1); } srdTerap(); }
 function srdMSemua(pilih) {
