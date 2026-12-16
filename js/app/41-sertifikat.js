@@ -179,7 +179,7 @@ var SPV = {tm: null, p: 0, batal: false};
 function sertPvBuka() {   // Web 950: pratinjau: dialog langsung muncul dengan tanda memuat; PDF menyusul
   if (!SERT_LIHAT || el('sertPvIsi')) { return; }
   SPV.p = 0; SPV.batal = false; clearInterval(SPV.tm);
-  dlg('<h3>' + esc(tt('Pratinjau')) + '</h3><div id="sertPvIsi" style="text-align:center;padding:10px 0 4px"><div class="ml-bar" role="progressbar" aria-label="' + esc(tt('Menyiapkan pratinjau…')) + '" style="margin:6px auto"><i id="sertPvBar"></i></div><div class="ml-t">' + esc(tt('Menyiapkan pratinjau…')) + '</div></div><div class="srt-b"><button type="button" class="s" onclick="sertPvTutup()">' + esc(tt('Tutup')) + '</button></div>');
+  dlg('<h3 class="dlg-bisa-x">' + esc(tt('Pratinjau')) + '</h3><div id="sertPvIsi" style="text-align:center;padding:10px 0 4px"><div class="ml-bar" role="progressbar" aria-label="' + esc(tt('Menyiapkan pratinjau…')) + '" style="margin:6px auto"><i id="sertPvBar"></i></div><div class="ml-t">' + esc(tt('Menyiapkan pratinjau…')) + '</div></div>');
   SPV.tm = setInterval(function () { var b = el('sertPvBar'); if (!b) { clearInterval(SPV.tm); return; } SPV.p += (92 - SPV.p) * 0.08; b.style.width = SPV.p.toFixed(1) + '%'; }, 300);
 }
 function sertPvTutup() { clearInterval(SPV.tm); tutupDlg(); }
@@ -190,7 +190,7 @@ function sertKeluar(doc, nama) {
   var url = URL.createObjectURL(doc.output('blob'));   // dialog ditutup pengguna sebelum PDF siap: batalkan, jangan mengunduh
   var html = '<iframe class="srt-pv" src="' + url + '" title="' + esc(tt('Pratinjau PDF')) + '"></iframe><p class="m"><a href="' + url + '" target="_blank" rel="noopener">' + esc(tt('Buka di tab baru')) + '</a></p>';
   if (w) { w.style.padding = '0'; w.style.textAlign = 'left'; w.innerHTML = html; }
-  else { dlg('<h3>' + esc(tt('Pratinjau')) + '</h3>' + html + '<div class="srt-b"><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button></div>'); }
+  else { dlg('<h3 class="dlg-bisa-x">' + esc(tt('Pratinjau')) + '</h3>' + html); }
 }
 Object.assign(KAMUS, {'Menyiapkan pratinjau…': 'Preparing the preview…'});
 Object.assign(KAMUS, {'Pratinjau': 'Preview', 'Nomor': 'Number', 'Gunakan Pratinjau atau Unduh PDF di daftar.': 'Use Preview or Download PDF in the list.', 'Tutup': 'Close'});
