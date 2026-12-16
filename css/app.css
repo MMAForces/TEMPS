@@ -2443,3 +2443,13 @@ button{vertical-align:middle}
 .dlg.pj-kk>div>.dlg-xw{position:static}
 .dlg>div>h3:has(>.dlg-x-h){padding-right:96px}
 .dlg h3 .dlg-unduh{position:absolute;top:12px;right:52px;width:32px;height:32px;min-height:0;padding:0;margin:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;z-index:2}.dlg h3 .dlg-unduh svg{width:16px;height:16px}
+
+/* Web 966: Peringkat dan Daftar Sertifikat: header menempel benar. overflow:hidden pada kartu mematikan 'sticky' (diganti clip yang tidak membuat area gulir); posisi menempel baris kelompok/kolom memakai --stk seperti judulnya; latar judul Daftar Sertifikat = warna tab terpilih (solid, sudut atas siku) dan semua sel header solid agar isi baris tidak tembus */
+.kartu.pf.pk-t{overflow:clip}
+#srdWadah .kartu.pf.pk-t{overflow:visible}
+.pk-t .pf-t thead tr.pf-jd th{top:var(--stk)}
+.pk-t .pf-t thead tr.pf-g th{top:calc(var(--stk) + 52px)}
+.pk-t .pf-t thead tr.pf-k th{top:calc(var(--stk) + 86px)}
+.pf-t thead th{background-clip:padding-box}
+.pf-t.srd-t thead tr.pf-jd th{background:var(--solid)!important;border-radius:0!important;z-index:6!important;box-shadow:0 -2px 0 var(--solid)}
+.pf-t.srd-t thead tr.pf-k th{top:calc(var(--stk) + 56px)!important;background:var(--hd1)!important;z-index:5!important;box-shadow:0 -1px 0 var(--hd1)}
