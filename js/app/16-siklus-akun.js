@@ -133,6 +133,7 @@ async function skTandai() {
 function skBukaPeriode(pid) {
   SK.ketukan.periode = uuid();
   var st = (SK.d && SK.d.student) || [], opt = '<option value="">Pilih…</option>';
+  if (!pid && st.length) { pid = st[0].person_id; }   // langsung terpilih agar tanggal mulai/selesai terisi dari periode saat ini
   st.forEach(function (x) { opt += '<option value="' + esc(x.person_id) + '"' + (x.person_id === pid ? ' selected' : '') + '>' + esc(x.nama + ' · ' + (x.status === 'ACTIVE' ? 'Aktif' : 'Tidak aktif') + ' · ' + (x.periode_mulai || '?') + ' s.d. ' + (x.periode_selesai || '?')) + '</option>'; });
   dlg('<h3>Ubah periode Student</h3><p class="m">Mengubah tanggal mulai dan selesai periode magang/riset. Tanggal selesai yang sudah lewat membuat akun Aktif menjadi Tidak aktif otomatis pada pemeriksaan berikutnya. Sertifikat yang sudah terbit tidak berubah. Perubahan tercatat di audit.</p>' +
     '<label for="skPOrang">Student <span>*</span></label><select id="skPOrang" onchange="skGantiPeriode()">' + opt + '</select>' +
