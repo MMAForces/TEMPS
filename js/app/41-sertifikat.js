@@ -646,7 +646,7 @@ function srdMBuka(b) {
 }
 document.addEventListener('click', function (e) { if (e.target.closest && !e.target.closest('.srd-mw') && !e.target.closest('#srdMenu')) { srdMTutup(); } });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { srdMTutup(); } });
-window.addEventListener('scroll', function () { srdMTutup(); }, true);
+window.addEventListener('scroll', function (e) { var t = e && e.target; if (t && t.nodeType === 1 && t.closest && t.closest('#srdMenu')) { return; } srdMTutup(); }, true);   // Web 978: gulir DI DALAM menu kolom tidak menutupnya
 function srdMCari(inp) { var q = inp.value.toLowerCase(); Array.prototype.forEach.call(inp.parentNode.querySelectorAll('.srd-ck'), function (l) { l.hidden = !!q && l.textContent.toLowerCase().indexOf(q) < 0; }); }
 function srdTerap() {   // hanya isi tabel, ringkasan, dan penanda header yang diperbarui (menu tidak tertutup)
   if (!SRD.d || !el('srdTb')) { return; }
