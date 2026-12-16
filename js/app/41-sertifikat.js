@@ -132,16 +132,39 @@ function sertKonfirmasi(i) {
 }
 
 /* ---------- Terbit dan unduh ---------- */
+/* Web 947: layar kemajuan saat menerbitkan (teks tahap bergantian + bar, gaya layar awal). Tahap diperkirakan dari waktu; server membalas sekali. */
+var SRP = {student: ['Memeriksa syarat terbit (final report, project, laporan)…', 'Mengecek skor dan Raport…', 'Menetapkan nomor sertifikat…', 'Membuat kode verifikasi dan salinan dokumen…', 'Menyimpan dan mencatat ke audit…'],
+  bulanan: ['Memeriksa peringkat dan skor bulan…', 'Menyusun isi sertifikat…', 'Menetapkan nomor sertifikat…', 'Membuat kode verifikasi dan salinan dokumen…', 'Menyimpan dan mencatat ke audit…']};
+function sertProgresMulai(tombolId, jenis) {
+  var tb = el(tombolId), w = tb && tb.parentNode; if (!w) { return null; }
+  var tahap = SRP[jenis === 'BULANAN' ? 'bulanan' : 'student'], g = {p: 0, i: 0, mulai: Date.now(), tahap: tahap, w: w, tm: null};
+  w.innerHTML = '<div style="text-align:center;width:100%"><div class="ml-bar" role="progressbar" aria-label="' + esc(tt('Menerbitkan…')) + '" style="margin:6px auto"><i id="sgIsi"></i></div><div class="ml-t" id="sgTeks">' + esc(tt(tahap[0])) + '</div></div>';
+  g.tm = setInterval(function () {
+    var dt = Date.now() - g.mulai; g.p += (92 - g.p) * 0.07; var b = el('sgIsi'); if (b) { b.style.width = g.p.toFixed(1) + '%'; }
+    var n = Math.min(tahap.length - 1, Math.floor(dt / 1600));
+    if (n !== g.i) { g.i = n; var t = el('sgTeks'); if (t) { t.classList.add('ml-out'); setTimeout(function () { var t2 = el('sgTeks'); if (t2) { t2.textContent = tt(tahap[g.i]); t2.classList.remove('ml-out'); } }, 200); } }
+  }, 350);
+  return g;
+}
+async function sertProgresSelesai(g, ok) {
+  if (!g) { return; } clearInterval(g.tm);
+  if (!ok) { return; }
+  var b = el('sgIsi'), t = el('sgTeks'); if (b) { b.style.width = '100%'; } if (t) { t.textContent = tt('Selesai'); }
+  await new Promise(function (r) { setTimeout(r, 350); });
+}
+Object.assign(KAMUS, {'Memeriksa syarat terbit (final report, project, laporan)…': 'Checking issuance requirements (final report, projects, reports)…', 'Mengecek skor dan Raport…': 'Checking score and Report…', 'Menetapkan nomor sertifikat…': 'Assigning the certificate number…', 'Membuat kode verifikasi dan salinan dokumen…': 'Creating the verification code and document copy…', 'Menyimpan dan mencatat ke audit…': 'Saving and recording to audit…', 'Memeriksa peringkat dan skor bulan…': 'Checking the month ranking and score…', 'Menyusun isi sertifikat…': 'Preparing the certificate content…', 'Selesai': 'Done'});
+
 async function sertTerbit(i) {
   if (SRT.sibuk) { return; }
   var a = SRT.pend; SRT.pend = null;
   if (!a) { dlgKembali(); return; }
-  SRT.sibuk = 'terbit'; var b = el('sfBYa'); if (b) { b.disabled = true; b.textContent = tt('Menerbitkan…'); }
+  SRT.sibuk = 'terbit'; var pg = sertProgresMulai('sfBYa', a.meta.jenis);
   var masa = a.isi.mulai + '..' + a.isi.selesai, r;
   try {
     r = await panggil('sertifikat_terbitkan', {jenis: a.meta.jenis, person_id: a.meta.person_id, masa_peran: masa, tanggal_terbit: a.meta.tanggal_terbit, nama_cetak: a.isi.nama, group_cetak: a.meta.group, penanda_tangan: a.meta.penanda, isi: a.isi}, {tanpaUlang: true, batasMs: 150000});
   } catch (e) { r = {kode_hasil: 'GALAT_JARINGAN', data: {alasan: e.message}}; }
   SRT.sibuk = '';
+  await sertProgresSelesai(pg, !!(r && r.kode_hasil === 'OK'));
   if (r && r.kode_hasil === 'GALAT_JARINGAN') {   // koneksi putus/lambat: penerbitan bisa saja sudah tercatat di server, jadi cek daftar dan jangan menyuruh mengulang buta
     SRT.d = null; SRD.d = null; SRW.d = null; if (SKP.jenis === 'SERTIFIKAT') { sertMuat(); }
     pjInfoDlg(tt('Koneksi lambat'), tt('Penerbitan mungkin sudah tercatat. Cek daftar: bila sudah berstatus Terbit, tekan Unduh PDF. Jangan menerbitkan ulang sebelum memeriksa.')); return;
@@ -320,11 +343,12 @@ function sertBulKonfirmasi(i) {
 async function sertBulTerbit(i) {
   if (SRT.sibuk) { return; }
   var m = SRT.pend; SRT.pend = null; if (!m) { dlgKembali(); return; }
-  SRT.sibuk = 'terbit'; var bt = el('sfBYa'); if (bt) { bt.disabled = true; bt.textContent = tt('Menerbitkan…'); }
+  SRT.sibuk = 'terbit'; var pg = sertProgresMulai('sfBYa', 'BULANAN');
   var r;
   try { r = await panggil('sertifikat_terbitkan', {jenis: 'BULANAN', person_id: m.person_id, masa_peran: SRT.b.periode, tanggal_terbit: m.tanggal_terbit, nama_cetak: m.nama, group_cetak: m.group, penanda_tangan: m.penanda, isi: {}}, {tanpaUlang: true}); }
   catch (e) { r = {kode_hasil: 'GALAT_JARINGAN', data: {alasan: e.message}}; }
   SRT.sibuk = '';
+  await sertProgresSelesai(pg, !!(r && r.kode_hasil === 'OK'));
   if (r && r.kode_hasil === 'GALAT_JARINGAN') { SRT.b = null; sertBulMuat(); pjInfoDlg(tt('Koneksi lambat'), tt('Penerbitan mungkin sudah tercatat. Cek daftar: bila sudah berstatus Terbit, tekan Unduh PDF. Jangan menerbitkan ulang sebelum memeriksa.')); return; }
   if (!r || r.kode_hasil !== 'OK') { pjInfoDlg(tt('Tidak dapat menerbitkan'), pesanHasil(r).teks); return; }
   tutupDlg(); SRT.b = null; sertBulMuat();   // Web 946: tidak ada unduhan otomatis
