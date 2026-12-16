@@ -179,15 +179,25 @@ async function sertTerbit(i) {
   }
   if (!r || r.kode_hasil !== 'OK') { pjInfoDlg(tt('Tidak dapat menerbitkan'), pesanHasil(r).teks); return; }
   tutupDlg(); SRT.d = null; SRD.d = null; SRW.d = null; if (SKP.jenis === 'SERTIFIKAT') { sertMuat(); }   // Web 943: dialog ditutup dan daftar dimuat SEGERA setelah server mencatat; PDF dibuat sesudahnya
-  sertPvSetelahTerbit(r.data, a.meta.jenis);   // Web 957: pratinjau otomatis, tanpa unduhan
+  sertPvSetelahTerbit(r.data, a.meta.jenis, a.isi.nama, tglPanjang(a.isi.mulai) + ' – ' + tglPanjang(a.isi.selesai));
 }
-async function sertPvSetelahTerbit(d, jenis) {   // Web 957: setelah terbit, pratinjau terbuka otomatis (versi Lengkap bila dua berkas); tanpa unduhan
-  SERT_LIHAT = true; sertPvBuka();
-  var r = null; try { r = await panggil('sertifikat_verifikasi', {kode: d.kode}); } catch (e) { r = null; }
-  if (!r || r.kode_hasil !== 'OK' || !r.data || r.data.status !== 'TERBIT' || !r.data.salinan) { SERT_LIHAT = false; pjInfoDlg(tt('Sertifikat diterbitkan'), tt('Nomor') + ': ' + d.nomor + '. ' + tt('Gunakan Pratinjau atau Unduh PDF di daftar.')); return; }
+var SBARU = null;
+function sertPvSetelahTerbit(d, jenis, nama, masa) {   // Web 960: setelah terbit tampil dialog "Sertifikat diterbitkan" (nomor, penerima, masa, kode) dengan tombol Pratinjau dan Unduh PDF
+  SBARU = {d: d, jenis: jenis}; SERT_LIHAT = false;
+  var st = jenis === 'STUDENT', bln = jenis === 'BULANAN';
+  var br = function (k, v) { return v ? '<tr><td class="m" style="padding:3px 12px 3px 0">' + esc(tt(k)) + '</td><td><b>' + esc(v) + '</b></td></tr>' : ''; };
+  dlg('<h3 class="dlg-bisa-x">' + esc(tt('Sertifikat diterbitkan')) + '</h3><table style="margin:8px 0 12px;text-align:left">' +
+    br('Nomor', d.nomor) + br('Jenis', tt(bln ? 'Sertifikat Bulanan' : (st ? 'Sertifikat Student' : 'Paklaring'))) + br('Penerima', nama || '') + br('Periode', masa) + br('Kode verifikasi', d.kode_ringkas || d.kode || '') + '</table>' +
+    '<div class="srt-b"><button type="button" onclick="sertBaruAksi(true)">' + esc(tt('Pratinjau')) + '</button><button type="button" class="s" onclick="sertBaruAksi(false)">' + esc(tt('Unduh PDF')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button></div>');
+}
+async function sertBaruAksi(lihat) {   // pratinjau atau unduhan sertifikat yang baru terbit (salinan beku dari server)
+  var b = SBARU; if (!b) { return; }
+  SERT_LIHAT = !!lihat; if (lihat) { sertPvBuka(); }
+  var r = null; try { r = await panggil('sertifikat_verifikasi', {kode: b.d.kode}); } catch (e) { r = null; }
+  if (!r || r.kode_hasil !== 'OK' || !r.data || r.data.status !== 'TERBIT' || !r.data.salinan) { SERT_LIHAT = false; pjInfoDlg(tt('Tidak dapat membuat PDF'), tt('Gunakan Pratinjau atau Unduh PDF di daftar.')); return; }
   try {
-    var v = r.data, doc = await sertPdf({jenis: v.jenis, isi: v.isi, nomor: v.nomor, kode: d.kode, tanggal_terbit: v.tanggal_terbit, kota: (v.penanda[0] || {}).kota || '', group: '', penanda: v.penanda, penerbit: v.penerbit});
-    sertKeluar(doc, sertNamaBerkas(jenis, v.nama));
+    var v = r.data, doc = await sertPdf({jenis: v.jenis, isi: v.isi, nomor: v.nomor, kode: b.d.kode, tanggal_terbit: v.tanggal_terbit, kota: (v.penanda[0] || {}).kota || '', group: '', penanda: v.penanda, penerbit: v.penerbit});
+    sertKeluar(doc, sertNamaBerkas(b.jenis, v.nama));
   } catch (e) { SERT_LIHAT = false; pjInfoDlg(tt('Tidak dapat membuat PDF'), e.message); }
 }
 var SERT_LIHAT = false;   // Web 946: true = tampilkan PDF di dialog (pratinjau) tanpa mengunduh
@@ -398,7 +408,7 @@ async function sertBulTerbit(i) {
   if (r && r.kode_hasil === 'GALAT_JARINGAN') { SRT.b = null; sertBulMuat(); pjInfoDlg(tt('Koneksi lambat'), tt('Penerbitan mungkin sudah tercatat. Cek daftar: bila sudah berstatus Terbit, tekan Unduh PDF. Jangan menerbitkan ulang sebelum memeriksa.')); return; }
   if (!r || r.kode_hasil !== 'OK') { pjInfoDlg(tt('Tidak dapat menerbitkan'), pesanHasil(r).teks); return; }
   tutupDlg(); SRT.b = null; sertBulMuat();   // Web 946: tidak ada unduhan otomatis
-  sertPvSetelahTerbit(r.data, 'BULANAN');   // Web 957: pratinjau otomatis, tanpa unduhan
+  sertPvSetelahTerbit(r.data, 'BULANAN', m.nama, SRT.b.periode);
 }
 async function sertBulUnduh(i, j) {
   var x = SRT.b.baris[i].dokumen[j], r = null;
@@ -931,3 +941,4 @@ async function lmAksi(aksi, data) {
   if (g) { g.textContent = pesanHasil(r).teks; }
   if (r.kode_hasil !== 'GALAT_JARINGAN') { LM.ketukan = uuid(); }
 }
+Object.assign(KAMUS, {'Penerima': 'Recipient', 'Periode': 'Period', 'Kode verifikasi': 'Verification code', 'Jenis': 'Type', 'Pratinjau': 'Preview', 'Unduh PDF': 'Download PDF'});
