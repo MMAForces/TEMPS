@@ -63,7 +63,7 @@ async function tampilSiklus(pesan) {
   var r = await ambil('siklus_daftar');
   if (r.kode_hasil !== 'OK') { el('isi').innerHTML = galatBox(r); return; }
   SK.d = r.data;
-  var d = r.data, h = kepala('Siklus akun') + '<div class="kartu"><button class="s k" onclick="kembaliAsal()">‹ Kembali</button> <button onclick="skBukaTandai()">Nonaktifkan akun…</button>' +
+  var d = r.data, h = kepala('Siklus akun') + '<div class="kartu"><button class="s k" onclick="kembaliAsal()">‹ Kembali</button> <button onclick="skBukaTandai()">Nonaktifkan akun…</button> <button class="s" onclick="skBukaPeriode()">Ubah periode…</button>' +
     (pesan ? '<p class="hijau" role="status">' + esc(pesan) + '</p>' : '') + '</div>';
   h += '<div class="kartu"><h3>Akun tidak aktif</h3>';
   if (!d.nonaktif.length) { h += '<p class="m">Tidak ada akun tidak aktif.</p>'; }
@@ -72,7 +72,7 @@ async function tampilSiklus(pesan) {
       (x.sejak ? '<div class="m">Sejak ' + tglPendek(x.sejak) + '</div>' : '') + (x.jenis && JENIS_INAKTIF[x.jenis] ? '<div class="m">' + esc('Jenis: ' + JENIS_INAKTIF[x.jenis]) + '</div>' : '') + (x.alasan ? '<div class="m">' + esc('Alasan: ' + x.alasan) + '</div>' : '') +
       (x.pengajuan ? '<div style="margin-top:6px"><span class="pill p-wait" style="position:static">Mengajukan aktivasi ulang</span><div class="m">' + esc(x.pengajuan.alasan) + '</div>' +
         (x.pengajuan.periode_mulai ? '<div class="m">' + esc('Periode: ' + x.pengajuan.periode_mulai + ' s.d. ' + x.pengajuan.periode_selesai) + '</div>' : '') + '</div>' : '') +
-      '<div style="margin-top:8px"><button onclick="skBukaAktif(' + i + ')">Aktifkan ulang</button>' + (x.pengajuan ? ' <button class="s" onclick="skBukaTolak(' + i + ')">Tolak pengajuan</button>' : '') + '</div></div></div>';
+      '<div style="margin-top:8px"><button onclick="skBukaAktif(' + i + ')">Aktifkan ulang</button>' + (x.tipe === 'STUDENT' ? ' <button class="s" onclick="skBukaPeriode(\'' + esc(x.person_id) + '\')">Ubah periode…</button>' : '') + (x.pengajuan ? ' <button class="s" onclick="skBukaTolak(' + i + ')">Tolak pengajuan</button>' : '') + '</div></div></div>';
   });
   h += '</div><div class="kartu"><h3>Penonaktifan terjadwal</h3>';
   if (!d.terjadwal.length) { h += '<p class="m">Tidak ada yang terjadwal.</p>'; }
@@ -127,6 +127,40 @@ async function skTandai() {
   SK.ketukan.tandai = uuid(); b.disabled = false;
   var ga = r.data && r.data.galat;
   if (ga && (ga.alasan || ga.tanggal_efektif || ga.jenis)) { if (ga.jenis) { el('skGJenis').textContent = tt(ga.jenis); } if (ga.alasan) { el('skGAlasan').textContent = tt(ga.alasan); } if (ga.tanggal_efektif) { el('skGTgl').textContent = tt(ga.tanggal_efektif); } }
+  else { g.textContent = pesanHasil(r).teks; }
+}
+// Web 953: Administrator mengubah periode (mulai/selesai) Student Active atau Inactive (aksi siklus_ubah_periode; untuk uji dan koreksi).
+function skBukaPeriode(pid) {
+  SK.ketukan.periode = uuid();
+  var st = (SK.d && SK.d.student) || [], opt = '<option value="">Pilih…</option>';
+  st.forEach(function (x) { opt += '<option value="' + esc(x.person_id) + '"' + (x.person_id === pid ? ' selected' : '') + '>' + esc(x.nama + ' · ' + (x.status === 'ACTIVE' ? 'Aktif' : 'Tidak aktif') + ' · ' + (x.periode_mulai || '?') + ' s.d. ' + (x.periode_selesai || '?')) + '</option>'; });
+  dlg('<h3>Ubah periode Student</h3><p class="m">Mengubah tanggal mulai dan selesai periode magang/riset. Tanggal selesai yang sudah lewat membuat akun Aktif menjadi Tidak aktif otomatis pada pemeriksaan berikutnya. Sertifikat yang sudah terbit tidak berubah. Perubahan tercatat di audit.</p>' +
+    '<label for="skPOrang">Student <span>*</span></label><select id="skPOrang" onchange="skGantiPeriode()">' + opt + '</select>' +
+    '<label>Tanggal mulai <span>*</span></label><div id="skPMw"></div><div class="galat" id="skGPM" role="alert"></div>' +
+    '<label>Tanggal selesai <span>*</span></label><div id="skPSw"></div><div class="galat" id="skGPS" role="alert"></div>' +
+    '<label for="skPAlasan">Alasan <span>*</span></label><textarea id="skPAlasan" rows="3" maxlength="200" placeholder="Tulis alasan (maks. 200 karakter)"></textarea><div class="galat" id="skGPA" role="alert"></div>' +
+    '<div class="galat" id="skGPG" role="alert"></div><button id="skPKirim" onclick="skSimpanPeriode()">Simpan periode</button> <button class="s" onclick="tutupDlg()">Batal</button>');
+  skGantiPeriode();
+}
+function skGantiPeriode() {
+  var id = el('skPOrang').value, x = ((SK.d && SK.d.student) || []).filter(function (k) { return k.person_id === id; })[0] || {};
+  el('skPMw').innerHTML = tglF('skPM', x.periode_mulai || '', '');
+  el('skPSw').innerHTML = tglF('skPS', x.periode_selesai || '', '');
+}
+async function skSimpanPeriode() {
+  ['skGPM', 'skGPS', 'skGPA', 'skGPG'].forEach(function (x) { el(x).textContent = ''; });
+  var p = el('skPOrang').value, m = el('skPM').value, e = el('skPS').value, al = el('skPAlasan').value.trim(), g = el('skGPG'), b = el('skPKirim');
+  if (!p) { g.textContent = tt('Pilih Student'); return; }
+  if (!m) { el('skGPM').textContent = tt('Tanggal mulai wajib diisi'); return; }
+  if (!e) { el('skGPS').textContent = tt('Tanggal selesai wajib diisi'); return; }
+  if (e < m) { el('skGPS').textContent = tt('Tanggal selesai tidak boleh sebelum tanggal mulai'); return; }
+  if (!al) { el('skGPA').textContent = tt('Alasan wajib diisi'); return; }
+  b.disabled = true;
+  var r = await tulisAman('siklus_ubah_periode', {person_id: p, periode_mulai: m, periode_selesai: e, alasan: al, kode_ketukan: SK.ketukan.periode});
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); tampilSiklus('Periode Student diubah.'); return; }
+  SK.ketukan.periode = uuid(); b.disabled = false;
+  var ga = r.data && r.data.galat;
+  if (ga && (ga.alasan || ga.periode_mulai || ga.periode_selesai)) { if (ga.periode_mulai) { el('skGPM').textContent = tt(ga.periode_mulai); } if (ga.periode_selesai) { el('skGPS').textContent = tt(ga.periode_selesai); } if (ga.alasan) { el('skGPA').textContent = tt(ga.alasan); } }
   else { g.textContent = pesanHasil(r).teks; }
 }
 async function skBukaAktif(i) {
