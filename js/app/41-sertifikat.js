@@ -132,27 +132,34 @@ function sertKonfirmasi(i) {
 }
 
 /* ---------- Terbit dan unduh ---------- */
-/* Web 947: layar kemajuan saat menerbitkan (teks tahap bergantian + bar, gaya layar awal). Urutan tahap = urutan kerja nyata di server (A_197/A_202); waktunya diperkirakan karena server membalas sekali. */
-var SRP = {student: ['Memastikan Anda staf pengampu orang ini…', 'Memeriksa syarat terbit: final report, project, dan laporan…', 'Mengambil skor dan Raport terbaru…', 'Menyusun isi sertifikat dan menyegelnya agar tidak bisa dipalsukan…', 'Membuat kode verifikasi dan menyiapkan salinan dokumen…', 'Memberi nomor sertifikat berikutnya…', 'Menyimpan sertifikat dan mencatatnya di audit…'],
-  bulanan: ['Memastikan Anda staf pengampu orang ini…', 'Memeriksa peringkat bulan ini (hanya peringkat 1 sampai 3)…', 'Menyusun isi sertifikat dan menyegelnya agar tidak bisa dipalsukan…', 'Membuat kode verifikasi dan menyiapkan salinan dokumen…', 'Memberi nomor sertifikat berikutnya…', 'Menyimpan sertifikat dan mencatatnya di audit…']};
+/* Web 952: layar kemajuan NYATA. Klien mengirim progres_id; server (A_197 v1.11) mencatat tahap kerja yang sedang berjalan, klien membacanya lewat aksi ringan sertifikat_progres. */
+var SRP = {student: ['Menghubungi server…', 'Memastikan Anda staf pengampu orang ini…', 'Memeriksa syarat terbit dan menghitung skor…', 'Menyusun isi sertifikat…', 'Membuat kode verifikasi, salinan dokumen, dan segel pengaman…', 'Memberi nomor sertifikat berikutnya…', 'Menyimpan sertifikat dan mencatatnya di audit…'],
+  bulanan: ['Menghubungi server…', 'Memastikan Anda staf pengampu orang ini…', 'Memeriksa peringkat bulan ini (hanya peringkat 1 sampai 3)…', 'Menyusun isi sertifikat…', 'Membuat kode verifikasi, salinan dokumen, dan segel pengaman…', 'Memberi nomor sertifikat berikutnya…', 'Menyimpan sertifikat dan mencatatnya di audit…']};
 function sertProgresMulai(tombolId, jenis) {
   var tb = el(tombolId), w = tb && tb.parentNode; if (!w) { return null; }
-  var tahap = SRP[jenis === 'BULANAN' ? 'bulanan' : 'student'], g = {p: 0, i: 0, mulai: Date.now(), tahap: tahap, w: w, tm: null};
+  var tahap = SRP[jenis === 'BULANAN' ? 'bulanan' : 'student'], N = tahap.length - 1;
+  var g = {p: 0, n: 0, tampil: 0, tahap: tahap, aktif: true, tm: null, pid: 'sp' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10)};
   w.innerHTML = '<div style="text-align:center;width:100%"><div class="ml-bar" role="progressbar" aria-label="' + esc(tt('Menerbitkan…')) + '" style="margin:6px auto"><i id="sgIsi"></i></div><div class="ml-t" id="sgTeks">' + esc(tt(tahap[0])) + '</div></div>';
-  g.tm = setInterval(function () {
-    var dt = Date.now() - g.mulai; g.p += (92 - g.p) * 0.07; var b = el('sgIsi'); if (b) { b.style.width = g.p.toFixed(1) + '%'; }
-    var n = Math.min(tahap.length - 1, Math.floor(dt / 1400));
-    if (n !== g.i) { g.i = n; var t = el('sgTeks'); if (t) { t.classList.add('ml-out'); setTimeout(function () { var t2 = el('sgTeks'); if (t2) { t2.textContent = tt(tahap[g.i]); t2.classList.remove('ml-out'); } }, 200); } }
-  }, 350);
+  function teks(n) { g.tampil = n; var t = el('sgTeks'); if (t) { t.classList.add('ml-out'); setTimeout(function () { var t2 = el('sgTeks'); if (t2) { t2.textContent = tt(tahap[g.tampil]); t2.classList.remove('ml-out'); } }, 200); } }
+  g.tm = setInterval(function () {   // bar mendekati batas tahap yang SEDANG berjalan (tidak melewatinya)
+    var tgt = (g.n / N) * 100 - 3 + (g.n === 0 ? 8 : 0), b = el('sgIsi'); if (tgt > g.p) { g.p += (tgt - g.p) * 0.18; } if (b) { b.style.width = Math.max(0, g.p).toFixed(1) + '%'; }
+    if (g.n !== g.tampil) { teks(g.n); }
+  }, 250);
+  (async function sedot() {   // baca tahap nyata dari server (satu permintaan pada satu waktu)
+    while (g.aktif) {
+      try { var r = await panggil('sertifikat_progres', {id: g.pid}, {senyap: true}); if (g.aktif && r && r.kode_hasil === 'OK' && r.data && r.data.n > g.n) { g.n = Math.min(N, r.data.n); } } catch (e) { /* tampilan saja */ }
+      if (g.aktif) { await new Promise(function (ok) { setTimeout(ok, 200); }); }
+    }
+  })();
   return g;
 }
 async function sertProgresSelesai(g, ok) {
-  if (!g) { return; } clearInterval(g.tm);
+  if (!g) { return; } g.aktif = false; clearInterval(g.tm);
   if (!ok) { return; }
   var b = el('sgIsi'), t = el('sgTeks'); if (b) { b.style.width = '100%'; } if (t) { t.textContent = tt('Selesai'); }
   await new Promise(function (r) { setTimeout(r, 350); });
 }
-Object.assign(KAMUS, {'Memastikan Anda staf pengampu orang ini…': 'Confirming you are this person\'s supervising Staff…', 'Memeriksa syarat terbit: final report, project, dan laporan…': 'Checking issuance requirements: final report, projects, and reports…', 'Mengambil skor dan Raport terbaru…': 'Fetching the latest score and Report…', 'Menyusun isi sertifikat dan menyegelnya agar tidak bisa dipalsukan…': 'Preparing the certificate and sealing it against tampering…', 'Membuat kode verifikasi dan menyiapkan salinan dokumen…': 'Creating the verification code and preparing the document copy…', 'Memberi nomor sertifikat berikutnya…': 'Assigning the next certificate number…', 'Menyimpan sertifikat dan mencatatnya di audit…': 'Saving the certificate and recording it in the audit log…', 'Memeriksa peringkat bulan ini (hanya peringkat 1 sampai 3)…': 'Checking this month\'s ranking (ranks 1 to 3 only)…', 'Selesai': 'Done'});
+Object.assign(KAMUS, {'Menghubungi server…': 'Contacting the server…', 'Memastikan Anda staf pengampu orang ini…': 'Confirming you are this person\'s supervising Staff…', 'Memeriksa syarat terbit dan menghitung skor…': 'Checking issuance requirements and calculating the score…', 'Menyusun isi sertifikat…': 'Preparing the certificate content…', 'Membuat kode verifikasi, salinan dokumen, dan segel pengaman…': 'Creating the verification code, document copy, and security seal…', 'Memberi nomor sertifikat berikutnya…': 'Assigning the next certificate number…', 'Menyimpan sertifikat dan mencatatnya di audit…': 'Saving the certificate and recording it in the audit log…', 'Memeriksa peringkat bulan ini (hanya peringkat 1 sampai 3)…': 'Checking this month\'s ranking (ranks 1 to 3 only)…', 'Selesai': 'Done'});
 
 async function sertTerbit(i) {
   if (SRT.sibuk) { return; }
@@ -161,7 +168,7 @@ async function sertTerbit(i) {
   SRT.sibuk = 'terbit'; var pg = sertProgresMulai('sfBYa', a.meta.jenis);
   var masa = a.isi.mulai + '..' + a.isi.selesai, r;
   try {
-    r = await panggil('sertifikat_terbitkan', {jenis: a.meta.jenis, person_id: a.meta.person_id, masa_peran: masa, tanggal_terbit: a.meta.tanggal_terbit, nama_cetak: a.isi.nama, group_cetak: a.meta.group, penanda_tangan: a.meta.penanda, isi: a.isi}, {tanpaUlang: true, batasMs: 150000});
+    r = await panggil('sertifikat_terbitkan', {progres_id: pg && pg.pid, jenis: a.meta.jenis, person_id: a.meta.person_id, masa_peran: masa, tanggal_terbit: a.meta.tanggal_terbit, nama_cetak: a.isi.nama, group_cetak: a.meta.group, penanda_tangan: a.meta.penanda, isi: a.isi}, {tanpaUlang: true, batasMs: 150000});
   } catch (e) { r = {kode_hasil: 'GALAT_JARINGAN', data: {alasan: e.message}}; }
   SRT.sibuk = '';
   await sertProgresSelesai(pg, !!(r && r.kode_hasil === 'OK'));
@@ -374,7 +381,7 @@ async function sertBulTerbit(i) {
   var m = SRT.pend; SRT.pend = null; if (!m) { dlgKembali(); return; }
   SRT.sibuk = 'terbit'; var pg = sertProgresMulai('sfBYa', 'BULANAN');
   var r;
-  try { r = await panggil('sertifikat_terbitkan', {jenis: 'BULANAN', person_id: m.person_id, masa_peran: SRT.b.periode, tanggal_terbit: m.tanggal_terbit, nama_cetak: m.nama, group_cetak: m.group, penanda_tangan: m.penanda, isi: {}}, {tanpaUlang: true}); }
+  try { r = await panggil('sertifikat_terbitkan', {progres_id: pg && pg.pid, jenis: 'BULANAN', person_id: m.person_id, masa_peran: SRT.b.periode, tanggal_terbit: m.tanggal_terbit, nama_cetak: m.nama, group_cetak: m.group, penanda_tangan: m.penanda, isi: {}}, {tanpaUlang: true}); }
   catch (e) { r = {kode_hasil: 'GALAT_JARINGAN', data: {alasan: e.message}}; }
   SRT.sibuk = '';
   await sertProgresSelesai(pg, !!(r && r.kode_hasil === 'OK'));
