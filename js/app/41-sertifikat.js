@@ -193,6 +193,7 @@ async function sertTarik(i, j) {
   if (al.length < 5) { el('sfGalat').textContent = tt('Isi alasan minimal 5 huruf.'); return; }
   el('sfBTarik').disabled = true; el('sfGalat').textContent = '';
   var r = await tulisAman('sertifikat_cabut', {id: x.id, alasan: al}), m = pesanHasil(r);
+  if (!m.ok && /tidak berstatus TERBIT/i.test(m.teks)) { m = {ok: true}; }   // Web 943: penarikan sudah tercatat (jawaban pertama lambat, percobaan ulang ditolak): anggap berhasil
   if (m.ok) { tutupDlg(); SRT.d = null; sertMuat(); } else { el('sfGalat').textContent = m.teks; el('sfBTarik').disabled = false; }
 }
 
@@ -346,6 +347,7 @@ async function sertBulTarik(i, j) {
   if (al.length < 5) { el('sfGalat').textContent = tt('Isi alasan minimal 5 huruf.'); return; }
   el('sfBTarik').disabled = true; el('sfGalat').textContent = '';
   var r = await tulisAman('sertifikat_cabut', {id: x.id, alasan: al}), m = pesanHasil(r);
+  if (!m.ok && /tidak berstatus TERBIT/i.test(m.teks)) { m = {ok: true}; }   // Web 943: penarikan sudah tercatat (jawaban pertama lambat, percobaan ulang ditolak): anggap berhasil
   if (m.ok) { tutupDlg(); SRT.b = null; sertBulMuat(); } else { el('sfGalat').textContent = m.teks; el('sfBTarik').disabled = false; }
 }
 
@@ -571,6 +573,7 @@ async function sertDaftarTarik(i) {
   if (al.length < 5) { el('sfGalat').textContent = tt('Isi alasan minimal 5 huruf.'); return; }
   el('sfBTarik').disabled = true; el('sfGalat').textContent = '';
   var r = await tulisAman('sertifikat_cabut', {id: x.id, alasan: al}), m = pesanHasil(r);
+  if (!m.ok && /tidak berstatus TERBIT/i.test(m.teks)) { m = {ok: true}; }   // Web 943: penarikan sudah tercatat (jawaban pertama lambat, percobaan ulang ditolak): anggap berhasil
   if (m.ok) { tutupDlg(); SRD.d = null; SRW.d = null; SRT.d = null; SRT.b = null; sertBulMuat(); sertDaftarMuat(); } else { el('sfGalat').textContent = m.teks; el('sfBTarik').disabled = false; }
 }
 (function () {
