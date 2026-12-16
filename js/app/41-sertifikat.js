@@ -575,6 +575,9 @@ function sertKet(x) {   // keterangan tidak pernah kosong
   if (x.peringkat) { return '#' + x.peringkat + (x.keterangan ? ' ' + x.keterangan : ''); }
   return tt(x.jenis || '');
 }
+var SRD_BLN3 = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+function srdBln3(p) { var m = /^(\d{4})-(\d{2})$/.exec(String(p || '')); return m ? SRD_BLN3[Number(m[2]) - 1] + ' ' + m[1] : String(p || ''); }
+function srdTgl3(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? Number(m[3]) + ' ' + SRD_BLN3[Number(m[2]) - 1] + ' ' + m[1] : String(iso || '–'); }
 function sertDaftarTabel() {   // isi tbody
   var b = SRD.tampil;
   if (!b.length) { return '<tr><td colspan="8" class="kiri" style="color:var(--m);padding:14px 18px">' + esc(tt(SRD.d.baris && SRD.d.baris.length ? 'Tidak ada yang cocok dengan filter.' : 'Belum ada dokumen yang terbit.')) + '</td></tr>'; }
@@ -670,9 +673,8 @@ function sertDaftarGambar() {
   var KOL_K = ['nomor', 'jenis', 'periode', 'nama', 'ket', 'skor', 'tgl'], KOL_F = {nomor: 1, jenis: 1, nama: 1, ket: 1}   /* kolom lain: menu hanya berisi urutan */, hf = {};
   KOL_K.forEach(function (kk, n) { hf[n] = srdKolMenu(kk === 'nama' ? 'penerima' : kk, SRD_KOL[n], !!KOL_F[kk], kk); });
   var th = SRD_KOL.map(function (h, n) { return '<th class="' + (n === 5 ? '' : 'kiri') + (hf[n] ? ' hf-th' : '') + '">' + (hf[n] || esc(tt(h))) + '</th>'; }).join('');
-  w.innerHTML = '<div class="kartu pf pk-t"><div class="srd-sc"><table class="pf-t srd-t">' + sertDaftarColgroup() + '<thead><tr class="pf-jd"><th colspan="8"><div class="pf-jb"><h2>' + esc(tt('Daftar Sertifikat')) + '</h2>' + sertSemuaTombol() + '<span class="grow"></span>' + cari + '<span class="pt-sp" aria-hidden="true">|</span>' + tim + '<span class="pt-sp" aria-hidden="true">|</span>' + pager + '</div></th></tr><tr class="pf-k">' + th + '</tr></thead><tbody id="srdTb">' + sertDaftarTabel() + '</tbody></table></div>' +
+  w.innerHTML = '<div class="kartu pf pk-t"><div class="srd-hd"><table class="pf-t srd-t">' + sertDaftarColgroup() + '<thead><tr class="pf-jd"><th colspan="8"><div class="pf-jb"><h2>' + esc(tt('Daftar Sertifikat')) + '</h2>' + sertSemuaTombol() + '<span class="grow"></span>' + cari + '<span class="pt-sp" aria-hidden="true">|</span>' + tim + '<span class="pt-sp" aria-hidden="true">|</span>' + pager + '</div></th></tr><tr class="pf-k">' + th + '</tr></thead></table></div><div class="srd-sc"><table class="pf-t srd-t srd-bd">' + sertDaftarColgroup() + '<tbody id="srdTb">' + sertDaftarTabel() + '</tbody></table></div>' +
     '<p class="m" id="srdRingkas" style="padding:8px 18px 12px;margin:0">' + esc(sertDaftarRingkas()) + '</p></div>';
-  srdUkurHeader(); setTimeout(srdUkurHeader, 120);
 }
 async function sertDaftarUnduh(i, ringkas) {   // unduh PDF dari tabel: Student/Paklaring lewat jalur lengkap, bulanan lewat salinan beku di server
   var x = SRD.tampil[i]; if (!x || x.tunda) { return; }

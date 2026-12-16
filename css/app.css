@@ -2483,10 +2483,14 @@ button{vertical-align:middle}
 .srd-ck:hover{background:var(--chip)}
 .srd-ck input{accent-color:var(--b);flex:none;width:15px;height:15px;margin:0}
 .dd-l,.srd-t .hf .dd-l{background:var(--solid)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-/* WEB 970: tabel Daftar Sertifikat bergulir di dalam kartunya sendiri (judul + header kolom menempel di atas area gulir itu, tidak mungkin bocor) */
-#srdWadah .srd-sc{max-height:calc(100vh - var(--hh,68px) - var(--tbh,56px) - 70px);min-height:260px;overflow:auto;border-radius:0 0 26px 26px}
-#srdWadah .pf-t thead tr.pf-jd th{top:0!important}
-#srdWadah .pf-t thead tr.pf-k th{top:calc(var(--jdh,56px) - 1px)!important}
+/* WEB 972: judul + header kolom Daftar Sertifikat dipisah dari isi tabel (blok menempel sendiri, latar solid), tanpa scrollbar */
+#srdWadah .srd-hd{position:sticky;top:var(--stk);z-index:30;background:var(--solid);border-radius:26px 26px 0 0}
+#srdWadah .srd-hd table,#srdWadah .srd-sc table{table-layout:fixed;width:100%;margin:0}
+#srdWadah .srd-hd thead th{position:static!important;top:auto!important}
+#srdWadah .srd-hd thead tr.pf-jd th{background:var(--solid)!important;box-shadow:none;border-radius:26px 26px 0 0!important}
+#srdWadah .srd-hd thead tr.pf-k th{background:var(--hd1)!important;box-shadow:none}
+#srdWadah .srd-sc{max-height:none;min-height:0;overflow:visible;border-radius:0 0 26px 26px}
+#srdWadah .srd-sc table{position:relative;z-index:1}
 .srd-ms{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .srd-ms button{border:0;background:transparent;color:var(--t);text-align:left;font-size:12.5px;font-weight:500;min-height:0;padding:7px 8px;margin:0;border-radius:8px}
 .srd-ms button:hover{background:var(--chip)}
