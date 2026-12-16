@@ -696,6 +696,7 @@ function sertRiwayatIsi(x) {   // garis waktu seperti riwayat Project: per tangg
     var per = /^\d{4}-\d{2}$/.test(r.periode || '') ? sertBlnTeks(r.periode) : (/^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/.test(r.periode || '') ? r.periode.split('..').map(sertTgl).join(' – ') : (r.periode || ''));
     var wt = String(r.waktu_terbit || r.tanggal_terbit || '').replace(' ', 'T'), wc = String(r.dicabut_pada || '').replace(' ', 'T');
     ev.push({w: wt, k: 'terbit', judul: tt('Terbit'), nomor: r.nomor, per: per, alasan: ''});
+    (r.perbarui || []).forEach(function (u) { ev.push({w: String(u.waktu || '').replace(' ', 'T'), k: 'perbarui', judul: tt('Skor diperbarui') + (u.versi ? ' (' + tt('versi') + ' ' + u.versi + ')' : ''), nomor: r.nomor, per: per, alasan: ''}); });
     if (r.status === 'DICABUT') { ev.push({w: wc || wt, k: 'cabut', judul: tt('Dicabut'), nomor: r.nomor, per: per, alasan: r.alasan_cabut || ''}); }
   });
   ev.sort(function (a, c) { return a.w < c.w ? 1 : (a.w > c.w ? -1 : (a.k === c.k ? 0 : (a.k === 'cabut' ? -1 : 1))); });
