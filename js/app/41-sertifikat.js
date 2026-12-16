@@ -175,12 +175,25 @@ async function sertTerbit(i) {
 }
 var SERT_LIHAT = false;   // Web 946: true = tampilkan PDF di dialog (pratinjau) tanpa mengunduh
 function sertLihat(fn) { SERT_LIHAT = true; var a = Array.prototype.slice.call(arguments, 1); window[fn].apply(null, a); }
-function sertKeluar(doc, nama) {
-  if (!SERT_LIHAT) { doc.save(nama); return; }
-  SERT_LIHAT = false;
-  var url = URL.createObjectURL(doc.output('blob'));
-  dlg('<h3>' + esc(tt('Pratinjau')) + '</h3><iframe class="srt-pv" src="' + url + '" title="' + esc(tt('Pratinjau PDF')) + '"></iframe><p class="m"><a href="' + url + '" target="_blank" rel="noopener">' + esc(tt('Buka di tab baru')) + '</a></p><div class="srt-b"><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button></div>');
+var SPV = {tm: null, p: 0, batal: false};
+function sertPvBuka() {   // Web 950: pratinjau: dialog langsung muncul dengan tanda memuat; PDF menyusul
+  if (!SERT_LIHAT || el('sertPvIsi')) { return; }
+  SPV.p = 0; SPV.batal = false; clearInterval(SPV.tm);
+  dlg('<h3>' + esc(tt('Pratinjau')) + '</h3><div id="sertPvIsi" style="text-align:center;padding:10px 0 4px"><div class="ml-bar" role="progressbar" aria-label="' + esc(tt('Menyiapkan pratinjau…')) + '" style="margin:6px auto"><i id="sertPvBar"></i></div><div class="ml-t">' + esc(tt('Menyiapkan pratinjau…')) + '</div></div><div class="srt-b"><button type="button" class="s" onclick="sertPvTutup()">' + esc(tt('Tutup')) + '</button></div>');
+  SPV.tm = setInterval(function () { var b = el('sertPvBar'); if (!b) { clearInterval(SPV.tm); return; } SPV.p += (92 - SPV.p) * 0.08; b.style.width = SPV.p.toFixed(1) + '%'; }, 300);
 }
+function sertPvTutup() { clearInterval(SPV.tm); SERT_LIHAT = false; SPV.batal = true; tutupDlg(); }
+function sertKeluar(doc, nama) {
+  if (SPV.batal) { SPV.batal = false; return; }   // pratinjau ditutup pengguna sebelum PDF siap: jangan mengunduh
+  if (!SERT_LIHAT) { doc.save(nama); return; }
+  SERT_LIHAT = false; clearInterval(SPV.tm);
+  var url = URL.createObjectURL(doc.output('blob')), w = el('sertPvIsi');
+  if (!w) { return; }   // dialog ditutup lewat X/di luar: batalkan
+  var html = '<iframe class="srt-pv" src="' + url + '" title="' + esc(tt('Pratinjau PDF')) + '"></iframe><p class="m"><a href="' + url + '" target="_blank" rel="noopener">' + esc(tt('Buka di tab baru')) + '</a></p>';
+  if (w) { w.style.padding = '0'; w.style.textAlign = 'left'; w.innerHTML = html; }
+  else { dlg('<h3>' + esc(tt('Pratinjau')) + '</h3>' + html + '<div class="srt-b"><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button></div>'); }
+}
+Object.assign(KAMUS, {'Menyiapkan pratinjau…': 'Preparing the preview…'});
 Object.assign(KAMUS, {'Pratinjau': 'Preview', 'Nomor': 'Number', 'Gunakan Pratinjau atau Unduh PDF di daftar.': 'Use Preview or Download PDF in the list.', 'Tutup': 'Close'});
 var SERT_JANGKAR = null;   // Web 949: tombol yang terakhir diklik, jadi pilihan versi muncul di dekatnya (seperti popup notifikasi)
 document.addEventListener('click', function (e) { var t = e.target && e.target.closest ? e.target.closest('button,a') : null; if (t) { SERT_JANGKAR = t; } }, true);
@@ -206,6 +219,7 @@ Object.assign(KAMUS, {'Sertifikat diterbitkan': 'Certificate issued', 'Sertifika
 async function sertUnduh(i, j, ringkas) {   // dokumen terbit: PDF digambar dari SALINAN BEKU di server (isi, penerbit, penanda saat terbit). Dokumen lama tanpa salinan: dari catatan + profil aktif.
   var b = SRT.d.baris[i], x = b.dokumen[j], r = null;
   if (x.kode_ringkas && ringkas === undefined) { sertPilihUnduh('sertUnduh(' + i + ',' + j); return; }
+  sertPvBuka();
   var kd = ringkas ? x.kode_ringkas : x.kode;
   try { r = await panggil('sertifikat_verifikasi', {kode: kd}); } catch (e) { r = null; }
   try {
@@ -284,6 +298,7 @@ function sertSub(v) { SRT.sub = v; if (khStaff()) { sertGambar(); } else { sertS
 async function sertSayaUnduh(j, ringkas) {
   var x = SRS.d.dokumen[j], r = null, kd = ringkas ? x.kode_ringkas : x.kode;
   if (x.kode_ringkas && ringkas === undefined) { sertPilihUnduh('sertSayaUnduh(' + j); return; }
+  sertPvBuka();
   try { r = await panggil('sertifikat_verifikasi', {kode: kd}); } catch (e) { r = null; }
   if (!r || r.kode_hasil !== 'OK' || !r.data || r.data.status !== 'TERBIT' || !r.data.salinan) { pjInfoDlg(tt('Tidak dapat membuat PDF'), tt('Dokumen ini belum bisa diunduh sendiri. Hubungi Staff pengampu.')); return; }
   try {
@@ -371,6 +386,7 @@ async function sertBulTerbit(i) {
 }
 async function sertBulUnduh(i, j) {
   var x = SRT.b.baris[i].dokumen[j], r = null;
+  sertPvBuka();
   try { r = await panggil('sertifikat_verifikasi', {kode: x.kode}); } catch (e) { r = null; }
   if (!r || r.kode_hasil !== 'OK' || !r.data || r.data.status !== 'TERBIT' || !r.data.salinan) { pjInfoDlg(tt('Tidak dapat membuat PDF'), tt('Catatan dokumen ini tidak cocok dengan hash. PDF tidak dibuat.')); return; }
   try {
@@ -573,6 +589,7 @@ function sertDaftarGambar() {
 async function sertDaftarUnduh(i, ringkas) {   // unduh PDF dari tabel: Student/Paklaring lewat jalur lengkap, bulanan lewat salinan beku di server
   var x = SRD.tampil[i]; if (!x || x.tunda) { return; }
   if (x.kode_ringkas && ringkas === undefined) { sertPilihUnduh('sertDaftarUnduh(' + i); return; }   // Sertifikat Penelitian: pilih Lengkap/Ringkas dulu
+  sertPvBuka();
   var jk = sertDaftarKode(x), b = (SRT.d && SRT.d.baris) || [], a, j, kd = ringkas ? x.kode_ringkas : x.kode;
   if (jk !== 'BULANAN') { for (a = 0; a < b.length; a++) { for (j = 0; j < (b[a].dokumen || []).length; j++) { if (b[a].dokumen[j].id === x.id) { return sertUnduh(a, j, !!ringkas); } } } }
   if (!kd) { pjInfoDlg(tt('Tidak dapat membuat PDF'), tt('Kode dokumen belum tersedia. Segarkan halaman lalu coba lagi.')); return; }
