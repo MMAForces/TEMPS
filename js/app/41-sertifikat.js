@@ -148,6 +148,9 @@ async function sertTerbit(i) {
   }
   if (!r || r.kode_hasil !== 'OK') { pjInfoDlg(tt('Tidak dapat menerbitkan'), pesanHasil(r).teks); return; }
   tutupDlg(); SRT.d = null; SRD.d = null; SRW.d = null; if (SKP.jenis === 'SERTIFIKAT') { sertMuat(); }   // Web 943: dialog ditutup dan daftar dimuat SEGERA setelah server mencatat; PDF dibuat sesudahnya
+  if (r.data.kode_ringkas) {   // Web 945: sertifikat dua berkas (Lengkap/Ringkas): tidak mengunduh otomatis; pilihan versi muncul saat tombol Unduh ditekan
+    pjInfoDlg(tt('Sertifikat diterbitkan'), tt('Sertifikat ini punya dua berkas. Tekan Unduh PDF di daftar untuk memilih versi Lengkap atau Ringkas.')); return;
+  }
   try {
     var doc = await sertPdf(await sertDataLayar({jenis: a.meta.jenis, isi: r.data.isi || a.isi, nomor: r.data.nomor, kode: r.data.kode, tanggal_terbit: a.meta.tanggal_terbit, kota: a.meta.kota, group: a.meta.group, penanda: a.meta.penanda}));
     doc.save(sertNamaBerkas(a.meta.jenis, a.isi.nama));
@@ -158,7 +161,7 @@ function sertPilihUnduh(panggilan) {   // Web 942: Sertifikat Penelitian = dua b
     '<div class="srt-b"><button type="button" onclick="tutupDlg();' + panggilan + ',false)">' + esc(tt('Unduh Versi Lengkap')) + '</button><button type="button" class="s" onclick="tutupDlg();' + panggilan + ',true)">' + esc(tt('Unduh Versi Ringkas')) + '</button></div>' +
     '<div class="srt-b"><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button></div>');
 }
-Object.assign(KAMUS, {'Pilih versi sertifikat': 'Choose certificate version', 'Versi Lengkap memuat skor akhir dan Raport (2 halaman). Versi Ringkas tanpa keduanya (1 halaman).': 'The Full version includes the final score and the Report (2 pages). The Summary version has neither (1 page).'});
+Object.assign(KAMUS, {'Sertifikat diterbitkan': 'Certificate issued', 'Sertifikat ini punya dua berkas. Tekan Unduh PDF di daftar untuk memilih versi Lengkap atau Ringkas.': 'This certificate has two files. Press Download PDF in the list to choose the Full or Summary version.', 'Pilih versi sertifikat': 'Choose certificate version', 'Versi Lengkap memuat skor akhir dan Raport (2 halaman). Versi Ringkas tanpa keduanya (1 halaman).': 'The Full version includes the final score and the Report (2 pages). The Summary version has neither (1 page).'});
 async function sertUnduh(i, j, ringkas) {   // dokumen terbit: PDF digambar dari SALINAN BEKU di server (isi, penerbit, penanda saat terbit). Dokumen lama tanpa salinan: dari catatan + profil aktif.
   var b = SRT.d.baris[i], x = b.dokumen[j], r = null;
   if (x.kode_ringkas && ringkas === undefined) { sertPilihUnduh('sertUnduh(' + i + ',' + j); return; }
