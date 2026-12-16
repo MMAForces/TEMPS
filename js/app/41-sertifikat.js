@@ -174,11 +174,11 @@ async function sertTerbit(i) {
   SRT.sibuk = '';
   await sertProgresSelesai(pg, !!(r && r.kode_hasil === 'OK'));
   if (r && r.kode_hasil === 'GALAT_JARINGAN') {   // koneksi putus/lambat: penerbitan bisa saja sudah tercatat di server, jadi cek daftar dan jangan menyuruh mengulang buta
-    SRT.d = null; SRD.d = null; SRW.d = null; if (SKP.jenis === 'SERTIFIKAT') { sertMuat(); }
+    SRW.d = null; sertSegarSenyap();
     pjInfoDlg(tt('Koneksi lambat'), tt('Penerbitan mungkin sudah tercatat. Cek daftar: bila sudah berstatus Terbit, tekan Unduh PDF. Jangan menerbitkan ulang sebelum memeriksa.')); return;
   }
   if (!r || r.kode_hasil !== 'OK') { pjInfoDlg(tt('Tidak dapat menerbitkan'), pesanHasil(r).teks); return; }
-  tutupDlg(); SRT.d = null; SRD.d = null; SRW.d = null; if (SKP.jenis === 'SERTIFIKAT') { sertMuat(); }   // Web 943: dialog ditutup dan daftar dimuat SEGERA setelah server mencatat; PDF dibuat sesudahnya
+  tutupDlg(); sertSetelahTerbit(r.data, a.meta.jenis, a.meta.person_id, a.isi.nama, masa, a.meta.tanggal_terbit, a.meta.ganti_id || '');   // Web 964: tambah satu baris saja, tanpa muat ulang daftar
   sertPvSetelahTerbit(r.data, a.meta.jenis, a.isi.nama, tglPanjang(a.isi.mulai) + ' – ' + tglPanjang(a.isi.selesai));
 }
 var SBARU = null;
@@ -280,7 +280,7 @@ async function sertTarik(i, j) {
   el('sfBTarik').disabled = true; el('sfGalat').textContent = '';
   var r = await tulisAman('sertifikat_cabut', {id: x.id, alasan: al}), m = pesanHasil(r);
   if (!m.ok && /tidak berstatus TERBIT/i.test(m.teks)) { m = {ok: true}; }   // Web 943: penarikan sudah tercatat (jawaban pertama lambat, percobaan ulang ditolak): anggap berhasil
-  if (m.ok) { tutupDlg(); SRT.d = null; sertMuat(); } else { el('sfGalat').textContent = m.teks; el('sfBTarik').disabled = false; }
+  if (m.ok) { tutupDlg(); sertSetelahTarik(x.id); } else { el('sfGalat').textContent = m.teks; el('sfBTarik').disabled = false; }
 }
 
 /* ---------- PDF (digambar di peramban) ---------- */
@@ -407,10 +407,10 @@ async function sertBulTerbit(i) {
   catch (e) { r = {kode_hasil: 'GALAT_JARINGAN', data: {alasan: e.message}}; }
   SRT.sibuk = '';
   await sertProgresSelesai(pg, !!(r && r.kode_hasil === 'OK'));
-  if (r && r.kode_hasil === 'GALAT_JARINGAN') { SRT.b = null; sertBulMuat(); pjInfoDlg(tt('Koneksi lambat'), tt('Penerbitan mungkin sudah tercatat. Cek daftar: bila sudah berstatus Terbit, tekan Unduh PDF. Jangan menerbitkan ulang sebelum memeriksa.')); return; }
+  if (r && r.kode_hasil === 'GALAT_JARINGAN') { SRW.d = null; sertSegarSenyap(); pjInfoDlg(tt('Koneksi lambat'), tt('Penerbitan mungkin sudah tercatat. Cek daftar: bila sudah berstatus Terbit, tekan Unduh PDF. Jangan menerbitkan ulang sebelum memeriksa.')); return; }
   if (!r || r.kode_hasil !== 'OK') { pjInfoDlg(tt('Tidak dapat menerbitkan'), pesanHasil(r).teks); return; }
-  tutupDlg(); SRT.b = null; sertBulMuat();   // Web 946: tidak ada unduhan otomatis
-  sertPvSetelahTerbit(r.data, 'BULANAN', m.nama, SRT.b.periode);
+  tutupDlg(); var per_ = SRT.b.periode; sertSetelahTerbit(r.data, 'BULANAN', m.person_id, m.nama, per_, m.tanggal_terbit, '');   // Web 946: tidak ada unduhan otomatis; Web 964: tambah satu baris saja
+  sertPvSetelahTerbit(r.data, 'BULANAN', m.nama, per_);
 }
 async function sertBulUnduh(i, j) {
   var x = SRT.b.baris[i].dokumen[j], r = null;
@@ -434,7 +434,7 @@ async function sertBulTarik(i, j) {
   el('sfBTarik').disabled = true; el('sfGalat').textContent = '';
   var r = await tulisAman('sertifikat_cabut', {id: x.id, alasan: al}), m = pesanHasil(r);
   if (!m.ok && /tidak berstatus TERBIT/i.test(m.teks)) { m = {ok: true}; }   // Web 943: penarikan sudah tercatat (jawaban pertama lambat, percobaan ulang ditolak): anggap berhasil
-  if (m.ok) { tutupDlg(); SRT.b = null; sertBulMuat(); } else { el('sfGalat').textContent = m.teks; el('sfBTarik').disabled = false; }
+  if (m.ok) { tutupDlg(); sertSetelahTarik(x.id); } else { el('sfGalat').textContent = m.teks; el('sfBTarik').disabled = false; }
 }
 
 /* ---------- WM: raport bulanan sendiri (semua anggota, bulan yang sudah di-Reveal) ---------- */
@@ -481,7 +481,7 @@ async function sertBulSemuaJalan() {   // menerbitkan semua calon #1-#3 yang sia
   var r; try { r = await panggil('sertifikat_bulanan_terbitkan', {periode: periode}, {tanpaUlang: true}); } catch (e) { r = null; }
   SRT.sibuk = '';
   var h = r && r.data, gagal = (h && h.gagal) || [];
-  SRT.b = null; SRD.d = null; SRW.d = null; sertBulMuat(); sertDaftarMuat();
+  SRW.d = null; sertSegarSenyap();   // Web 964: tanpa kerangka
   if (!r || r.kode_hasil !== 'OK') { pjInfoDlg(tt('Tidak dapat menerbitkan'), (h && h.alasan) || pesanHasil(r).teks); return; }
   var teks = tt('Berhasil') + ': ' + (siap.length - gagal.length) + '. ' + (gagal.length ? tt('Gagal') + ': ' + gagal.map(function (x) { return x.nama + ': ' + x.alasan; }).join('; ') : tt('Tidak ada yang gagal.'));
   pjInfoDlg(tt('Selesai'), teks);
@@ -646,7 +646,7 @@ async function sertPerbarui(i) {
   var x = SRD.tampil[i]; if (!x) { return; }
   el('sfBPerbarui').disabled = true; el('sfGalat').textContent = '';
   var r = await tulisAman('sertifikat_perbarui', {id: x.id}), m = pesanHasil(r);
-  if (m.ok) { tutupDlg(); SRD.d = null; SRW.d = null; SRT.d = null; SRT.b = null; sertBulMuat(); sertDaftarMuat(); } else { el('sfGalat').textContent = m.teks; el('sfBPerbarui').disabled = false; }
+  if (m.ok) { tutupDlg(); sertSetelahTarik(x.id); } else { el('sfGalat').textContent = m.teks; el('sfBPerbarui').disabled = false; }
 }
 Object.assign(KAMUS, {'Terbit lebih awal': 'Issued early', 'skor dihitung sampai hari terbit': 'score counted up to issue date', 'Perbarui skor': 'Update score', 'Perbarui skor (versi final)': 'Update score (final version)', 'Skor, jumlah bulan, dan Raport diambil ulang dari data terbaru. Nomor dan QR tetap sama; versi lama disimpan sebagai riwayat. Versi final juga dibuat otomatis beberapa hari setelah periode selesai.': 'Score, month count and Raport are re-pulled from the latest data. Number and QR stay the same; the old version is kept as history. A final version is also created automatically a few days after the period ends.'});
 function sertDaftarTarikDlg(i) {
@@ -655,6 +655,50 @@ function sertDaftarTarikDlg(i) {
     '<label for="sfAlasan">' + esc(tt('Alasan (wajib)')) + '</label><textarea id="sfAlasan" rows="3" maxlength="300" style="width:100%"></textarea><div class="galat" id="sfGalat"></div>' +
     '<div class="srt-b"><button type="button" id="sfBTarik" onclick="sertDaftarTarik(' + i + ')">' + esc(tt('Tarik dokumen')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button></div>');
 }
+/* Web 964: setelah terbit: HANYA tambah satu dokumen ke daftar yang sudah tampil (tanpa kerangka, tanpa kosongkan). Baris calon langsung hilang, baris terbit langsung muncul; data segar dibaca senyap di latar. */
+function sertSetelahTerbit(d, jenis, personId, nama, masa, tanggal, gantiId) {
+  SRW.d = null;
+  var JL = {STUDENT: 'Sertifikat Student', PAKLARING: 'Paklaring', BULANAN: 'Sertifikat Bulanan'};
+  var dok = {id: d.id, nomor: d.nomor, kode: d.kode, kode_ringkas: d.kode_ringkas || '', status: 'TERBIT', masa_peran: masa, tanggal_terbit: tanggal || ''};
+  [jenis === 'BULANAN' ? SRT.b : SRT.d].forEach(function (D) {
+    if (!D || !D.baris) { return; }
+    D.baris.forEach(function (b) {
+      if (b.person_id !== personId || (jenis !== 'BULANAN' && b.jenis !== jenis)) { return; }
+      b.dokumen = (b.dokumen || []).map(function (x) { if (gantiId && x.id === gantiId) { x.status = 'DICABUT'; } return x; });
+      b.dokumen.push(dok); b.terbit_beda = null;
+    });
+  });
+  if (SRD.d && SRD.d.baris) {
+    var tim = ''; SRD.d.baris.forEach(function (x) { if (!tim && x.nama === nama && x.tim_nama) { tim = x.tim_nama; } });
+    if (!tim) { try { tim = sertStaffSaya() || ''; } catch (e) {} }
+    if (gantiId) { SRD.d.baris = SRD.d.baris.filter(function (x) { return x.id !== gantiId; }); }
+    SRD.d.baris.unshift({id: d.id, nomor: d.nomor, kode: d.kode, kode_ringkas: d.kode_ringkas || '', jenis: JL[jenis] || jenis, nama: nama, tim_nama: tim, periode: masa, peringkat: null, keterangan: '', skor: null, tanggal_terbit: tanggal || '', penanda: [], boleh_tarik: true});
+    SRD.d.jumlah = SRD.d.baris.length;
+  }
+  try { if (el('srdWadah') && SRD.d) { sertDaftarGambar(); } } catch (e) {}
+  sertSegarSenyap();
+}
+/* Web 964: setelah tarik dokumen: daftar TIDAK dikosongkan (tanpa kerangka). Baris dicabut langsung hilang dari daftar terbit dan baris calon langsung muncul bila syaratnya lengkap; data segar dibaca senyap di latar. */
+function sertSetelahTarik(id) {
+  SRW.d = null;
+  if (SRD.d && SRD.d.baris) { SRD.d.baris = SRD.d.baris.filter(function (r) { return r.id !== id; }); }
+  if (SRT.d && SRT.d.baris) { SRT.d.baris.forEach(function (b) { (b.dokumen || []).forEach(function (d) { if (d.id === id) { d.status = 'DICABUT'; } }); }); }
+  if (SRT.b && SRT.b.baris) { SRT.b.baris.forEach(function (b) { (b.dokumen || []).forEach(function (d) { if (d.id === id) { d.status = 'DICABUT'; } }); }); }
+  try { if (el('srdWadah') && SRD.d) { sertDaftarGambar(); } } catch (e) {}
+  sertSegarSenyap();
+}
+async function sertSegarSenyap() {
+  var L = {langsung: true};
+  try {
+    var rs = await Promise.all([ambil('sertifikat_semua_daftar_staff', {}, L), ambil('sertifikat_daftar', {}, L), ambil('sertifikat_bulanan_daftar', SRT.bp ? {periode: SRT.bp} : {}, L)]);
+    if (!el('skpWadah') || SKP.jenis !== 'SERTIFIKAT') { return; }
+    var a = rs[0], b = rs[1], c = rs[2], ubah = false;
+    if (a && a.kode_hasil === 'OK') { SRD.d = a.data; ubah = true; }
+    if (b && b.kode_hasil === 'OK') { SRT.d = b.data; ubah = true; }
+    if (c && c.kode_hasil === 'OK' && SRT.b) { SRT.b = c.data; }
+    if (ubah && el('srdWadah')) { sertDaftarGambar(); }
+  } catch (e) {}
+}
 async function sertDaftarTarik(i) {
   var x = SRD.tampil[i]; if (!x) { return; }
   var al = (el('sfAlasan').value || '').trim();
@@ -662,7 +706,7 @@ async function sertDaftarTarik(i) {
   el('sfBTarik').disabled = true; el('sfGalat').textContent = '';
   var r = await tulisAman('sertifikat_cabut', {id: x.id, alasan: al}), m = pesanHasil(r);
   if (!m.ok && /tidak berstatus TERBIT/i.test(m.teks)) { m = {ok: true}; }   // Web 943: penarikan sudah tercatat (jawaban pertama lambat, percobaan ulang ditolak): anggap berhasil
-  if (m.ok) { tutupDlg(); SRD.d = null; SRW.d = null; SRT.d = null; SRT.b = null; sertBulMuat(); sertDaftarMuat(); } else { el('sfGalat').textContent = m.teks; el('sfBTarik').disabled = false; }
+  if (m.ok) { tutupDlg(); sertSetelahTarik(x.id); } else { el('sfGalat').textContent = m.teks; el('sfBTarik').disabled = false; }
 }
 (function () {
   if (document.getElementById('srdCss')) { return; }
