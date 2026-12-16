@@ -70,7 +70,7 @@ function sertGambarInti() {
 function sertIn(id, label, nilai, tipe, ph) { return '<div><label for="' + id + '">' + esc(tt(label)) + '</label><input id="' + id + '" type="' + (tipe || 'text') + '" value="' + esc(nilai || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></div>'; }
 function sertForm(i) {
   var b = SRT.d.baris[i], x = b.isi, st = b.jenis === 'STUDENT', pn0 = (ADK.d && ADK.d.penanda) || {}, pf = (ADK.d && ADK.d.profil) || {}, pn = Object.assign({}, pn0, {nama_cetak: sertNamaAwal(pn0.nama_cetak, pf.nama), jabatan: pn0.jabatan || pf.jabatan || ''});
-  var h = '<h3>' + esc(tt(st ? 'Sertifikat Student' : 'Surat Paklaring')) + '</h3><div class="srt-f">' +
+  var h = '<h3>' + esc(tt(st ? 'Sertifikat Student' : 'Surat Paklaring')) + '</h3>' + (b.terbit_beda ? '<p class="m"><b>' + esc(tt('Terbitkan ulang')) + '</b>: ' + esc(b.terbit_beda.nomor + ' (' + String(b.terbit_beda.masa_peran).replace('..', ' – ') + ') ' + tt('akan ditarik dan diganti sertifikat baru dengan periode sekarang.')) + '</p>' : '') + '<div class="srt-f">' +
     sertIn('sfNama', 'Nama tercetak', x.nama) +
     (st ? sertIn('sfInst', 'Institusi', x.institusi) + sertIn('sfNim', 'NIM', x.nim) : sertIn('sfJab', 'Jabatan', x.jabatan)) +
     sertIn('sfMulai', 'Mulai', x.mulai, 'date') + sertIn('sfSelesai', 'Selesai', x.selesai, 'date') + sertIn('sfTerbit', 'Tanggal terbit', rkIsoHariIni(), 'date') +
@@ -78,7 +78,7 @@ function sertForm(i) {
     sertIn('sfTtdN', 'Nama penanda tangan', pn.nama_cetak) + sertIn('sfTtdJ', 'Jabatan penanda tangan', pn.jabatan) + '</div>' +
     (pn0.nama_cetak ? '' : '<p class="m">Atur nama, jabatan, kota, dan gambar tanda tangan Anda di menu Konfigurasi agar terisi otomatis.</p>') +
     '<div class="srt-b"><button type="button" class="s" id="sfBPrev" onclick="sertPratinjau(' + i + ')">' + esc(tt('Pratinjau PDF')) + '</button>' +
-    '<button type="button" id="sfBTerbit" onclick="sertKonfirmasi(' + i + ')">' + esc(tt('Terbitkan')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button></div><div id="sfPrev"></div>';
+    '<button type="button" id="sfBTerbit" onclick="sertKonfirmasi(' + i + ')">' + esc(tt(b.terbit_beda ? 'Terbitkan ulang' : 'Terbitkan')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button></div><div id="sfPrev"></div>';
   dlg(h);
 }
 function sertBaca(i) {   // isi dari layar -> {isi, meta} atau null bila belum lengkap
@@ -86,7 +86,7 @@ function sertBaca(i) {   // isi dari layar -> {isi, meta} atau null bila belum l
   var isi = JSON.parse(JSON.stringify(b.isi));
   isi.nama = v('sfNama'); isi.mulai = v('sfMulai'); isi.selesai = v('sfSelesai');
   if (st) { isi.institusi = v('sfInst'); isi.nim = v('sfNim'); } else { isi.jabatan = v('sfJab'); isi.masa_kerja = sertMasaKerja(isi.mulai, isi.selesai); }
-  var meta = {jenis: b.jenis, person_id: b.person_id, tanggal_terbit: v('sfTerbit'), kota: v('sfKota'), group: v('sfGrup'), penanda: (v('sfTtdN') || v('sfKota')) ? [{nama: v('sfTtdN'), jabatan: v('sfTtdJ'), kota: v('sfKota')}] : []};
+  var meta = {ganti_id: b.terbit_beda ? b.terbit_beda.id : '', ganti_nomor: b.terbit_beda ? b.terbit_beda.nomor : '', jenis: b.jenis, person_id: b.person_id, tanggal_terbit: v('sfTerbit'), kota: v('sfKota'), group: v('sfGrup'), penanda: (v('sfTtdN') || v('sfKota')) ? [{nama: v('sfTtdN'), jabatan: v('sfTtdJ'), kota: v('sfKota')}] : []};
   if (!isi.nama || !isi.mulai || !isi.selesai || !meta.tanggal_terbit || isi.selesai < isi.mulai) { return null; }
   return {isi: isi, meta: meta};
 }
@@ -127,8 +127,9 @@ async function sertPratinjau(i) {
 function sertKonfirmasi(i) {
   SRT.pend = sertBaca(i);   // isian dibaca SEKARANG: layar konfirmasi menggantikan isi dialog
   if (!SRT.pend) { var p = el('sfPrev'); if (p) { p.innerHTML = '<p class="m">' + esc(tt('Lengkapi nama, tanggal mulai, selesai, dan tanggal terbit.')) + '</p>'; } return; }
-  dlgLanjut('<h3>' + esc(tt('Terbitkan')) + '</h3><p class="m">' + esc(tt('Nomor dikunci saat terbit dan tidak bisa diubah. Lanjutkan menerbitkan?')) + '</p>' +
-    '<div class="srt-b"><button type="button" id="sfBYa" onclick="sertTerbit(' + i + ')">' + esc(tt('Ya, terbitkan')) + '</button><button type="button" class="s" onclick="dlgKembali()">' + esc(tt('Kembali')) + '</button></div>');
+  var ul = !!SRT.pend.meta.ganti_id;
+  dlgLanjut('<h3>' + esc(tt(ul ? 'Terbitkan ulang' : 'Terbitkan')) + '</h3><p class="m">' + esc(ul ? tt('Sertifikat lama akan DITARIK (tidak berlaku lagi) dan diganti sertifikat baru dengan kode verifikasi baru:') + ' ' + SRT.pend.meta.ganti_nomor + '. ' + tt('Lanjutkan?') : tt('Nomor dikunci saat terbit dan tidak bisa diubah. Lanjutkan menerbitkan?')) + '</p>' +
+    '<div class="srt-b"><button type="button" id="sfBYa" onclick="sertTerbit(' + i + ')">' + esc(tt(ul ? 'Ya, tarik dan terbitkan ulang' : 'Ya, terbitkan')) + '</button><button type="button" class="s" onclick="dlgKembali()">' + esc(tt('Kembali')) + '</button></div>');
 }
 
 /* ---------- Terbit dan unduh ---------- */
@@ -168,7 +169,7 @@ async function sertTerbit(i) {
   SRT.sibuk = 'terbit'; var pg = sertProgresMulai('sfBYa', a.meta.jenis);
   var masa = a.isi.mulai + '..' + a.isi.selesai, r;
   try {
-    r = await panggil('sertifikat_terbitkan', {progres_id: pg && pg.pid, jenis: a.meta.jenis, person_id: a.meta.person_id, masa_peran: masa, tanggal_terbit: a.meta.tanggal_terbit, nama_cetak: a.isi.nama, group_cetak: a.meta.group, penanda_tangan: a.meta.penanda, isi: a.isi}, {tanpaUlang: true, batasMs: 150000});
+    r = await panggil('sertifikat_terbitkan', {progres_id: pg && pg.pid, ganti_id: a.meta.ganti_id || '', jenis: a.meta.jenis, person_id: a.meta.person_id, masa_peran: masa, tanggal_terbit: a.meta.tanggal_terbit, nama_cetak: a.isi.nama, group_cetak: a.meta.group, penanda_tangan: a.meta.penanda, isi: a.isi}, {tanpaUlang: true, batasMs: 150000});
   } catch (e) { r = {kode_hasil: 'GALAT_JARINGAN', data: {alasan: e.message}}; }
   SRT.sibuk = '';
   await sertProgresSelesai(pg, !!(r && r.kode_hasil === 'OK'));
@@ -516,7 +517,7 @@ function sertTundaBaris() {   // calon Student/Paklaring yang belum terbit: tamp
     // Web 939: juga di jendela H-7 (terbit lebih awal). Web 932: Student yang masa magangnya sudah berakhir atau di jendela H-7 dan HANYA kurang final report tetap tampil, dengan tombol Bebaskan (Staff pengampu)
     var kurang = b.kurang || [], bebasSaja = b.jenis === 'STUDENT' && !b.siap && (!!b.berakhir || !!b.jendela) && !b.terlarang && kurang.length > 0 && kurang.every(function (k) { return /final report/.test(k); });
     if (sertAdaTerbit(b) || (!b.siap && !bebasSaja)) { return; }   // Web 929: hanya yang syaratnya lengkap (server: masa berakhir, final report, bukan Mundur/Lainnya)
-    o.push({tunda: true, si: i, bebas: bebasSaja, bebasAda: !!b.bebas, bebasBatal: !!b.bebas_batal, jendela: !!b.jendela, sisa: b.sisa_hari, nomor: '', kode: '', jenis: b.jenis === 'STUDENT' ? 'Sertifikat Student' : 'Paklaring', nama: b.nama, tim_nama: '', periode: ((b.isi && b.isi.mulai) || '') + '..' + ((b.isi && b.isi.selesai) || ''), siap: !!b.siap, kurang: kurang, peringkat: null, keterangan: '', skor: null, tanggal_terbit: ''});
+    o.push({tunda: true, si: i, ganti: b.terbit_beda || null, bebas: bebasSaja, bebasAda: !!b.bebas, bebasBatal: !!b.bebas_batal, jendela: !!b.jendela, sisa: b.sisa_hari, nomor: '', kode: '', jenis: b.jenis === 'STUDENT' ? 'Sertifikat Student' : 'Paklaring', nama: b.nama, tim_nama: '', periode: ((b.isi && b.isi.mulai) || '') + '..' + ((b.isi && b.isi.selesai) || ''), siap: !!b.siap, kurang: kurang, peringkat: null, keterangan: '', skor: null, tanggal_terbit: ''});
   });
   return o;
 }
@@ -560,8 +561,8 @@ function sertDaftarTabel() {   // isi tbody
     var sk = (x.skor !== null && x.skor !== undefined && x.skor !== '') ? String(x.skor).replace('.', ',') : '–';
     if (x.tunda) {
       return '<tr class="srd-tunda"><td class="kiri"><span class="srd-nn">' + esc(tt('Belum ada nomor')) + '</span></td><td class="kiri">' + esc(tt(x.jenis || '')) + '</td><td class="kiri">' + esc(per) + '</td><td class="kiri">' + esc(x.nama || '') + '<div class="m">' + esc(tt('Tim staff')) + ': ' + esc(sertStaffSaya()) + '</div></td>' +
-        '<td class="kiri"><span class="pn-chip ' + (x.siap ? 'pn-k2' : 'pn-k1') + '">' + esc(tt(x.siap ? 'Siap diterbitkan' : 'Belum lengkap')) + '</span>' + (x.kurang.length ? '<div class="m">' + esc(x.kurang.join('; ')) + '</div>' : '') + (x.bebasAda ? '<div class="m">' + esc(tt('Final report dibebaskan')) + '</div>' : '') + (x.jendela ? '<div class="m">' + esc(tt('Terbit lebih awal') + ' · H-' + x.sisa + ' · ' + tt('skor dihitung sampai hari terbit')) + '</div>' : '') + '</td><td class="pt-c">–</td><td class="kiri">–</td>' +
-        '<td class="kiri srd-ak">' + (x.bebas ? '<button type="button" class="s" onclick="sertBebasBuka(' + x.si + ')">' + esc(tt('Bebaskan…')) + '</button>' : pfIkon('utama', tt('Terbitkan'), 'sertForm(' + x.si + ')', SRD_IK.terbit) + (x.bebasBatal ? pfIkon('', tt('Batalkan pembebasan'), 'sertBebasBatalBuka(' + x.si + ')', SRD_IK.tarik) : '')) + '</td></tr>';
+        '<td class="kiri"><span class="pn-chip ' + (x.siap ? 'pn-k2' : 'pn-k1') + '">' + esc(tt(x.siap ? 'Siap diterbitkan' : 'Belum lengkap')) + '</span>' + (x.kurang.length ? '<div class="m">' + esc(x.kurang.join('; ')) + '</div>' : '') + (x.ganti ? '<div class="m">' + esc(tt('Mengganti') + ' ' + x.ganti.nomor + ' · ' + tt('periode berubah sejak terbit')) + '</div>' : '') + (x.bebasAda ? '<div class="m">' + esc(tt('Final report dibebaskan')) + '</div>' : '') + (x.jendela ? '<div class="m">' + esc(tt('Terbit lebih awal') + ' · H-' + x.sisa + ' · ' + tt('skor dihitung sampai hari terbit')) + '</div>' : '') + '</td><td class="pt-c">–</td><td class="kiri">–</td>' +
+        '<td class="kiri srd-ak">' + (x.bebas ? '<button type="button" class="s" onclick="sertBebasBuka(' + x.si + ')">' + esc(tt('Bebaskan…')) + '</button>' : pfIkon('utama', tt(x.ganti ? 'Terbitkan ulang' : 'Terbitkan'), 'sertForm(' + x.si + ')', SRD_IK.terbit) + (x.bebasBatal ? pfIkon('', tt('Batalkan pembebasan'), 'sertBebasBatalBuka(' + x.si + ')', SRD_IK.tarik) : '')) + '</td></tr>';
     }
     return '<tr><td class="kiri"><b>' + esc(x.nomor) + '</b></td><td class="kiri">' + esc(tt(x.jenis || '')) + '</td><td class="kiri">' + esc(per) + '</td><td class="kiri">' + esc(x.nama || '') + '<div class="m">' + esc(tt('Tim staff')) + ': ' + esc(x.tim_nama || '–') + '</div></td>' +
       '<td class="kiri">' + (x.peringkat ? pkLencana(x.peringkat) + ' ' : '') + esc(x.peringkat ? (x.keterangan || '') : sertKet(x)) + '</td><td class="pt-c"><b>' + esc(sk) + '</b></td><td class="kiri">' + esc(sertTgl(x.tanggal_terbit)) + '</td>' +
