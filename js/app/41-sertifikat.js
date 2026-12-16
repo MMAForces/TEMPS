@@ -147,11 +147,11 @@ async function sertTerbit(i) {
     pjInfoDlg(tt('Koneksi lambat'), tt('Penerbitan mungkin sudah tercatat. Cek daftar: bila sudah berstatus Terbit, tekan Unduh PDF. Jangan menerbitkan ulang sebelum memeriksa.')); return;
   }
   if (!r || r.kode_hasil !== 'OK') { pjInfoDlg(tt('Tidak dapat menerbitkan'), pesanHasil(r).teks); return; }
+  tutupDlg(); SRT.d = null; SRD.d = null; SRW.d = null; if (SKP.jenis === 'SERTIFIKAT') { sertMuat(); }   // Web 943: dialog ditutup dan daftar dimuat SEGERA setelah server mencatat; PDF dibuat sesudahnya
   try {
     var doc = await sertPdf(await sertDataLayar({jenis: a.meta.jenis, isi: r.data.isi || a.isi, nomor: r.data.nomor, kode: r.data.kode, tanggal_terbit: a.meta.tanggal_terbit, kota: a.meta.kota, group: a.meta.group, penanda: a.meta.penanda}));
     doc.save(sertNamaBerkas(a.meta.jenis, a.isi.nama));
   } catch (e) { pjInfoDlg(tt('Tidak dapat membuat PDF'), e.message); }
-  tutupDlg(); SRT.d = null; SRD.d = null; SRW.d = null; if (SKP.jenis === 'SERTIFIKAT') { sertMuat(); }
 }
 function sertPilihUnduh(panggilan) {   // Web 942: Sertifikat Penelitian = dua berkas; pilihan Lengkap/Ringkas muncul saat tombol Unduh ditekan. panggilan = awal pemanggilan fungsi, mis. 'sertUnduh(1,0'
   dlg('<h3>' + esc(tt('Pilih versi sertifikat')) + '</h3><p class="m">' + esc(tt('Versi Lengkap memuat skor akhir dan Raport (2 halaman). Versi Ringkas tanpa keduanya (1 halaman).')) + '</p>' +
@@ -321,11 +321,11 @@ async function sertBulTerbit(i) {
   SRT.sibuk = '';
   if (r && r.kode_hasil === 'GALAT_JARINGAN') { SRT.b = null; sertBulMuat(); pjInfoDlg(tt('Koneksi lambat'), tt('Penerbitan mungkin sudah tercatat. Cek daftar: bila sudah berstatus Terbit, tekan Unduh PDF. Jangan menerbitkan ulang sebelum memeriksa.')); return; }
   if (!r || r.kode_hasil !== 'OK') { pjInfoDlg(tt('Tidak dapat menerbitkan'), pesanHasil(r).teks); return; }
+  tutupDlg(); SRT.b = null; sertBulMuat();   // Web 943: tutup dan muat daftar dulu, PDF menyusul
   try {
     var doc = await sertPdf(await sertDataLayar({jenis: 'BULANAN', isi: r.data.isi, nomor: r.data.nomor, kode: r.data.kode, tanggal_terbit: m.tanggal_terbit, kota: m.kota, group: m.group, penanda: m.penanda}));
     doc.save(sertNamaBerkas('BULANAN', m.nama));
   } catch (e) { pjInfoDlg(tt('Tidak dapat membuat PDF'), e.message); }
-  tutupDlg(); SRT.b = null; sertBulMuat();
 }
 async function sertBulUnduh(i, j) {
   var x = SRT.b.baris[i].dokumen[j], r = null;
