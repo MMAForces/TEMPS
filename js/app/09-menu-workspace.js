@@ -629,11 +629,12 @@ function bbLanjut() {
 async function bbKirim() {
   var a = BB.o, b = el('bbKirim'), g = el('bbGalat'); if (!a) { return; }
   b.disabled = true; g.textContent = '';
+  tutupDlg(); bbLokal(a.id);   // Web 976: tampilan berubah SEKETIKA (optimis); bila server menolak, dikembalikan dan dialog dibuka lagi dengan pesannya
   var r = await tulisAman('bebas_tandai', {student_id: a.id, alasan: BB.alasan, kode_ketukan: BB.ket});
-  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { BB.ket = null; tutupDlg(); bbLokal(a.id); bbSegar(); return; }
-  BB.ket = uuid(); b.disabled = false;
-  var ga = r.data && r.data.galat;
-  g.textContent = ga && ga.alasan ? ga.alasan : pesanHasil(r).teks;
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { BB.ket = null; bbSegar(); return; }
+  BB.ket = uuid(); bbLokal(a.id, true); bbLanjut();
+  var ga = r.data && r.data.galat, g2 = el('bbGalat');
+  if (g2) { g2.textContent = ga && ga.alasan ? ga.alasan : pesanHasil(r).teks; }
 }
 function bbBatalBuka(i) {
   var a = AK.anggota[i]; if (!a) { return; }
@@ -647,7 +648,9 @@ function bbBatalDialog(o) {   // dipakai Tim Saya dan Daftar Sertifikat
 async function bbBatalKirim() {
   var a = BB.o, b = el('bbKirim'), g = el('bbGalat'); if (!a) { return; }
   b.disabled = true; g.textContent = '';
+  tutupDlg(); bbLokal(a.id, true);   // Web 976: optimis, seperti bbKirim
   var r = await tulisAman('bebas_batal', {student_id: a.id, kode_ketukan: BB.ket});
-  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { BB.ket = null; tutupDlg(); bbLokal(a.id, true); bbSegar(); return; }
-  BB.ket = uuid(); b.disabled = false; g.textContent = pesanHasil(r).teks;
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { BB.ket = null; bbSegar(); return; }
+  BB.ket = uuid(); bbLokal(a.id); bbBatalDialog(a);
+  var g2 = el('bbGalat'); if (g2) { g2.textContent = pesanHasil(r).teks; }
 }

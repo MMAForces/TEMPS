@@ -748,7 +748,7 @@ function sertSetelahTerbit(d, jenis, personId, nama, masa, tanggal, gantiId) {
 function sertSetelahTarik(id) {
   SRW.d = null;
   if (SRD.d && SRD.d.baris) { SRD.d.baris = SRD.d.baris.filter(function (r) { return r.id !== id; }); }
-  if (SRT.d && SRT.d.baris) { SRT.d.baris.forEach(function (b) { (b.dokumen || []).forEach(function (d) { if (d.id === id) { d.status = 'DICABUT'; } }); }); }
+  if (SRT.d && SRT.d.baris) { SRT.d.baris.forEach(function (b) { (b.dokumen || []).forEach(function (d) { if (d.id === id) { d.status = 'DICABUT'; if (b.bebas) { b.bebas_batal = true; } } }); }); }   // Web 976: Student yang dibebaskan langsung boleh dibatalkan pembebasannya setelah sertifikat ditarik (server menyusul)
   if (SRT.b && SRT.b.baris) { SRT.b.baris.forEach(function (b) { (b.dokumen || []).forEach(function (d) { if (d.id === id) { d.status = 'DICABUT'; } }); }); }
   try { if (el('srdWadah') && SRD.d) { sertDaftarGambar(); } } catch (e) {}
   sertSegarSenyap();
