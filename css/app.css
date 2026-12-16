@@ -2428,3 +2428,8 @@ button{vertical-align:middle}
 .lm-drop{display:block;position:relative;border:1.5px dashed var(--fline);border-radius:18px;padding:14px;text-align:center;color:var(--m);background:var(--field);margin:10px 0;cursor:pointer}.lm-drop b{display:block;color:var(--t);font-size:13.5px}.lm-drop.seret{border-color:var(--b);background:var(--mintbg)}.lm-drop.sibuk{opacity:.6;pointer-events:none}
 .lm-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
 .lm-pp{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.lm-pp:first-of-type{border-top:0}
+
+/* Web 949: pilihan versi sertifikat sebagai popup kecil dekat tombol */
+#sertPop{position:fixed;inset:0;z-index:90}#sertPop .nbg{position:absolute;inset:0;background:rgba(6,30,34,.12);animation:nbgIn .18s ease both}#sertPop.tutup .nbg{animation:nbgOut .17s ease both}
+#sertPopK{position:absolute;width:min(330px,calc(100vw - 20px));background:var(--card);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid var(--line);border-radius:22px;box-shadow:0 22px 56px var(--shadow2);padding:14px 14px 12px;transform-origin:calc(100% - 24px) 0;animation:nIn .22s cubic-bezier(.2,.9,.3,1.15) both}#sertPop.tutup #sertPopK{animation:nOut .17s ease both}
+#sertPopK p.m{margin:4px 0 8px;font-size:12.5px}#sertPopK .srt-b{display:flex;flex-direction:column;gap:6px}#sertPopK .srt-b button{margin:0;width:100%}

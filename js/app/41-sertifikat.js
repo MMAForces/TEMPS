@@ -182,11 +182,26 @@ function sertKeluar(doc, nama) {
   dlg('<h3>' + esc(tt('Pratinjau')) + '</h3><iframe class="srt-pv" src="' + url + '" title="' + esc(tt('Pratinjau PDF')) + '"></iframe><p class="m"><a href="' + url + '" target="_blank" rel="noopener">' + esc(tt('Buka di tab baru')) + '</a></p><div class="srt-b"><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button></div>');
 }
 Object.assign(KAMUS, {'Pratinjau': 'Preview', 'Nomor': 'Number', 'Gunakan Pratinjau atau Unduh PDF di daftar.': 'Use Preview or Download PDF in the list.', 'Tutup': 'Close'});
-function sertPilihUnduh(panggilan) {   // Web 942: Sertifikat Penelitian = dua berkas; pilihan Lengkap/Ringkas muncul saat tombol Unduh ditekan. panggilan = awal pemanggilan fungsi, mis. 'sertUnduh(1,0'
-  dlg('<h3>' + esc(tt('Pilih versi sertifikat')) + '</h3><p class="m">' + esc(tt('Versi Lengkap memuat skor akhir dan Raport (2 halaman). Versi Ringkas tanpa keduanya (1 halaman).')) + '</p>' +
-    '<div class="srt-b"><button type="button" onclick="tutupDlg();' + panggilan + ',false)">' + esc(tt('Unduh Versi Lengkap')) + '</button><button type="button" class="s" onclick="tutupDlg();' + panggilan + ',true)">' + esc(tt('Unduh Versi Ringkas')) + '</button></div>' +
-    '<div class="srt-b"><button type="button" class="s" onclick="SERT_LIHAT=false;tutupDlg()">' + esc(tt('Batal')) + '</button></div>');
+var SERT_JANGKAR = null;   // Web 949: tombol yang terakhir diklik, jadi pilihan versi muncul di dekatnya (seperti popup notifikasi)
+document.addEventListener('click', function (e) { var t = e.target && e.target.closest ? e.target.closest('button,a') : null; if (t) { SERT_JANGKAR = t; } }, true);
+function sertPopTutup(simpanFlag) {
+  var p = el('sertPop'); if (!p) { return; } if (!simpanFlag) { SERT_LIHAT = false; }
+  document.removeEventListener('keydown', sertPopEsc); p.classList.add('tutup'); setTimeout(function () { if (p.parentNode) { p.parentNode.removeChild(p); } }, 170);
 }
+function sertPopEsc(e) { if (e.key === 'Escape') { sertPopTutup(); } }
+function sertPilihUnduh(panggilan) {   // Web 942: Sertifikat Penelitian = dua berkas; pilihan Lengkap/Ringkas muncul saat tombol Unduh/Pratinjau ditekan. panggilan = awal pemanggilan fungsi, mis. 'sertUnduh(1,0'. Web 949: popup kecil di dekat tombol, bukan dialog tengah.
+  sertPopTutup(true);
+  var kata = SERT_LIHAT ? 'Pratinjau' : 'Unduh', ik = SERT_LIHAT ? '' : '', p = document.createElement('div'); p.id = 'sertPop';
+  p.innerHTML = '<div class="nbg" onclick="sertPopTutup()"></div><div id="sertPopK" role="dialog" aria-label="' + esc(tt('Pilih versi sertifikat')) + '"><b>' + esc(tt('Pilih versi sertifikat')) + '</b>' +
+    '<p class="m">' + esc(tt('Lengkap: skor akhir dan Raport (2 halaman). Ringkas: tanpa keduanya (1 halaman).')) + '</p>' +
+    '<div class="srt-b"><button type="button" onclick="sertPopTutup(true);' + panggilan + ',false)">' + esc(tt(kata + ' Versi Lengkap')) + '</button><button type="button" class="s" onclick="sertPopTutup(true);' + panggilan + ',true)">' + esc(tt(kata + ' Versi Ringkas')) + '</button></div></div>';
+  document.body.appendChild(p); document.addEventListener('keydown', sertPopEsc);
+  var k = el('sertPopK'), a = SERT_JANGKAR && document.body.contains(SERT_JANGKAR) ? SERT_JANGKAR.getBoundingClientRect() : null, W = window.innerWidth, H = window.innerHeight, kw = k.offsetWidth, kh = k.offsetHeight, x, y;
+  if (a) { x = Math.min(Math.max(10, a.right - kw), W - kw - 10); y = a.bottom + 8; if (y + kh > H - 10) { y = Math.max(10, a.top - kh - 8); k.style.transformOrigin = 'calc(100% - 24px) 100%'; } }
+  else { x = (W - kw) / 2; y = (H - kh) / 3; }
+  k.style.left = x + 'px'; k.style.top = y + 'px';
+}
+Object.assign(KAMUS, {'Lengkap: skor akhir dan Raport (2 halaman). Ringkas: tanpa keduanya (1 halaman).': 'Full: final score and Report (2 pages). Summary: without both (1 page).', 'Pratinjau Versi Lengkap': 'Preview Full Version', 'Pratinjau Versi Ringkas': 'Preview Summary Version', 'Unduh Versi Lengkap': 'Download Full Version', 'Unduh Versi Ringkas': 'Download Summary Version'});
 Object.assign(KAMUS, {'Sertifikat diterbitkan': 'Certificate issued', 'Sertifikat ini punya dua berkas. Tekan Unduh PDF di daftar untuk memilih versi Lengkap atau Ringkas.': 'This certificate has two files. Press Download PDF in the list to choose the Full or Summary version.', 'Pilih versi sertifikat': 'Choose certificate version', 'Versi Lengkap memuat skor akhir dan Raport (2 halaman). Versi Ringkas tanpa keduanya (1 halaman).': 'The Full version includes the final score and the Report (2 pages). The Summary version has neither (1 page).'});
 async function sertUnduh(i, j, ringkas) {   // dokumen terbit: PDF digambar dari SALINAN BEKU di server (isi, penerbit, penanda saat terbit). Dokumen lama tanpa salinan: dari catatan + profil aktif.
   var b = SRT.d.baris[i], x = b.dokumen[j], r = null;
