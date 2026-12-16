@@ -615,19 +615,27 @@ function srdOpsi(k) {
   if (k === 'penerima') { sertTundaBaris().forEach(function (x) { tambah(x.nama); }); }
   return o.sort(function (a, b) { return String(a[0]).localeCompare(String(b[0]), 'id', {numeric: true}); });
 }
-function srdKolMenu(k, label, filter, kunciUrut) {   // k = kunci filter; kunciUrut = kunci urutan
-  var on = filter && SRD.f[k] && SRD.f[k].length, ar = SRD.ob.k === kunciUrut ? (SRD.ob.a > 0 ? '↑' : '↓') : '';
-  return '<div class="th-in"><span class="th-l srt" role="button" tabindex="0" title="' + esc(tt('Urutkan')) + '" onclick="srdUrut(\'' + kunciUrut + '\')">' + esc(tt(label)) + '</span><span class="srd-ar" data-u="' + kunciUrut + '">' + ar + '</span>' +
-    (filter ? '<div class="srd-mw" data-k="' + k + '"><button type="button" class="srd-mb' + (on ? ' on' : '') + '" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(tt('Filter')) + ' ' + esc(tt(label)) + '" title="' + esc(tt('Filter')) + '" onclick="srdMBuka(this)">' + SRD_FUNNEL + '</button></div>' : '') + '</div>';
+function srdKolMenu(k, label, filter, kunciUrut) {   // k = kunci filter; kunciUrut = kunci urutan; semua di dalam satu menu
+  var on = (filter && SRD.f[k] && SRD.f[k].length) || SRD.ob.k === kunciUrut && kunciUrut !== 'tgl', ar = SRD.ob.k === kunciUrut ? (SRD.ob.a > 0 ? '↑' : '↓') : '';
+  return '<div class="th-in"><span class="th-l">' + esc(tt(label)) + '</span><span class="srd-ar" data-u="' + kunciUrut + '">' + ar + '</span>' +
+    '<div class="srd-mw" data-k="' + k + '" data-f="' + (filter ? 1 : 0) + '" data-u="' + kunciUrut + '"><button type="button" class="srd-mb' + (on ? ' on' : '') + '" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(tt(filter ? 'Filter dan urutkan' : 'Urutkan')) + ' ' + esc(tt(label)) + '" title="' + esc(tt(filter ? 'Filter dan urutkan' : 'Urutkan')) + '" onclick="srdMBuka(this)">' + (filter ? SRD_FUNNEL : SRD_SORT) + '</button></div></div>';
+}
+var SRD_SORT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4 16l4 4 4-4M16 20V4m-4 4l4-4 4 4"/></svg>';
+function srdUrutTeks(u, a) {
+  var t = u === 'tgl' || u === 'periode' ? (a > 0 ? 'Terlama → terbaru' : 'Terbaru → terlama') : (u === 'skor' || u === 'ket' ? (a > 0 ? 'Terendah → tertinggi' : 'Tertinggi → terendah') : (a > 0 ? 'A → Z' : 'Z → A'));
+  return tt(t);
 }
 function srdMenuEl() { var m = el('srdMenu'); if (!m) { m = document.createElement('div'); m.id = 'srdMenu'; m.className = 'srd-mn'; m.hidden = true; document.body.appendChild(m); } return m; }
 function srdMTutup() { var m = el('srdMenu'); if (m) { m.hidden = true; m.removeAttribute('data-k'); } Array.prototype.forEach.call(document.querySelectorAll('.srd-mb[aria-expanded="true"]'), function (b) { b.setAttribute('aria-expanded', 'false'); }); }
 function srdMBuka(b) {
-  var m = srdMenuEl(), k = b.parentNode.getAttribute('data-k'), sama = !m.hidden && m.getAttribute('data-k') === k; srdMTutup(); if (sama) { return; }
-  var o = srdOpsi(k), pilih = SRD.f[k];
-  m.innerHTML = '<input type="search" class="srd-mq" placeholder="' + esc(tt('Cari…')) + '" aria-label="' + esc(tt('Cari…')) + '" oninput="srdMCari(this)"><div class="srd-mx"><button type="button" onclick="srdMSemua(true)">' + esc(tt('Pilih semua')) + '</button><button type="button" onclick="srdMSemua(false)">' + esc(tt('Hapus pilihan')) + '</button></div><div class="srd-ml">' +
-    o.map(function (x) { return '<label class="srd-ck"><input type="checkbox" data-v="' + esc(x[0]) + '"' + (pilih.indexOf(String(x[0])) >= 0 ? ' checked' : '') + ' onchange="srdMCek(this)"><span>' + esc(x[1]) + '</span></label>'; }).join('') + '</div>';
-  m.setAttribute('data-k', k); m.hidden = false; b.setAttribute('aria-expanded', 'true');
+  var m = srdMenuEl(), w = b.parentNode, k = w.getAttribute('data-k'), u = w.getAttribute('data-u'), f = w.getAttribute('data-f') === '1', sama = !m.hidden && m.getAttribute('data-k') === k; srdMTutup(); if (sama) { return; }
+  var cur = SRD.ob.k === u ? SRD.ob.a : 0, h = '<div class="srd-ms"><button type="button" class="' + (cur < 0 ? 'on' : '') + '" onclick="srdUrut(\'' + u + '\',-1)">' + esc(srdUrutTeks(u, -1)) + '</button><button type="button" class="' + (cur > 0 ? 'on' : '') + '" onclick="srdUrut(\'' + u + '\',1)">' + esc(srdUrutTeks(u, 1)) + '</button></div>';
+  if (f) {
+    var o = srdOpsi(k), pilih = SRD.f[k];
+    h += '<input type="search" class="srd-mq" placeholder="' + esc(tt('Cari…')) + '" aria-label="' + esc(tt('Cari…')) + '" oninput="srdMCari(this)"><div class="srd-mx"><button type="button" onclick="srdMSemua(true)">' + esc(tt('Pilih semua')) + '</button><button type="button" onclick="srdMSemua(false)">' + esc(tt('Hapus pilihan')) + '</button></div><div class="srd-ml">' +
+      o.map(function (x) { return '<label class="srd-ck"><input type="checkbox" data-v="' + esc(x[0]) + '"' + (pilih.indexOf(String(x[0])) >= 0 ? ' checked' : '') + ' onchange="srdMCek(this)"><span>' + esc(x[1]) + '</span></label>'; }).join('') + '</div>';
+  }
+  m.innerHTML = h; m.setAttribute('data-k', k); m.hidden = false; b.setAttribute('aria-expanded', 'true');
   var r = b.getBoundingClientRect(); m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 240)) + 'px';
 }
 document.addEventListener('click', function (e) { if (e.target.closest && !e.target.closest('.srd-mw') && !e.target.closest('#srdMenu')) { srdMTutup(); } });
@@ -637,7 +645,7 @@ function srdMCari(inp) { var q = inp.value.toLowerCase(); Array.prototype.forEac
 function srdTerap() {   // hanya isi tabel, ringkasan, dan penanda header yang diperbarui (menu tidak tertutup)
   if (!SRD.d || !el('srdTb')) { return; }
   sertDaftarSaring(); el('srdTb').innerHTML = sertDaftarTabel(); if (el('srdRingkas')) { el('srdRingkas').textContent = sertDaftarRingkas(); }
-  Array.prototype.forEach.call(document.querySelectorAll('.srd-mw'), function (w) { w.querySelector('.srd-mb').classList.toggle('on', SRD.f[w.getAttribute('data-k')].length > 0); });
+  Array.prototype.forEach.call(document.querySelectorAll('.srd-mw'), function (w) { var kk = w.getAttribute('data-k'), uu = w.getAttribute('data-u'); w.querySelector('.srd-mb').classList.toggle('on', (w.getAttribute('data-f') === '1' && SRD.f[kk].length > 0) || (SRD.ob.k === uu && uu !== 'tgl')); });
   Array.prototype.forEach.call(document.querySelectorAll('.srd-ar'), function (a) { var u = a.getAttribute('data-u'); a.textContent = SRD.ob.k === u ? (SRD.ob.a > 0 ? '↑' : '↓') : ''; });
 }
 function srdMCek(cb) { var m = el('srdMenu'), k = m.getAttribute('data-k'), v = cb.getAttribute('data-v'), a = SRD.f[k], i = a.indexOf(v); if (cb.checked && i < 0) { a.push(v); } if (!cb.checked && i >= 0) { a.splice(i, 1); } srdTerap(); }
@@ -646,11 +654,9 @@ function srdMSemua(pilih) {
   Array.prototype.forEach.call(m.querySelectorAll('.srd-ck'), function (l) { var c = l.querySelector('input'); if (!l.hidden) { c.checked = pilih; } if (c.checked) { a.push(c.getAttribute('data-v')); } });
   SRD.f[k] = a; srdTerap();
 }
-function srdUrut(u) {   // klik judul: baru → naik/turun bergantian → ketiga kali kembali ke bawaan (tanggal terbit terbaru)
-  var a = SRD.ob.k === u ? SRD.ob.a : 0;
-  if (u === 'tgl' && SRD.ob.k === 'tgl') { SRD.ob = {k: 'tgl', a: SRD.ob.a > 0 ? -1 : 1}; }
-  else if (!a) { SRD.ob = {k: u, a: 1}; } else if (a > 0) { SRD.ob = {k: u, a: -1}; } else { SRD.ob = {k: 'tgl', a: -1}; }
-  srdTerap();
+function srdUrut(u, a) {   // pilih arah urut; memilih yang sama lagi = kembali ke bawaan (tanggal terbit terbaru)
+  SRD.ob = (SRD.ob.k === u && SRD.ob.a === a) ? {k: 'tgl', a: -1} : {k: u, a: a};
+  srdTerap(); var m = el('srdMenu'); if (m && !m.hidden) { var bt = document.querySelector('.srd-mw[data-k="' + m.getAttribute('data-k') + '"] .srd-mb'); if (bt) { srdMTutup(); } }
 }
 function sertDaftarGambar() {
   var w = el('srdWadah'), d = SRD.d; if (!w || !d) { return; }
@@ -661,7 +667,7 @@ function sertDaftarGambar() {
   var tim = '<span class="pt-kel"><span class="pt-lb">' + esc(tt('Tim staff')) + ':</span>' + ddHtml(tt('Tim staff'), [['', tt('Semua tim')]].concat(uk('tim_nama')), SRD.tim, 'srdPTim') + '</span>';
   var cari = '<span class="srd-cw"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="srdQ" type="search" value="' + esc(SRD.q) + '" placeholder="' + esc(tt('Cari nomor atau nama')) + '" aria-label="' + esc(tt('Cari nomor atau nama')) + '" oninput="sertDaftarCari(this.value)" class="srd-cari"></span>';
   var pager = '<span class="pt-kel"><span class="pt-lb">' + esc(tt('Tahun')) + ':</span>' + ddHtml(tt('Tahun'), daftarTahun.length ? daftarTahun.map(function (y) { return [y, y]; }) : [['', '–']], SRD.tahun, 'srdPTahun') + '</span>';   // Web 967: pemilih tahun berupa dropdown
-  var KOL_K = ['nomor', 'jenis', 'periode', 'nama', 'ket', 'skor', 'tgl'], KOL_F = {nomor: 1, jenis: 1, nama: 1, ket: 1}, hf = {};
+  var KOL_K = ['nomor', 'jenis', 'periode', 'nama', 'ket', 'skor', 'tgl'], KOL_F = {nomor: 1, jenis: 1, nama: 1, ket: 1}   /* kolom lain: menu hanya berisi urutan */, hf = {};
   KOL_K.forEach(function (kk, n) { hf[n] = srdKolMenu(kk === 'nama' ? 'penerima' : kk, SRD_KOL[n], !!KOL_F[kk], kk); });
   var th = SRD_KOL.map(function (h, n) { return '<th class="' + (n === 5 ? '' : 'kiri') + (hf[n] ? ' hf-th' : '') + '">' + (hf[n] || esc(tt(h))) + '</th>'; }).join('');
   w.innerHTML = '<div class="kartu pf pk-t"><div class="srd-sc"><table class="pf-t srd-t">' + sertDaftarColgroup() + '<thead><tr class="pf-jd"><th colspan="8"><div class="pf-jb"><h2>' + esc(tt('Daftar Sertifikat')) + '</h2>' + sertSemuaTombol() + '<span class="grow"></span>' + cari + '<span class="pt-sp" aria-hidden="true">|</span>' + tim + '<span class="pt-sp" aria-hidden="true">|</span>' + pager + '</div></th></tr><tr class="pf-k">' + th + '</tr></thead><tbody id="srdTb">' + sertDaftarTabel() + '</tbody></table></div>' +
