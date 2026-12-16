@@ -2503,3 +2503,6 @@ button{vertical-align:middle}
 #srdWadah{margin-top:0!important}
 #srdWadah .kartu.pf.pk-t{margin-top:0;border-radius:0 0 26px 26px;border-top-width:0}
 #srdWadah .srd-hd,#srdWadah .srd-hd thead tr.pf-jd th{border-radius:0!important}
+/* WEB 975: kolom Skor lebih lega, ikon urut tidak menempel pada nama kolom */
+#srdWadah .srd-hd .pf-k th .th-in{padding:0 26px}
+#srdWadah .srd-hd .pf-k th:nth-child(6) .th-in{padding:0 28px 0 18px}

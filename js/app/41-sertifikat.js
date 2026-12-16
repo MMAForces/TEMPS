@@ -582,7 +582,7 @@ function sertDaftarTabel() {   // isi tbody
   var b = SRD.tampil;
   if (!b.length) { return '<tr><td colspan="8" class="kiri" style="color:var(--m);padding:14px 18px">' + esc(tt(SRD.d.baris && SRD.d.baris.length ? 'Tidak ada yang cocok dengan filter.' : 'Belum ada dokumen yang terbit.')) + '</td></tr>'; }
   return b.map(function (x, i) {
-    var per = /^\d{4}-\d{2}$/.test(x.periode || '') ? sertBlnTeks(x.periode) : (/^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/.test(x.periode || '') ? x.periode.split('..').map(sertTgl).join(' – ') : (x.periode || '–'));
+    var per = /^\d{4}-\d{2}$/.test(x.periode || '') ? srdBln3(x.periode) : (/^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/.test(x.periode || '') ? x.periode.split('..').map(srdTgl3).join(' – ') : (x.periode || '–'));
     var sk = (x.skor !== null && x.skor !== undefined && x.skor !== '') ? String(x.skor).replace('.', ',') : '–';
     if (x.tunda) {
       return '<tr class="srd-tunda"><td class="kiri"><span class="srd-nn">' + esc(tt('Belum ada nomor')) + '</span></td><td class="kiri">' + esc(tt(x.jenis || '')) + '</td><td class="kiri">' + esc(per) + '</td><td class="kiri">' + esc(x.nama || '') + '<div class="m">' + esc(tt('Tim staff')) + ': ' + esc(sertStaffSaya()) + '</div></td>' +
@@ -590,13 +590,13 @@ function sertDaftarTabel() {   // isi tbody
         '<td class="kiri srd-ak">' + (x.bebas ? '<button type="button" class="s" onclick="sertBebasBuka(' + x.si + ')">' + esc(tt('Bebaskan…')) + '</button>' : pfIkon('utama', tt(x.ganti ? 'Terbitkan ulang' : 'Terbitkan'), 'sertForm(' + x.si + ')', SRD_IK.terbit) + (x.bebasBatal ? pfIkon('', tt('Batalkan pembebasan'), 'sertBebasBatalBuka(' + x.si + ')', SRD_IK.tarik) : '')) + '</td></tr>';
     }
     return '<tr><td class="kiri"><b>' + esc(x.nomor) + '</b></td><td class="kiri">' + esc(tt(x.jenis || '')) + '</td><td class="kiri">' + esc(per) + '</td><td class="kiri">' + esc(x.nama || '') + '<div class="m">' + esc(tt('Tim staff')) + ': ' + esc(x.tim_nama || '–') + '</div></td>' +
-      '<td class="kiri">' + (x.peringkat ? pkLencana(x.peringkat) + ' ' : '') + esc(x.peringkat ? (x.keterangan || '') : sertKet(x)) + '</td><td class="pt-c"><b>' + esc(sk) + '</b></td><td class="kiri">' + esc(sertTgl(x.tanggal_terbit)) + '</td>' +
+      '<td class="kiri">' + (x.peringkat ? pkLencana(x.peringkat) + ' ' : '') + esc(x.peringkat ? (x.keterangan || '') : sertKet(x)) + '</td><td class="pt-c"><b>' + esc(sk) + '</b></td><td class="kiri">' + esc(srdTgl3(x.tanggal_terbit)) + '</td>' +
       '<td class="kiri srd-ak">' + pfIkon('', tt('Pratinjau'), 'sertLihat(\'sertDaftarUnduh\',' + i + ')', SRD_IK.lihat) + pfIkon('utama', tt('Unduh'), 'SERT_LIHAT=false;sertDaftarUnduh(' + i + ')', SRD_IK.unduh) + pfIkon('', tt('Riwayat'), 'sertRiwayatDlg(' + i + ')', SRD_IK.riwayat) + (x.boleh_tarik ? pfIkon('bahaya', tt('Tarik'), 'sertDaftarTarikDlg(' + i + ')', SRD_IK.tarik) : '') + (x.boleh_tarik && sertDaftarKode(x) === 'STUDENT' && sertSudahSelesai(x) ? pfIkon('', tt('Perbarui skor'), 'sertPerbaruiDlg(' + i + ')', SRD_IK.terbit) : '') + '</td></tr>';
   }).join('');
 }
 function sertDaftarRingkas() { return (SRD.nBiasa || 0) + ' ' + tt('dari') + ' ' + (SRD.d.baris || []).length + ' ' + tt('dokumen') + (SRD.nTunda ? ' · ' + SRD.nTunda + ' ' + tt('menunggu terbit') : ''); }
 var SRD_KOL = ['Nomor', 'Jenis', 'Periode', 'Penerima', 'Keterangan', 'Skor', 'Tgl terbit', 'Aksi'];
-var SRD_LEBAR = ['16%', '10%', '14%', '16%', '14%', '6%', '9%', '118px'];
+var SRD_LEBAR = ['16%', '10%', '13%', '15%', '14%', '8%', '9%', '118px'];
 var SRD_FUNNEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V20l-4-2v-4.5z"/></svg>';
 function sertDaftarColgroup() { return '<colgroup>' + SRD_LEBAR.map(function (w) { return '<col style="width:' + w + '">'; }).join('') + '</colgroup>'; }
 function sertDaftarKerangka() {   // kerangka seukuran tabel asli (judul, header kolom, 8 baris); hanya bila belum ada cache
