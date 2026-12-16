@@ -158,7 +158,7 @@ async function skSimpanPeriode() {
   if (!al) { el('skGPA').textContent = tt('Alasan wajib diisi'); return; }
   b.disabled = true;
   var r = await tulisAman('siklus_ubah_periode', {person_id: p, periode_mulai: m, periode_selesai: e, alasan: al, kode_ketukan: SK.ketukan.periode});
-  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); tampilSiklus('Periode Student diubah.'); return; }
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); tampilSiklus(r.data && r.data.inactive ? 'Periode Student diubah; akun menjadi tidak aktif karena periodenya sudah lewat.' : 'Periode Student diubah.'); return; }
   SK.ketukan.periode = uuid(); b.disabled = false;
   var ga = r.data && r.data.galat;
   if (ga && (ga.alasan || ga.periode_mulai || ga.periode_selesai)) { if (ga.periode_mulai) { el('skGPM').textContent = tt(ga.periode_mulai); } if (ga.periode_selesai) { el('skGPS').textContent = tt(ga.periode_selesai); } if (ga.alasan) { el('skGPA').textContent = tt(ga.alasan); } }
