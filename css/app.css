@@ -2461,3 +2461,34 @@ button{vertical-align:middle}
 .srd-cw svg{flex:none}
 .srd-cw .srd-cari{border:0!important;background:transparent!important;box-shadow:none!important;outline:0!important;min-height:30px!important;height:30px;padding:0!important;margin:0;min-width:180px;max-width:230px;border-radius:0!important}
 .pk-t .dd-l{max-height:260px;overflow-y:auto}
+
+/* WEB 968: menu kolom Daftar Sertifikat (urut + filter multi-pilih), latar solid; header anti-bocor */
+.srd-t .th-in{display:flex;align-items:center;gap:4px}
+.srd-ar{font-size:12px;font-weight:800;color:var(--ac,#1f9d8a);min-width:8px}
+.srd-mw{position:relative;display:inline-flex}
+.srd-mb{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;border-radius:8px;background:transparent;color:inherit;opacity:.7;cursor:pointer;padding:0}
+.srd-mb svg{width:14px;height:14px}
+.srd-mb:hover,.srd-mb.on{opacity:1;background:var(--solid);color:var(--ac,#1f9d8a)}
+.srd-mn{position:absolute;left:0;top:calc(100% + 6px);z-index:60;width:236px;max-width:86vw;background:var(--solid)!important;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px var(--shadow2);padding:8px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--t);text-align:left;-webkit-backdrop-filter:none;backdrop-filter:none}
+.srd-mn.kanan{left:auto;right:0}
+.srd-mn[hidden]{display:none}
+.srd-ms{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+.srd-ms button,.srd-mx button{border:0;background:transparent;color:inherit;text-align:left;font:inherit;font-size:12.5px;padding:6px 8px;border-radius:8px;cursor:pointer}
+.srd-ms button:hover,.srd-mx button:hover{background:var(--hd1,rgba(0,0,0,.06))}
+.srd-ms button.on{color:var(--ac,#1f9d8a);font-weight:700}
+.srd-mq{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:12.5px;background:var(--solid);color:var(--t);margin-bottom:4px}
+.srd-mx{display:flex;justify-content:space-between;margin-bottom:4px}
+.srd-mx button{color:var(--ac,#1f9d8a);padding:4px 6px}
+.srd-ml{max-height:220px;overflow-y:auto}
+.srd-ck{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:8px;font-size:12.5px;cursor:pointer;word-break:break-word}
+.srd-ck:hover{background:var(--hd1,rgba(0,0,0,.06))}
+.srd-ck input{accent-color:var(--ac,#1f9d8a);flex:none}
+.dd-l,.srd-t .hf .dd-l{background:var(--solid)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* anti-bocor: baris judul + kolom header solid penuh, baris data di bawahnya */
+.pf-t.srd-t thead th{background-color:var(--solid)!important;background-image:none}
+.pf-t.srd-t thead tr.pf-k th{background-color:var(--hd1)!important}
+.pf-t.srd-t thead tr.pf-k th{background-image:linear-gradient(var(--hd1),var(--hd1))}
+.pf-t.srd-t tbody td{position:relative;z-index:0}
+.pf-t.srd-t thead th{z-index:7}
+.pf-t.srd-t thead tr.pf-jd th{z-index:9!important}
+.pf-t.srd-t thead tr.pf-k th:has(.srd-mw.buka){z-index:30}
