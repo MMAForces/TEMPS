@@ -1,3 +1,4 @@
+/* Cabang uji: tayang di temps-uji.vercel.app (server UJI). */
 /* TEMPS-Web | js/config.js | CH-178 | 7 Des 2026
    Pengaturan halaman web. Tidak ada rahasia di sini: alamat server dan ID klien Google memang publik. */
 /* Web 1085: server dipilih menurut alamat halaman. temps-team.vercel.app = PRODUKSI (diisi URL_PROD saat go live); alamat lain (mis. temps-uji.vercel.app) = UJI.
