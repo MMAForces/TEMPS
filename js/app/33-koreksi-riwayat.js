@@ -117,7 +117,7 @@ function tampilKehadiran() {   // Workspace > Kehadiran: riwayat (tabel tim untu
 }
 var LG = {tab: 'hadir'};
 function tampilLogActivity() {
-  LG.tab = 'hadir'; AR.hs = ''; AR.bln = '';
+  LG.tab = 'hadir'; if (!SEGAR_JALAN) { AR.hs = ''; AR.bln = ''; }   // Web 1053: bulan dan kartu rincian yang dipilih tidak direset oleh sinkron senyap (hanya saat menu dibuka baru)
   el('isi').innerHTML = kepala(wsJudul('kehadiran')) + lgBarHtml() +
     '<div id="lgHadir" class="skp-w ar-w lg-w"><div id="khIzin"></div><div id="ciWadah"></div><div id="khKabar" class="pita" role="status" hidden></div><div id="khTitik"></div></div>' +   // Web 1041: kartu Riwayat kehadiran (tabel) dan Riwayat pengajuan dihapus dari tab ini
     '<div id="lgLog" class="skp-w ar-w lg-w" hidden></div>';
