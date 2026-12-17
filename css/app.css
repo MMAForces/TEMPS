@@ -2672,3 +2672,5 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 /* Web 1031: ukuran huruf keterangan hadir/telat/absen/izin di kalender disamakan (Inactive = Active) */
 .ar-w button.ar-sel .ar-l{font-size:10.5px;font-weight:700;letter-spacing:.03em}
 @media(max-width:600px){.ar-w button.ar-sel .ar-l{font-size:10.5px}}
+/* Web 1032: kartu Absensi (Log Activity) tidak boleh overflow:hidden, kalau tidak judul sticky terdorong turun ke tengah kartu */
+.ci-k.ci-lg{overflow:visible}.ci-k.ci-lg::before{display:none}
