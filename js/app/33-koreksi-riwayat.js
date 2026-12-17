@@ -118,7 +118,7 @@ var LG = {tab: 'hadir'};
 function tampilLogActivity() {
   LG.tab = 'hadir';
   el('isi').innerHTML = kepala(wsJudul('kehadiran')) + lgBarHtml() +
-    '<div id="lgHadir" class="skp-w ar-w lg-w"><div id="khIzin"></div><div id="ciWadah"></div><div id="khRiw"></div><div id="khKabar" class="pita" role="status" hidden></div><div id="khTT"></div><div id="khTitik"></div></div>' +
+    '<div id="lgHadir" class="skp-w ar-w lg-w"><div id="khIzin"></div><div id="ciWadah"></div><div id="khKabar" class="pita" role="status" hidden></div><div id="khTitik"></div></div>' +   // Web 1041: kartu Riwayat kehadiran (tabel) dan Riwayat pengajuan dihapus dari tab ini
     '<div id="lgLog" class="skp-w ar-w lg-w" hidden></div>';
   var tw = document.querySelector('.tb-wrap[data-tb="lg"]'); if (tw) { document.documentElement.style.setProperty('--tbh', tw.offsetHeight + 'px'); }   // Web 1031: judul kartu menempel tepat di bawah bilah tab (seperti Arsip Kerja)
   khInit(); khKartuIzin(); ciInit(); krInit();

@@ -288,8 +288,8 @@ function arHadirHtml(d) {
   var dm = {}; sm.hadir.forEach(function (x) { dm[String(x.tanggal).substring(0, 10)] = x; });   // satu catatan per tanggal (yang terakhir), sama dengan yang tampil di sel
   sm = {hadir: Object.keys(dm).sort().map(function (k) { return dm[k]; }), keg: sm.keg, task: sm.task};
   var bl = (d.ringkas || []).map(function (b) { return b.bulan; }).sort();
-  if (!bl.length) { return '<div class="kartu">' + arKartuJudul(tt('Kehadiran')) + arKosong() + '</div>'; }
-  var h = '<div class="kartu">' + arKartuJudul(tt('Kehadiran'), sm.hadir.length);
+  if (!bl.length) { return '<div class="kartu">' + arKartuJudul(el('lgHadir') ? tt('Riwayat kehadiran saya') : tt('Kehadiran')) + arKosong() + '</div>'; }
+  var h = '<div class="kartu">' + arKartuJudul(el('lgHadir') ? tt('Riwayat kehadiran saya') : tt('Kehadiran'), sm.hadir.length);
   bl.forEach(function (b) {
     var rows = sm.hadir.filter(function (x) { return String(x.tanggal).substring(0, 7) === b; }), k = arKalender({periode: b, kehadiran: rows}, true);
     h += '<div class="kartu ar-bk"><div class="ar-bh"><h3 class="ar-bln">' + esc(arBlnUi(b)) + '</h3>' + k.kepala + '</div>' + k.badan + '</div>';

@@ -222,7 +222,7 @@ function ciGambar() {
   else if (d.alasan_tidak && !sudah) {
     if (!alasanH) { h += '<p class="m ci-ket">' + esc(d.alasan_tidak) + '</p>'; }
     if (s.status === 'TIDAK_HADIR_TANPA_KETERANGAN') {
-      var kbtn = '<button type="button" class="s ko-mini" onclick="koDlgAjukan(\'' + esc(d.tanggal) + '\')">' + esc(tt('Ajukan koreksi')) + '</button>';
+      var kbtn = '<button type="button" class="' + (lg ? '' : 's ') + 'ko-mini" onclick="koDlgAjukan(\'' + esc(d.tanggal) + '\')">' + esc(tt('Ajukan koreksi')) + '</button>';
       if (lg) { kbox = '<div class="ci-kb"><div class="grow"><b>' + esc(tt('Ingin koreksi absen?')) + '</b><div class="m">' + esc(tt('Hadir tetapi tidak tercatat? Ajukan koreksi.')) + '</div></div>' + kbtn + '</div>'; } else { h += kbtn; }
     }
   }
