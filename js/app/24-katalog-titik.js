@@ -93,7 +93,7 @@ function khKartuIzin() {   // Index 690: di Beranda, baris Minta izin ikut di da
   var gab = HAL === 'beranda' || !!el('lgHadir');   // Web 1031: di menu Log Activity (WM Active) izin juga digabung ke kartu Absensi
   if (gab && !CI.d) { if (w) { w.innerHTML = ''; } return; }   // kartu Absensi belum tergambar: tunggu, supaya tidak berkedip
   var k = gab ? document.querySelector('#ciWadah .ci-k:not(.ci-lb)') : null;
-  if (k) { var r = document.createElement('div'); r.id = 'ciIzr'; r.className = 'ci-izr'; r.innerHTML = isi; k.insertBefore(r, el('ciRw')); if (w) { w.innerHTML = ''; } return; }
+  if (k) { var r = document.createElement('div'); r.id = 'ciIzr'; r.className = 'ci-izr'; r.innerHTML = isi; var ak = el('ciAksi'); if (ak) { ak.appendChild(r); } else { k.insertBefore(r, el('ciRw')); } if (w) { w.innerHTML = ''; } return; }
   if (!w) { return; }
   w.innerHTML = '<div class="kartu ci-iz">' + isi + '</div>';
 }

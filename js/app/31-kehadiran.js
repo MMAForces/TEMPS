@@ -213,6 +213,7 @@ function ciGambar() {
     '<div class="ci-row"><div class="ci-jam" id="ciJam" role="timer" aria-label="Waktu server">' + ciJamHtml(CI.dasar) + '</div>' + (lg ? gridH : '') + rlHtml + '</div>' +
     (!sudah && d.jendela && !lg ? '<div class="ci-sub"><span>' + esc(tt('tepat waktu')) + ' : ' + esc(tt('sebelum')) + ' ' + esc(d.jendela.tepat) + ' | ' + esc(tt('tutup')) + ' : ' + esc(d.jendela.akhir) + '</span></div>' : '') +   // Index 740: batas jam hanya tampil sebelum Clock in
     (lg ? '' : gridH);
+  var kbox = '';
   if (d.pratinjau_ada && !lg) { h += '<button type="button" class="s ci-btn" onclick="ciMulai(true)">' + esc(tt('Coba peta (pratinjau uji)')) + '</button>'; }
   if (d.bisa_clock_in) {
     if (d.bisa_ulang) { h += '<p class="m ci-ket">' + esc(tt('Lokasi tidak valid. Anda boleh Clock in ulang dari lokasi kerja; nilai dihitung ulang.')) + '</p>'; }
@@ -220,9 +221,13 @@ function ciGambar() {
   }
   else if (d.alasan_tidak && !sudah) {
     if (!alasanH) { h += '<p class="m ci-ket">' + esc(d.alasan_tidak) + '</p>'; }
-    if (s.status === 'TIDAK_HADIR_TANPA_KETERANGAN') { h += '<button type="button" class="s ko-mini" onclick="koDlgAjukan(\'' + esc(d.tanggal) + '\')">' + esc(tt('Ajukan koreksi')) + '</button>'; }
+    if (s.status === 'TIDAK_HADIR_TANPA_KETERANGAN') {
+      var kbtn = '<button type="button" class="s ko-mini" onclick="koDlgAjukan(\'' + esc(d.tanggal) + '\')">' + esc(tt('Ajukan koreksi')) + '</button>';
+      if (lg) { kbox = '<div class="ci-kb"><div class="grow"><b>' + esc(tt('Ingin koreksi absen?')) + '</b><div class="m">' + esc(tt('Hadir tetapi tidak tercatat? Ajukan koreksi.')) + '</div></div>' + kbtn + '</div>'; } else { h += kbtn; }
+    }
   }
   else if (s.ket && (s.status === 'TIDAK_TERSEDIA' || s.status === 'TIDAK_DINILAI')) { h += '<p class="m ci-ket">' + esc(s.ket) + '</p>'; }
+  if (lg) { h += '<div class="ci-aksi" id="ciAksi">' + kbox + '</div>'; }   // Web 1040: kotak Koreksi dan Minta izin berdampingan, sejajar
   w.innerHTML = h + '<div class="ci-rw" id="ciRw"></div></div><div id="ciBulan"></div>'; ciRwPulih(); ciTik(); khKartuIzin(); ciBulanMuat();
 }
 function ciLokasi() {

@@ -2710,3 +2710,10 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 /* Web 1039: alasan "Sudah tutup..." di header, di bawah pil status, berhuruf sama dengan batas jam */
 .ci-lg .ar-jd .ci-jp{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;min-width:0;max-width:60%}
 .ci-lg .ar-jd .ci-jp .ci-jw{white-space:normal;text-align:right}
+
+/* Web 1040: Log Activity (WM Active): kotak "Ingin koreksi absen?" dan "Tidak dapat hadir?" dua kolom, sejajar */
+.ci-aksi{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;align-items:stretch}.ci-aksi:empty{display:none}.ci-aksi>:only-child{grid-column:1/-1}
+.ci-aksi>.ci-izr,.ci-aksi>.ci-kb{display:flex;align-items:center;gap:10px;margin:0;padding:12px 14px;border:1px solid color-mix(in srgb,var(--t) 24%,var(--line));border-radius:16px;background:var(--solid);box-shadow:0 1px 3px var(--shadow)}
+.ci-aksi .grow{flex:1;min-width:0}.ci-aksi .m{font-size:12px}
+.ci-aksi>.ci-kb button,.ci-aksi>.ci-izr button{flex:none;margin:0 0 0 auto;min-height:36px;padding:6px 16px;width:auto}
+@media(max-width:700px){.ci-aksi{grid-template-columns:1fr}}
