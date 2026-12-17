@@ -213,7 +213,7 @@ async function skTolak(i) {
 }
 
 /* ---------- Web 989 (CH-214): Mode Arsip akun Inactive: menu Arsip Kerja + Sertifikat & Raport + kartu pintasan di Beranda ---------- */
-var AR = {d: null, bulan: '', det: null, dok: null, sibuk: false, tab: 'hadir', sem: null, semMuat: false}, INA_PV = {}, INA_DOC = {}, INA_PV_SIBUK = false;   // AR.d = arsip_kerja_saya (daftar bulan); AR.det = rincian satu bulan; AR.dok = jumlah dokumen (sertifikat + raport)
+var AR = {d: null, bulan: '', det: null, dok: null, sibuk: false, tab: 'perf', sem: null, semMuat: false, dt: null, dl: {}}, INA_PV = {}, INA_DOC = {}, INA_PV_SIBUK = false;   // AR.d = arsip_kerja_saya (daftar bulan); AR.det = rincian satu bulan; AR.dok = jumlah dokumen (sertifikat + raport)
 function arBlnUi(b) { var p = String(b || '').split('-'); return p.length === 2 ? tglNamaBulan(Number(p[1]) - 1) + ' ' + p[0] : esc(b); }
 function arDokHitung() {   // jumlah dokumen: sertifikat + raport bulanan; menentukan menu Sertifikat & Raport tampil
   return Promise.all([ambil('sertifikat_saya_daftar', {}, {cache: true}), ambil('raport_bulanan_saya', {}, {cache: true})]).then(function (rs) {
@@ -232,7 +232,7 @@ async function tampilArsipKerja() {
   var baru = JSON.stringify(r.data), tua = AR.d ? JSON.stringify(AR.d) : '';
   AR.d = r.data; if (baru !== tua || !el('arPanel')) { arGambar(); }
 }
-function arTabBar() { return tbHtml('perf', [['hadir', tt('Kehadiran')], ['log', tt('Daily Log Activity')], ['task', tt('Task')], ['project', tt('Project')], ['perf', tt('Performance')], ['lencana', tt('Lencana')]], AR.tab, 'arTab'); }
+function arTabBar() { return tbHtml('perf', [['perf', tt('Performance')], ['hadir', tt('Kehadiran')], ['log', tt('Daily Log Activity')], ['task', tt('Task')], ['project', tt('Project')], ['lencana', tt('Lencana')]], AR.tab, 'arTab'); }
 function arTbh() { var tw = document.querySelector('.tb-wrap[data-tb="perf"]'); if (tw) { document.documentElement.style.setProperty('--tbh', tw.offsetHeight + 'px'); } }   // header tabel menempel tepat di bawah bilah tab (sama dengan Performance akun aktif)
 function arPeriodeHtml(d) {
   var rg = d.rentang || {}, h = '<div class="kartu"><div class="ar-jd"><h2>' + esc(tt('Periode terdaftar')) + '</h2></div><p>' + (rg.awal ? tglPendek(rg.awal) : '–') + ' – ' + (rg.akhir ? tglPendek(rg.akhir) : '–') + '</p><p class="m">' + esc(tt('Arsip hasil kerja pribadimu selama periode terdaftar. Data tidak dapat diubah. Skor bulanan baru tampil setelah dibuka (Reveal).')) + '</p>' +
@@ -290,25 +290,53 @@ function arLogHtml(d) {
 }
 function arTaskHtml(d) {
   var sm = arSemua(); if (!sm) { return arKerangka(); }
-  return '<div class="kartu">' + arKartuJudul('Task', sm.task.length) + arTask({task: sm.task}) + '</div>';
+  AR.dl.task = sm.task;
+  return '<div class="kartu">' + arKartuJudul('Task', sm.task.length) + '<div class="ar-g2">' + arTask({task: sm.task}, true) + '</div></div>';
+}
+function arDetil(j, i) { AR.dt = {j: j, i: i}; arGambar(); window.scrollTo(0, 0); }
+function arKembaliDt() { AR.dt = null; arGambar(); }
+function arDetilKepala(judul, sub, chip) { return '<div class="kartu pj-hd"><div class="pj-hr">' + pjIb('kembali', 'Daftar', 'arKembaliDt()') + '<div class="pj-hn"><h2>' + esc(judul) + '</h2><p class="pj-t">' + esc(sub) + '</p></div><div class="pj-ha">' + chip + '</div></div></div>'; }
+function arTaskDetil(x) {
+  var s = AR_TS[x.status] || ['p-off', String(x.status || '').replace(/_/g, ' ').toLowerCase()], pg = Number(x.progress); pg = isNaN(pg) ? 0 : Math.max(0, Math.min(100, pg));
+  var jn = (typeof TK_JN !== 'undefined' && TK_JN[x.jenis]) || x.jenis || '';
+  return arDetilKepala(x.judul, (jn ? tt(jn) + ' · ' : '') + (x.pembuat ? tt('Dibuat oleh') + ' ' + x.pembuat : ''), '<span class="pill ' + s[0] + '">' + esc(tt(s[1])) + '</span>') +
+    '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Ringkasan')) + '</h2></div>' + (x.deskripsi ? '<p class="pj-ww tk-ds">' + esc(x.deskripsi) + '</p>' : '') +
+    '<div class="tk-pr tk-pbig">' + tkBar(pg, x.status === 'DONE' ? 'sl' : '') + '<b>' + pg + '%</b></div>' +
+    (jn ? tkBaris(tt('Jenis'), esc(tt(jn))) : '') + (x.pembuat ? tkBaris(tt('Pembuat'), esc(x.pembuat)) : '') + tkBaris(tt('Masuk'), esc(tglPendek(String(x.tanggal).substring(0, 10)))) +
+    tkBaris(tt('Deadline'), x.deadline ? esc(tglPendek(String(x.deadline).substring(0, 10))) : '–') + (x.selesai ? tkBaris(tt('Selesai'), esc(tglPendek(x.selesai))) : '') +
+    (x.status === 'CANCELLED' ? '<div class="pj-bn"><b>' + esc(tt('Dibatalkan')) + '</b>' + (x.alasan_cancel ? ' · ' + esc(x.alasan_cancel) : '') + '</div>' : '') + '</div>';
+}
+function arProjectDetil(x) {
+  var s = AR_PS[String(x.status || '').toUpperCase()] || ['p-off', String(x.status || '').replace(/_/g, ' ').toLowerCase()], pg = Number(x.progress), ada = x.progress !== null && x.progress !== undefined && !isNaN(pg);
+  if (ada) { pg = Math.max(0, Math.min(100, Math.round(pg))); }
+  return arDetilKepala(x.nama, x.kategori || '', '<span class="pill ' + s[0] + '">' + esc(tt(s[1])) + '</span>') +
+    '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Ringkasan')) + '</h2></div>' + (x.tujuan ? '<p class="pj-ww tk-ds">' + esc(x.tujuan) + '</p>' : '') +
+    (ada ? '<div class="tk-pr tk-pbig">' + tkBar(pg, String(x.status).toUpperCase() === 'DONE' ? 'sl' : '') + '<b>' + pg + '%</b></div>' : '') +
+    (x.kategori ? tkBaris(tt('Kategori'), esc(x.kategori)) : '') + tkBaris(tt('Peran'), esc(x.peran === 'LEADER' ? 'Leader' : tt('Anggota'))) + (x.leader ? tkBaris('Leader', esc(x.leader)) : '') +
+    tkBaris(tt('Bergabung'), (x.dari ? esc(tglPendek(x.dari)) : '–') + (x.sampai ? ' – ' + esc(tglPendek(x.sampai)) : '')) + '</div>' +
+    ((x.anggota && x.anggota.length) ? '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Anggota')) + '</h2><span class="pn-chip pn-k0">' + x.anggota.length + '</span></div><div class="ar-g2">' + x.anggota.map(function (a) { return '<div class="pj-lt"><b>' + esc(a.nama) + '</b><div class="m">' + esc(a.peran === 'LEADER' ? 'Leader' : tt('Anggota')) + '</div></div>'; }).join('') + '</div></div>' : '');
 }
 var AR_PS = {ACTIVE: ['p-wait', 'Berjalan'], ONGOING: ['p-wait', 'Berjalan'], READY: ['p-wait', 'Siap'], DONE: ['p-ok', 'Selesai'], COMPLETED: ['p-ok', 'Selesai'], INACTIVE: ['p-off', 'Tidak aktif'], CANCELLED: ['p-off', 'Dibatalkan']};
 function arProjectHtml(d) {
   var l = d.project || [];
   var h = '<div class="kartu">' + arKartuJudul('Project', l.length);
   if (!l.length) { return h + '<p class="m">' + esc(tt('Belum ada project yang diikuti pada periode ini.')) + '</p></div>'; }
-  h += l.map(function (x) {
+  AR.dl.project = l;
+  h += '<div class="ar-g2">' + l.map(function (x, ix) {
     var s = AR_PS[String(x.status || '').toUpperCase()] || ['p-off', String(x.status || '').replace(/_/g, ' ').toLowerCase()], pg = Number(x.progress), ada = x.progress !== null && x.progress !== undefined && !isNaN(pg);
     if (ada) { pg = Math.max(0, Math.min(100, Math.round(pg))); }
-    return '<div class="pj-lt"><div class="ar-tkh"><b>' + esc(x.nama) + '</b><span class="pill ' + s[0] + '">' + esc(tt(s[1])) + '</span></div>' +
+    return '<div class="pj-lt ar-kl" role="button" tabindex="0" onclick="arDetil(\'project\',' + ix + ')" onkeydown="if(event.key===\'Enter\'){arDetil(\'project\',' + ix + ')}"><div class="ar-tkh"><b>' + esc(x.nama) + '</b><span class="pill ' + s[0] + '">' + esc(tt(s[1])) + '</span></div>' +
       '<div class="m">' + (x.kategori ? esc(x.kategori) + ' · ' : '') + esc(tt('Peran')) + ': ' + esc(x.peran === 'LEADER' ? 'Leader' : tt('Anggota')) + (x.leader ? ' · Leader: ' + esc(x.leader) : '') + (x.jumlah_anggota ? ' · ' + x.jumlah_anggota + ' ' + esc(tt('anggota')) : '') + '</div>' +
       (x.dari || x.sampai ? '<div class="m">' + esc(tt('Bergabung')) + ' ' + (x.dari ? esc(tglPendek(x.dari)) : '–') + (x.sampai ? ' – ' + esc(tglPendek(x.sampai)) : '') + '</div>' : '') +
       (x.tujuan ? '<p style="margin:8px 0 0">' + esc(x.tujuan) + '</p>' : '') +
       (ada ? '<div class="ar-pg" role="progressbar" aria-valuenow="' + pg + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pg + '%"></i></div><div class="m ar-pgt">' + esc(tt('Progress')) + ' ' + pg + '%</div>' : '') + '</div>';
-  }).join('');
+  }).join('') + '</div>';
   return h + '</div>';
 }
-function arPanel(tab, d) { return tab === 'perf' ? arSkorTabel(d.skor || []) : (tab === 'lencana' ? arLencanaHtml(d) : (tab === 'log' ? arLogHtml(d) : (tab === 'task' ? arTaskHtml(d) : (tab === 'project' ? arProjectHtml(d) : arHadirHtml(d))))); }
+function arPanel(tab, d) {
+  if (AR.dt && AR.dt.j === tab && AR.dl[tab] && AR.dl[tab][AR.dt.i]) { return tab === 'task' ? arTaskDetil(AR.dl[tab][AR.dt.i]) : arProjectDetil(AR.dl[tab][AR.dt.i]); }
+  AR.dt = null;
+  return tab === 'perf' ? arSkorTabel(d.skor || []) : (tab === 'lencana' ? arLencanaHtml(d) : (tab === 'log' ? arLogHtml(d) : (tab === 'task' ? arTaskHtml(d) : (tab === 'project' ? arProjectHtml(d) : arHadirHtml(d))))); }
 function arGambar() {
   var d = AR.d; if (!d) { return; }
   el('isi').innerHTML = kepala(tt('Arsip Kerja')) + arTabBar() + '<div id="arPanel" class="skp-w ar-w">' + arPanel(AR.tab, d) + '</div>';
@@ -387,19 +415,19 @@ function arKegiatan(d) {
   var l = d.kegiatan || []; if (!l.length) { return '<p class="m">' + esc(tt('Tidak ada data.')) + '</p>'; }
   var g = {}, urut = []; l.forEach(function (x) { var t = String(x.tanggal).substring(0, 10); if (!g[t]) { g[t] = []; urut.push(t); } g[t].push(x); });
   return urut.map(function (t) {
-    return '<div class="ar-hg"><div class="ar-hh"><b>' + esc(tglPanjang(t)) + '</b><span class="pn-chip pn-k0">' + g[t].length + '</span></div>' + g[t].map(function (x) {
+    return '<div class="ar-hg"><div class="ar-hh"><b>' + esc(tglPanjang(t)) + '</b><span class="pn-chip pn-k0">' + g[t].length + '</span></div><div class="ar-g3">' + g[t].map(function (x) {
       var jm = arMenit(x.jam_mulai), js = arMenit(x.jam_selesai), lok = x.lokasi && !/^[A-Z]{2,4}-[0-9A-F]{6,}$/.test(String(x.lokasi)) ? x.lokasi : '';
       return '<div class="ar-kg"><div class="ar-jam">' + (jm ? esc(jm) + '<span>' + esc(js) + '</span>' : '') + '</div><div class="ar-bd"><div class="ar-jk">' + esc(x.sub || x.main) + '</div><div class="m">' + esc(x.sub ? x.main : '') + '</div>' +
         '<div class="ar-tg"><span class="ar-pr ' + (x.peran === 'PIC' ? 'pic' : '') + '">' + esc(x.peran) + '</span>' + (lok ? '<span class="ar-pr">' + esc(lok) + '</span>' : '') + '</div></div></div>';
-    }).join('') + '</div>';
+    }).join('') + '</div></div>';
   }).join('');
 }
 var AR_TS = {DONE: ['p-ok', 'Selesai'], COMPLETED: ['p-ok', 'Selesai'], ON_PROGRESS: ['p-wait', 'Sedang berjalan'], IN_PROGRESS: ['p-wait', 'Sedang berjalan'], CANCELLED: ['p-off', 'Dibatalkan'], OPEN: ['p-wait', 'Terbuka'], TODO: ['p-wait', 'Belum mulai'], OVERDUE: ['p-bad', 'Lewat deadline']};
-function arTask(d) {
+function arTask(d, klik) {
   var l = d.task || []; if (!l.length) { return '<p class="m">' + esc(tt('Tidak ada data.')) + '</p>'; }
-  return l.map(function (x) {
+  return l.map(function (x, ix) {
     var s = AR_TS[x.status] || ['p-off', String(x.status || '').replace(/_/g, ' ').toLowerCase()], dl = String(x.deadline || '').substring(0, 10), pg = Number(x.progress); pg = isNaN(pg) ? 0 : Math.max(0, Math.min(100, pg));
-    return '<div class="ar-tk"><div class="ar-tkh"><b>' + esc(x.judul) + '</b><span class="pill ' + s[0] + '">' + esc(tt(s[1])) + '</span></div><div class="m">' + esc(tt('Masuk')) + ' ' + esc(tglPendek(String(x.tanggal).substring(0, 10))) + (dl ? ' · Deadline ' + esc(tglPendek(dl)) : '') + '</div>' +
+    return '<div class="ar-tk' + (klik ? ' ar-kl' : '') + '"' + (klik ? ' role="button" tabindex="0" onclick="arDetil(\'task\',' + ix + ')" onkeydown="if(event.key===\'Enter\'){arDetil(\'task\',' + ix + ')}"' : '') + '><div class="ar-tkh"><b>' + esc(x.judul) + '</b><span class="pill ' + s[0] + '">' + esc(tt(s[1])) + '</span></div><div class="m">' + esc(tt('Masuk')) + ' ' + esc(tglPendek(String(x.tanggal).substring(0, 10))) + (dl ? ' · Deadline ' + esc(tglPendek(dl)) : '') + '</div>' +
       '<div class="ar-pg" role="progressbar" aria-valuenow="' + pg + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pg + '%"></i></div><div class="m ar-pgt">' + esc(tt('Progress')) + ' ' + pg + '%</div></div>';
   }).join('');
 }

@@ -2574,3 +2574,10 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .ar-w .ar-bln{margin:18px 0 8px;font-size:16px}
 .ar-w .ar-kal+.ar-hr{margin-top:8px}
 .ar-w .pj-lt{padding:12px 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--t) 4%,transparent)}
+
+.ar-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ar-g3>.ar-kg{margin-bottom:0}
+.ar-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}.ar-g2>.ar-tk,.ar-g2>.pj-lt{margin-bottom:0}
+.ar-kl{cursor:pointer;transition:transform .15s,box-shadow .15s}.ar-kl:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+@media(max-width:1100px){.ar-g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.ar-g3,.ar-g2{grid-template-columns:1fr}}
+.ar-w .kartu>.ar-jd{position:sticky;top:calc(var(--hh,68px) + var(--tbh,0px) - 1px);z-index:4}
