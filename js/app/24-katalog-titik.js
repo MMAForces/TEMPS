@@ -101,15 +101,15 @@ function khIsoHariIni() { var n = new Date(); return n.getFullYear() + '-' + ('0
 function khBesokIso() { var b = new Date(); b.setDate(b.getDate() + 1); return b.getFullYear() + '-' + ('0' + (b.getMonth() + 1)).slice(-2) + '-' + ('0' + b.getDate()).slice(-2); }
 function khSudahHadir() { var hi = CI.d && CI.d.hari_ini; return !!(hi && hi.waktu_hadir); }
 function khDlgAjukan() {   // Web 1061: satu dialog; Cakupan = Seharian penuh | Sebagian hari
-  var iso0 = khIsoHariIni(), iso = khSudahHadir() ? khBesokIso() : iso0, m3 = new Date(Date.now() - 3 * 86400000), min = m3.getFullYear() + '-' + ('0' + (m3.getMonth() + 1)).slice(-2) + '-' + ('0' + m3.getDate()).slice(-2);
+  var iso0 = khIsoHariIni(), iso = khSudahHadir() ? khBesokIso() : iso0;
   dlg('<h3>Minta izin (tidak dapat hadir)</h3>' +
     '<label>Cakupan izin</label><div class="seg" role="radiogroup" id="khCak" style="display:flex;gap:8px;margin-bottom:6px"><button type="button" class="on" role="radio" aria-checked="true" data-c="penuh" onclick="khCakupan(\'penuh\')">Seharian penuh</button><button type="button" class="s" role="radio" aria-checked="false" data-c="sebagian" onclick="khCakupan(\'sebagian\')">Sebagian hari</button></div>' +
     '<div id="khBagPenuh"><p class="m">Isi tanggal atau rentang. Hanya hari kerja yang dihitung; Minggu dan hari libur dilewati. Cukup keterangan singkat, tanpa diagnosis atau bukti.</p>' +
     '<label>Tanggal izin</label><input type="hidden" id="khDari" value="' + iso + '"><input type="hidden" id="khSampai" value="' + iso + '">' +
     '<div class="rentang" id="khRentang" role="button" tabindex="0" onclick="perBuka(false,true)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){perBuka(false,true);event.preventDefault();}">' + esc(tglIndah(iso)) + '</div><p class="m">Ketuk satu tanggal untuk satu hari, atau ketuk dua tanggal untuk rentang.</p>' +
     '<label for="khJenis">Jenis</label><select id="khJenis"><option value="IZIN">Izin</option><option value="SAKIT">Sakit</option><option value="CUTI">Cuti</option><option value="LAINNYA">Lainnya</option></select></div>' +
-    '<div id="khBagSebagian" hidden><p class="m">Untuk satu tanggal: hari ini, 3 hari ke belakang, atau hari mendatang. Kehadiran dan nilai Attendance tidak berubah; kegiatan setelah jam itu dilaporkan di Submission. Staff pengampu akan mengesahkan.</p>' +
-    '<label for="isTgl">Tanggal</label><input type="date" id="isTgl" value="' + iso0 + '" min="' + min + '">' +
+    '<div id="khBagSebagian" hidden><p class="m">Untuk satu tanggal (hari ini, hari lalu, atau hari mendatang). Kehadiran dan nilai Attendance tidak berubah; kegiatan setelah jam itu dilaporkan di Submission. Staff pengampu akan mengesahkan.</p>' +
+    '<label for="isTgl">Tanggal</label><input type="date" id="isTgl" value="' + iso0 + '">' +
     '<label>Jam mulai tidak bekerja</label><input type="hidden" id="isJam" value="13:00"><div class="rentang" id="isJamTampil" role="button" tabindex="0" onclick="isJamBuka()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){isJamBuka();event.preventDefault();}">13:00</div>' +
     '<label for="isJenis">Jenis</label><select id="isJenis"><option value="IZIN">Izin</option><option value="SAKIT">Sakit</option><option value="LAINNYA">Lainnya</option></select></div>' +
     '<label for="khKet">Keterangan singkat (maks. 200 karakter)</label><textarea id="khKet" rows="2" maxlength="200"></textarea><div class="galat" id="khGalat"></div>' +
@@ -133,7 +133,8 @@ function isJamBuka() {
     '<div class="rj-p"><div class="m">Geser gagang atau ketuk garis waktu. Bagian setelah jam ini dianggap tidak bekerja.</div>' +
     '<div class="rj-st" id="isjSt"><div class="gt rj-gt"></div><div class="rj-bl" id="isjBl"></div><div class="rj-h" id="isjH"><i></i></div></div><div class="gt-ax" aria-hidden="true">' + ax + '</div>' +
     '<div class="rj-f" style="grid-template-columns:1fr"><div><div class="rj-fl">Mulai</div><div class="rj-fb"><button type="button" aria-label="Lebih awal" onclick="isJamGeser(-1)">‹</button><b id="isjF">--:--</b><button type="button" aria-label="Lebih lambat" onclick="isJamGeser(1)">›</button></div></div></div></div></div>';
-  document.body.appendChild(sh); document.addEventListener('keydown', isJamEsc);
+  var dk = el('dlg') && el('dlg').firstElementChild; if (dk) { dk.style.position = 'relative'; dk.appendChild(sh); } else { document.body.appendChild(sh); }   // di dalam dialog, selebar dialog
+  document.addEventListener('keydown', isJamEsc);
   sh.addEventListener('mousedown', function (e) { if (e.target === sh) { isJamTutup(); } });
   var st = el('isjSt');
   st.addEventListener('pointerdown', function (e) { e.preventDefault(); st.setPointerCapture(e.pointerId); IJ.seret = true; isJamTitik(e); });
@@ -141,7 +142,7 @@ function isJamBuka() {
   st.addEventListener('pointerup', function () { IJ.seret = false; }); st.addEventListener('pointercancel', function () { IJ.seret = false; });
   isJamSel();
 }
-function isJamEsc(e) { if (e.key === 'Escape') { isJamTutup(); } }
+function isJamEsc(e) { if (e.key === 'Escape') { e.preventDefault(); isJamTutup(); } }   // Esc pertama hanya menutup pemilih jam; dialog dijaga di 21-utilitas
 function isJamTutup() { document.removeEventListener('keydown', isJamEsc); var s = el('isjSheet'); if (s) { if (typeof tutupAnim === 'function') { tutupAnim(s); } else { s.remove(); } } }
 function isJamTitik(e) { var r = el('isjSt').getBoundingClientRect(), t = IJ.lo + (e.clientX - r.left) / r.width * (IJ.hi - IJ.lo); IJ.m = Math.max(IJ.lo, Math.min(IJ.hi - 15, Math.round(t / 15) * 15)); isJamSel(); }
 function isJamGeser(n) { IJ.m = Math.max(IJ.lo, Math.min(IJ.hi - 15, IJ.m + n * 15)); isJamSel(); }
