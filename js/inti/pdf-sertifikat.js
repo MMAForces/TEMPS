@@ -286,14 +286,14 @@ function sertHalRaport(d, o) {
   sertT(d, o.jenis === 'RAPORT' ? 'RAPORT KINERJA BULANAN' : (o.jenis === 'BULANAN' ? 'RAPORT KINERJA · LAMPIRAN SERTIFIKAT BULANAN' : 'RAPORT KINERJA · LAMPIRAN SERTIFIKAT'), 124, 46, 10.5, SRT_SANS_B, SRT_EMAS_T, null, 3);
   sertT(d, x.nama || '', 124, 80, 36, SRT_SERIF, SRT_TINTA);
   sertT(d, (o.jenis === 'RAPORT' || o.jenis === 'BULANAN') ? ((x.label ? x.label + ' · ' : '') + (x.peringkat ? 'Peringkat #' + x.peringkat + (x.dari_n ? ' dari ' + x.dari_n : '') + ' · ' : '') + sertBln(x.periode)) : ((x.institusi || '') + ' · ' + sertTgl(x.mulai) + ' - ' + sertTgl(x.selesai)), 124, 104, 12.5, SRT_SANS, SRT_MUTED);
-  var xR = 1066, lgW = 0, xGr = 0;   // dengan logo: susunan dibalik dari halaman 1 (teks rata kanan, garis emas, logo di ujung kanan); jarak dihitung dari lebar logo sebenarnya
+  var xR = 1066, lgW = 0, xGr = 0;   // dengan logo: susunan dibalik dari halaman 1, ukuran dan jarak diperkecil sebanding (teks 11 px = 1/2 dari 22 px di halaman 1)
   if (SRT_LOGO_DATA) {
-    try { var pg = d.getImageProperties(SRT_LOGO_DATA), kk = Math.min(58 / pg.width, 46 / pg.height); lgW = pg.width * kk; } catch (e) { lgW = 40; }
-    xGr = 1066 - lgW - 9 - 1.5; xR = xGr - 9;
+    try { var pg = d.getImageProperties(SRT_LOGO_DATA), kk = Math.min(33 / pg.width, 37 / pg.height); lgW = pg.width * kk; } catch (e) { lgW = 25; }
+    xGr = 1066 - lgW - 5.5 - 1.5; xR = xGr - 8;
   }
   sertT(d, String(SRT_PEN.departemen || '').toUpperCase(), xR, 52, 11, SRT_SANS_B, SRT_TINTA, {align: 'right'}, 0);
   sertT(d, String(SRT_PEN.nama_perusahaan || '').toUpperCase(), xR, 68, 9.5, SRT_SANS_B, SRT_EMAS_T, {align: 'right'}, 0);
-  if (SRT_LOGO_DATA) { sertKotak(d, xGr, 38, 1.5, 38, SRT_EMAS); sertGambarFit(d, SRT_LOGO_DATA, 1066 - lgW, 34, lgW, 46); }
+  if (SRT_LOGO_DATA) { sertKotak(d, xGr, 40, 1.5, 37, SRT_EMAS); sertGambarFit(d, SRT_LOGO_DATA, 1066 - lgW, 40, lgW, 37); }
   var kartu = [['SKOR AKHIR', (o.jenis === 'RAPORT' || o.jenis === 'BULANAN') ? 'bulan ' + sertBln(x.periode) : 'dari ' + jb + ' bulan', skor], ['ATTENDANCE', 'rata-rata bulan', sertNil(x.att)], ['SUBMISSION', 'rata-rata bulan', sertNil(x.sub)], ['ASSESSMENT', 'Peer + Staff', sertNil(x.ass)]];
   var ind = x.ind || {}, top = (x.top || []).map(function (t) { return t.k; });
   kartu.forEach(function (k, i) {
