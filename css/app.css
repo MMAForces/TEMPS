@@ -2723,3 +2723,5 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .lg-w .kartu>.ar-jd,.lg-w .kartu:first-child>.ar-jd{border-radius:0!important}
 /* Web 1042: semua kartu berjudul di tab Kehadiran (juga yang ada di dalam pembungkus #ciBulan / #khTitik) dipotong mengikuti sudut kartu */
 .lg-w .kartu:has(>.ar-jd){overflow:clip}
+/* Web 1043: tab Daily Log Activity: kartu pertama menyatu lurus dengan bilah tab */
+#lgLog>.kartu:first-child,#lgLog>*:first-child>.kartu:first-child{border-top-left-radius:0;border-top-right-radius:0}
