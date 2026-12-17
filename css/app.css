@@ -2596,3 +2596,11 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .ar-w .ar-bk{margin:0 0 14px}
 .ar-w .ar-bk>.ar-bh{position:sticky;top:calc(var(--hh,68px) + var(--tbh,0px) + 54px);z-index:3;margin:-18px -18px 10px;padding:12px 18px 6px;background:var(--solid);border-radius:25px 25px 0 0}
 .ar-w .ar-bh .ar-bln{margin:0 0 8px;font-size:18px}.ar-w .ar-bh .ar-ch{margin:0}
+
+.ar-w .ar-bh .ar-wk{margin-top:10px}.ar-w .ar-bh .ar-wk .ar-hd{padding:2px 0 6px}
+.ar-w .ar-bk>.ar-kal{margin-top:6px}
+.ar-w .ar-sel{min-height:84px}
+.ar-w button.ar-sel .ar-l{position:absolute;left:6px;right:6px;top:50%;transform:translateY(-50%);text-align:center;font-size:15px;letter-spacing:.04em}
+.ar-w button.ar-sel .ar-ci{font-size:10.5px;line-height:1.25;color:var(--m);text-transform:none;font-weight:500;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ar-w button.ar-sel{justify-content:space-between}
+@media(max-width:600px){.ar-w .ar-sel{min-height:56px}.ar-w button.ar-sel .ar-l{display:block;font-size:11px}.ar-w button.ar-sel .ar-ci{display:none}}
