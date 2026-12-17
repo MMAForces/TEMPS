@@ -124,7 +124,7 @@ function tampilLogActivity() {
   khInit(); khKartuIzin(); ciInit(); krInit();
   if (AR.d) { lgLogIsi(); }
 }
-function lgBarHtml() { return tbHtml('lg', [['hadir', tt('Kehadiran')], ['log', tt('Daily Log Activity')]], LG.tab, 'lgTab'); }
+function lgBarHtml() { return tbHtml('lg', [['hadir', tt('Kehadiran')], ['log', tt('Log Harian')]], LG.tab, 'lgTab'); }
 function lgTab(k) {
   if (LG.tab === k) { return; }
   LG.tab = k; var w = document.querySelector('.tb-wrap[data-tb="lg"]');
@@ -215,3 +215,5 @@ function krGambar() {
   var g1 = el('krGulir'); if (g1) { if (kiri !== null) { g1.scrollLeft = kiri; } else { var ti = g1.querySelector('th[data-ini]'); g1.scrollLeft = ti ? Math.max(0, ti.offsetLeft - g1.clientWidth + 260) : 0; } KR.gl = {bulan: KR.bulan}; }
 }
 function krSemuaHari(b) { var p = b.split('-'), n = new Date(Date.UTC(+p[0], +p[1], 0)).getUTCDate(), o = []; for (var i = 1; i <= n; i++) { o.push(b + '-' + ('0' + i).slice(-2)); } return o; }
+
+Object.assign(KAMUS, {'Log Harian': 'Daily Activity Log'});   // Web 1045
