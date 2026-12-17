@@ -2604,3 +2604,13 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .ar-w button.ar-sel .ar-ci{font-size:10.5px;line-height:1.25;color:var(--m);text-transform:none;font-weight:500;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ar-w button.ar-sel{justify-content:space-between}
 @media(max-width:600px){.ar-w .ar-sel{min-height:56px}.ar-w button.ar-sel .ar-l{display:block;font-size:11px}.ar-w button.ar-sel .ar-ci{display:none}}
+
+.ar-bw{display:inline-flex;align-items:center;gap:10px;margin-left:auto;align-self:center}
+.ar-bw .ar-pc{font-size:12.5px;color:var(--m);white-space:nowrap}.ar-bw .ar-pc b{font-size:15px;color:var(--t)}
+.ar-bw .ar-bar{position:relative;display:flex;align-items:center;width:150px;height:14px;margin-left:0;overflow:visible;background:none;border-radius:0}
+.ar-bw .ar-bar i{display:block;height:6px;transition:height .15s,opacity .15s,filter .15s;cursor:default}
+.ar-bw .ar-bar i.ar-f{border-radius:6px 0 0 6px}.ar-bw .ar-bar i.ar-z{border-radius:0 6px 6px 0}.ar-bw .ar-bar i.ar-f.ar-z{border-radius:6px}
+.ar-bw .ar-bar:hover i{opacity:.4}
+.ar-bw .ar-bar i:hover{opacity:1;height:12px;filter:saturate(1.15) drop-shadow(0 0 4px rgba(0,0,0,.25))}
+.ar-bw .ar-bar i:hover::after{content:attr(data-t);position:absolute;right:0;bottom:calc(100% + 6px);z-index:20;white-space:nowrap;padding:6px 10px;border-radius:9px;font-size:12px;line-height:1.2;font-weight:600;color:#fff;background:rgba(20,32,32,.94);box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none}
+@media(max-width:600px){.ar-bw{margin-left:0;width:100%}.ar-bw .ar-bar{flex:1;width:auto}}

@@ -392,6 +392,13 @@ var AR_ST = {HADIR_TEPAT_WAKTU: ['ok', 'Hadir tepat waktu', 'Hadir'], HADIR_TERL
 function arSt(x) { var s = AR_ST[x.status]; return s ? s : ['nt', String(x.status || '').replace(/_/g, ' ').toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); }), '•']; }
 function arJam(t) { var m = /(\d{2}:\d{2})/.exec(String(t || '')); return m ? m[1] : ''; }
 function arMenit(v) { if (v === '' || v === null || v === undefined) { return ''; } if (/^\d+$/.test(String(v))) { var n = Number(v); return ('0' + Math.floor(n / 60)).slice(-2) + ':' + ('0' + (n % 60)).slice(-2); } return arJam(v) || String(v); }
+function arPersen(n) { return (Math.round(n * 10) / 10).toString().replace('.', BAHASA === 'en' ? '.' : ','); }
+function arBilah(c, tot) {
+  var hadir = Math.round((c.ok + c.tl) * 1000 / tot) / 10;
+  var sg = [['ok', 'Tepat waktu'], ['tl', 'Terlambat'], ['iz', 'Izin / Sakit / Cuti'], ['ab', 'Tidak hadir']].filter(function (t) { return c[t[0]] > 0; });
+  return '<span class="ar-bw"><span class="ar-pc"><b>' + arPersen(hadir) + '%</b> ' + esc(tt('Kehadiran')) + '</span><span class="ar-bar" role="img" aria-label="' + esc(tt('Kehadiran')) + ' ' + arPersen(hadir) + '%">' +
+    sg.map(function (t, i) { var q = Math.round(c[t[0]] * 1000 / tot) / 10; return '<i class="ar-' + t[0] + (i === 0 ? ' ar-f' : '') + (i === sg.length - 1 ? ' ar-z' : '') + '" style="width:' + q + '%" data-t="' + esc(tt(t[1])) + ': ' + c[t[0]] + ' ' + esc(tt('hari')) + ' (' + arPersen(q) + '%)"></i>'; }).join('') + '</span></span>';
+}
 function arKalender(d, pisah) {
   var b = d.periode, y = Number(b.substring(0, 4)), m = Number(b.substring(5, 7)), hari = new Date(Date.UTC(y, m, 0)).getUTCDate(), awal = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
   var peta = {}, c = {ok: 0, tl: 0, ab: 0, iz: 0}, lb = {};
@@ -400,7 +407,7 @@ function arKalender(d, pisah) {
   var rg = (AR.d && AR.d.rentang) || {}, nm = BAHASA === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
   var tot = c.ok + c.tl + c.ab + c.iz, pc = function (n) { return tot ? Math.round(n * 1000 / tot) / 10 : 0; };
   var h = '<div class="ar-ch">' + [['ok', 'Tepat waktu'], ['tl', 'Terlambat'], ['ab', 'Tidak hadir'], ['iz', 'Izin / Sakit / Cuti']].map(function (t) { return '<span class="ar-c ar-' + t[0] + '"><b>' + c[t[0]] + '</b> ' + esc(tt(t[1])) + '</span>'; }).join('') + '<span class="ar-c ar-mr"><b>12</b> ' + esc(tt('Tanggal merah')) + '</span>' +
-    (tot ? '<span class="ar-bar" aria-hidden="true"><i class="ar-ok" style="width:' + pc(c.ok) + '%"></i><i class="ar-tl" style="width:' + pc(c.tl) + '%"></i><i class="ar-iz" style="width:' + pc(c.iz) + '%"></i><i class="ar-ab" style="width:' + pc(c.ab) + '%"></i></span>' : '') + '</div>';
+    (tot ? arBilah(c, tot) : '') + '</div>';
   var wk = '<div class="ar-kal ar-wk" role="row">' + nm.map(function (x, i) { return '<div class="ar-hd' + (i === 6 ? ' ar-mrh' : '') + '" role="columnheader">' + x + '</div>'; }).join('') + '</div>';
   var kep = h + wk; h = '';
   h += '<div class="ar-kal" role="grid">';
