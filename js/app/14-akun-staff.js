@@ -491,7 +491,8 @@ function bsData(k) {   // data tiap sumber dari cache; null bila belum ada. Sumb
   return ok ? arr : null;
 }
 function bsRangka(k) {   // kerangka seukuran kartu asli
-  var kep = skKartuKepala('46%');
+  var KP = {skor: ['nilai', 't-mint', 'Skor dan Peringkat Minggu Ini'], skpo: ['nilai', 't-mint', 'Skor dan Peringkat Minggu Ini'], pos: ['tim', 't-blue', 'Peringkat Saya'], tp: ['tugas', 't-purple', 'Task dan Project'], ping: ['beranda', 't-yellow', 'Status dan Pengingat'], badge: ['profil', 't-pink', 'Badge dan Improvement'], aprv: ['tim', 't-pink', 'Perlu Keputusan Anda'], ttim: ['tugas', 't-purple', 'Task dan Project Tim'], plan: ['tugas', 't-mint', 'Planning Accuracy Tim'], khgr: ['kehadiran', 't-mint', 'Kehadiran Minggu Ini'], perf: ['nilai', 't-yellow', 'Performer Terbaik'], impr: ['profil', 't-pink', 'Perlu Improvement'], rvl: ['profil', 't-yellow', 'Status Reveal'], kepa: ['nilai', 't-mint', 'Kepatuhan Staff Assessment']};   // Web 1075: judul asli, bukan kerangka
+  var kep = KP[k] ? skKepalaAsli(KP[k][0], KP[k][1], KP[k][2]) : skKartuKepala('46%');
   if (k === 'skor') { return skKartu(kep + skB('96px', 44, ';margin:6px 0') + skB('62%', 12) + '<div class="sk-hd" style="gap:8px;margin-top:10px">' + skB('32%', 50, ';border-radius:14px') + skB('32%', 50, ';border-radius:14px') + skB('32%', 50, ';border-radius:14px') + '</div>'); }
   if (k === 'skpo') { return skKartu(kep + skB('96px', 44, ';margin:6px 0') + skB('62%', 12) + '<div class="sk-hd" style="gap:8px;margin-top:10px">' + skB('32%', 50, ';border-radius:14px') + skB('32%', 50, ';border-radius:14px') + skB('32%', 50, ';border-radius:14px') + '</div>' + skB('30%', 14, ';margin:14px 0 6px') + skB('72px', 36, ';margin:6px 0')); }
   if (k === 'pos') { return skKartu(kep + skB('72px', 36, ';margin:6px 0')); }

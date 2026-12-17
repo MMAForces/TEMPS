@@ -119,6 +119,8 @@ function skHd(kanan) { return '<div class="sk-hd">' + skB('130px', 34, ';border-
 function skSek(n) { return '<div class="sk-h4">' + skB('44%', 16) + '</div>' + skItem(n, true); }   // judul bagian + daftar activity
 function skTab(n) { var h = ''; for (var i = 0; i < n; i++) { h += skB('84px', 32, ';border-radius:16px'); } return '<div class="sk-tab">' + h + '</div>'; }
 function skAngka(n) { var h = ''; for (var i = 0; i < n; i++) { h += '<div class="sk-r">' + skB('44px', 44, ';border-radius:15px;flex:none') + '<div class="sk-g">' + skB('42%', 26) + skB('80%', 12) + '</div></div>'; } return h; }
+function skKepalaAsli(ik, warna, judul) { return '<div class="bd-h lk1"><div class="tile ' + warna + '">' + ikon(ik) + '</div><h3>' + esc(tt(judul)) + '</h3></div>'; }   // Web 1075: judul kartu memakai teks asli (bukan kerangka); hanya isi kartu yang berupa kerangka
+function skKepalaKerja() { var wm = false; try { wm = !!khWm(); } catch (e) { } return skKepalaAsli('rkh', 't-blue', wm ? 'Pekerjaan Saya' : 'Pekerjaan Tim'); }
 function skKartuKepala(lebar) { return '<div class="sk-hd" style="margin-bottom:6px">' + skB('28px', 28, ';border-radius:9px') + skB(lebar || '46%', 20) + '<span class="sk-sp"></span>' + skB('96px', 30, ';border-radius:15px') + '</div>'; }
 function skBaris2(n, pil, awal) {   // Index 597: baris daftar tanpa kotak ikon: dua baris teks di kiri (awal = elemen kecil di kiri, mis. kotak centang), pil di kanan
   var h = ''; for (var i = 0; i < n; i++) { h += '<div class="sk-it">' + (awal || '') + '<div class="sk-g">' + skB(i % 2 ? '44%' : '58%', 16) + skB(i % 2 ? '30%' : '40%', 12) + '</div>' + skB(pil || '84px', 24, ';border-radius:12px') + '</div>'; } return h;
@@ -140,15 +142,15 @@ function skBerandaWm() {   // Index 672: kerangka Working Member = tata letak as
   var sapa = sapaCepat();
   var absensi = skKartu('<div class="sk-hd" style="margin-bottom:4px">' + skB('46%', 12) + '<span class="sk-sp"></span>' + skB('90px', 20, ';border-radius:10px') + '</div>' + skB('52%', 34, ';margin:6px 0 4px') + skB('64%', 12) + '<div class="sk-hd" style="gap:8px;margin:10px 0">' + skB('48%', 56, ';border-radius:14px') + skB('48%', 56, ';border-radius:14px') + '</div>' + skB('100%', 48, ';border-radius:24px;margin:0'));
   var izin = skKartu('<div class="sk-hd">' + '<div style="flex:1;min-width:0">' + skB('46%', 18) + skB('64%', 12, ';margin:0') + '</div>' + skB('110px', 38, ';border-radius:19px') + '</div>');
-  var kerja = skKartu(skKartuKepala('46%') + skTab(3) + skB('60%', 14, ';margin-top:12px') + skB('44%', 12) + skB('26%', 12) + rbSkTimeline() + skB('100%', 44, ';border-radius:14px;margin-top:10px'));
-  var acara = skKartu(skKartuKepala('50%') + skB('30%', 12, ';margin:8px 0') + skAcara(2) + skB('30%', 12, ';margin:14px 0 8px') + skAcara(3));
+  var kerja = skKartu(skKepalaKerja() + skTab(3) + skB('60%', 14, ';margin-top:12px') + skB('44%', 12) + skB('26%', 12) + rbSkTimeline() + skB('100%', 44, ';border-radius:14px;margin-top:10px'));
+  var acara = skKartu(skKepalaAsli('nilai', 't-yellow', 'Acara Mendatang') + skB('30%', 12, ';margin:8px 0') + skAcara(2) + skB('30%', 12, ';margin:14px 0 8px') + skAcara(3));
   return sapa + '<div class="kartu sk bd-ang sk-lebar sk-ang" aria-hidden="true" style="margin:12px 0">' + skAngka(4) + '</div>' +
     '<div class="sk-bd" aria-hidden="true"><div>' + absensi + izin + bsRangka('skor') + bsRangka('pos') + '</div><div>' + kerja + bsRangka('tp') + '</div><div>' + bsRangka('ping') + bsRangka('badge') + acara + '</div></div>';
 }
 function skBerandaSapa() { return '<div class="sapa-m"><div class="sapa-w">' + skB('56px', 56, ';border-radius:20px;flex:none;margin:0') + '<div style="flex:1;min-width:0">' + skB('40%', 12) + skB('56%', 18) + skB('44%', 12, ';margin:0') + '</div></div></div>'; }
 function skBerandaBan() { return '<div class="ban sk" aria-hidden="true">' + skB('34%', 18, ';background:rgba(255,255,255,.35)') + skB('52%', 12, ';background:rgba(255,255,255,.25);margin-top:8px') + '</div>'; }
-function skAcaraKartu() { return skKartu(skKartuKepala('50%') + skB('30%', 12, ';margin:8px 0') + skAcara(2) + skB('30%', 12, ';margin:14px 0 8px') + skAcara(3)); }
-function skKerjaTim() { return skKartu(skKartuKepala('52%') + skTab(3) + skB('60%', 14, ';margin-top:12px') + skB('44%', 12) + rbSkTimeline() + skB('100%', 44, ';border-radius:14px;margin-top:10px')); }   // Pekerjaan Tim: ringkasan, timeline, baris "Rincian rencana tim"
+function skAcaraKartu() { return skKartu(skKepalaAsli('nilai', 't-yellow', 'Acara Mendatang') + skB('30%', 12, ';margin:8px 0') + skAcara(2) + skB('30%', 12, ';margin:14px 0 8px') + skAcara(3)); }
+function skKerjaTim() { return skKartu(skKepalaKerja() + skTab(3) + skB('60%', 14, ';margin-top:12px') + skB('44%', 12) + rbSkTimeline() + skB('100%', 44, ';border-radius:14px;margin-top:10px')); }   // Pekerjaan Tim: ringkasan, timeline, baris "Rincian rencana tim"
 function skBerandaAdm() {   // Index 674: Administrator = satu kolom: banner, kartu baris (Status Sistem, Setup, Persetujuan, Pengajuan, Siklus), Pekerjaan Tim, dua kartu kecil
   var bar = function (l) { return skKartu('<div class="sk-hd">' + skB('44px', 44, ';border-radius:15px;flex:none') + '<div class="sk-g">' + skB(l, 18) + skB('60%', 12) + '</div>' + skB('14px', 14) + '</div>'); };
   var mc = function () { return skKartu(skB('44px', 44, ';border-radius:15px') + skB('60%', 16, ';margin-top:10px') + skB('90%', 12)); };
