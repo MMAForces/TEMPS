@@ -120,15 +120,13 @@ function tampilLogActivity() {
   var y0 = window.pageYOffset, tw0 = document.querySelector('.tb-wrap[data-tb="lg"]'), tbh0 = tw0 ? tw0.offsetHeight : 0;   // Web 1054: dibaca SEBELUM isi diganti (membaca ukuran saat isi kosong membuat halaman melompat ke atas lalu kembali = berkedip)
   LG.tab = 'hadir'; if (!SEGAR_JALAN) { AR.hs = ''; AR.bln = ''; }   // Web 1053: bulan dan kartu rincian yang dipilih tidak direset oleh sinkron senyap (hanya saat menu dibuka baru)
   el('isi').innerHTML = kepala(wsJudul('kehadiran')) + lgBarHtml() +
-    '<div id="lgHadir" class="skp-w ar-w lg-w"><div id="khIzin"></div><div id="ciWadah"></div><div id="khKabar" class="pita" role="status" hidden></div><div id="khTitik"></div></div>' +   // Web 1041: kartu Riwayat kehadiran (tabel) dan Riwayat pengajuan dihapus dari tab ini
-    '<div id="lgLog" class="skp-w ar-w lg-w" hidden></div>';
-  if (tbh0) { document.documentElement.style.setProperty('--tbh', tbh0 + 'px'); } else { var tw = document.querySelector('.tb-wrap[data-tb="lg"]'); if (tw) { document.documentElement.style.setProperty('--tbh', tw.offsetHeight + 'px'); } }   // Web 1031: judul kartu menempel tepat di bawah bilah tab (seperti Arsip Kerja)
+    '<div id="lgHadir" class="skp-w ar-w lg-w"><div id="khIzin"></div><div id="ciWadah"></div><div id="khKabar" class="pita" role="status" hidden></div><div id="khTitik"></div></div>';   // Web 1056: tab Log Aktivitas Harian untuk WM dihapus (tidak ada #lgLog)
+  if (tbh0) { document.documentElement.style.setProperty('--tbh', tbh0 + 'px'); } else { document.documentElement.style.setProperty('--tbh', '0px'); }   // Web 1031: judul kartu menempel tepat di bawah bilah tab (seperti Arsip Kerja)
   var c0 = CA[caKunci('kehadiran_bulan_saya', {})]; if (!(c0 && c0.r && c0.r.kode_hasil === 'OK')) { ciBulanAmbil(); }   // Web 1048: riwayat kehadiran mulai dimuat sejak menu dibuka (tidak menunggu kartu Absensi)
   khInit(); khKartuIzin(); ciInit(); krInit();
-  if (AR.d) { lgLogIsi(); }
   if (SEGAR_JALAN && y0 > 0) { window.scrollTo(0, y0); }   // Web 1054: posisi gulir dipulihkan seketika bila halaman sempat memendek saat digambar ulang (Sync/Refresh)
 }
-function lgBarHtml() { return lgTimMode() ? tbHtml('lg', [['hadir', tt('Kehadiran Tim')], ['log', tt('Log Aktivitas Harian Tim')]], LG.tab, 'lgTab') : tbHtml('lg', [['hadir', tt('Kehadiran')], ['log', tt('Log Aktivitas Harian')]], LG.tab, 'lgTab'); }
+function lgBarHtml() { return lgTimMode() ? tbHtml('lg', [['hadir', tt('Kehadiran Tim')], ['log', tt('Log Aktivitas Harian Tim')]], LG.tab, 'lgTab') : ''; }   // Web 1056: WM tanpa tab (kartu Log Aktivitas Harian di kalender sudah memuat semuanya)
 function lgTab(k) {
   if (LG.tab === k) { return; }
   LG.tab = k; var w = document.querySelector('.tb-wrap[data-tb="lg"]');
@@ -222,7 +220,7 @@ function krGambar() {
 }
 function krSemuaHari(b) { var p = b.split('-'), n = new Date(Date.UTC(+p[0], +p[1], 0)).getUTCDate(), o = []; for (var i = 1; i <= n; i++) { o.push(b + '-' + ('0' + i).slice(-2)); } return o; }
 
-Object.assign(KAMUS, {'Log Aktivitas Harian': 'Daily Activity Log'});   // Web 1045
+Object.assign(KAMUS, {'Log Aktivitas Harian': 'Daily Activity Log', 'Dijalankan': 'Executed'});   // Web 1045
 
 /* ---------- Web 1047: menu Log Aktivitas Tim (Staff): tab Kehadiran Tim = tabel kehadiran tim (khRiw); tab Log Aktivitas Harian Tim = semua kegiatan RKH tim per bulan (aksi kh_log_tim) ---------- */
 function lgTimMode() { return khStaff() && !khWm() && !rkButuhTim(); }

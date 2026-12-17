@@ -447,7 +447,16 @@ function arKalender(d, pisah, sisi) {   // sisi (Web 1049): menu Log Aktivitas W
   return pisah ? {kepala: kep, badan: h} : kep + h;
 }
 function h0chip(kep, wk) { return kep.replace(wk, ''); }   // Web 1049: kepala hanya berisi pil ringkasan; baris nama hari ikut kolom kalender
-function arPilihBln(v) { if (!v || v === AR.bln) { return; } AR.bln = v; AR.hs = ''; var w = el('ciBulan'); if (w && AR.d) { w.innerHTML = arHadirHtml(AR.d); } }   // Web 1051
+function arPilihBln(v) {   // Web 1056: bulan yang belum pernah dimuat tampil sebagai kerangka sampai datang dari server, baru disimpan di cache
+  if (!v || v === AR.bln) { return; } AR.bln = v; AR.hs = ''; var w = el('ciBulan'); if (!w || !AR.d) { return; }
+  var c = CA[caKunci('kehadiran_bulan_saya', ciBulanDt(v))];
+  if (c && c.r && c.r.kode_hasil === 'OK') { ciBulanMuat(); return; }   // sudah ada di cache: seketika, lalu disegarkan senyap
+  var d0 = AR.d; AR.d = {kehadiran_semua: [], skor_sub: [], kegiatan_semua: [], task_semua: [], harian_semua: [], libur: [], rentang: d0.rentang, ringkas: d0.ringkas};
+  w.innerHTML = arHadirHtml(AR.d); AR.d = d0;
+  var bk = w.querySelector('.ar-bk'); if (bk) { bk.innerHTML = ciBulanRangkaIsi(); }
+  Array.prototype.forEach.call(w.querySelectorAll('.ar-jd .ar-bw,.ar-jd .ar-pis'), function (n) { n.parentNode.removeChild(n); });
+  ciBulanMuat();
+}
 function arTutupHari(b) {
   var w = el('arHari_' + b); if (w) { w.classList.remove('buka'); w.setAttribute('aria-hidden', 'true'); }
   AR.hs = '';
@@ -471,7 +480,7 @@ function arHari(t, instan) {
   if (!jam && !x.jenis) { g += it('Keterangan', esc(tt(s[1]))); }
   var sx = arSemua(), kg = ((sx && sx.keg) || (AR.d && AR.d.kegiatan_semua) || []).filter(function (k) { return String(k.tanggal).substring(0, 10) === t; });
   var pr = function (v) { return String(v || '').replace(/_/g, ' ').toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); }); };
-  var RS = {DONE: 'Selesai', SELESAI: 'Selesai', RUN: 'Dijalankan', DIJALANKAN: 'Dijalankan', NOT_RUN: 'Tidak dijalankan', TIDAK_DIJALANKAN: 'Tidak dijalankan'};
+  var RS = {DONE: 'Selesai', SELESAI: 'Selesai', RUNNING: 'Dijalankan', RUN: 'Dijalankan', DIJALANKAN: 'Dijalankan', NOT_RUN: 'Tidak dijalankan', TIDAK_DIJALANKAN: 'Tidak dijalankan'};
   var kh = kg.length ? '<div class="ar-dk"><span class="ar-dl">' + esc(tt('Kegiatan RKH')) + ' (' + kg.length + ')</span>' + kg.map(function (k) {
     var a = arMenit(k.jam_mulai), b = arMenit(k.jam_selesai), lk = k.lokasi && !/^[A-Z]{2,4}-[0-9A-F]{6,}$/.test(String(k.lokasi)) ? k.lokasi : '', rs = k.real ? (RS[String(k.real).toUpperCase()] || pr(k.real)) : '', lm = Number(k.lembur) || 0;
     var det = [k.main && k.sub ? esc(k.main) : '', lk ? esc(lk) : '', lm > 0 ? esc(tt('Lembur')) + ' ' + lm + ' ' + esc(tt('menit')) : ''].filter(function (v) { return v; }).join(' · ');

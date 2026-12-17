@@ -240,27 +240,31 @@ function ciLokasi() {
 }
 
 /* --- Web 1013: kalender kehadiran bulanan (sama dengan Arsip Kerja akun Inactive) --- */
-var CIB = {p: null};
-function ciBulanAmbil() {   // Web 1048: satu permintaan berjalan dipakai bersama (dimulai sejak menu dibuka, tidak menunggu kartu Absensi)
-  if (!CIB.p) { CIB.p = ambil('kehadiran_bulan_saya', {}).then(function (r) { CIB.p = null; return r; }, function () { CIB.p = null; return {kode_hasil: 'GALAT_JARINGAN', data: {alasan: 'Gagal memuat.'}}; }); }
-  return CIB.p;
+var CIB = {p: {}};
+function ciBulanDt(b) { var ak = AR.d && AR.d.rentang && AR.d.rentang.akhir ? String(AR.d.rentang.akhir).substring(0, 7) : ''; return (!b || b === ak) ? {} : {bulan: b}; }   // Web 1056: bulan terbaru = permintaan tanpa parameter (itu yang di-preload); bulan lain dimuat saat dipilih
+function ciBulanAmbil(b) {   // Web 1048: satu permintaan berjalan dipakai bersama (dimulai sejak menu dibuka, tidak menunggu kartu Absensi)
+  var dt = ciBulanDt(b), kk = JSON.stringify(dt);
+  if (!CIB.p[kk]) { CIB.p[kk] = ambil('kehadiran_bulan_saya', dt).then(function (r) { CIB.p[kk] = null; return r; }, function () { CIB.p[kk] = null; return {kode_hasil: 'GALAT_JARINGAN', data: {alasan: 'Gagal memuat.'}}; }); }
+  return CIB.p[kk];
 }
+function ciBulanRangkaIsi() { var g = '', i; for (i = 0; i < 35; i++) { g += skB('100%', 66, ';border-radius:12px'); } return '<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">' + g + '</div>'; }
 function ciBulanRangka() {   // kerangka kartu Riwayat kehadiran: judul + kisi kalender seukuran asli
   var g = '', i; for (i = 0; i < 35; i++) { g += skB('100%', 66, ';border-radius:12px'); }
   return skKartu('<div class="sk-hd" style="margin-bottom:12px">' + skB('36%', 24) + '<span class="sk-sp"></span></div>' + skB('30%', 18, ';margin:0 0 12px') + '<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">' + g + '</div>');
 }
 function ciBulanMuat() {   // aturan preload (4b): dari cache seketika (disimpan juga di peramban), disinkron senyap; kerangka hanya bila belum ada data
-  var c = CA[caKunci('kehadiran_bulan_saya', {})], ada = !!(c && c.r && c.r.kode_hasil === 'OK');
+  var bm = AR.bln, c = CA[caKunci('kehadiran_bulan_saya', ciBulanDt(bm))], ada = !!(c && c.r && c.r.kode_hasil === 'OK');
   if (ada) { ciBulanGambar(c.r.data); }
   else { var w = el('ciBulan'); if (w && !w.children.length) { w.innerHTML = ciBulanRangka(); } }
-  ciBulanAmbil().then(function (r) {
+  ciBulanAmbil(bm).then(function (r) {
     if (ada) { return; }
-    var w2 = el('ciBulan'); if (!w2) { return; }
+    var w2 = el('ciBulan'); if (!w2 || (AR.bln && bm !== AR.bln)) { return; }
     if (r && r.kode_hasil === 'OK') { ciBulanGambar(r.data); } else if (w2.querySelector('.sk-b')) { w2.innerHTML = '<div class="kartu"><p class="m">' + esc(pesanHasil(r).teks) + '</p></div>'; }
   });
 }
 function ciBulanGambar(d) {
   var w = el('ciBulan'); if (!w || !d) { return; }
+  if (AR.bln && d.bulan && AR.bln !== d.bulan) { return; }   // Web 1056: jawaban bulan lama yang datang terlambat tidak menimpa bulan yang sedang dipilih
   var rg = d.rentang || {}, awal = String(rg.awal || '').substring(0, 7), akhir = String(rg.akhir || '').substring(0, 7), bl = [];
   if (!awal) { awal = akhir; }
   for (var b = awal; b && b <= akhir && bl.length < 24; b = (function (s) { var y = +s.substring(0, 4), m = +s.substring(5, 7) + 1; if (m > 12) { y++; m = 1; } return y + '-' + ('0' + m).slice(-2); })(b)) { bl.push(b); }
