@@ -1,6 +1,6 @@
 /* TEMPS-Web | js/web/rute.js | CH-177 | 7 Des 2026
-   Alamat halaman berbahasa Inggris: /login, /register, / (sapaan dan status), /app/<menu> (mis. /app/home, /app/daily-plan).
-   Tombol Kembali/Maju peramban berpindah antarmenu. Membuka /app/<menu> langsung: menu itu dibuka setelah "Buka TEMPS" (bila boleh untuk peran). */
+   Alamat halaman berbahasa Inggris: /login, /register, / (sapaan dan status), /<menu> (mis. /home, /daily-plan). Web 1085: awalan /app dihapus; /app/<menu> lama dialihkan oleh vercel.json.
+   Tombol Kembali/Maju peramban berpindah antarmenu. Membuka /<menu> langsung: menu itu dibuka setelah "Buka TEMPS" (bila boleh untuk peran). */
 (function () {
   var PETA = {beranda: 'home', rkh: 'daily-plan', jadwal: 'schedule', submission: 'submission', kehadiran: 'attendance', project: 'projects', task: 'tasks', tugas: 'tasks',
     nilai: 'assessment', performa: 'performance', approval: 'approval', tim: 'team', profil: 'profile', sistem: 'system', konfigurasi: 'configuration', audit: 'audit', lainnya: 'more', laporan_magang: 'internship-report', arsip_kerja: 'work-archive', sert_raport: 'certificates'};
@@ -11,22 +11,22 @@
     if (location.pathname === p) { return; }
     try { history[dorong ? 'pushState' : 'replaceState']({temps: p}, '', p + location.search); } catch (e) {}
   };
-  function kodeDari(path) { var m = /^\/app\/([a-z-]+)\/?$/.exec(path || ''); return m && BALIK[m[1]] ? BALIK[m[1]] : ''; }
+  function kodeDari(path) { var m = /^\/([a-z-]+)\/?$/.exec(path || ''); return m && BALIK[m[1]] ? BALIK[m[1]] : ''; }
   WEB.ruteAwal = '';
   WEB.ruteAwalBaca = function () { WEB.ruteAwal = kodeDari(location.pathname); };
   WEB.ruteAwalDari = function (path) { var k = kodeDari(path); if (k) { WEB.ruteAwal = k; } };
-  WEB.ruteKembali = function () { return /^\/app\//.test(location.pathname) ? location.pathname : (WEB.ruteAwal ? '/app/' + PETA[WEB.ruteAwal] : '/'); };
+  WEB.ruteKembali = function () { return kodeDari(location.pathname) ? location.pathname : (WEB.ruteAwal ? '/' + PETA[WEB.ruteAwal] : '/'); };
   WEB.ruteKeluar = function () { diApp = false; };
   WEB.ruteLihat = function (v) {
     if (v === 'vApp') { return; }
     diApp = false;
     if (v === 'vDaftar') { WEB.ruteSet('/register'); return; }
-    if (v === 'vMuat' && /^\/app\//.test(location.pathname)) { return; }   // sedang memuat menuju menu tertentu: alamat dibiarkan
+    if (v === 'vMuat' && kodeDari(location.pathname)) { return; }   // sedang memuat menuju menu tertentu: alamat dibiarkan
     WEB.ruteSet('/');
   };
   WEB.ruteMenu = function (kode) {
     var slug = PETA[kode]; if (!slug) { return; }
-    var p = '/app/' + slug;
+    var p = '/' + slug;
     if (!diApp) { diApp = true; WEB.ruteSet(p, false); return; }   // masuk aplikasi: ganti entri riwayat
     if (!dariPop) { WEB.ruteSet(p, true); }
   };
@@ -41,6 +41,6 @@
     var app = document.getElementById('vApp') && !document.getElementById('vApp').hidden, k = kodeDari(location.pathname);
     if (!app) { return; }
     if (k) { if (k !== HAL) { dariPop = true; try { menuKlik(k); } catch (e) {} dariPop = false; } return; }
-    WEB.ruteSet('/app/' + (PETA[HAL] || 'home'), true);   // tetap di aplikasi
+    WEB.ruteSet('/' + (PETA[HAL] || 'home'), true);   // tetap di aplikasi
   });
 })();

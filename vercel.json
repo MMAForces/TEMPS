@@ -5,6 +5,16 @@
       "source": "/kebijakan-privasi",
       "destination": "/privacy-policy",
       "permanent": true
+    },
+    {
+      "source": "/app",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/app/:path*",
+      "destination": "/:path*",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -21,11 +31,7 @@
       "destination": "/verifikasi"
     },
     {
-      "source": "/app",
-      "destination": "/"
-    },
-    {
-      "source": "/app/:path*",
+      "source": "/:slug(home|daily-plan|schedule|submission|attendance|projects|tasks|assessment|performance|approval|team|profile|system|configuration|audit|more|internship-report|work-archive|certificates)",
       "destination": "/"
     }
   ],
