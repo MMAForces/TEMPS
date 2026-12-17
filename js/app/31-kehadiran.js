@@ -244,7 +244,7 @@ function ciBulanGambar(d) {
   var rg = d.rentang || {}, awal = String(rg.awal || '').substring(0, 7), akhir = String(rg.akhir || '').substring(0, 7), bl = [];
   if (!awal) { awal = akhir; }
   for (var b = awal; b && b <= akhir && bl.length < 24; b = (function (s) { var y = +s.substring(0, 4), m = +s.substring(5, 7) + 1; if (m > 12) { y++; m = 1; } return y + '-' + ('0' + m).slice(-2); })(b)) { bl.push(b); }
-  AR.d = {kehadiran_semua: d.kehadiran_semua || [], kegiatan_semua: d.kegiatan_semua || [], task_semua: [], libur: d.libur || [], rentang: rg, ringkas: bl.map(function (x) { return {bulan: x}; })};
+  AR.d = {kehadiran_semua: d.kehadiran_semua || [], kegiatan_semua: d.kegiatan_semua || [], task_semua: [], harian_semua: d.harian_semua || [], libur: d.libur || [], rentang: rg, ringkas: bl.map(function (x) { return {bulan: x}; })};
   AR.det = null;
   w.innerHTML = arHadirHtml(AR.d);
   if (typeof lgLogIsi === 'function' && el('lgLog')) { lgLogIsi(); }

@@ -270,7 +270,7 @@ function arLencanaHtml(d) {
 /* ---- Tab Kehadiran / Daily Log Activity / Task / Project (semua bulan sekaligus; tombol unduh arsip: arPeriodeHtml + arUnduh tetap disimpan, belum ditampilkan) ---- */
 function arSemua() {   // data semua bulan: dari server (kehadiran_semua dst.); bila server lama belum mengirim, gabung dari rincian per bulan (cache)
   var d = AR.d; if (!d) { return null; }
-  if (d.kehadiran_semua) { return {hadir: d.kehadiran_semua || [], keg: d.kegiatan_semua || [], task: d.task_semua || []}; }
+  if (d.kehadiran_semua) { return {hadir: d.kehadiran_semua || [], keg: d.kegiatan_semua || [], task: d.task_semua || [], har: d.harian_semua || []}; }
   if (AR.sem) { return AR.sem; }
   if (!AR.semMuat) {
     AR.semMuat = true; var bl = (d.ringkas || []).map(function (b) { return b.bulan; });
