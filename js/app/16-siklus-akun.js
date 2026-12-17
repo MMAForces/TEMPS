@@ -217,7 +217,8 @@ var AR = {d: null, bulan: '', det: null, dok: null, sibuk: false, tab: 'perf', s
 function arBlnUi(b) { var p = String(b || '').split('-'); return p.length === 2 ? tglNamaBulan(Number(p[1]) - 1) + ' ' + p[0] : esc(b); }
 function arDokHitung() {   // jumlah dokumen: sertifikat + raport bulanan; menentukan menu Sertifikat & Raport tampil
   return Promise.all([ambil('sertifikat_saya_daftar', {}, {cache: true}), ambil('raport_bulanan_saya', {}, {cache: true})]).then(function (rs) {
-    var n = 0; if (rs[0].kode_hasil === 'OK' && rs[0].data && rs[0].data.baris) { n += rs[0].data.baris.length; } if (rs[1].kode_hasil === 'OK' && rs[1].data && rs[1].data.bulan) { n += rs[1].data.bulan.length; }
+    if (rs[0].kode_hasil !== 'OK' || rs[1].kode_hasil !== 'OK') { return AR.dok; }   // Web 1020: bila salah satu baca gagal (mis. server sibuk), jumlah lama dipertahankan; sebelumnya dianggap 0 sehingga menu hilang
+    var n = 0; if (rs[0].data && rs[0].data.baris) { n += rs[0].data.baris.length; } if (rs[1].data && rs[1].data.bulan) { n += rs[1].data.bulan.length; }
     var tua = AR.dok; AR.dok = n; if (tua !== n && SAYA && SAYA.status === 'INACTIVE') { gambarMenu(); } return n;
   });
 }
