@@ -2696,3 +2696,7 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 /* Web 1035: rincian hari: kegiatan dengan kategori/status/lembur dan Task harian */
 .ar-dkn>b{display:block;font-size:13px;font-weight:700}.ar-dks{display:block;font-size:11.5px;line-height:1.35;margin-top:1px}
 .ar-dkr .pill{flex:none}
+/* Web 1037: batas rincian hari lebih kontras */
+.ar-hr.ar-dt{border:1px solid color-mix(in srgb,var(--t) 22%,var(--line));background:color-mix(in srgb,var(--t) 5%,var(--zebra))}
+.ar-di,.ar-dkr{border:1px solid color-mix(in srgb,var(--t) 24%,var(--line));box-shadow:0 1px 3px var(--shadow)}
+.ar-dkr{border-left:4px solid var(--b,#2f8f83)}
