@@ -219,7 +219,7 @@ function ciGambar() {
     if (s.status === 'TIDAK_HADIR_TANPA_KETERANGAN') { h += '<button type="button" class="s ko-mini" onclick="koDlgAjukan(\'' + esc(d.tanggal) + '\')">' + esc(tt('Ajukan koreksi')) + '</button>'; }
   }
   else if (s.ket && (s.status === 'TIDAK_TERSEDIA' || s.status === 'TIDAK_DINILAI')) { h += '<p class="m ci-ket">' + esc(s.ket) + '</p>'; }
-  w.innerHTML = h + '<div class="ci-rw" id="ciRw"></div></div>'; ciRwPulih(); ciTik(); khKartuIzin();
+  w.innerHTML = h + '<div class="ci-rw" id="ciRw"></div></div><div id="ciBulan"></div>'; ciRwPulih(); ciTik(); khKartuIzin(); ciBulanMuat();
 }
 function ciLokasi() {
   return new Promise(function (res) {
@@ -227,4 +227,20 @@ function ciLokasi() {
     navigator.geolocation.getCurrentPosition(function (p) { res({lokasi_ada: true, lintang: p.coords.latitude, bujur: p.coords.longitude, akurasi: Math.round(p.coords.accuracy)}); },
       function () { res({lokasi_ada: false}); }, {enableHighAccuracy: true, timeout: 20000, maximumAge: 0});
   });
+}
+
+/* --- Web 1013: kalender kehadiran bulanan (sama dengan Arsip Kerja akun Inactive) --- */
+function ciBulanMuat() {
+  var c = CA[caKunci('kehadiran_bulan_saya', {})];
+  if (c && c.r && c.r.kode_hasil === 'OK') { ciBulanGambar(c.r.data); }
+  ambil('kehadiran_bulan_saya', {}).then(function (r) { if (r.kode_hasil === 'OK') { ciBulanGambar(r.data); } });
+}
+function ciBulanGambar(d) {
+  var w = el('ciBulan'); if (!w || !d) { return; }
+  var rg = d.rentang || {}, awal = String(rg.awal || '').substring(0, 7), akhir = String(rg.akhir || '').substring(0, 7), bl = [];
+  if (!awal) { awal = akhir; }
+  for (var b = awal; b && b <= akhir && bl.length < 24; b = (function (s) { var y = +s.substring(0, 4), m = +s.substring(5, 7) + 1; if (m > 12) { y++; m = 1; } return y + '-' + ('0' + m).slice(-2); })(b)) { bl.push(b); }
+  AR.d = {kehadiran_semua: d.kehadiran_semua || [], libur: d.libur || [], rentang: rg, ringkas: bl.map(function (x) { return {bulan: x}; })};
+  AR.det = null;
+  w.innerHTML = arHadirHtml(AR.d);
 }
