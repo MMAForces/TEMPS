@@ -410,7 +410,7 @@ function inaBaris() {   // urutan kartu = urutan SRD.tampil (dipakai tombol dan 
   var b = sertDaftarSemuaBaris().slice(), sr = b.filter(function (x) { return !x.raport; }).sort(function (p, q) { return String(q.tanggal_terbit) < String(p.tanggal_terbit) ? -1 : 1; }), rp = b.filter(function (x) { return x.raport; }).sort(function (p, q) { return String(q.periode) < String(p.periode) ? -1 : 1; });
   SRD.tampil = sr.concat(rp); return {sr: sr, rp: rp};
 }
-function inaSeksi(judul, daftar, awal) { return '<div class="kartu ina-sec"><div class="ina-hd"><h2>' + esc(judul) + '</h2><span class="grow"></span><span class="pn-chip pn-k0">' + daftar.length + '</span></div><div class="ina-g">' + daftar.map(function (x, i) { return inaKartu(x, awal + i); }).join('') + '</div></div>'; }
+function inaSeksi(judul, daftar, awal) { return '<div class="kartu ina-sec"><div class="ina-hd"><h2>' + esc(judul) + '</h2><span class="pn-chip pn-k0">' + daftar.length + '</span></div><div class="ina-g">' + daftar.map(function (x, i) { return inaKartu(x, awal + i); }).join('') + '</div></div>'; }
 function inaDokGambar() {
   var w = el('inaDok'); if (!w) { return; }
   var o = inaBaris();
