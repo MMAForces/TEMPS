@@ -235,9 +235,9 @@ async function tampilArsipKerja() {
 function arTabBar() { return tbHtml('perf', [['periode', tt('Periode')], ['perf', tt('Performance')], ['lencana', tt('Lencana')]], AR.tab, 'arTab'); }
 function arTbh() { var tw = document.querySelector('.tb-wrap[data-tb="perf"]'); if (tw) { document.documentElement.style.setProperty('--tbh', tw.offsetHeight + 'px'); } }   // header tabel menempel tepat di bawah bilah tab (sama dengan Performance akun aktif)
 function arPeriodeHtml(d) {
-  var rg = d.rentang || {}, h = '<div class="kartu"><h3>' + esc(tt('Periode terdaftar')) + '</h3><p>' + (rg.awal ? tglPendek(rg.awal) : '–') + ' – ' + (rg.akhir ? tglPendek(rg.akhir) : '–') + '</p><p class="m">' + esc(tt('Arsip hasil kerja pribadimu selama periode terdaftar. Data tidak dapat diubah. Skor bulanan baru tampil setelah dibuka (Reveal).')) + '</p>' +
+  var rg = d.rentang || {}, h = '<div class="kartu"><div class="ar-jd"><h2>' + esc(tt('Periode terdaftar')) + '</h2></div><p>' + (rg.awal ? tglPendek(rg.awal) : '–') + ' – ' + (rg.akhir ? tglPendek(rg.akhir) : '–') + '</p><p class="m">' + esc(tt('Arsip hasil kerja pribadimu selama periode terdaftar. Data tidak dapat diubah. Skor bulanan baru tampil setelah dibuka (Reveal).')) + '</p>' +
     (d.ringkas && d.ringkas.length ? '<button type="button" class="s" onclick="arUnduh(\'\')">' + esc(tt('Unduh PDF semua periode')) + '</button>' : '') + '<div class="galat" id="arGalat" role="alert"></div></div>';
-  h += '<div class="kartu"><h3>' + esc(tt('Per bulan')) + '</h3>';
+  h += '<div class="kartu"><div class="ar-jd"><h2>' + esc(tt('Per bulan')) + '</h2></div>';
   if (!d.ringkas || !d.ringkas.length) { h += '<p class="m">' + esc(tt('Belum ada data kerja pada periode ini.')) + '</p>'; }
   else { h += d.ringkas.map(function (b) {
     return '<div class="baris" role="button" tabindex="0" onclick="arBuka(\'' + esc(b.bulan) + '\')" onkeydown="if(event.key===\'Enter\'){arBuka(\'' + esc(b.bulan) + '\')}"><div class="grow"><b>' + esc(arBlnUi(b.bulan)) + '</b><div class="m">' + esc(tt('Kehadiran')) + ' ' + b.kehadiran + ' · ' + esc(tt('Kegiatan')) + ' ' + b.kegiatan + ' · Task ' + b.task + '</div></div><span aria-hidden="true">›</span></div>';
@@ -252,7 +252,7 @@ function arKoleksi(d) {   // koleksi dari server (nama + makna); bila server lam
 }
 function arLencanaHtml(d) {
   var k = arKoleksi(d), bln = lcnKoleksiHtml(k, 'BULANAN', tt('Bulanan (resmi)')), mgg = lcnKoleksiHtml(k, 'MINGGUAN', tt('Mingguan'));
-  return '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Lencana')) + '</h2><span class="grow"></span>' + (k.length ? '<span class="pn-chip pn-k0">' + k.length + ' ' + esc(tt('jenis')) + '</span>' : '') + '</div>' +
+  return '<div class="kartu"><div class="ar-jd"><h2>' + esc(tt('Lencana')) + '</h2><span class="grow"></span>' + (k.length ? '<span class="pn-chip pn-k0">' + k.length + ' ' + esc(tt('jenis')) + '</span>' : '') + '</div>' +
     ((bln || mgg) ? bln + mgg : '<p class="m" style="margin:10px 0 0">' + esc(tt('Belum ada lencana.')) + '</p>') +
     '<p class="m lc-cap" style="margin:12px 0 0">' + esc(tt('Lencana mingguan dikunci tiap Sabtu 23:59. Lencana bulanan muncul setelah pengumuman (reveal) hasil bulanan.')) + '</p></div>';
 }
