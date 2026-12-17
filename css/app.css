@@ -2508,3 +2508,8 @@ button{vertical-align:middle}
 /* WEB 975: kolom Skor lebih lega, ikon urut tidak menempel pada nama kolom */
 #srdWadah .srd-hd .pf-k th .th-in{padding:0 26px}
 #srdWadah .srd-hd .pf-k th:nth-child(6) .th-in{padding:0 28px 0 18px}
+/* Web 990: kartu pintasan Beranda Inactive lebih ringkas; lipatan skor mingguan Arsip Kerja */
+#inaPintas .kartu{padding:12px 20px}
+#inaPintas .baris{min-height:0;padding:4px 0}
+#inaPintas .baris>span[aria-hidden]{font-size:26px;line-height:1;opacity:.6}
+.ar-lipat summary{cursor:pointer;padding:10px 0;font-weight:600}

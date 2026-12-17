@@ -244,15 +244,17 @@ function arGambar() {
     return '<div class="baris" role="button" tabindex="0" onclick="arBuka(\'' + esc(b.bulan) + '\')" onkeydown="if(event.key===\'Enter\'){arBuka(\'' + esc(b.bulan) + '\')}"><div class="grow"><b>' + esc(arBlnUi(b.bulan)) + '</b><div class="m">' + esc(tt('Kehadiran')) + ' ' + b.kehadiran + ' · ' + esc(tt('Kegiatan')) + ' ' + b.kegiatan + ' · Task ' + b.task + '</div></div><span aria-hidden="true">›</span></div>';
   }).join(''); }
   h += '</div>';
-  var sk = (d.skor || []).filter(function (s) { return s.jenis === 'BULAN' || s.jenis === 'MINGGU'; });
+  var sk = (d.skor || []).filter(function (s) { return s.jenis === 'BULAN'; }), mg = (d.skor || []).filter(function (s) { return s.jenis === 'MINGGU'; });
+  var barisSkor = function (s) { return '<div class="srt-d"><div class="grow"><b>' + esc(s.jenis === 'BULAN' ? arBlnUi(s.periode) : tglPendek(s.periode)) + '</b><div class="m">' + esc(s.jenis === 'BULAN' ? tt('Bulanan') : tt('Mingguan')) + '</div></div><b>' + (s.tersembunyi ? esc(tt('Belum dibuka')) : (s.skor_akhir === null || s.skor_akhir === undefined ? '–' : esc(String(s.skor_akhir).replace('.', ',')))) + '</b></div>'; };
   h += '<div class="kartu"><h3>' + esc(tt('Skor Performance')) + '</h3>';
-  if (!sk.length) { h += '<p class="m">' + esc(tt('Belum ada skor.')) + '</p>'; }
-  else { h += sk.map(function (s) { return '<div class="srt-d"><div class="grow"><b>' + esc(s.jenis === 'BULAN' ? arBlnUi(s.periode) : s.periode) + '</b><div class="m">' + esc(s.jenis === 'BULAN' ? tt('Bulanan') : tt('Mingguan')) + '</div></div><b>' + (s.tersembunyi ? esc(tt('Belum dibuka')) : (s.skor_akhir === null || s.skor_akhir === undefined ? '–' : esc(String(s.skor_akhir).replace('.', ',')))) + '</b></div>'; }).join(''); }
+  if (!sk.length && !mg.length) { h += '<p class="m">' + esc(tt('Belum ada skor.')) + '</p>'; }
+  else { h += sk.map(barisSkor).join('') + (mg.length ? '<details class="ar-lipat"><summary>' + esc(tt('Skor mingguan')) + ' (' + mg.length + ')</summary>' + mg.map(barisSkor).join('') + '</details>' : ''); }
   h += '</div>';
-  var lc = d.lencana || [];
-  h += '<div class="kartu"><h3>' + esc(tt('Lencana')) + '</h3>';
+  var lc = d.lencana || [], pb = {};
+  lc.forEach(function (l) { (pb[l.periode || '–'] = pb[l.periode || '–'] || []).push(l); });
+  h += '<div class="kartu"><h3>' + esc(tt('Lencana')) + ' <span class="m">(' + lc.length + ')</span></h3>';
   if (!lc.length) { h += '<p class="m">' + esc(tt('Belum ada lencana.')) + '</p>'; }
-  else { h += lc.map(function (l) { return '<div class="srt-d"><div class="grow"><b>' + esc(l.kode) + '</b><div class="m">' + esc(l.periode || '') + (l.tier ? ' · ' + esc(l.tier) : '') + '</div></div></div>'; }).join(''); }
+  else { h += Object.keys(pb).sort().reverse().map(function (per) { return '<div class="srt-d"><div class="grow"><b>' + esc(/^\d{4}-\d{2}$/.test(per) ? arBlnUi(per) : per) + '</b><div class="m">' + pb[per].map(function (l) { return esc(l.kode + (l.tier ? ' ' + l.tier : '')); }).join(' · ') + '</div></div></div>'; }).join(''); }
   el('isi').innerHTML = h;
 }
 async function arBuka(b) {
@@ -289,7 +291,7 @@ async function arUnduh(b) {
   } finally { AR.sibuk = false; }
 }
 function tampilSertRaportIna() {   // akun Inactive: tabel Sertifikat & Raport sama dengan Working Member (hanya milik sendiri)
-  SKP.jenis = 'SERTIFIKAT';
+  SKP.jenis = 'SERTIFIKAT'; document.documentElement.style.setProperty('--tbh', '0px');   // tanpa bilah tab: header tabel menempel tepat di bawah judul (sebelumnya menutup baris pertama)
   el('isi').innerHTML = kepala(tt('Sertifikat & Raport')) + '<div id="skpWadah"></div>';
   sertSayaMuat();
 }
@@ -303,3 +305,4 @@ function inaMuatPintas() {   // isi hitungan kartu pintasan dan menu secara seny
   arDokHitung().then(function () { var w = el('inaPintas'); if (w && HAL === 'beranda') { w.outerHTML = inaKartuPintas(); } });
 }
 Object.assign(KAMUS, {"Arsip Kerja": "Work Archive", "Sertifikat & Raport": "Certificates & Report Cards", "Hanya lihat": "View only", "Arsip hasil kerja pribadimu selama periode terdaftar. Data tidak dapat diubah. Skor bulanan baru tampil setelah dibuka (Reveal).": "Your personal work archive for your registered period. Data cannot be changed. Monthly scores appear once revealed.", "Periode terdaftar": "Registered period", "Unduh PDF semua periode": "Download PDF (all periods)", "Unduh PDF bulan ini": "Download PDF (this month)", "Per bulan": "By month", "Belum ada data kerja pada periode ini.": "No work data for this period yet.", "Belum ada skor.": "No scores yet.", "Belum ada lencana.": "No badges yet.", "Belum dibuka": "Not revealed yet", "Bulanan": "Monthly", "Mingguan": "Weekly", "Lencana": "Badges", "Kehadiran": "Attendance", "Kegiatan": "Activities", "Kegiatan RKH": "RKH activities", "Tidak ada data.": "No data.", "Jam hadir": "Arrived", "Terlambat": "Late", "menit": "min", "Progress": "Progress", "Kembali": "Back", "bulan tercatat": "months recorded", "dokumen": "documents", "Hasil kerja selama periodemu": "Your work during your period", "Sertifikat dan raport bulananmu": "Your certificates and monthly report cards"});
+Object.assign(KAMUS, {"Skor mingguan": "Weekly scores"});
