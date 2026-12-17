@@ -2655,3 +2655,20 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .ar-kg .ar-lk{grid-column:1 / -1;grid-row:3;margin-top:4px}
 /* Web 1030: garis/batas kartu activity lebih kontras */
 .ar-kg{border:1px solid color-mix(in srgb,var(--b) 38%,var(--line));box-shadow:inset 4px 0 0 var(--b),0 1px 3px var(--shadow)}
+
+/* Web 1031: tab Kehadiran WM Active (Log Activity): kartu bergaya Arsip Kerja (judul kartu solid), Clock in/Nilai di baris jam */
+.lg-w[hidden]{display:none}.lg-w>div:empty{display:none}.lg-w .kartu{margin:0}
+.lg-w>#ciWadah{display:flex;flex-direction:column;gap:12px}.lg-w>#ciWadah:empty{display:none}
+.lg-w .kartu:first-child>.ar-jd{border-radius:25px 25px 0 0}
+.tb-wrap[data-tb="lg"]+.lg-w{margin-top:0}
+.tb-wrap[data-tb="lg"]+.lg-w>div:first-child>.kartu:first-child,.tb-wrap[data-tb="lg"]+.lg-w>#ciWadah>.kartu:first-child{border-top-left-radius:0;border-top-right-radius:0}
+.tb-wrap[data-tb="lg"]+.lg-w>div:first-child>.kartu:first-child>.ar-jd,.tb-wrap[data-tb="lg"]+.lg-w>#ciWadah>.kartu:first-child>.ar-jd{border-radius:0}
+.ci-k.ci-lg{padding:18px}
+.ci-lg .ar-jd .pill{flex:none;margin:0}
+.ci-lg .ci-row{align-items:center;flex-wrap:nowrap;gap:16px}
+.ci-lg .ci-row .ci-grid{flex:1;min-width:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ci-lg .ci-row .ci-rl{flex:none;padding-bottom:0}
+@media(max-width:899px){.ci-lg .ci-row{flex-wrap:wrap}.ci-lg .ci-row .ci-grid{flex:1 1 100%;order:3}}
+/* Web 1031: ukuran huruf keterangan hadir/telat/absen/izin di kalender disamakan (Inactive = Active) */
+.ar-w button.ar-sel .ar-l{font-size:10.5px;font-weight:700;letter-spacing:.03em}
+@media(max-width:600px){.ar-w button.ar-sel .ar-l{font-size:10.5px}}

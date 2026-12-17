@@ -117,9 +117,10 @@ function tampilKehadiran() {   // Workspace > Kehadiran: riwayat (tabel tim untu
 var LG = {tab: 'hadir'};
 function tampilLogActivity() {
   LG.tab = 'hadir';
-  el('isi').innerHTML = kepala(wsJudul('kehadiran')) + '<div id="lgBar">' + lgBarHtml() + '</div>' +
-    '<div id="lgHadir"><div id="khIzin"></div><div id="ciWadah"></div><div id="khRiw"></div><div id="khKabar" class="pita" role="status" hidden></div><div id="khTT"></div><h3 style="margin:14px 4px 6px">Titik lokasi kerja</h3><div id="khTitik"></div></div>' +
-    '<div id="lgLog" hidden></div>';
+  el('isi').innerHTML = kepala(wsJudul('kehadiran')) + lgBarHtml() +
+    '<div id="lgHadir" class="skp-w ar-w lg-w"><div id="khIzin"></div><div id="ciWadah"></div><div id="khRiw"></div><div id="khKabar" class="pita" role="status" hidden></div><div id="khTT"></div><div id="khTitik"></div></div>' +
+    '<div id="lgLog" class="skp-w ar-w lg-w" hidden></div>';
+  var tw = document.querySelector('.tb-wrap[data-tb="lg"]'); if (tw) { document.documentElement.style.setProperty('--tbh', tw.offsetHeight + 'px'); }   // Web 1031: judul kartu menempel tepat di bawah bilah tab (seperti Arsip Kerja)
   khInit(); khKartuIzin(); ciInit(); krInit();
   if (AR.d) { lgLogIsi(); }
 }
@@ -164,6 +165,7 @@ function krNav(judul, sub) {   // Index 650: pemilih bulan di ujung kanan (seper
   var ini = rkIsoHariIni().substring(0, 7), daftar = [], p = ini.split('-'), y = +p[0], m = +p[1];
   for (var i = 0; i < 12; i++) { var b = y + '-' + ('0' + m).slice(-2); daftar.push([b, krNamaBulan(b) + (b === ini ? ' · ' + tt('bulan ini') : '')]); m--; if (m < 1) { m = 12; y--; } }
   if (!daftar.some(function (x) { return x[0] === KR.bulan; })) { daftar.push([KR.bulan, krNamaBulan(KR.bulan)]); }
+  if (el('lgHadir')) { return '<div class="ar-jd"><h2>' + esc(judul) + '</h2><span class="grow"></span>' + ddHtml(tt('Bulan'), daftar, KR.bulan, 'krPilihBulan') + '</div>'; }   // Web 1031
   return '<div class="kr-bh"><div class="kr-jd"><b>' + esc(judul) + '</b>' + (sub ? ' <span class="m">' + esc(sub) + '</span>' : '') + '</div>' + ddHtml(tt('Bulan'), daftar, KR.bulan, 'krPilihBulan') + '</div>';
 }
 function krPilihBulan(v) { if (!v || v === KR.bulan || v > rkIsoHariIni().substring(0, 7)) { return; } KR.bulan = v; KR.d = null; krMuat(); }

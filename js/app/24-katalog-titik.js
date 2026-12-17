@@ -82,7 +82,7 @@ function khGambarTT() {
     }
   } else {
     var t = KH.tt; if (!t) { return; }
-    if (t.daftar.length) { h += '<div class="kartu"><b>Riwayat pengajuan Anda</b>' + t.daftar.slice(0, 30).map(function (x) { return khBarisRiwayat(x, false); }).join('') + '</div>'; }
+    if (t.daftar.length) { h += '<div class="kartu">' + (el('lgHadir') ? '<div class="ar-jd"><h2>' + esc(tt('Riwayat pengajuan')) + '</h2><span class="pn-chip pn-k0">' + Math.min(t.daftar.length, 30) + '</span></div>' : '<b>Riwayat pengajuan Anda</b>') + t.daftar.slice(0, 30).map(function (x) { return khBarisRiwayat(x, false); }).join('') + '</div>'; }
   }
   w.innerHTML = h;
 }
@@ -90,8 +90,9 @@ function khKartuIzin() {   // Index 690: di Beranda, baris Minta izin ikut di da
   var w = el('khIzin'), lama = el('ciIzr'); if (lama && lama.parentNode) { lama.parentNode.removeChild(lama); }
   var hi = CI.d && CI.d.hari_ini; if (hi && hi.waktu_hadir) { if (w) { w.innerHTML = ''; } return; }   // sudah Clock in hari ini: izin tidak diperlukan
   var isi = '<div class="grow"><b>' + esc(tt('Tidak dapat hadir?')) + '</b><div class="m">' + esc(tt('Izin, sakit, cuti, atau lainnya.')) + '</div></div><button onclick="khDlgAjukan()">' + esc(tt('Minta izin')) + '</button>';
-  if (HAL === 'beranda' && !CI.d) { if (w) { w.innerHTML = ''; } return; }   // kartu Absensi belum tergambar: tunggu, supaya tidak berkedip
-  var k = HAL === 'beranda' ? document.querySelector('#ciWadah .ci-k:not(.ci-lb)') : null;
+  var gab = HAL === 'beranda' || !!el('lgHadir');   // Web 1031: di menu Log Activity (WM Active) izin juga digabung ke kartu Absensi
+  if (gab && !CI.d) { if (w) { w.innerHTML = ''; } return; }   // kartu Absensi belum tergambar: tunggu, supaya tidak berkedip
+  var k = gab ? document.querySelector('#ciWadah .ci-k:not(.ci-lb)') : null;
   if (k) { var r = document.createElement('div'); r.id = 'ciIzr'; r.className = 'ci-izr'; r.innerHTML = isi; k.insertBefore(r, el('ciRw')); if (w) { w.innerHTML = ''; } return; }
   if (!w) { return; }
   w.innerHTML = '<div class="kartu ci-iz">' + isi + '</div>';
@@ -178,7 +179,8 @@ async function khMuatTitik() {
 function khTautPeta(t) { return 'https://www.google.com/maps?q=' + encodeURIComponent(t.lintang + ',' + t.bujur); }
 function khGambarTitik() {
   var w = el('khTitik'), d = KH.titik; if (!w || !d) { return; }
-  var h = '<div class="kartu"><div class="baris" style="cursor:default;border:0;padding:0;gap:8px;flex-wrap:wrap"><div class="grow"><h3 style="margin:0">Titik lokasi kerja</h3><div class="m">' +
+  var lgT = !!el('lgHadir');   // Web 1031
+  var h = '<div class="kartu">' + (lgT ? '<div class="ar-jd"><h2>' + esc(tt('Titik lokasi kerja')) + '</h2><span class="pn-chip pn-k0">' + d.jumlah_aktif + '</span></div>' : '') + '<div class="baris" style="cursor:default;border:0;padding:0;gap:8px;flex-wrap:wrap"><div class="grow">' + (lgT ? '' : '<h3 style="margin:0">Titik lokasi kerja</h3>') + '<div class="m">' +
     esc(d.pemilik.nama) + ' · ' + d.jumlah_aktif + ' titik aktif. Clock in sah bila berada dalam radius salah satu titik aktif.</div></div>' +
     (d.kelola ? '<button onclick="khDlgTitik(\'\')">Tambah titik</button>' : '') + '</div>' +
     (d.staff_aktif ? '' : '<p class="m">Staff ini tidak aktif; daftar hanya dapat dibaca.</p>') +
