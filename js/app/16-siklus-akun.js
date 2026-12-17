@@ -442,7 +442,6 @@ function arHari(t) {
   var g = it('Clock in', jam ? esc(jam) + ' WIB' : '');
   g += it('Ketepatan', jam ? (tl > 0 ? esc(tt('Terlambat')) + ' ' + tl + ' ' + esc(tt('menit')) : esc(tt('Tepat waktu'))) : '');
   g += it('Lokasi Clock in', jam ? (lok || '–') : '');
-  var jr = Number(x.jarak_m); g += it('Jarak dari titik', jam && x.jarak_m !== '' && x.jarak_m !== undefined && !isNaN(jr) ? Math.round(jr) + ' m' : '');
   g += it('Nilai hari ini', x.nilai !== '' && x.nilai !== undefined && x.nilai !== null ? esc(String(x.nilai)) : '');
   g += it('Jenis', !jam && x.jenis ? esc(String(x.jenis).replace(/_/g, ' ').toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); })) : '');
   if (!jam && !x.jenis) { g += it('Keterangan', esc(tt(s[1]))); }
