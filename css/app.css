@@ -2793,8 +2793,13 @@ button.ar-sel.ar-rc{background:color-mix(in srgb,var(--ac) 8%,var(--solid));box-
 .lt-j{white-space:nowrap;font-size:13px;font-weight:600;color:#0f766e}
 .lt-s2{margin-top:3px;font-size:12.5px}
 #lgLog+#lgHadir{margin-top:14px}
-#lgHadir>#ciWadah:has(.sk-b)~#khTitik{display:none}
 #lgLog>.kartu{border-radius:25px}#lgLog>.kartu>.ar-jd{border-radius:25px 25px 0 0!important}
-#lgLog:has(.sk-b)+#lgHadir{display:none}
 #lgLog>.kartu{border-radius:26px!important;overflow:clip;box-shadow:0 10px 30px var(--gl-sh)}
 #lgLog>.kartu>.ar-jd{border-radius:25px 25px 0 0!important;box-shadow:none!important;border-top:0!important}
+/* Web 1079: kartu di bawah tampil berurutan: selama kartu di atasnya masih kerangka, isinya disembunyikan dan diganti blok kerangka (ukuran tetap, tanpa loncat) */
+#lgLog:has(.sk-b)+#lgHadir,#lgHadir>#ciWadah:has(.sk-b)~#khTitik{position:relative;min-height:240px}
+#lgLog:has(.sk-b)+#lgHadir>*,#lgHadir>#ciWadah:has(.sk-b)~#khTitik>*{visibility:hidden}
+#lgLog:has(.sk-b)+#lgHadir::after,#lgHadir>#ciWadah:has(.sk-b)~#khTitik::after{content:"";position:absolute;inset:0;border-radius:26px;background:linear-gradient(90deg,rgba(14,124,123,.10) 0,rgba(14,124,123,.22) 50%,rgba(14,124,123,.10) 100%);background-size:220% 100%;animation:skK 1.5s linear infinite;pointer-events:none}
+:root[data-tema="gelap"] #lgLog:has(.sk-b)+#lgHadir::after,:root[data-tema="gelap"] #lgHadir>#ciWadah:has(.sk-b)~#khTitik::after{background:linear-gradient(90deg,rgba(255,255,255,.06) 0,rgba(255,255,255,.15) 50%,rgba(255,255,255,.06) 100%);background-size:220% 100%}
+/* Absensi (Log Aktivitas WM): tinggi baris jam/Clock in/Nilai dikunci agar isi kartu tidak bergeser saat font selesai dimuat */
+.ci-lg .ci-row{min-height:70px}.ci-lg .ci-row .ci-grid>div{min-height:68px;box-sizing:border-box}.ci-lg .ci-row .ci-jam{min-height:34px}
