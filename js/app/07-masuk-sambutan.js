@@ -259,7 +259,7 @@ async function masuk() {   // T1.67: nama & jabatan di kartu profil dimuat dulu 
 function masukAnim() {   // T1.56: transisi masuk sistem: latar memudar-membesar, kartu naik-memudar, lalu isi aplikasi muncul bertahap
   if (MASUK_JALAN) { return; }
   var kurang = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, b = document.body;
-  function selesai() { masukSungguh(); b.classList.remove('lp-keluar'); if (!kurang) { b.classList.add('app-masuk'); setTimeout(function () { b.classList.remove('app-masuk'); }, 1500); } MASUK_JALAN = false; }
+  function selesai() { masukSungguh(); b.classList.remove('lp-keluar'); if (!kurang) { b.classList.add('app-masuk'); setTimeout(function () { b.classList.remove('app-masuk'); }, 2000); } MASUK_JALAN = false; }
   if (b.classList.contains('lp') && !kurang) { MASUK_JALAN = true; b.classList.add('lp-keluar'); setTimeout(selesai, 760); return; }
   selesai();
 }
