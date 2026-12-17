@@ -2795,3 +2795,6 @@ button.ar-sel.ar-rc{background:color-mix(in srgb,var(--ac) 8%,var(--solid));box-
 #lgLog+#lgHadir{margin-top:14px}
 #lgHadir>#ciWadah:has(.sk-b)~#khTitik{display:none}
 #lgLog>.kartu{border-radius:25px}#lgLog>.kartu>.ar-jd{border-radius:25px 25px 0 0!important}
+#lgLog:has(.sk-b)+#lgHadir{display:none}
+#lgLog>.kartu{border-radius:26px!important;overflow:clip;box-shadow:0 10px 30px var(--gl-sh)}
+#lgLog>.kartu>.ar-jd{border-radius:25px 25px 0 0!important;box-shadow:none!important;border-top:0!important}
