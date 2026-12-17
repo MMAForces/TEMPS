@@ -2476,6 +2476,11 @@ button{vertical-align:middle}
 .srd-mn{position:fixed;z-index:400;width:230px;max-width:86vw;background:var(--solid);color:var(--t);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px var(--shadow2);padding:8px;text-transform:none;letter-spacing:0;font-weight:500;text-align:left}
 .srd-mn[hidden]{display:none}
 .srd-mq{width:100%;box-sizing:border-box;border:1px solid var(--fline);border-radius:10px;padding:7px 10px;font:inherit;font-size:12.5px;background:var(--field);color:var(--t);margin-bottom:6px}
+.srd-ms{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.srd-ms button{border:1px solid var(--line);background:var(--chip);color:var(--t);text-align:center;font-size:12px;font-weight:600;line-height:1.25;min-height:34px;padding:6px 6px;margin:0;border-radius:10px;box-shadow:0 1px 2px var(--shadow2),inset 0 1px 0 rgba(255,255,255,.25);cursor:pointer;transition:transform .08s,box-shadow .12s,background .12s}
+.srd-ms button:hover{background:var(--solid);border-color:var(--b);box-shadow:0 2px 6px var(--shadow2)}
+.srd-ms button:active{transform:translateY(1px);box-shadow:none}
+.srd-ms button.on{color:#fff;background:var(--b);border-color:var(--b);font-weight:700}
 .srd-mx{display:flex;justify-content:space-between;margin-bottom:4px}
 .srd-mx button{border:0;background:transparent;color:var(--b);font-size:12px;font-weight:600;min-height:0;padding:4px 6px;margin:0;border-radius:8px}
 .srd-mx button:hover{background:var(--chip)}
@@ -2492,10 +2497,6 @@ button{vertical-align:middle}
 #srdWadah .srd-hd thead tr.pf-k th{background:var(--hd1)!important;box-shadow:none}
 #srdWadah .srd-sc{max-height:none;min-height:0;overflow:visible;border-radius:0 0 26px 26px}
 #srdWadah .srd-sc table{position:relative;z-index:1}
-.srd-ms{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.srd-ms button{border:0;background:transparent;color:var(--t);text-align:left;font-size:12.5px;font-weight:500;min-height:0;padding:7px 8px;margin:0;border-radius:8px}
-.srd-ms button:hover{background:var(--chip)}
-.srd-ms button.on{color:var(--b);font-weight:700}
 /* WEB 971: nama kolom di tengah, tombol filter/urut di ujung kanan sel header */
 .pf-t.srd-t thead tr.pf-k th{text-align:center!important;padding-left:8px;padding-right:8px}
 .srd-t .th-in{position:relative;display:flex;align-items:center;justify-content:center;min-height:24px;padding:0 24px}
