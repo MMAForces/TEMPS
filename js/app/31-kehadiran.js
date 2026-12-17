@@ -228,7 +228,8 @@ function ciGambar() {
   }
   else if (s.ket && (s.status === 'TIDAK_TERSEDIA' || s.status === 'TIDAK_DINILAI')) { h += '<p class="m ci-ket">' + esc(s.ket) + '</p>'; }
   if (lg) { h += '<div class="ci-aksi" id="ciAksi">' + kbox + '</div>'; }   // Web 1040: kotak Koreksi dan Minta izin berdampingan, sejajar
-  w.innerHTML = h + '<div class="ci-rw" id="ciRw"></div></div><div id="ciBulan"></div>'; ciRwPulih(); ciTik(); khKartuIzin(); ciBulanMuat();
+  var diLog = !!el('lgHadir');   // Web 1049: kalender riwayat hanya di menu Log Aktivitas, tidak di Beranda
+  w.innerHTML = h + '<div class="ci-rw" id="ciRw"></div></div>' + (diLog ? '<div id="ciBulan"></div>' : ''); ciRwPulih(); ciTik(); khKartuIzin(); if (diLog) { ciBulanMuat(); }
 }
 function ciLokasi() {
   return new Promise(function (res) {
