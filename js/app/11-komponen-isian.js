@@ -463,7 +463,7 @@ function perBuka(sm, izin, satu) {   // izin=true: pemilih tanggal izin (satu ha
     '<div class="ps-lbl">' + esc(izin ? 'Tanggal izin' : (sm ? 'Periode PKL' : 'Periode Magang/Penelitian')) + '</div><div class="ps-r" id="perR"></div></div>' +
     '<div class="ps-w">' + hr.map(function (x) { return '<div>' + x + '</div>'; }).join('') + '</div><div class="ps-b" id="perB"></div></div>';
   var dk = izin && el('dlg') && el('dlg').firstElementChild;   // pemilih tanggal izin berada di dalam dialog, selebar dialog
-  if (dk) { sh.className = 'perDlg'; dk.style.position = 'relative'; dk.appendChild(sh); } else { document.body.appendChild(sh); }
+  if (dk) { sh.className = 'perDlg'; dk.style.position = 'relative'; dk.scrollTop = 0; dk.appendChild(sh); } else { document.body.appendChild(sh); }
   document.addEventListener('keydown', perEsc);
   el('perB').innerHTML = perBadan(); perHeader();
   var tm = el('perM_' + (PS.a ? PS.a.slice(0, 7) : tglKode(now.getFullYear(), now.getMonth(), 1).slice(0, 7)));
