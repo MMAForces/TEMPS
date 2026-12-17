@@ -2569,3 +2569,8 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .ar-w .ar-jd{display:flex;align-items:center;gap:12px;min-height:56px;margin:-18px -18px 12px;padding:0 18px;background:var(--solid);border-radius:25px 25px 0 0}
 .ar-w .ar-jd h2{margin:0;font-size:24px;line-height:1.2}.ar-w .ar-jd .grow{flex:1}
 .ar-w .kartu:first-child>.ar-jd{border-radius:0}
+
+.ar-jk{font-weight:700;line-height:1.35}
+.ar-w .ar-bln{margin:18px 0 8px;font-size:16px}
+.ar-w .ar-kal+.ar-hr{margin-top:8px}
+.ar-w .pj-lt{padding:12px 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--t) 4%,transparent)}
