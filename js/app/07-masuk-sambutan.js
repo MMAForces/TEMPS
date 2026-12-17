@@ -10,7 +10,7 @@ function identitasBaca() {
     heroDb().then(function (db) { return new Promise(function (ok) { var r = db.transaction('kv', 'readonly').objectStore('kv').get(IDENT.kunci); r.onsuccess = function () { ok(r.result || null); }; r.onerror = function () { ok(null); }; }); }).catch(function () { return null; }),
     tunda(800).then(function () { return null; })
   ]).then(function (j) {
-    if (!j || j.v !== VERSI_ANTARMUKA || !j.d || j.d.status !== 'ACTIVE' || !j.d.email || !(j.tl > 0)) { return null; }
+    if (!j || j.v !== VERSI_ANTARMUKA || !j.d || (j.d.status !== 'ACTIVE' && j.d.status !== 'INACTIVE') || !j.d.email || !(j.tl > 0)) { return null; }
     var u = Date.now() - j.tl; if (u > IDENT.ttl || u < -60000) { return null; }
     if (j.d.perlu_profil && j.d.perlu_profil.length) { return null; }
     return j;
@@ -36,31 +36,32 @@ function mlInstan() {
 }
 async function masukInstan(j) {
   IDENT.aktif = true; IDENT.tunggu = true; IDENT.tokSiap = false;
-  SAYA = j.d; MODE_SISTEM = SAYA.mode_sistem; MODE = modeAwal();
+  SAYA = j.d; MODE_SISTEM = SAYA.mode_sistem; var ina = SAYA.status === 'INACTIVE'; MODE = ina ? '' : modeAwal();   // Web 997: akun Inactive (data tetap) juga masuk instan
   IDENT.tok = segarkanToken(true); IDENT.tok.catch(function () {});   // token berjalan paralel dengan animasi dan pemuatan cache
   var lewat = sambutanJedaAktif();   // Web 910: dalam 30 menit, pembuka (foto & bar) dilewati
-  var an = lewat ? Promise.resolve() : mlInstan();
-  if (!lewat) { await heroDariCache(); }
+  var an = (lewat || ina) ? Promise.resolve() : mlInstan();
+  if (!lewat && !ina) { await heroDariCache(); }
   await cpMuat();
   instanLanjut(j.tl);   // setelah cache dimuat (agar penyimpanan tidak menimpa cache dengan data kosong)
   await an;
-  if (el('vMuat') && !el('vMuat').hidden) { sambutanAtauLangsung(); }   // bila pemeriksaan di latar sudah menampilkan layar lain (galat/pendaftaran), jangan ditimpa
+  if (el('vMuat') && !el('vMuat').hidden) { if (ina) { masukInactive(); } else { sambutanAtauLangsung(); } }   // bila pemeriksaan di latar sudah menampilkan layar lain (galat/pendaftaran), jangan ditimpa
 }
 async function instanLanjut(tl) {
   var app = function () { var a = el('vApp'); return !!a && !a.hidden; };
   try {
     await IDENT.tok; IDENT.tokSiap = true;
-    heroMuat(); praMuatProfil(); sapaLandingSegar(); setTimeout(function () { try { praSemua(false); } catch (e) {} }, 250);
+    if (SAYA.status === 'INACTIVE') { setTimeout(function () { try { praSemua(false); } catch (e) {} }, 100); } else { heroMuat(); praMuatProfil(); sapaLandingSegar(); setTimeout(function () { try { praSemua(false); } catch (e) {} }, 250); }
     var r = await panggil('siapa_saya', {ringan: 1}), d = r && r.data;
     if (r.kode_hasil === 'PERLU_MUAT_ULANG') { identitasHapus(); if (!app()) { tampilStatus({status: 'GALAT', ket: 'Versi aplikasi lama. Muat ulang halaman.'}); } return; }
     if (r.kode_hasil !== 'OK' || !d) { if (!app() && r.kode_hasil !== 'TOKEN_KADALUWARSA') { tampilStatus({status: 'GALAT', ket: r.kode_hasil + ' ' + JSON.stringify(r.data)}); } return; }
     var sama = String(d.email || '').toLowerCase() === String(SAYA.email || '').toLowerCase();
-    if (d.status !== 'ACTIVE' || !sama) { identitasHapus(); cpHapusSemua(); location.reload(); return; }   // akun lain atau tidak aktif: jalur penuh
+    if (d.status !== SAYA.status || !sama) { identitasHapus(); cpHapusSemua(); location.reload(); return; }   // akun lain atau tidak aktif: jalur penuh
     if (d.perlu_profil && d.perlu_profil.length) { identitasHapus(); if (!app()) { location.reload(); } return; }   // wajib lengkapi profil: jalur penuh bila belum masuk aplikasi
     var beda = JSON.stringify([SAYA.roles, SAYA.mode_boleh, SAYA.mode_awal]) !== JSON.stringify([d.roles, d.mode_boleh, d.mode_awal]), namaBeda = SAYA.nama !== d.nama;
     identitasSimpan(d, tl);   // tl lama dipertahankan: batas 2 jam dihitung dari login penuh terakhir
     Object.keys(d).forEach(function (k) { SAYA[k] = d[k]; }); MODE_SISTEM = SAYA.mode_sistem;
     IDENT.tunggu = false; cpSimpanTunda();
+    if (SAYA.status === 'INACTIVE') { if ((beda || namaBeda) && app()) { location.reload(); } return; }
     if (beda) { if (app()) { location.reload(); } else { MODE = modeAwal(); tampilSambutan(); } }
     else if (namaBeda && !app()) { tampilSambutan(); }
   } catch (e) {
@@ -88,11 +89,11 @@ async function mulai() {
     if (r.kode_hasil === 'PERLU_MUAT_ULANG') { el('muatKet').textContent = 'Versi aplikasi lama. Muat ulang halaman.'; return; }
     if (r.kode_hasil !== 'OK') { tampilStatus({status: 'GALAT', ket: r.kode_hasil + ' ' + JSON.stringify(r.data)}); return; }
     SAYA = r.data; MODE_SISTEM = SAYA.mode_sistem;
-    if (SAYA.status !== 'ACTIVE') { cpHapusSemua(); }
+    if (SAYA.status !== 'ACTIVE' && SAYA.status !== 'INACTIVE') { cpHapusSemua(); }
     if (SAYA.status === 'TIDAK_TERDAFTAR') { if (SAYA.tautan_email) { tampilKlaim(); } else { tampilDaftar(); } return; }
     if (SAYA.status === 'PENDING') { tampilMenunggu(); return; }
     if (SAYA.status === 'REJECTED') { tampilDitolak(); return; }
-    if (SAYA.status === 'INACTIVE') { MODE = ''; masukInactive(); return; }
+    if (SAYA.status === 'INACTIVE') { MODE = ''; await cpMuat(); identitasSimpan(r.data, Date.now()); masukInactive(); setTimeout(function () { try { praSemua(false); } catch (e) {} }, 300); return; }
     if (SAYA.status !== 'ACTIVE') { tampilStatus(SAYA); return; }
     MODE = modeAwal(); await cpMuat();   // CH-117: data menu terakhir dari browser, supaya menu pertama tampil seketika
     if (SAYA.perlu_profil && SAYA.perlu_profil.length) { identitasHapus(); tampilLengkapiProfil(); return; }

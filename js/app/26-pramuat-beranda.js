@@ -18,7 +18,7 @@ function praBersih() {   // dipakai saat keluar / ganti mode: cache tiap menu di
   } catch (e) {}
 }
 function praSemua(paksa) {
-  if (!SAYA || !TOKEN || SAYA.status !== 'ACTIVE') { return Promise.resolve(); }   // CH-105: Working Member tidak punya mode (MODE kosong) tetapi tetap dipra-muat
+  if (!SAYA || !TOKEN || (SAYA.status !== 'ACTIVE' && SAYA.status !== 'INACTIVE')) { return Promise.resolve(); }   // CH-105: Working Member tidak punya mode (MODE kosong) tetapi tetap dipra-muat
   if (!paksa && PRA.p && PRA.mode === MODE) { return PRA.p; }
   var gen = ++PRA.gen; PRA.jalan = true; PRA.selesai = false; PRA.mode = MODE;
   PRA.p = praIsi(gen, !!paksa).catch(function () {}).then(function () { if (gen === PRA.gen) { PRA.jalan = false; PRA.selesai = true; } });
@@ -31,6 +31,10 @@ async function praIsi(gen, paksa) {
   function tp(fn) { fn._p = P; fn._n = urut++; T.push(fn); }
   function ca(aksi, data) { tp(function () { return ok() ? ambil(aksi, data || {}, o) : null; }); }
   function isi(aksi, data, f) { tp(async function () { if (!ok()) { return; } var r = await ambil(aksi, data, o); if (ok() && r && r.kode_hasil === 'OK' && r.data) { f(r.data); } }); }
+  if (SAYA && SAYA.status === 'INACTIVE') {   // Mode Arsip (data tetap): hanya menu Arsip Kerja dan Sertifikat & Raport; gambar pratinjau dokumen dibuat di latar
+    P = 1; ca('arsip_kerja_saya'); P = 2; ca('sertifikat_saya_daftar'); ca('raport_bulanan_saya'); ca('sertifikat_saya'); tp(function () { return ok() ? inaPvPra() : null; });
+    T.sort(function (x, y) { return (x._p - y._p) || (x._n - y._n); }); await praAntre(T, 3); return;
+  }
   P = 1; if (!adm && rkBolehLihat()) { tp(function () { return ok() ? rkPraMuat(paksa, 1) : null; }); }   // Index 490: rencana RKH hari ini = tugas pertama dari semua (menu paling sering dibuka)
   ca('kebijakan_privasi'); ca('tim_saya'); if (!adm) { ca('pendamping_daftar'); } ca('struktur_tim'); ca('profil_opsi'); ca('foto_status'); ca('arsip_saya');   // 1 DASAR: dipakai hampir semua layar
   P = 2; ca('beranda'); if (lmPeran()) { ca('lapmag_saya'); }   // Web 940: kartu Laporan Magang di Beranda Student
@@ -48,7 +52,6 @@ async function praIsi(gen, paksa) {
     var tsp = bk(['NOT_STARTED', 'ON_PROGRESS']).slice(0, 24).concat(bk(['DONE']).slice(0, 10), bk(['CANCELLED']).slice(0, 4));
     await praAntre(tsp.map(function (x) { return function () { return ok() ? ambil('task_detail', {task_id: x.id}, o) : null; }; }), 3);
   });
-  if (SAYA && SAYA.status === 'INACTIVE') { P = 2; ca('arsip_kerja_saya'); P = 3; ca('sertifikat_saya_daftar'); ca('raport_bulanan_saya'); ca('sertifikat_saya'); tp(function () { return ok() ? inaPvPra() : null; }); }   // Mode Arsip: data tetap; dipra-muat termasuk gambar pratinjau dokumen
   P = 2;   // 2 BERANDA: layar pertama sesudah masuk
   if (!adm && rkBolehLihat()) {
     P = 4; ca('peringkat_tabel_lihat', {tampilan: 'OVERALL'}); if (khStaff()) { ca('nilai_staff_lihat'); ca('nilai_peer_tinjau', {}); ca('nilai_kepatuhan', {}); ca('ta_staff_daftar'); ca('titik_staff_daftar'); }   // 4 MINGGUAN: asesmen dan skor mingguan

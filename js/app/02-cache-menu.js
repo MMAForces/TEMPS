@@ -3,10 +3,10 @@
    Hanya bacaan menu yang aman (daftar CP_BOLEH) disimpan di browser; skor, peringkat, asesmen Peer, Final/Reveal, absensi waktu nyata, audit dan menu Administrator
    hanya di memori. Masa berlaku 12 jam; dibuang saat keluar, akun lain masuk, sesi tidak sah/akun tidak aktif, dan VERSI_ANTARMUKA berubah. */
 var CP = {ttl: 43200000, maks: 12000000, tm: 0};
-var CP_BOLEH = /^(beranda|tim_saya|pendamping_daftar|struktur_tim|profil_saya|profil_opsi|arsip_saya|kebijakan_privasi|rkh_ringkasan|rkh_pengingat_saya|rkh_kalender|rkh_alur|task_daftar|task_opsi|task_detail|proyek_daftar|proyek_detail|proyek_rencana|proyek_menunggu|proyek_laporan_info|proyek_lampiran_daftar|sub_daftar|sub_lihat|jadwal_lihat|jadwal_tim_daftar|tt_saya|tt_antrean|titik_daftar|ta_katalog|ta_staff_daftar|titik_staff_daftar|lok_daftar|rkgen_lihat|tindak_daftar|rkh_lihat|ta_usulan_daftar|kor_lihat|skor_lihat|skor_tabel_lihat|peringkat_tabel_lihat|peringkat_lihat|lencana_lihat|nilai_peer_lihat|nilai_staff_lihat|ci_lihat|kh_tim|kh_riwayat|tindakan_hitung|pending_hitung|sertifikat_daftar|sertifikat_bulanan_daftar|sertifikat_semua_daftar_staff|sertifikat_riwayat_semua|sertifikat_saya)$/;   // Index 511: kehadiran (hanya hari ini, lihat cpHariIni) dan angka badge ikut disimpan, tampil dari cache lalu disegarkan senyap. Index 488 (disetujui pemilik 20 Nov): skor, peringkat, lencana, dan isian asesmen sendiri ikut disimpan; Tinjau Peer, Kepatuhan, Final/Reveal, audit, Administrator tetap hanya di memori
+var CP_BOLEH = /^(beranda|tim_saya|pendamping_daftar|struktur_tim|profil_saya|profil_opsi|arsip_saya|kebijakan_privasi|rkh_ringkasan|rkh_pengingat_saya|rkh_kalender|rkh_alur|task_daftar|task_opsi|task_detail|proyek_daftar|proyek_detail|proyek_rencana|proyek_menunggu|proyek_laporan_info|proyek_lampiran_daftar|sub_daftar|sub_lihat|jadwal_lihat|jadwal_tim_daftar|tt_saya|tt_antrean|titik_daftar|ta_katalog|ta_staff_daftar|titik_staff_daftar|lok_daftar|rkgen_lihat|tindak_daftar|rkh_lihat|ta_usulan_daftar|kor_lihat|skor_lihat|skor_tabel_lihat|peringkat_tabel_lihat|peringkat_lihat|lencana_lihat|nilai_peer_lihat|nilai_staff_lihat|ci_lihat|kh_tim|kh_riwayat|tindakan_hitung|pending_hitung|sertifikat_daftar|sertifikat_bulanan_daftar|sertifikat_semua_daftar_staff|sertifikat_riwayat_semua|sertifikat_saya|sertifikat_saya_daftar|raport_bulanan_saya|arsip_kerja_saya)$/;   // Index 511: kehadiran (hanya hari ini, lihat cpHariIni) dan angka badge ikut disimpan, tampil dari cache lalu disegarkan senyap. Index 488 (disetujui pemilik 20 Nov): skor, peringkat, lencana, dan isian asesmen sendiri ikut disimpan; Tinjau Peer, Kepatuhan, Final/Reveal, audit, Administrator tetap hanya di memori
 /* Index 511: kehadiran (ci_lihat, kh_tim) hanya berlaku untuk TANGGAL HARI INI: tidak disimpan/dipulihkan/dipakai bila tanggalnya lain, atau bila sudah ditandai wajib-baca (setelah Clock in / penulisan) */
 function cpHariIni(x) { var a = x.a || ''; if (a !== 'ci_lihat' && a !== 'kh_tim') { return true; } if (x.wajib) { return false; } var d = x.r && x.r.data; return !!(d && d.tanggal === rkIsoHariIni()); }
-function cpKunci() { return SAYA && SAYA.email && SAYA.status === 'ACTIVE' ? 'data|' + String(SAYA.email).toLowerCase() + '|' + MODE : ''; }
+function cpKunci() { return SAYA && SAYA.email && (SAYA.status === 'ACTIVE' || SAYA.status === 'INACTIVE') ? 'data|' + String(SAYA.email).toLowerCase() + '|' + MODE : ''; }
 function cpSimpanTunda() { if (!cpKunci() || CP.tm) { return; } CP.tm = setTimeout(function () { CP.tm = 0; cpSimpan(); }, 2500); }   // Index 484: batasi tiap 2,5 dtk (bukan tunda ulang); sebelumnya pra-muat yang terus berdatangan menunda penyimpanan tanpa henti
 (function () {   // simpan juga saat halaman ditutup/dimuat ulang/disembunyikan, supaya muat ulang (Ctrl+F5) langsung dapat cache
   var s = function () { try { cpSimpan(); fotoCacheSimpan(); } catch (e) {} };
@@ -33,7 +33,7 @@ function cpHapusSemua() {   // keluar / sesi tidak sah / akun tidak aktif
   clearTimeout(CP.tm); CP.tm = 0; clearTimeout(FOTO_TM); FOTO_TM = 0; FOTO_KECIL = {}; FOTO_MINTA = {}; FOTO_TOK = {}; FOTO_AKS = {}; FOTO_CEKT = 0;
   heroDb().then(function (db) {
     var st = db.transaction('kv', 'readwrite').objectStore('kv'), q = st.openKeyCursor();
-    q.onsuccess = function () { var c = q.result; if (!c) { return; } if (String(c.key).indexOf('data|') === 0 || String(c.key).indexOf('foto|') === 0 || c.key === 'ident') { st.delete(c.key); } c.continue(); };
+    q.onsuccess = function () { var c = q.result; if (!c) { return; } if (String(c.key).indexOf('data|') === 0 || String(c.key).indexOf('foto|') === 0 || c.key === 'ident' || String(c.key).indexOf('inapv|') === 0) { st.delete(c.key); } c.continue(); };
   }).catch(function () {});
 }
 function cpBersihLain(kunci) {   // data akun lain di peramban ini dibuang
@@ -56,6 +56,7 @@ async function cpMuat() {   // isi CA dari browser (dianggap basi: layar tampil 
       var x = j.e[k]; if (k.indexOf(pfx) !== 0 || !x || !x.r || x.r.kode_hasil !== 'OK' || !CP_BOLEH.test(x.a || '') || now - x.t > CP.ttl || !cpHariIni(x)) { return; }
       if (!CA[k]) { CA[k] = {r: x.r, t: 0, tc: x.t, a: x.a}; }   // t: 0 = dianggap basi: tampil seketika lalu disinkron senyap sekali
     });
+    try { await inaPvMuat(); } catch (e4) {}   // Web 997: gambar pratinjau dokumen (akun Inactive)
     try { tndDariCache(); } catch (e3) {}   // Index 511: angka badge dari cache, disegarkan senyap setelahnya
     try {   // RKH: isi cache menu RKH dari browser; RK.tT dibiarkan kosong = dianggap basi, jadi tampil seketika lalu dibaca ulang dari server di latar
       if (j.rk && j.rk.c && !rkButuhTim()) {

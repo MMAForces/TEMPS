@@ -428,7 +428,7 @@ function inaUnduh(i) {
   var e = INA_DOC[x.id]; SERT_LIHAT = false;
   if (e && !x.kode_ringkas) { e.doc.save(e.nama); } else { sertDaftarUnduh(i); }
 }
-async function inaPvBuat(x) {   // gambar halaman 1 dokumen sebagai pratinjau (salinan beku di server; Raport dari raport_bulanan_saya)
+async function inaPvBuat(x, tanpaGambar) {   // gambar halaman 1 dokumen sebagai pratinjau (salinan beku di server; Raport dari raport_bulanan_saya)
   var doc, nm = '';
   if (x.raport) {
     var r = await panggil('raport_bulanan_saya', {periode: x.periode});
@@ -443,6 +443,7 @@ async function inaPvBuat(x) {   // gambar halaman 1 dokumen sebagai pratinjau (s
     nm = sertNamaBerkas(sertDaftarKode(x), d.nama);
   }
   INA_DOC[x.id] = {doc: doc, nama: nm};
+  if (tanpaGambar) { return ''; }
   var g = await sertRaster(doc, 640); return g && g[0] ? g[0] : '';
 }
 function inaPvPasang(i, img) {
@@ -457,15 +458,37 @@ async function inaPvPra() {   // pra-muat akun Inactive (data tetap): data dokum
   if (rs[0].kode_hasil === 'OK') { SRD.d = rs[0].data; } if (rs[1].kode_hasil === 'OK') { SRS.r = rs[1].data; }
   inaBaris(); return inaPvJalan();
 }
-async function inaPvJalan() {   // satu per satu (ringan untuk HP); berhenti bila halaman ditinggalkan
+var INA_PV_TM = 0;
+function inaPvKunci() { return SAYA && SAYA.email ? 'inapv|' + String(SAYA.email).toLowerCase() : ''; }
+function inaPvSimpanTunda() {   // gambar pratinjau disimpan di browser (dokumen akun Inactive tidak berubah), supaya muat ulang langsung menampilkannya
+  if (INA_PV_TM) { return; }
+  INA_PV_TM = setTimeout(function () {
+    INA_PV_TM = 0; var k = inaPvKunci(); if (!k || !TOKEN) { return; } var e = {};
+    Object.keys(INA_PV).forEach(function (id) { if (INA_PV[id]) { e[id] = INA_PV[id]; } });
+    heroDb().then(function (db) { db.transaction('kv', 'readwrite').objectStore('kv').put({v: VERSI_ANTARMUKA, t: Date.now(), e: e}, k); }).catch(function () {});
+  }, 1500);
+}
+async function inaPvMuat() {
+  var k = inaPvKunci(); if (!k) { return; }
+  var db = await heroDb(), j = await Promise.race([new Promise(function (ok) { var r = db.transaction('kv', 'readonly').objectStore('kv').get(k); r.onsuccess = function () { ok(r.result || null); }; r.onerror = function () { ok(null); }; }), tunda(800).then(function () { return null; })]);
+  if (!j || j.v !== VERSI_ANTARMUKA || !j.e) { return; }
+  Object.keys(j.e).forEach(function (id) { if (INA_PV[id] === undefined && j.e[id]) { INA_PV[id] = j.e[id]; } });
+}
+async function inaPvJalan() {   // satu per satu (ringan untuk HP); berhenti bila keluar. Gambar tersimpan langsung dipasang; PDF-nya disiapkan di latar supaya klik langsung membuka pratinjau
   if (INA_PV_SIBUK) { return; }
   INA_PV_SIBUK = true;
   try {
-    for (var i = 0; i < SRD.tampil.length; i++) {
+    var i, x, k, u;
+    for (i = 0; i < SRD.tampil.length; i++) {
       if (!SAYA || !TOKEN) { break; }
-      var x = SRD.tampil[i], k = x.id; if (!k) { continue; }
-      if (INA_PV[k] === undefined) { var u = ''; try { u = await inaPvBuat(x); } catch (e) { u = ''; } INA_PV[k] = u; }
+      x = SRD.tampil[i]; k = x.id; if (!k) { continue; }
+      if (INA_PV[k] === undefined) { u = ''; try { u = await inaPvBuat(x); } catch (e) { u = ''; } INA_PV[k] = u; inaPvSimpanTunda(); }
       inaPvPasang(i, INA_PV[k]);
+    }
+    for (i = 0; i < SRD.tampil.length; i++) {
+      if (!SAYA || !TOKEN) { break; }
+      x = SRD.tampil[i]; k = x.id; if (!k || INA_DOC[k] || !INA_PV[k]) { continue; }
+      try { await inaPvBuat(x, true); } catch (e2) {}
     }
   } finally { INA_PV_SIBUK = false; }
 }
