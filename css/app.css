@@ -2348,7 +2348,7 @@ table.pj-gx:not(.pj-ge){--wn:26px!important;--w1:104px!important;--w2:58px;--w3:
 .pj-te.srw-terbit .pj-tk i{background:#16a34a}.pj-te.srw-cabut .pj-tk i{background:#dc2626}.pj-te.srw-perbarui .pj-tk i{background:#2563eb}
 /* CH-207: di popup, titik dan tanggal tidak menempel (sticky) pada header halaman; isi bisa digulir */
 #srwIsi{max-height:min(60dvh,520px);overflow-y:auto;overscroll-behavior:contain;padding:4px 2px}
-#srwIsi .pj-tl{margin-top:4px}#srwIsi .pj-dgt{position:static;padding-top:0}#srwIsi .pj-tk i{position:static;top:auto}
+#srwIsi .pj-tl{margin-top:4px}#srwIsi .pj-dgt{position:sticky;top:0;z-index:3;padding-top:0}#srwIsi .pj-tk i{position:static;top:auto}
 @media(max-width:600px){#srwIsi .pj-dgt{margin-bottom:8px}}
 #srwIsi .pj-dg{grid-template-columns:96px minmax(0,1fr);padding-bottom:6px}#srwIsi .pj-dgt{padding-top:2px;font-size:12px}#srwIsi .pj-te{padding-bottom:16px}
 #srwIsi .srw-j{font-size:13px}#srwIsi .srw-terbit .srw-j{color:#15803d}#srwIsi .srw-cabut .srw-j{color:#b91c1c}#srwIsi .srw-perbarui .srw-j{color:#1d4ed8}#srwIsi .srw-n{font-weight:600;font-size:12.5px;overflow-wrap:anywhere}#srwIsi .pj-tc .pj-ww{margin-top:2px}
