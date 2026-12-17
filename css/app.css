@@ -569,7 +569,7 @@ body.gulir header::before{opacity:1}
 @media (prefers-reduced-motion:reduce){.ml-bar i::after{animation:none}}
 @media (min-width:900px){body.lp #statusIsi{margin-bottom:0}}
 body.lp-keluar #hero{transition:opacity .55s ease,transform .6s cubic-bezier(.2,.7,.2,1),filter .55s ease!important;opacity:0;transform:scale(1.045);filter:blur(8px)}
-body.lp-keluar main>section,body.lp-keluar header{transition:opacity .38s ease,transform .45s cubic-bezier(.4,0,.2,1);opacity:0;transform:translateY(14px) scale(.985)}
+body.lp-keluar main>section:not(#vApp),body.lp-keluar header{transition:opacity .38s ease,transform .45s cubic-bezier(.4,0,.2,1);opacity:0;transform:translateY(14px) scale(.985)}
 @keyframes appMasuk{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 @keyframes appMasukH{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 body.app-masuk #isi{animation:appMasuk .7s cubic-bezier(.2,.7,.2,1) both}
