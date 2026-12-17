@@ -2622,3 +2622,6 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .ar-w button.ar-sel .ar-cr{color:#c0392b;font-weight:600;white-space:normal;line-height:1.2}
 .ar-w button.ar-sel .ar-l{font-size:18px;font-weight:800;letter-spacing:.04em}
 @media(max-width:600px){.ar-w button.ar-sel .ar-cl{display:none}.ar-w button.ar-sel .ar-cr{display:none}.ar-w button.ar-sel .ar-cj{font-size:10.5px}}
+
+.ar-w .tb-wrap .ar-unduh,.tb-wrap .ar-unduh{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:3;min-height:0;height:34px;padding:0 14px;border-radius:17px;font-size:13px;white-space:nowrap}
+@media(max-width:700px){.tb-wrap .ar-unduh{position:static;transform:none;margin:6px 0 0 auto;display:flex}}

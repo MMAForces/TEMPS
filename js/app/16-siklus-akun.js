@@ -232,7 +232,9 @@ async function tampilArsipKerja() {
   var baru = JSON.stringify(r.data), tua = AR.d ? JSON.stringify(AR.d) : '';
   AR.d = r.data; if (baru !== tua || !el('arPanel')) { arGambar(); }
 }
-function arTabBar() { return tbHtml('perf', [['perf', tt('Performance')], ['hadir', tt('Kehadiran')], ['log', tt('Daily Log Activity')], ['task', tt('Task')], ['project', tt('Project')], ['lencana', tt('Lencana')]], AR.tab, 'arTab'); }
+function arTabBar() { var h = tbHtml('perf', [['perf', tt('Performance')], ['hadir', tt('Kehadiran')], ['log', tt('Daily Log Activity')], ['task', tt('Task')], ['project', tt('Project')], ['lencana', tt('Lencana')]], AR.tab, 'arTab');
+  var k = '<button type="button" class="ar-unduh s" onclick="arUnduh(\'\')" aria-label="' + esc(tt('Unduh arsip')) + '">' + esc(tt('Unduh arsip')) + '</button>';
+  return h.replace(/<\/div>$/, k + '</div>'); }
 function arTbh() { var tw = document.querySelector('.tb-wrap[data-tb="perf"]'); if (tw) { document.documentElement.style.setProperty('--tbh', tw.offsetHeight + 'px'); } }   // header tabel menempel tepat di bawah bilah tab (sama dengan Performance akun aktif)
 function arPeriodeHtml(d) {
   var rg = d.rentang || {}, h = '<div class="kartu"><div class="ar-jd"><h2>' + esc(tt('Periode terdaftar')) + '</h2></div><p>' + (rg.awal ? tglPendek(rg.awal) : '–') + ' – ' + (rg.akhir ? tglPendek(rg.akhir) : '–') + '</p><p class="m">' + esc(tt('Arsip hasil kerja pribadimu selama periode terdaftar. Data tidak dapat diubah. Skor bulanan baru tampil setelah dibuka (Reveal).')) + '</p>' +
