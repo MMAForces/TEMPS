@@ -2725,3 +2725,6 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .lg-w .kartu:has(>.ar-jd){overflow:clip}
 /* Web 1043: tab Daily Log Activity: kartu pertama menyatu lurus dengan bilah tab */
 #lgLog>.kartu:first-child,#lgLog>*:first-child>.kartu:first-child{border-top-left-radius:0;border-top-right-radius:0}
+/* Web 1047: kartu kegiatan tim: baris peserta (PIC dan anggota) */
+.ar-kg .ar-ps{grid-column:1 / -1;grid-row:4;margin-top:2px;font-size:12px;line-height:1.45}
+.ar-kg .ar-ps b{font-weight:700;color:var(--t)}

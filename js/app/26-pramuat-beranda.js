@@ -114,6 +114,7 @@ async function praIsi(gen, paksa) {
   P = 3; if (khStaff()) { ca('lok_daftar'); ca('riwayat_keputusan_lihat'); }   // Index 675: tab Riwayat Approval (Staff)   // Index 661: usulan lokasi kini di menu Approval (tingkat Harian)
   P = 4; if (khStaff()) { ca('rkgen_lihat'); if (!rkButuhTim()) { bsMinggu().forEach(function (t) { ca('sub_lihat', smData({tanggal: t})); }); if (BS_GRAFIK) { bsKhBulan().forEach(function (m) { ca('kh_riwayat', ciTimData({bulan: m})); }); } } }   // Index 687: bahan kartu Planning Accuracy dan grafik Kehadiran Minggu Ini (Beranda Staff)   // CH-105: kartu Lokasi dan RKH generator di Profil Staff
   P = 2; if (!adm && (khWm() || khStaff())) { isi('titik_daftar', {}, function (d) { KH.titik = d; }); }
+  P = 3; if (lgTimMode()) { ca('kh_log_tim', ciTimData({bulan: tg.substring(0, 7)})); }   // Web 1047: Log Aktivitas Harian Tim (Staff), bulan berjalan
   P = 3; if (!adm && rkBolehLihat() && !rkButuhTim()) { if (!KR.bulan) { KR.bulan = tg.substring(0, 7); } isi('kh_riwayat', {bulan: KR.bulan}, function (d) { KR.d = d; KR.kunci = KR.bulan + '|'; }); }
   P = 3;
   if (!adm && !khWm()) {   // Staff / Executive: sub menu Approval, Jadwal Tim, Kehadiran Tim

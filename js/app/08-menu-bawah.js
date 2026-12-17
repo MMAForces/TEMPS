@@ -297,3 +297,5 @@ function mnSubPindah(animasi) {   // Index 703: memakai transisi CSS (bukan puta
     if (langsung) { void n.offsetWidth; n.style.transition = ''; }
   });
 }
+
+IK.logakt = '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r="1.1"/><circle cx="4.8" cy="12" r="1.1"/><circle cx="4.8" cy="17.5" r="1.1"/>';   // Web 1047: ikon menu Log Aktivitas (daftar kegiatan)

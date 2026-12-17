@@ -108,7 +108,8 @@ function tampilSubmissionHal() {   // Workspace > Submission
 }
 function tampilKehadiran() {   // Workspace > Kehadiran: riwayat (tabel tim untuk Staff, pribadi untuk WM), pengajuan Tidak Hadir (WM), titik lokasi kerja
   var tim = rkButuhTim(), wm = khWm();
-  if (wm && !tim) { return tampilLogActivity(); }   // Web 1014: Working Member aktif: menu bernama Log Activity, berisi tab Kehadiran dan Daily Log Activity
+  if (wm && !tim) { return tampilLogActivity(); }
+  if (lgTimMode()) { return tampilLogTim(); }   // Web 1047: Staff: menu Log Aktivitas Tim (tab Kehadiran Tim dan Log Aktivitas Harian Tim)   // Web 1014: Working Member aktif: menu bernama Log Activity, berisi tab Kehadiran dan Daily Log Activity
   el('isi').innerHTML = kepala(wsJudul('kehadiran')) + (tim ? '<div id="rkPilihTim"></div><div id="ciWadah"></div>' : '') + (wm ? '<div id="khIzin"></div>' : '') +
     '<div id="khRiw"></div><div id="khKabar" class="pita" role="status" hidden></div>' + (wm ? '<div id="khTT"></div><h3 style="margin:14px 4px 6px">Titik lokasi kerja</h3><div id="khTitik"></div>' : '');   // Index 790: Staff kelola titik di menu Konfigurasi
   if (tim) { if (!RK.tgl) { RK.tgl = rkIsoHariIni(); } rkMuatDaftar(); }
@@ -124,7 +125,7 @@ function tampilLogActivity() {
   khInit(); khKartuIzin(); ciInit(); krInit();
   if (AR.d) { lgLogIsi(); }
 }
-function lgBarHtml() { return tbHtml('lg', [['hadir', tt('Kehadiran')], ['log', tt('Log Aktivitas Harian')]], LG.tab, 'lgTab'); }
+function lgBarHtml() { return lgTimMode() ? tbHtml('lg', [['hadir', tt('Kehadiran Tim')], ['log', tt('Log Aktivitas Harian Tim')]], LG.tab, 'lgTab') : tbHtml('lg', [['hadir', tt('Kehadiran')], ['log', tt('Log Aktivitas Harian')]], LG.tab, 'lgTab'); }
 function lgTab(k) {
   if (LG.tab === k) { return; }
   LG.tab = k; var w = document.querySelector('.tb-wrap[data-tb="lg"]');
@@ -133,7 +134,9 @@ function lgTab(k) {
   if (k === 'log') { lgLogIsi(); }
 }
 function lgLogIsi() {
-  var w = el('lgLog'); if (!w || !AR.d) { return; }
+  var w = el('lgLog'); if (!w) { return; }
+  if (lgTimMode()) { ltMuat(); return; }   // Web 1047
+  if (!AR.d) { return; }
   w.innerHTML = arLogHtml(AR.d);
 }
 
@@ -217,3 +220,56 @@ function krGambar() {
 function krSemuaHari(b) { var p = b.split('-'), n = new Date(Date.UTC(+p[0], +p[1], 0)).getUTCDate(), o = []; for (var i = 1; i <= n; i++) { o.push(b + '-' + ('0' + i).slice(-2)); } return o; }
 
 Object.assign(KAMUS, {'Log Aktivitas Harian': 'Daily Activity Log'});   // Web 1045
+
+/* ---------- Web 1047: menu Log Aktivitas Tim (Staff): tab Kehadiran Tim = tabel kehadiran tim (khRiw); tab Log Aktivitas Harian Tim = semua kegiatan RKH tim per bulan (aksi kh_log_tim) ---------- */
+function lgTimMode() { return khStaff() && !khWm() && !rkButuhTim(); }
+function tampilLogTim() {
+  LG.tab = 'hadir';
+  el('isi').innerHTML = kepala(wsJudul('kehadiran')) + lgBarHtml() +
+    '<div id="lgHadir" class="skp-w ar-w lg-w"><div id="khRiw"></div><div id="khKabar" class="pita" role="status" hidden></div></div>' +
+    '<div id="lgLog" class="skp-w ar-w lg-w" hidden></div>';
+  var tw = document.querySelector('.tb-wrap[data-tb="lg"]'); if (tw) { document.documentElement.style.setProperty('--tbh', tw.offsetHeight + 'px'); }
+  khInit(); krInit();
+}
+var LT = {bulan: '', d: null, kunci: ''};
+function ltData() { return ciTimData({bulan: LT.bulan || rkIsoHariIni().substring(0, 7)}); }
+function ltPilihBulan(v) { if (!v || v === LT.bulan || v > rkIsoHariIni().substring(0, 7)) { return; } LT.bulan = v; LT.d = null; ltMuat(); }
+function ltNav(n) {   // judul gaya Arsip Kerja: judul + jumlah kegiatan + pemilih bulan di kanan
+  var ini = rkIsoHariIni().substring(0, 7), daftar = [], p = ini.split('-'), y = +p[0], m = +p[1], b, i;
+  for (i = 0; i < 12; i++) { b = y + '-' + ('0' + m).slice(-2); daftar.push([b, krNamaBulan(b) + (b === ini ? ' · ' + tt('bulan ini') : '')]); m--; if (m < 1) { m = 12; y--; } }
+  if (!daftar.some(function (x) { return x[0] === LT.bulan; })) { daftar.push([LT.bulan, krNamaBulan(LT.bulan)]); }
+  return '<div class="ar-jd"><h2>' + esc(tt('Log Aktivitas Harian Tim')) + '</h2>' + (n !== undefined && n !== null ? '<span class="pn-chip pn-k0">' + n + '</span>' : '') + '<span class="grow"></span>' + ddHtml(tt('Bulan'), daftar, LT.bulan, 'ltPilihBulan') + '</div>';
+}
+function ltKegiatan(l) {   // satu kartu per kegiatan (bukan per orang), dikelompokkan per tanggal; peserta: PIC dan anggota
+  if (!l.length) { return '<p class="m">' + esc(tt('Tidak ada data.')) + '</p>'; }
+  var g = {}, urut = []; l.forEach(function (x) { var t = String(x.tanggal).substring(0, 10); if (!g[t]) { g[t] = []; urut.push(t); } g[t].push(x); });
+  return urut.map(function (t) {
+    return '<div class="ar-hg"><div class="ar-hh"><b>' + esc(tglPanjang(t)) + '</b><span class="pn-chip pn-k0">' + g[t].length + '</span></div><div class="ar-g3">' + g[t].map(function (x) {
+      var jm = arMenit(x.jam_mulai), js = arMenit(x.jam_selesai), lok = x.lokasi && !/^[A-Z]{2,4}-[0-9A-F]{6,}$/.test(String(x.lokasi)) ? x.lokasi : '';
+      var ps = (x.pic ? '<b>PIC</b> ' + esc(x.pic) : '') + (x.anggota && x.anggota.length ? (x.pic ? ' · ' : '') + '<b>' + esc(tt('Anggota')) + '</b> ' + esc(x.anggota.join(', ')) : '');
+      return '<div class="ar-kg"><div class="ar-jk">' + esc(x.sub || x.main) + '</div><div class="ar-kj">' + (jm ? esc(jm) + ' – ' + esc(js) : '') + '</div><div class="m ar-mn">' + esc(x.sub ? x.main : '') + '</div>' +
+        (lok ? '<div class="ar-tg ar-lk"><span class="ar-pr">' + esc(lok) + '</span></div>' : '') + (ps ? '<div class="m ar-ps">' + ps + '</div>' : '') + '</div>';
+    }).join('') + '</div></div>';
+  }).join('');
+}
+function ltGambar() {
+  var w = el('lgLog'), d = LT.d; if (!w || !d) { return; }
+  w.innerHTML = '<div class="kartu">' + ltNav(d.kegiatan.length) + (d.anggota && d.anggota.length ? ltKegiatan(d.kegiatan) : '<p class="m">' + esc(tt('Belum ada anggota tim pada bulan ini.')) + '</p>') + '</div>';
+}
+function ltRangka() {
+  var b = '', i; for (i = 0; i < 6; i++) { b += skB('100%', 64, ';margin:0 0 8px;border-radius:14px'); }
+  return skKartu('<div class="sk-hd" style="margin-bottom:12px">' + skB('34%', 24) + '<span class="sk-sp"></span>' + skB('180px', 30, ';border-radius:15px') + '</div>' + b);
+}
+async function ltMuat() {   // aturan preload (4b): cache seketika, sinkron senyap di latar; kerangka hanya bila belum ada cache
+  var w = el('lgLog'); if (!w || !lgTimMode()) { return; }
+  if (!LT.bulan) { LT.bulan = rkIsoHariIni().substring(0, 7); }
+  var d0 = ltData(), k = LT.bulan, c = CA[caKunci('kh_log_tim', d0)];
+  if (c && c.r && c.r.kode_hasil === 'OK' && !c.wajib) { LT.d = c.r.data; LT.kunci = k; }
+  if (LT.d && LT.kunci === k) { ltGambar(); } else { w.innerHTML = ltRangka(); }
+  var r = await ambil('kh_log_tim', d0);
+  if (!el('lgLog') || k !== LT.bulan) { return; }
+  if (r.kode_hasil !== 'OK') { if (!LT.d || LT.kunci !== k) { el('lgLog').innerHTML = '<div class="kartu"><p class="m">' + esc(pesanHasil(r).teks) + '</p></div>'; } return; }
+  var baru = JSON.stringify(r.data), tua = LT.d && LT.kunci === k ? JSON.stringify(LT.d) : '';
+  LT.d = r.data; LT.kunci = k; if (baru !== tua || el('lgLog').querySelector('.sk, .sk-b')) { ltGambar(); }
+}
+Object.assign(KAMUS, {'Kehadiran Tim': 'Team Attendance', 'Log Aktivitas Harian Tim': 'Team Daily Activity Log', 'Anggota': 'Members'});   // Web 1047
