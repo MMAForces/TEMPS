@@ -293,7 +293,7 @@ function arHadirHtml(d) {
     var bln = AR.bln && bl.indexOf(AR.bln) >= 0 ? AR.bln : bl[bl.length - 1]; AR.bln = bln;
     var rw = sm.hadir.filter(function (x) { return String(x.tanggal).substring(0, 7) === bln; }), kk = arKalender({periode: bln, kehadiran: rw}, true, true);
     var dftr = bl.slice().reverse().map(function (b) { return [b, arBlnUi(b)]; });
-    return '<div class="kartu"><div class="ar-jd"><h2>' + esc(tt('Riwayat kehadiran saya')) + '</h2><span class="grow"></span>' + kk.bilah + (kk.bilah ? '<span class="ar-pis" aria-hidden="true"></span>' : '') + ddHtml(tt('Bulan'), dftr, bln, 'arPilihBln') + '</div><div class="kartu ar-bk">' + kk.badan + '</div></div>';
+    return '<div class="kartu"><div class="ar-jd"><h2>' + esc(tt('Log Aktivitas Harian')) + '</h2><span class="grow"></span>' + kk.bilah + (kk.bilah ? '<span class="ar-pis" aria-hidden="true"></span>' : '') + ddHtml(tt('Bulan'), dftr, bln, 'arPilihBln') + '</div><div class="kartu ar-bk">' + kk.badan + '</div></div>';
   }
   var h = '<div class="kartu">' + arKartuJudul(el('lgHadir') ? tt('Riwayat kehadiran saya') : tt('Kehadiran'), sm.hadir.length);
   bl.forEach(function (b) {
@@ -488,10 +488,10 @@ function arHari(t, instan) {
     var sb = ((AR.d && AR.d.skor_sub) || []).filter(function (z) { return String(z.tanggal).substring(0, 10) === t; })[0] || {};
     var fm = function (v) { return v === null || v === undefined || v === '' || isNaN(Number(v)) ? '–' : arPersen(Number(v)); };
     var br = function (n, v, k) { return '<tr' + (k ? ' class="' + k + '"' : '') + '><td>' + esc(tt(n)) + '</td><td>' + fm(v) + '</td></tr>'; };
-    skT = '<div class="ar-dk"><span class="ar-dl">' + esc(tt('Skor harian')) + '</span><table class="ar-st"><tbody>' + br('Skor', sb.skor, 'ar-skr') + br('Attendance', sb.att !== undefined ? sb.att : x.nilai, 'ar-str') + br('Submission', sb.sub, 'ar-str') + br('RKH', sb.rkh, 'ar-sbr') + br('Activity Report', sb.ar, 'ar-sbr') + br('Daily Report', sb.dr, 'ar-sbr') + br('Admin', sb.admin, 'ar-sbr') + '</tbody></table></div>';
+    skT = '<div class="ar-dk"><div class="ar-skh"><span class="ar-dl">' + esc(tt('Skor harian')) + '</span><span class="pill p-' + pc + '">' + esc(tt(s[1])) + '</span></div><table class="ar-st"><tbody>' + br('Skor', sb.skor, 'ar-skr') + br('Attendance', sb.att !== undefined ? sb.att : x.nilai, 'ar-str') + br('Submission', sb.sub, 'ar-str') + br('RKH', sb.rkh, 'ar-sbr') + br('Activity Report', sb.ar, 'ar-sbr') + br('Daily Report', sb.dr, 'ar-sbr') + br('Admin', sb.admin, 'ar-sbr') + '</tbody></table></div>';
   }
   if (sisiP) {
-    w.innerHTML = '<div class="ar-pi"><div class="ar-dh"><b>' + esc(tglPanjang(t)) + '</b><span class="pill p-' + pc + '">' + esc(tt(s[1])) + '</span><button type="button" class="ar-x" onclick="arTutupHari(\'' + t.substring(0, 7) + '\')" aria-label="' + esc(tt('Tutup')) + '">×</button></div><div class="ar-dg">' + g + '</div>' + skT + kh + th + '</div>';
+    w.innerHTML = '<div class="ar-pi"><div class="ar-dh"><b>' + esc(tglPanjang(t)) + '</b><button type="button" class="ar-x" onclick="arTutupHari(\'' + t.substring(0, 7) + '\')" aria-label="' + esc(tt('Tutup')) + '">×</button></div><div class="ar-dg">' + g + '</div>' + skT + kh + th + '</div>';
     AR.hs = t; w.setAttribute('aria-hidden', 'false');
     if (instan) { w.classList.add('ar-ni'); }
     w.classList.add('buka');
