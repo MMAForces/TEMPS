@@ -260,7 +260,7 @@ function masukAnim() {   // T1.56: transisi masuk sistem: latar memudar-membesar
   if (MASUK_JALAN) { return; }
   var kurang = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, b = document.body;
   function selesai() { masukSungguh(); b.classList.remove('lp-keluar'); if (!kurang) { b.classList.add('app-masuk'); setTimeout(function () { b.classList.remove('app-masuk'); }, 1500); } MASUK_JALAN = false; }
-  if (b.classList.contains('lp') && !kurang) { MASUK_JALAN = true; b.classList.add('lp-keluar'); setTimeout(selesai, 560); return; }
+  if (b.classList.contains('lp') && !kurang) { MASUK_JALAN = true; b.classList.add('lp-keluar'); setTimeout(selesai, 760); return; }
   selesai();
 }
 function masukSungguh() {

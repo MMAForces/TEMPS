@@ -1,7 +1,14 @@
 /* TEMPS-Web | js/app/16-siklus-akun.js | dipecah dari Index.html v860 (baris 9153-9320) | Web 861 | 7 Des 2026 */
 /* ---------- T1.7b: Akun tidak aktif (pengguna) ---------- */
 var SI = {st: null, ketukan: null};
-function masukInactive() {
+var INA_KELUAR = false;
+function masukInactive() {   // Web 1025: layar awal (foto) keluar dengan animasi sebelum aplikasi Inactive terbuka
+  var b = document.body, kurang = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (INA_KELUAR) { return; }
+  if (b.classList.contains('lp') && !kurang) { INA_KELUAR = true; b.classList.add('lp-keluar'); setTimeout(function () { INA_KELUAR = false; masukInaSungguh(); b.classList.remove('lp-keluar'); }, 760); return; }
+  masukInaSungguh();
+}
+function masukInaSungguh() {
   el('hNama').textContent = ''; el('hJudul').hidden = true; el('hMode').hidden = true; el('hBel').hidden = true; el('hV').hidden = true; el('hSyncW').hidden = true; NOTIF_C = null; PROF_C = null;
   lihat('vApp'); buka('beranda'); profGambarKartu(); setTimeout(function () { profMuat(); }, 1500);
 }
