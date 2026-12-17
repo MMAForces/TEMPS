@@ -759,7 +759,8 @@ function sertSetelahPerbarui() {   // Web 979: baris TIDAK dihapus (dulu memakai
 async function sertSegarSenyap() {
   var L = {langsung: true};
   try {
-    var rs = await Promise.all([ambil('sertifikat_semua_daftar_staff', {}, L), ambil('sertifikat_daftar', {}, L), ambil('sertifikat_bulanan_daftar', SRT.bp ? {periode: SRT.bp} : {}, L)]);
+    var rs = await Promise.all([ambil('sertifikat_semua_daftar_staff', {}, L), ambil('sertifikat_daftar', {}, L), ambil('sertifikat_bulanan_daftar', SRT.bp ? {periode: SRT.bp} : {}, L), ambil('sertifikat_riwayat_semua', {}, L)]);
+    if (rs[3] && rs[3].kode_hasil === 'OK') { SRW.d = rs[3].data; }   // Web 980: Riwayat ikut disegarkan di latar, jadi saat dibuka sudah terbaru
     if (!el('skpWadah') || SKP.jenis !== 'SERTIFIKAT') { return; }
     var a = rs[0], b = rs[1], c = rs[2], ubah = false;
     if (a && a.kode_hasil === 'OK') { SRD.d = a.data; ubah = true; }
@@ -793,7 +794,7 @@ async function sertDaftarTarik(i) {
 })();
 
 /* ---------- CH-207: Daftar Nomor digabung ke tab Sertifikat; tombol Riwayat per baris (data preload + cache) ---------- */
-Object.assign(KAMUS, {'Riwayat': 'History', 'Riwayat dokumen': 'Document history', 'Belum ada riwayat.': 'No history yet.', 'Dicabut pada': 'Withdrawn on', 'Alasan pencabutan': 'Withdrawal reason', 'Memuat…': 'Loading…'});
+Object.assign(KAMUS, {'Riwayat': 'History', 'Riwayat dokumen': 'Document history', 'Belum ada riwayat.': 'No history yet.', 'Dicabut pada': 'Withdrawn on', 'Alasan pencabutan': 'Withdrawal reason', 'Memuat…': 'Loading…', 'Memperbarui…': 'Updating…'});
 var SRW = {d: null};   // d = riwayat semua dokumen (sertifikat_riwayat_semua), TERBIT dan DICABUT
 function sertBarHtml() {   // bilah atas: pilih bulan + Terbitkan semua + Student/Paklaring
   var d = SRT.b, h = '<div id="srtBar" class="kartu srt-bar">';
@@ -849,6 +850,7 @@ async function sertRiwayatSegar(x) {   // data dari cache tampil seketika; lalu 
   try {
     var r = await ambil('sertifikat_riwayat_semua', {});
     if (r && r.kode_hasil === 'OK') { SRW.d = r.data; sertRiwayatIsi(x); }
+    var mu = el('srwMuat'); if (mu) { mu.remove(); }
     else if (w && !SRW.d) { w.innerHTML = '<p class="galat">' + esc(tt('Riwayat belum bisa dimuat.')) + ' ' + esc(pesanHasil(r).teks) + '</p>'; }
   } catch (e) { if (w && !SRW.d) { w.innerHTML = '<p class="galat">' + esc(tt('Riwayat belum bisa dimuat.')) + ' ' + esc(e.message || '') + '</p>'; } }
 }
@@ -858,6 +860,7 @@ function sertRiwayatDlg(i) {
   var c = CA[caKunci('sertifikat_riwayat_semua', {})];
   if (c && c.r && c.r.kode_hasil === 'OK') { SRW.d = c.r.data; }
   sertRiwayatIsi(x);
+  var wm = el('srwIsi'); if (wm && SRW.d) { wm.insertAdjacentHTML('afterbegin', '<p class="m" id="srwMuat">' + esc(tt('Memperbarui…')) + '</p>'); }   // Web 980: penanda saat data dari cache sedang disegarkan
   sertRiwayatSegar(x);
 }
 
