@@ -234,6 +234,31 @@ function tampilLogTim() {
   khInit(); krInit(); ltMuat();
   if (SEGAR_JALAN && y0 > 0) { window.scrollTo(0, y0); }
 }
+var LT = {bulan: '', d: null, kunci: ''};
+function ltData() { return ciTimData({bulan: LT.bulan || rkIsoHariIni().substring(0, 7)}); }
+function ltPilihBulan(v) { if (!v || v === LT.bulan || v > rkIsoHariIni().substring(0, 7)) { return; } LT.bulan = v; LT.d = null; ltMuat(); }
+function ltNav(n) {   // judul gaya Arsip Kerja: judul + jumlah kegiatan + pemilih bulan di kanan
+  var ini = rkIsoHariIni().substring(0, 7), daftar = [], p = ini.split('-'), y = +p[0], m = +p[1], b, i;
+  for (i = 0; i < 12; i++) { b = y + '-' + ('0' + m).slice(-2); daftar.push([b, krNamaBulan(b) + (b === ini ? ' · ' + tt('bulan ini') : '')]); m--; if (m < 1) { m = 12; y--; } }
+  if (!daftar.some(function (x) { return x[0] === LT.bulan; })) { daftar.push([LT.bulan, krNamaBulan(LT.bulan)]); }
+  return '<div class="ar-jd"><h2>' + esc(tt('Log Aktivitas Harian Tim')) + '</h2>' + (n !== undefined && n !== null ? '<span class="pn-chip pn-k0">' + n + '</span>' : '') + '<span class="grow"></span>' + ddHtml(tt('Bulan'), daftar, LT.bulan, 'ltPilihBulan') + '</div>';
+}
+function ltKegiatan(l) {   // satu kartu per kegiatan (bukan per orang), dikelompokkan per tanggal; peserta: PIC dan anggota
+  if (!l.length) { return '<p class="m">' + esc(tt('Tidak ada data.')) + '</p>'; }
+  var g = {}, urut = []; l.forEach(function (x) { var t = String(x.tanggal).substring(0, 10); if (!g[t]) { g[t] = []; urut.push(t); } g[t].push(x); });
+  return urut.map(function (t) {
+    return '<div class="ar-hg"><div class="ar-hh"><b>' + esc(tglPanjang(t)) + '</b><span class="pn-chip pn-k0">' + g[t].length + '</span></div><div class="ar-g3">' + g[t].map(function (x) {
+      var jm = arMenit(x.jam_mulai), js = arMenit(x.jam_selesai), lok = x.lokasi && !/^[A-Z]{2,4}-[0-9A-F]{6,}$/.test(String(x.lokasi)) ? x.lokasi : '';
+      var ps = (x.pic ? '<b>PIC</b> ' + esc(x.pic) : '') + (x.anggota && x.anggota.length ? (x.pic ? ' · ' : '') + '<b>' + esc(tt('Anggota')) + '</b> ' + esc(x.anggota.join(', ')) : '');
+      return '<div class="ar-kg"><div class="ar-jk">' + esc(x.sub || x.main) + '</div><div class="ar-kj">' + (jm ? esc(jm) + ' – ' + esc(js) : '') + '</div><div class="m ar-mn">' + esc(x.sub ? x.main : '') + '</div>' +
+        (lok ? '<div class="ar-tg ar-lk"><span class="ar-pr">' + esc(lok) + '</span></div>' : '') + (ps ? '<div class="m ar-ps">' + ps + '</div>' : '') + '</div>';
+    }).join('') + '</div></div>';
+  }).join('');
+}
+function ltGambar() {
+  var w = el('lgLog'), d = LT.d; if (!w || !d) { return; }
+  w.innerHTML = '<div class="kartu">' + ltNav(d.kegiatan.length) + (d.anggota && d.anggota.length ? ltKegiatan(d.kegiatan) : '<p class="m">' + esc(tt('Belum ada anggota tim pada bulan ini.')) + '</p>') + '</div>';
+}
 function ltRangka() {
   var b = '', i; for (i = 0; i < 6; i++) { b += skB('100%', 64, ';margin:0 0 8px;border-radius:14px'); }
   return skKartu('<div class="sk-hd" style="margin-bottom:12px">' + skB('34%', 24) + '<span class="sk-sp"></span>' + skB('180px', 30, ';border-radius:15px') + '</div>' + b);
