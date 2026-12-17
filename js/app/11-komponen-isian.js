@@ -451,9 +451,9 @@ function perBadan() {
   }
   return h;
 }
-function perBuka(sm, izin) {   // izin=true: pemilih tanggal izin (satu hari atau rentang)
-  var ha = izin ? el('khDari') : document.querySelector('[data-f=periode_mulai]'), hb = izin ? el('khSampai') : document.querySelector('[data-f=periode_selesai]'), en = BAHASA === 'en';
-  PS.a = ha.value; PS.b = hb.value || ha.value; PS.sm = sm; PS.izin = !!izin; PS.tunggu = false;
+function perBuka(sm, izin, satu) {   // izin=true: pemilih tanggal izin (satu hari atau rentang)
+  var ha = izin ? el(satu ? 'isTgl' : 'khDari') : document.querySelector('[data-f=periode_mulai]'), hb = izin ? el(satu ? 'isTgl' : 'khSampai') : document.querySelector('[data-f=periode_selesai]'), en = BAHASA === 'en';
+  PS.a = ha.value; PS.b = hb.value || ha.value; PS.sm = sm; PS.izin = !!izin; PS.satu = !!satu; PS.tunggu = false;
   var now = new Date(), awal = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   if (PS.a) { var p = PS.a.split('-'), d0 = new Date(+p[0], +p[1] - 1, 1); if (d0 < awal) { awal = d0; } }
   PS.awal = awal; PS.n = 36;
@@ -471,6 +471,7 @@ function perBuka(sm, izin) {   // izin=true: pemilih tanggal izin (satu hari ata
 function perEsc(e) { if (e.key === 'Escape') { perTutup(); } }
 function perTutup() { var x = el('perSheet'); if (x) { tutupAnim(x); } document.removeEventListener('keydown', perEsc); }
 function perPilih(k) {
+  if (PS.izin && PS.satu) { PS.a = k; PS.b = k; var b1 = el('perB'), st1 = b1.scrollTop; b1.innerHTML = perBadan(); b1.scrollTop = st1; perHeader(); return; }   // izin sebagian hari: pilihan tunggal
   if (PS.izin) {   // satu ketukan = satu hari; ketukan kedua = rentang (urutan tanggal otomatis)
     if (!PS.tunggu) { PS.a = k; PS.b = k; PS.tunggu = true; }
     else { if (k < PS.a) { PS.b = PS.a; PS.a = k; } else { PS.b = k; } PS.tunggu = false; }
@@ -484,6 +485,7 @@ function perPilih(k) {
 }
 function perSimpan() {
   if (!(PS.a && PS.b)) { return; }
+  if (PS.izin && PS.satu) { el('isTgl').value = PS.a; el('isTglTampil').textContent = tglIndah(PS.a); perTutup(); return; }
   if (PS.izin) { el('khDari').value = PS.a; el('khSampai').value = PS.b; el('khRentang').textContent = PS.a === PS.b ? tglIndah(PS.a) : tglIndah(PS.a) + ' – ' + tglIndah(PS.b); perTutup(); return; }
   document.querySelector('[data-f=periode_mulai]').value = PS.a; document.querySelector('[data-f=periode_selesai]').value = PS.b;
   var btn = el('dfPerBtn'); btn.textContent = tglIndah(PS.a) + ' – ' + tglIndah(PS.b); btn.className = 'rentang';
