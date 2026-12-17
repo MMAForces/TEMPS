@@ -297,9 +297,12 @@ function ltGambar() {
   w.innerHTML = '<div class="kartu">' + ltNav(d.kegiatan.length) + (d.anggota && d.anggota.length ? ltKalender(d) : '<p class="m">' + esc(tt('Belum ada anggota tim pada bulan ini.')) + '</p>') + '</div>';   // Web 1070: kalender di dalam kartu Kalender Kerja Tim
   if (LT.hs && LT.hs.substring(0, 7) === LT.bulan) { ltHari(LT.hs, true); }
 }
-function ltRangka() {
-  var b = '', i; for (i = 0; i < 6; i++) { b += skB('100%', 64, ';margin:0 0 8px;border-radius:14px'); }
-  return skKartu('<div class="sk-hd" style="margin-bottom:12px">' + skB('34%', 24) + '<span class="sk-sp"></span>' + skB('180px', 30, ';border-radius:15px') + '</div>' + b);
+function ltRangka() {   // Web 1071: kerangka seperti kalender WM: judul dan pemilih bulan tetap, nama hari tetap, hanya sel tanggal berupa kerangka
+  var b = LT.bulan || rkIsoHariIni().substring(0, 7), y = +b.substring(0, 4), m = +b.substring(5, 7), n = new Date(Date.UTC(y, m, 0)).getUTCDate() + (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, c = '';
+  var nm = BAHASA === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+  while (n-- > 0) { c += skB('100%', 66, ';border-radius:12px'); }
+  var wk = '<div class="ar-kal ar-wk" role="row">' + nm.map(function (x, k) { return '<div class="ar-hd' + (k === 6 ? ' ar-mrh' : '') + '" role="columnheader">' + x + '</div>'; }).join('') + '</div>';
+  return '<div class="kartu">' + ltNav() + '<div class="kartu ar-bk"><div class="ar-sp"><div class="ar-sk">' + wk + '<div class="ar-kal" role="grid">' + c + '</div></div></div></div></div>';
 }
 async function ltMuat() {   // aturan preload (4b): cache seketika, sinkron senyap di latar; kerangka hanya bila belum ada cache
   var w = el('lgLog'); if (!w || !lgTimMode()) { return; }
