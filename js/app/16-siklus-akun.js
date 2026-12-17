@@ -240,7 +240,7 @@ async function tampilArsipKerja() {
   var baru = JSON.stringify(r.data), tua = AR.d ? JSON.stringify(AR.d) : '';
   AR.d = r.data; if (baru !== tua || !el('arPanel')) { arGambar(); }
 }
-function arTabBar() { var h = tbHtml('perf', [['perf', tt('Performance')], ['hadir', tt('Kehadiran')], ['log', tt('Log Harian')], ['task', tt('Task')], ['project', tt('Project')], ['lencana', tt('Lencana')]], AR.tab, 'arTab');
+function arTabBar() { var h = tbHtml('perf', [['perf', tt('Performance')], ['hadir', tt('Kehadiran')], ['log', tt('Log Aktivitas Harian')], ['task', tt('Task')], ['project', tt('Project')], ['lencana', tt('Lencana')]], AR.tab, 'arTab');
   var k = '<button type="button" class="ar-unduh s" onclick="arUnduh(\'\')" aria-label="' + esc(tt('Unduh arsip')) + '">' + esc(tt('Unduh arsip')) + '</button>';
   return h.replace(/<\/div>$/, k + '</div>'); }
 function arTbh() { var tw = document.querySelector('.tb-wrap[data-tb="perf"]'); if (tw) { document.documentElement.style.setProperty('--tbh', tw.offsetHeight + 'px'); } }   // header tabel menempel tepat di bawah bilah tab (sama dengan Performance akun aktif)
@@ -298,7 +298,7 @@ function arHadirHtml(d) {
 }
 function arLogHtml(d) {
   var sm = arSemua(); if (!sm) { return arKerangka(); }
-  return '<div class="kartu">' + arKartuJudul(tt('Log Harian'), sm.keg.length) + arKegiatan({kegiatan: sm.keg.slice().sort(function (a, b) { return String(a.tanggal) < String(b.tanggal) ? -1 : (String(a.tanggal) > String(b.tanggal) ? 1 : 0); })}) + '</div>';
+  return '<div class="kartu">' + arKartuJudul(tt('Log Aktivitas Harian'), sm.keg.length) + arKegiatan({kegiatan: sm.keg.slice().sort(function (a, b) { return String(a.tanggal) < String(b.tanggal) ? -1 : (String(a.tanggal) > String(b.tanggal) ? 1 : 0); })}) + '</div>';
 }
 function arTaskHtml(d) {
   var sm = arSemua(); if (!sm) { return arKerangka(); }
