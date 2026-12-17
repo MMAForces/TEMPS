@@ -234,12 +234,12 @@ function tampilLogTim() {
   khInit(); krInit(); ltMuat();
   if (SEGAR_JALAN && y0 > 0) { window.scrollTo(0, y0); }
 }
-var LT = {bulan: '', d: null, kunci: '', hs: ''};
+var LT = {bulan: '', d: null, kunci: '', hs: '', akhir: ''};
+function ltAkhir(d) { if (d && d.bulan_akhir && (!LT.akhir || d.bulan_akhir > LT.akhir)) { LT.akhir = d.bulan_akhir; } }
 function ltData() { return ciTimData({bulan: LT.bulan || rkIsoHariIni().substring(0, 7)}); }
 function ltPilihBulan(v) { if (!v || v === LT.bulan) { return; } LT.bulan = v; LT.hs = ''; LT.d = null; ltMuat(); }
 function ltNav(n) {   // judul gaya Arsip Kerja: judul + jumlah kegiatan + pemilih bulan di kanan
-  var ini = rkIsoHariIni().substring(0, 7), daftar = [], p = ini.split('-'), y = +p[0], m = +p[1], b, i;
-  m += 1; if (m > 12) { m -= 12; y++; }   // Web 1080: hanya 1 bulan ke depan (sama dengan kalender WM); sebelumnya 2 bulan (Web 1069)
+  var ini = rkIsoHariIni().substring(0, 7), daftar = [], ak = LT.akhir && LT.akhir > ini ? LT.akhir : ini, p = ak.split('-'), y = +p[0], m = +p[1], b, i;   // Web 1081: pilihan ke depan sampai bulan terjauh yang sudah punya RKH tim atau hari libur (bulan_akhir dari server)
   for (i = 0; i < 14; i++) { b = y + '-' + ('0' + m).slice(-2); daftar.push([b, krNamaBulan(b) + (b === ini ? ' · ' + tt('bulan ini') : '')]); m--; if (m < 1) { m = 12; y--; } }
   if (!daftar.some(function (x) { return x[0] === LT.bulan; })) { daftar.push([LT.bulan, krNamaBulan(LT.bulan)]); }
   return '<div class="ar-jd"><h2>' + esc(tt('Kalender Kerja Tim')) + '</h2>' + (n !== undefined && n !== null ? '<span class="pn-chip pn-k0">' + n + '</span>' : '') + '<span class="grow"></span>' + ddHtml(tt('Bulan'), daftar, LT.bulan, 'ltPilihBulan') + '</div>';
@@ -308,12 +308,12 @@ async function ltMuat() {   // aturan preload (4b): cache seketika, sinkron seny
   var w = el('lgLog'); if (!w || !lgTimMode()) { return; }
   if (!LT.bulan) { LT.bulan = rkIsoHariIni().substring(0, 7); }
   var d0 = ltData(), k = LT.bulan, c = CA[caKunci('kh_log_tim', d0)];
-  if (c && c.r && c.r.kode_hasil === 'OK' && !c.wajib) { LT.d = c.r.data; LT.kunci = k; }
+  if (c && c.r && c.r.kode_hasil === 'OK' && !c.wajib) { LT.d = c.r.data; LT.kunci = k; ltAkhir(LT.d); }
   if (LT.d && LT.kunci === k) { ltGambar(); } else { w.innerHTML = ltRangka(); }
   var r = await ambil('kh_log_tim', d0);
   if (!el('lgLog') || k !== LT.bulan) { return; }
   if (r.kode_hasil !== 'OK') { if (!LT.d || LT.kunci !== k) { el('lgLog').innerHTML = '<div class="kartu"><p class="m">' + esc(pesanHasil(r).teks) + '</p></div>'; } return; }
   var baru = JSON.stringify(r.data), tua = LT.d && LT.kunci === k ? JSON.stringify(LT.d) : '';
-  LT.d = r.data; LT.kunci = k; if (baru !== tua || el('lgLog').querySelector('.sk, .sk-b')) { ltGambar(); }
+  LT.d = r.data; LT.kunci = k; ltAkhir(LT.d); if (baru !== tua || el('lgLog').querySelector('.sk, .sk-b')) { ltGambar(); }
 }
 Object.assign(KAMUS, {'Kehadiran Tim': 'Team Attendance', 'Log Aktivitas Harian Tim': 'Team Daily Activity Log', 'Kalender Kerja Tim': 'Team Work Calendar', 'Kalender Kerja': 'Work Calendar', 'Rencana': 'Planned', 'Skor harian tim': 'Team daily score', 'Kegiatan': 'Activities', 'Hari berkegiatan': 'Days with activities', 'Hari libur': 'Holidays', 'Anggota': 'Members', 'aktivitas': 'activities', 'Skor hari ini': 'Score today', 'Skor harian': 'Daily score', 'Skor': 'Score', 'Bulan': 'Month'});   // Web 1047, 1049
