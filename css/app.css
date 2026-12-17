@@ -2592,3 +2592,7 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .ar-c.ar-mr{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}.ar-c.ar-mr b{color:#d9534f}
 .ar-bar{display:inline-flex;align-self:center;width:140px;height:6px;border-radius:6px;overflow:hidden;background:var(--chip);margin-left:auto}
 .ar-bar i{display:block;height:100%}.ar-bar .ar-ok{background:#1f9d73}.ar-bar .ar-tl{background:#d99a1e}.ar-bar .ar-iz{background:#3b82c4}.ar-bar .ar-ab{background:#d9534f}
+
+.ar-w .ar-bk{margin:0 0 14px}
+.ar-w .ar-bk>.ar-bh{position:sticky;top:calc(var(--hh,68px) + var(--tbh,0px) + 54px);z-index:3;margin:-18px -18px 10px;padding:12px 18px 6px;background:var(--solid);border-radius:25px 25px 0 0}
+.ar-w .ar-bh .ar-bln{margin:0 0 8px;font-size:18px}.ar-w .ar-bh .ar-ch{margin:0}
