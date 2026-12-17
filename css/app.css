@@ -2555,3 +2555,6 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .ina-ak{display:flex;gap:8px;margin-top:10px}
 /* Web 993: tabel Performance: angka rata tengah */
 .pf-t.pf-c td{text-align:center}.pf-t.pf-c td.kiri{text-align:left}
+/* Web 994: kartu dokumen: pil dan tombol Unduh rata kanan */
+.ina-r{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}.ina-r:first-child{margin-top:0}.ina-r.ina-b{margin-top:8px}.ina-r.ina-b>button{flex:none}
+.ina-r>b{font-size:15px;min-width:0}.ina-r .pn-chip{flex:none}

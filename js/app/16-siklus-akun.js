@@ -391,13 +391,14 @@ async function inaDokMuat() {
   if (JSON.stringify([SRD.d, SRS.r]) !== tua || !el('inaDok').children.length || el('inaDok').querySelector('.sk-b')) { inaDokGambar(); }
 }
 function inaKartu(x, i) {
-  var sk = (x.skor !== null && x.skor !== undefined && x.skor !== '') ? String(x.skor).replace('.', ',') : '', ch = '<span class="pn-chip pn-k0">' + esc(inaPer(x)) + '</span>';
-  if (sk) { ch += '<span class="pn-chip pn-k2">' + esc(tt('Skor')) + ' ' + esc(sk) + '</span>'; }
+  var sk = (x.skor !== null && x.skor !== undefined && x.skor !== '') ? String(x.skor).replace('.', ',') : '';
   var ket = x.raport ? ((x.peringkat ? (x.keterangan || '') + (x.ket_dari ? ' · ' + tt('dari') + ' ' + x.ket_dari : '') : '')) : (x.peringkat ? (x.keterangan || '') : sertKet(x));
   var img = INA_PV[x.id];
   return '<div class="kartu ina-k"><button type="button" class="ina-pv" data-pv="' + i + '" onclick="sertLihat(\'sertDaftarUnduh\',' + i + ')" aria-label="' + esc(tt('Pratinjau') + ' ' + tt(x.jenis || '')) + '">' + (img ? '<img src="' + img + '" alt="">' : skB('100%', 100, ';border-radius:0;margin:0;height:100%')) + '</button>' +
-    '<div class="ina-bd"><b>' + esc(tt(x.jenis || '')) + '</b>' + (x.nomor ? '<div class="m">' + esc(x.nomor) + '</div>' : '') + '<div class="ina-ch">' + ch + '</div>' + (ket ? '<div class="m">' + esc(ket) + '</div>' : '') + (x.tanggal_terbit ? '<div class="m">' + esc(tt('Tgl terbit')) + ': ' + esc(srdTgl3(x.tanggal_terbit)) + '</div>' : '') +
-    '<div class="ina-ak"><button type="button" class="s" onclick="sertLihat(\'sertDaftarUnduh\',' + i + ')">' + esc(tt('Pratinjau')) + '</button><button type="button" class="s" onclick="SERT_LIHAT=false;sertDaftarUnduh(' + i + ')">' + esc(tt('Unduh')) + '</button></div></div></div>';
+    '<div class="ina-bd"><div class="ina-r"><b>' + esc(tt(x.jenis || '')) + '</b><span class="pn-chip pn-k0">' + esc(inaPer(x)) + '</span></div>' +
+    '<div class="ina-r"><span class="m">' + esc(x.nomor || '') + '</span>' + (sk ? '<span class="pn-chip pn-k2">' + esc(tt('Skor')) + ' ' + esc(sk) + '</span>' : '') + '</div>' +
+    '<div class="ina-r ina-b"><div>' + (ket ? '<div class="m">' + esc(ket) + '</div>' : '') + (x.tanggal_terbit ? '<div class="m">' + esc(tt('Tgl terbit')) + ': ' + esc(srdTgl3(x.tanggal_terbit)) + '</div>' : '') + '</div>' +
+    '<button type="button" class="s" onclick="SERT_LIHAT=false;sertDaftarUnduh(' + i + ')">' + esc(tt('Unduh')) + '</button></div></div></div>';
 }
 function inaDokGambar() {
   var w = el('inaDok'); if (!w) { return; }
