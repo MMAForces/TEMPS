@@ -442,15 +442,26 @@ function arHari(t) {
   var g = it('Clock in', jam ? esc(jam) + ' WIB' : '');
   g += it('Ketepatan', jam ? (tl > 0 ? esc(tt('Terlambat')) + ' ' + tl + ' ' + esc(tt('menit')) : esc(tt('Tepat waktu'))) : '');
   g += it('Lokasi Clock in', jam ? (lok || '–') : '');
+  var jr = Number(x.jarak_m); g += it('Jarak dari titik', jam && x.jarak_m !== '' && x.jarak_m !== undefined && !isNaN(jr) ? Math.round(jr) + ' m' : '');
+  g += it('Nilai hari ini', x.nilai !== '' && x.nilai !== undefined && x.nilai !== null ? esc(String(x.nilai)) : '');
   g += it('Jenis', !jam && x.jenis ? esc(String(x.jenis).replace(/_/g, ' ').toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); })) : '');
   if (!jam && !x.jenis) { g += it('Keterangan', esc(tt(s[1]))); }
   var sx = arSemua(), kg = ((sx && sx.keg) || (AR.d && AR.d.kegiatan_semua) || []).filter(function (k) { return String(k.tanggal).substring(0, 10) === t; });
+  var pr = function (v) { return String(v || '').replace(/_/g, ' ').toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); }); };
+  var RS = {DONE: 'Selesai', SELESAI: 'Selesai', RUN: 'Dijalankan', DIJALANKAN: 'Dijalankan', NOT_RUN: 'Tidak dijalankan', TIDAK_DIJALANKAN: 'Tidak dijalankan'};
   var kh = kg.length ? '<div class="ar-dk"><span class="ar-dl">' + esc(tt('Kegiatan RKH')) + ' (' + kg.length + ')</span>' + kg.map(function (k) {
-    var a = arMenit(k.jam_mulai), b = arMenit(k.jam_selesai), lk = k.lokasi && !/^[A-Z]{2,4}-[0-9A-F]{6,}$/.test(String(k.lokasi)) ? k.lokasi : '';
-    return '<div class="ar-dkr"><span class="ar-dkj">' + (a ? esc(a) + ' – ' + esc(b) : '–') + '</span><span class="ar-dkn">' + esc(k.sub || k.main) + (lk ? ' <span class="m">· ' + esc(lk) + '</span>' : '') + '</span><span class="ar-pr ar-pp' + (k.peran === 'PIC' ? ' pic' : '') + '">' + esc(k.peran) + '</span></div>';
+    var a = arMenit(k.jam_mulai), b = arMenit(k.jam_selesai), lk = k.lokasi && !/^[A-Z]{2,4}-[0-9A-F]{6,}$/.test(String(k.lokasi)) ? k.lokasi : '', rs = k.real ? (RS[String(k.real).toUpperCase()] || pr(k.real)) : '', lm = Number(k.lembur) || 0;
+    var det = [k.kategori ? esc(k.kategori) : '', k.main && k.sub ? esc(k.main) : '', lk ? esc(lk) : '', lm > 0 ? esc(tt('Lembur')) + ' ' + lm + ' ' + esc(tt('menit')) : ''].filter(function (v) { return v; }).join(' · ');
+    return '<div class="ar-dkr"><span class="ar-dkj">' + (a ? esc(a) + ' – ' + esc(b) : '–') + '</span><span class="ar-dkn"><b>' + esc(k.sub || k.main) + '</b>' + (det ? '<span class="m ar-dks">' + det + '</span>' : '') + (k.alasan_not_run ? '<span class="m ar-dks">' + esc(tt('Alasan tidak dijalankan')) + ': ' + esc(k.alasan_not_run) + '</span>' : '') + '</span>' +
+      (rs ? '<span class="pill p-' + (/tidak/i.test(rs) ? 'off' : 'ok') + '">' + esc(tt(rs)) + '</span>' : '') + '<span class="ar-pr ar-pp' + (k.peran === 'PIC' ? ' pic' : '') + '">' + esc(k.peran) + '</span></div>';
+  }).join('') + '</div>' : '';
+  var hr = ((sx && sx.har) || []).filter(function (h) { return String(h.tanggal).substring(0, 10) === t; });
+  var th = hr.length ? '<div class="ar-dk"><span class="ar-dl">' + esc(tt('Task dikerjakan')) + ' (' + hr.length + ')</span>' + hr.map(function (h) {
+    var pg = Number(h.progress); pg = isNaN(pg) || h.progress === '' ? null : Math.max(0, Math.min(100, pg));
+    return '<div class="ar-dkr"><span class="ar-dkn"><b>' + esc(h.judul || 'Task') + '</b>' + (h.catatan ? '<span class="m ar-dks">' + esc(h.catatan) + '</span>' : '') + '</span>' + (pg !== null ? '<span class="pill p-wait">' + pg + '%</span>' : '') + '</div>';
   }).join('') + '</div>' : '';
   w.className = 'ar-hr ar-dt';
-  w.innerHTML = '<div class="ar-dh"><b>' + esc(tglPanjang(t)) + '</b><span class="pill p-' + pc + '">' + esc(tt(s[1])) + '</span></div><div class="ar-dg">' + g + '</div>' + kh;
+  w.innerHTML = '<div class="ar-dh"><b>' + esc(tglPanjang(t)) + '</b><span class="pill p-' + pc + '">' + esc(tt(s[1])) + '</span></div><div class="ar-dg">' + g + '</div>' + kh + th;
 }
 function arKegiatan(d) {
   var l = d.kegiatan || []; if (!l.length) { return '<p class="m">' + esc(tt('Tidak ada data.')) + '</p>'; }

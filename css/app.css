@@ -2692,3 +2692,7 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .ar-dkr .ar-pp{flex:none;font-size:11px}
 /* Web 1034: bilah tab Log Activity (WM Active) menempel di bawah header seperti tab Arsip Kerja */
 #isi>.tb-wrap[data-tb="lg"]{position:sticky;top:var(--hh,68px);z-index:8;margin-top:-6px;padding-top:6px;background:var(--bg1);box-shadow:0 -1px 0 var(--bg1)}
+
+/* Web 1035: rincian hari: kegiatan dengan kategori/status/lembur dan Task harian */
+.ar-dkn>b{display:block;font-size:13px;font-weight:700}.ar-dks{display:block;font-size:11.5px;line-height:1.35;margin-top:1px}
+.ar-dkr .pill{flex:none}
