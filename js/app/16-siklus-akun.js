@@ -415,7 +415,7 @@ function arKalender(d, pisah) {
   for (i = 1; i <= hari; i++) {
     var t = b + '-' + ('0' + i).slice(-2), x = peta[t], luar = (rg.awal && t < rg.awal) || (rg.akhir && t > rg.akhir), mg = ((awal + i - 1) % 7) === 6, nl = lb[t], merah = mg || !!nl || (x && x.status === 'LIBUR');
     if (nl || (x && x.status === 'LIBUR')) { nLibur++; }
-    if (x && x.status !== 'LIBUR') { var s = arSt(x); h += '<button type="button" class="ar-sel ar-' + s[0] + '" data-t="' + t + '" onclick="arHari(\'' + t + '\')" aria-label="' + esc(tglPendek(t) + ': ' + tt(s[1])) + '"><span class="ar-n">' + i + '</span><span class="ar-l">' + esc(tt(s[2])) + '</span>' + (arJam(x.waktu_hadir) ? '<span class="ar-ci">Clock in ' + arJam(x.waktu_hadir) + (x.lokasi ? ' di ' + esc(x.lokasi) : '') + '</span>' : '') + '</button>'; }
+    if (x && x.status !== 'LIBUR') { var s = arSt(x); h += '<button type="button" class="ar-sel ar-' + s[0] + '" data-t="' + t + '" onclick="arHari(\'' + t + '\')" aria-label="' + esc(tglPendek(t) + ': ' + tt(s[1])) + '"><span class="ar-n">' + i + '</span><span class="ar-l">' + esc(tt(s[2])) + '</span>' + (arJam(x.waktu_hadir) ? '<span class="ar-ci">Clock in ' + arJam(x.waktu_hadir) + (x.luar ? ' ' + esc(tt('di luar lokasi kerja')) : (x.lokasi ? ' di ' + esc(x.lokasi) : '')) + '</span>' : '') + '</button>'; }
     else { h += '<div class="ar-sel ar-kosong' + (luar ? ' ar-luar' : '') + (merah ? ' ar-mrh' : '') + '"' + (nl ? ' title="' + esc(nl) + '"' : '') + '><span class="ar-n">' + i + '</span>' + (nl ? '<span class="ar-lb">' + esc(nl) + '</span>' : '') + '</div>'; }
   }
   kep = kep.replace('<b>12</b> ' + esc(tt('Tanggal merah')), '<b>' + nLibur + '</b> ' + esc(tt('Hari libur')));
