@@ -2700,3 +2700,9 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .ar-hr.ar-dt{border:1px solid color-mix(in srgb,var(--t) 22%,var(--line));background:color-mix(in srgb,var(--t) 5%,var(--zebra))}
 .ar-di,.ar-dkr{border:1px solid color-mix(in srgb,var(--t) 24%,var(--line));box-shadow:0 1px 3px var(--shadow)}
 .ar-dkr{border-left:4px solid var(--b,#2f8f83)}
+
+/* Web 1038: batas jam Clock in pindah ke bawah judul Absensi pada header (tinggi header tetap 56 px) */
+.ci-lg .ar-jd .ci-jt{display:flex;flex-direction:column;justify-content:center;min-width:0;gap:1px}
+.ci-lg .ar-jd .ci-jr{display:flex;align-items:center;gap:12px}
+.ci-lg .ar-jd .ci-jr h2{line-height:1.1}
+.ci-lg .ar-jd .ci-jw{font-size:11px;line-height:1.2;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
