@@ -445,8 +445,8 @@ function arKegiatan(d) {
   return urut.map(function (t) {
     return '<div class="ar-hg"><div class="ar-hh"><b>' + esc(tglPanjang(t)) + '</b><span class="pn-chip pn-k0">' + g[t].length + '</span></div><div class="ar-g3">' + g[t].map(function (x) {
       var jm = arMenit(x.jam_mulai), js = arMenit(x.jam_selesai), lok = x.lokasi && !/^[A-Z]{2,4}-[0-9A-F]{6,}$/.test(String(x.lokasi)) ? x.lokasi : '';
-      return '<div class="ar-kg"><div class="ar-jam">' + (jm ? esc(jm) + '<span>' + esc(js) + '</span>' : '') + '</div><div class="ar-bd"><div class="ar-jk">' + esc(x.sub || x.main) + '</div><div class="m">' + esc(x.sub ? x.main : '') + '</div>' +
-        '<div class="ar-tg"><span class="ar-pr ' + (x.peran === 'PIC' ? 'pic' : '') + '">' + esc(x.peran) + '</span>' + (lok ? '<span class="ar-pr">' + esc(lok) + '</span>' : '') + '</div></div></div>';
+      return '<div class="ar-kg"><div class="ar-jk">' + esc(x.sub || x.main) + '</div><div class="ar-kj">' + (jm ? esc(jm) + ' – ' + esc(js) : '') + '</div><div class="m ar-mn">' + esc(x.sub ? x.main : '') + '</div>' +
+        '<span class="ar-pr ar-pp ' + (x.peran === 'PIC' ? 'pic' : '') + '">' + esc(x.peran) + '</span>' + (lok ? '<div class="ar-tg ar-lk"><span class="ar-pr">' + esc(lok) + '</span></div>' : '') + '</div>';
     }).join('') + '</div></div>';
   }).join('');
 }
