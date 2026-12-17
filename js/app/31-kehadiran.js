@@ -239,10 +239,24 @@ function ciLokasi() {
 }
 
 /* --- Web 1013: kalender kehadiran bulanan (sama dengan Arsip Kerja akun Inactive) --- */
-function ciBulanMuat() {
-  var c = CA[caKunci('kehadiran_bulan_saya', {})];
-  if (c && c.r && c.r.kode_hasil === 'OK') { ciBulanGambar(c.r.data); }
-  ambil('kehadiran_bulan_saya', {}).then(function (r) { if (r.kode_hasil === 'OK') { ciBulanGambar(r.data); } });
+var CIB = {p: null};
+function ciBulanAmbil() {   // Web 1048: satu permintaan berjalan dipakai bersama (dimulai sejak menu dibuka, tidak menunggu kartu Absensi)
+  if (!CIB.p) { CIB.p = ambil('kehadiran_bulan_saya', {}).then(function (r) { CIB.p = null; return r; }, function () { CIB.p = null; return {kode_hasil: 'GALAT_JARINGAN', data: {alasan: 'Gagal memuat.'}}; }); }
+  return CIB.p;
+}
+function ciBulanRangka() {   // kerangka kartu Riwayat kehadiran: judul + kisi kalender seukuran asli
+  var g = '', i; for (i = 0; i < 35; i++) { g += skB('100%', 66, ';border-radius:12px'); }
+  return skKartu('<div class="sk-hd" style="margin-bottom:12px">' + skB('36%', 24) + '<span class="sk-sp"></span></div>' + skB('30%', 18, ';margin:0 0 12px') + '<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">' + g + '</div>');
+}
+function ciBulanMuat() {   // aturan preload (4b): dari cache seketika (disimpan juga di peramban), disinkron senyap; kerangka hanya bila belum ada data
+  var c = CA[caKunci('kehadiran_bulan_saya', {})], ada = !!(c && c.r && c.r.kode_hasil === 'OK');
+  if (ada) { ciBulanGambar(c.r.data); }
+  else { var w = el('ciBulan'); if (w && !w.children.length) { w.innerHTML = ciBulanRangka(); } }
+  ciBulanAmbil().then(function (r) {
+    if (ada) { return; }
+    var w2 = el('ciBulan'); if (!w2) { return; }
+    if (r && r.kode_hasil === 'OK') { ciBulanGambar(r.data); } else if (w2.querySelector('.sk-b')) { w2.innerHTML = '<div class="kartu"><p class="m">' + esc(pesanHasil(r).teks) + '</p></div>'; }
+  });
 }
 function ciBulanGambar(d) {
   var w = el('ciBulan'); if (!w || !d) { return; }

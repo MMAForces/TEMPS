@@ -122,6 +122,7 @@ function tampilLogActivity() {
     '<div id="lgHadir" class="skp-w ar-w lg-w"><div id="khIzin"></div><div id="ciWadah"></div><div id="khKabar" class="pita" role="status" hidden></div><div id="khTitik"></div></div>' +   // Web 1041: kartu Riwayat kehadiran (tabel) dan Riwayat pengajuan dihapus dari tab ini
     '<div id="lgLog" class="skp-w ar-w lg-w" hidden></div>';
   var tw = document.querySelector('.tb-wrap[data-tb="lg"]'); if (tw) { document.documentElement.style.setProperty('--tbh', tw.offsetHeight + 'px'); }   // Web 1031: judul kartu menempel tepat di bawah bilah tab (seperti Arsip Kerja)
+  var c0 = CA[caKunci('kehadiran_bulan_saya', {})]; if (!(c0 && c0.r && c0.r.kode_hasil === 'OK')) { ciBulanAmbil(); }   // Web 1048: riwayat kehadiran mulai dimuat sejak menu dibuka (tidak menunggu kartu Absensi)
   khInit(); khKartuIzin(); ciInit(); krInit();
   if (AR.d) { lgLogIsi(); }
 }
@@ -136,7 +137,7 @@ function lgTab(k) {
 function lgLogIsi() {
   var w = el('lgLog'); if (!w) { return; }
   if (lgTimMode()) { ltMuat(); return; }   // Web 1047
-  if (!AR.d) { return; }
+  if (!AR.d) { w.innerHTML = arKerangka(); return; }   // Web 1048: kerangka selama data belum ada
   w.innerHTML = arLogHtml(AR.d);
 }
 
