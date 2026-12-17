@@ -2781,3 +2781,6 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 
 #perSheet.perDlg,body.split #perSheet.perDlg{position:absolute;inset:0;z-index:80;padding:0;justify-content:center;align-items:stretch;border-radius:26px;overflow:hidden}#perSheet.perDlg>div{max-width:none;max-height:none;height:100%;border-radius:22px 22px 26px 26px;box-shadow:none}
 #perSheet.perDlg .ps-w,#perSheet.perDlg .ps-b>*{max-width:420px;margin-left:auto;margin-right:auto;width:100%;box-sizing:border-box}#perSheet.perDlg .ps-b{padding-left:0;padding-right:0}#perSheet.perDlg .ps-w{padding-left:12px;padding-right:12px}
+/* Web 1069: Kalender Kerja (tim) dan hari rencana */
+.ar-sel.ar-tm{--ac:#0f766e}
+button.ar-sel.ar-rc{background:color-mix(in srgb,var(--ac) 8%,var(--solid));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 45%,transparent);border:1px dashed color-mix(in srgb,var(--ac) 55%,transparent)}

@@ -234,30 +234,61 @@ function tampilLogTim() {
   khInit(); krInit(); ltMuat();
   if (SEGAR_JALAN && y0 > 0) { window.scrollTo(0, y0); }
 }
-var LT = {bulan: '', d: null, kunci: ''};
+var LT = {bulan: '', d: null, kunci: '', hs: ''};
 function ltData() { return ciTimData({bulan: LT.bulan || rkIsoHariIni().substring(0, 7)}); }
-function ltPilihBulan(v) { if (!v || v === LT.bulan || v > rkIsoHariIni().substring(0, 7)) { return; } LT.bulan = v; LT.d = null; ltMuat(); }
+function ltPilihBulan(v) { if (!v || v === LT.bulan) { return; } LT.bulan = v; LT.hs = ''; LT.d = null; ltMuat(); }
 function ltNav(n) {   // judul gaya Arsip Kerja: judul + jumlah kegiatan + pemilih bulan di kanan
   var ini = rkIsoHariIni().substring(0, 7), daftar = [], p = ini.split('-'), y = +p[0], m = +p[1], b, i;
-  for (i = 0; i < 12; i++) { b = y + '-' + ('0' + m).slice(-2); daftar.push([b, krNamaBulan(b) + (b === ini ? ' · ' + tt('bulan ini') : '')]); m--; if (m < 1) { m = 12; y--; } }
+  m += 2; if (m > 12) { m -= 12; y++; }   // Web 1069: 2 bulan ke depan ikut tersedia (RKH yang sudah dibuat)
+  for (i = 0; i < 14; i++) { b = y + '-' + ('0' + m).slice(-2); daftar.push([b, krNamaBulan(b) + (b === ini ? ' · ' + tt('bulan ini') : '')]); m--; if (m < 1) { m = 12; y--; } }
   if (!daftar.some(function (x) { return x[0] === LT.bulan; })) { daftar.push([LT.bulan, krNamaBulan(LT.bulan)]); }
-  return '<div class="ar-jd"><h2>' + esc(tt('Log Aktivitas Harian Tim')) + '</h2>' + (n !== undefined && n !== null ? '<span class="pn-chip pn-k0">' + n + '</span>' : '') + '<span class="grow"></span>' + ddHtml(tt('Bulan'), daftar, LT.bulan, 'ltPilihBulan') + '</div>';
+  return '<div class="ar-jd"><h2>' + esc(tt('Kalender Kerja Tim')) + '</h2>' + (n !== undefined && n !== null ? '<span class="pn-chip pn-k0">' + n + '</span>' : '') + '<span class="grow"></span>' + ddHtml(tt('Bulan'), daftar, LT.bulan, 'ltPilihBulan') + '</div>';
 }
-function ltKegiatan(l) {   // satu kartu per kegiatan (bukan per orang), dikelompokkan per tanggal; peserta: PIC dan anggota
-  if (!l.length) { return '<p class="m">' + esc(tt('Tidak ada data.')) + '</p>'; }
-  var g = {}, urut = []; l.forEach(function (x) { var t = String(x.tanggal).substring(0, 10); if (!g[t]) { g[t] = []; urut.push(t); } g[t].push(x); });
-  return urut.map(function (t) {
-    return '<div class="ar-hg"><div class="ar-hh"><b>' + esc(tglPanjang(t)) + '</b><span class="pn-chip pn-k0">' + g[t].length + '</span></div><div class="ar-g3">' + g[t].map(function (x) {
-      var jm = arMenit(x.jam_mulai), js = arMenit(x.jam_selesai), lok = x.lokasi && !/^[A-Z]{2,4}-[0-9A-F]{6,}$/.test(String(x.lokasi)) ? x.lokasi : '';
-      var ps = (x.pic ? '<b>PIC</b> ' + esc(x.pic) : '') + (x.anggota && x.anggota.length ? (x.pic ? ' · ' : '') + '<b>' + esc(tt('Anggota')) + '</b> ' + esc(x.anggota.join(', ')) : '');
-      return '<div class="ar-kg"><div class="ar-jk">' + esc(x.sub || x.main) + '</div><div class="ar-kj">' + (jm ? esc(jm) + ' – ' + esc(js) : '') + '</div><div class="m ar-mn">' + esc(x.sub ? x.main : '') + '</div>' +
-        (lok ? '<div class="ar-tg ar-lk"><span class="ar-pr">' + esc(lok) + '</span></div>' : '') + (ps ? '<div class="m ar-ps">' + ps + '</div>' : '') + '</div>';
-    }).join('') + '</div></div>';
-  }).join('');
+function ltKartuKg(x) {   // satu kartu per kegiatan; peserta: PIC dan anggota
+  var jm = arMenit(x.jam_mulai), js = arMenit(x.jam_selesai), lok = x.lokasi && !/^[A-Z]{2,4}-[0-9A-F]{6,}$/.test(String(x.lokasi)) ? x.lokasi : '';
+  var ps = (x.pic ? '<b>PIC</b> ' + esc(x.pic) : '') + (x.anggota && x.anggota.length ? (x.pic ? ' · ' : '') + '<b>' + esc(tt('Anggota')) + '</b> ' + esc(x.anggota.join(', ')) : '');
+  return '<div class="ar-kg"><div class="ar-jk">' + esc(x.sub || x.main) + '</div><div class="ar-kj">' + (jm ? esc(jm) + ' – ' + esc(js) : '') + '</div><div class="m ar-mn">' + esc(x.sub ? x.main : '') + '</div>' +
+    (lok ? '<div class="ar-tg ar-lk"><span class="ar-pr">' + esc(lok) + '</span></div>' : '') + (ps ? '<div class="m ar-ps">' + ps + '</div>' : '') + '</div>';
+}
+function ltKalender(d) {   // Web 1069: Kalender Kerja Tim: sel = skor harian tim + jumlah kegiatan; hari ke depan menampilkan RKH yang sudah dibuat; tanggal merah ditandai
+  var l = d.kegiatan || [], b = LT.bulan, y = +b.substring(0, 4), m = +b.substring(5, 7), hari = new Date(Date.UTC(y, m, 0)).getUTCDate(), awal = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, kc = {}, sk = {}, lb = {}, i, h = '', nHari = 0, nLibur = 0;
+  l.forEach(function (x) { var t = String(x.tanggal).substring(0, 10); kc[t] = (kc[t] || 0) + 1; });
+  (d.skor_hari || []).forEach(function (z) { sk[String(z.tanggal).substring(0, 10)] = Number(z.skor); });
+  (d.libur || []).forEach(function (z) { lb[String(z.tanggal).substring(0, 10)] = z.nama || 'Libur'; });
+  var nm = BAHASA === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'], hariIni = rkIsoHariIni();
+  var wk = '<div class="ar-kal ar-wk" role="row">' + nm.map(function (x, k) { return '<div class="ar-hd' + (k === 6 ? ' ar-mrh' : '') + '" role="columnheader">' + x + '</div>'; }).join('') + '</div>';
+  for (i = 0; i < awal; i++) { h += '<div class="ar-sel ar-kos"></div>'; }
+  for (i = 1; i <= hari; i++) {
+    var t = b + '-' + ('0' + i).slice(-2), mg = ((awal + i - 1) % 7) === 6, n = kc[t] || 0, nl = lb[t], merah = mg || !!nl, ns = sk[t] === undefined || isNaN(sk[t]) ? null : sk[t], depan = t > hariIni;
+    if (nl) { nLibur++; } if (n) { nHari++; }
+    if (n) {
+      var isi = '<span class="ar-ci">' + (ns !== null ? '<span class="ar-cj" title="' + esc(tt('Skor harian tim')) + '"><svg class="ar-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.8z"/></svg>' + arPersen(ns) + '</span>' : '') + '<span class="ar-cl ar-ca">' + n + ' ' + esc(tt('aktivitas')) + '</span></span>';
+      h += '<button type="button" class="ar-sel ' + (depan ? 'ar-nt ar-rc' : 'ar-tm') + '" data-t="' + t + '" onclick="ltHari(\'' + t + '\')" aria-label="' + esc(tglPendek(t) + ': ' + n + ' ' + tt('aktivitas')) + '"><span class="ar-n">' + i + '</span>' + (depan ? '<span class="ar-l">' + esc(tt('Rencana')) + '</span>' : (nl ? '<span class="ar-l">' + esc(nl) + '</span>' : '')) + isi + '</button>';
+    } else { h += '<div class="ar-sel ar-kosong' + (merah ? ' ar-mrh' : '') + '"' + (nl ? ' title="' + esc(nl) + '"' : '') + '><span class="ar-n">' + i + '</span>' + (nl ? '<span class="ar-lb">' + esc(nl) + '</span>' : '') + '</div>'; }
+  }
+  var pil = '<div class="ar-ch"><span class="ar-c ar-ok"><b>' + l.length + '</b> ' + esc(tt('Kegiatan')) + '</span><span class="ar-c ar-iz"><b>' + nHari + '</b> ' + esc(tt('Hari berkegiatan')) + '</span><span class="ar-c ar-mr"><b>' + nLibur + '</b> ' + esc(tt('Hari libur')) + '</span></div>';
+  return '<div class="kartu ar-bk"><div class="ar-sp"><div class="ar-sk">' + wk + '<div class="ar-kal" role="grid">' + h + '</div>' + pil + '</div><aside id="ltPanel" class="ar-pn" aria-hidden="true"></aside></div></div>';
+}
+function ltHari(t, instan) {
+  var w = el('ltPanel'), d = LT.d; if (!w || !d) { return; }
+  var l = (d.kegiatan || []).filter(function (x) { return String(x.tanggal).substring(0, 10) === t; });
+  if (!l.length) { return; }
+  if (LT.hs === t && w.classList.contains('buka') && !instan) { ltTutup(); return; }
+  Array.prototype.forEach.call(document.querySelectorAll('.ar-sel[data-t]'), function (n) { n.classList.toggle('on', n.getAttribute('data-t') === t); });
+  w.innerHTML = '<div class="ar-pi"><div class="ar-dh"><b>' + esc(tglPanjang(t)) + '</b><button type="button" class="ar-x" onclick="ltTutup()" aria-label="' + esc(tt('Tutup')) + '">×</button></div><div class="ar-g3">' + l.map(ltKartuKg).join('') + '</div></div>';
+  LT.hs = t; w.setAttribute('aria-hidden', 'false');
+  if (instan) { w.classList.add('ar-ni'); }
+  w.classList.add('buka');
+  if (instan) { void w.offsetWidth; w.classList.remove('ar-ni'); }
+}
+function ltTutup() {
+  var w = el('ltPanel'); if (w) { w.classList.remove('buka'); w.setAttribute('aria-hidden', 'true'); }
+  LT.hs = ''; Array.prototype.forEach.call(document.querySelectorAll('.ar-sel.on'), function (n) { n.classList.remove('on'); });
 }
 function ltGambar() {
   var w = el('lgLog'), d = LT.d; if (!w || !d) { return; }
-  w.innerHTML = '<div class="kartu">' + ltNav(d.kegiatan.length) + (d.anggota && d.anggota.length ? ltKegiatan(d.kegiatan) : '<p class="m">' + esc(tt('Belum ada anggota tim pada bulan ini.')) + '</p>') + '</div>';
+  w.innerHTML = '<div class="kartu">' + ltNav(d.kegiatan.length) + (d.anggota && d.anggota.length ? '' : '<p class="m">' + esc(tt('Belum ada anggota tim pada bulan ini.')) + '</p>') + '</div>' + (d.anggota && d.anggota.length ? ltKalender(d) : '');
+  if (LT.hs && LT.hs.substring(0, 7) === LT.bulan) { ltHari(LT.hs, true); }
 }
 function ltRangka() {
   var b = '', i; for (i = 0; i < 6; i++) { b += skB('100%', 64, ';margin:0 0 8px;border-radius:14px'); }
@@ -275,4 +306,4 @@ async function ltMuat() {   // aturan preload (4b): cache seketika, sinkron seny
   var baru = JSON.stringify(r.data), tua = LT.d && LT.kunci === k ? JSON.stringify(LT.d) : '';
   LT.d = r.data; LT.kunci = k; if (baru !== tua || el('lgLog').querySelector('.sk, .sk-b')) { ltGambar(); }
 }
-Object.assign(KAMUS, {'Kehadiran Tim': 'Team Attendance', 'Log Aktivitas Harian Tim': 'Team Daily Activity Log', 'Anggota': 'Members', 'aktivitas': 'activities', 'Skor hari ini': 'Score today', 'Skor harian': 'Daily score', 'Skor': 'Score', 'Bulan': 'Month'});   // Web 1047, 1049
+Object.assign(KAMUS, {'Kehadiran Tim': 'Team Attendance', 'Log Aktivitas Harian Tim': 'Team Daily Activity Log', 'Kalender Kerja Tim': 'Team Work Calendar', 'Kalender Kerja': 'Work Calendar', 'Rencana': 'Planned', 'Skor harian tim': 'Team daily score', 'Kegiatan': 'Activities', 'Hari berkegiatan': 'Days with activities', 'Hari libur': 'Holidays', 'Anggota': 'Members', 'aktivitas': 'activities', 'Skor hari ini': 'Score today', 'Skor harian': 'Daily score', 'Skor': 'Score', 'Bulan': 'Month'});   // Web 1047, 1049

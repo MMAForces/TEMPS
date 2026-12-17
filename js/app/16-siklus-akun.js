@@ -290,10 +290,10 @@ function arHadirHtml(d) {
   var bl = (d.ringkas || []).map(function (b) { return b.bulan; }).sort();
   if (!bl.length) { return '<div class="kartu">' + arKartuJudul((el('lgHadir') || HAL === 'arsip_kerja') ? tt('Riwayat kehadiran saya') : tt('Kehadiran')) + arKosong() + '</div>'; }
   if (el('lgHadir') || HAL === 'arsip_kerja') {   // Web 1067: Arsip Kerja juga memakai tampilan ini (tanpa Absensi dan Minta izin)   // Web 1051: menu Log Aktivitas WM: satu bulan per tampilan, pemilih bulan di judul, Kehadiran n% di judul
-    var bln = AR.bln && bl.indexOf(AR.bln) >= 0 ? AR.bln : bl[bl.length - 1]; AR.bln = bln;
+    var hb = rkIsoHariIni().substring(0, 7), bln = AR.bln && bl.indexOf(AR.bln) >= 0 ? AR.bln : (bl.indexOf(hb) >= 0 ? hb : bl[bl.length - 1]); AR.bln = bln;
     var rw = sm.hadir.filter(function (x) { return String(x.tanggal).substring(0, 7) === bln; }), kk = arKalender({periode: bln, kehadiran: rw}, true, true);
     var dftr = bl.slice().reverse().map(function (b) { return [b, arBlnUi(b)]; });
-    return '<div class="kartu"><div class="ar-jd"><h2>' + esc(tt('Log Aktivitas Harian')) + '</h2><span class="grow"></span>' + kk.bilah + (kk.bilah ? '<span class="ar-pis" aria-hidden="true"></span>' : '') + ddHtml(tt('Bulan'), dftr, bln, el('lgHadir') ? 'arPilihBln' : 'arPilihBlnArsip') + '</div><div class="kartu ar-bk">' + kk.badan + '</div></div>';
+    return '<div class="kartu"><div class="ar-jd"><h2>' + esc(el('lgHadir') ? tt('Kalender Kerja') : tt('Log Aktivitas Harian')) + '</h2><span class="grow"></span>' + kk.bilah + (kk.bilah ? '<span class="ar-pis" aria-hidden="true"></span>' : '') + ddHtml(tt('Bulan'), dftr, bln, el('lgHadir') ? 'arPilihBln' : 'arPilihBlnArsip') + '</div><div class="kartu ar-bk">' + kk.badan + '</div></div>';
   }
   var h = '<div class="kartu">' + arKartuJudul((el('lgHadir') || HAL === 'arsip_kerja') ? tt('Riwayat kehadiran saya') : tt('Kehadiran'), sm.hadir.length);
   bl.forEach(function (b) {
@@ -424,7 +424,9 @@ function arKalender(d, pisah, sisi) {   // sisi (Web 1049): menu Log Aktivitas W
   if (sisi) { ((AR.d && AR.d.kegiatan_semua) || []).forEach(function (k) { var tk = String(k.tanggal).substring(0, 10); kc[tk] = (kc[tk] || 0) + 1; }); ((AR.d && AR.d.skor_sub) || []).forEach(function (z) { if (z.skor !== null && z.skor !== undefined && z.skor !== '') { ss[String(z.tanggal).substring(0, 10)] = Number(z.skor); } }); }   // Web 1052: sel memakai skor harian (Attendance + Submission)
   ((AR.d && AR.d.libur) || []).forEach(function (l) { lb[String(l.tanggal).substring(0, 10)] = l.nama || 'Libur'; });
   (d.kehadiran || []).forEach(function (x) { peta[String(x.tanggal).substring(0, 10)] = x; var k = arSt(x)[0]; if (c[k] !== undefined) { c[k]++; } });
-  var rg = (AR.d && AR.d.rentang) || {}, nm = BAHASA === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+  var rg = (AR.d && AR.d.rentang) || {}, pr0 = sisi && AR.d && AR.d.periode ? AR.d.periode : null, hariIni = rkIsoHariIni();   // Web 1069: redup hanya di luar periode mulai–selesai
+  if (pr0) { rg = {awal: pr0.awal || '', akhir: pr0.selesai || '9999-12-31'}; }
+  var nm = BAHASA === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
   var tot = c.ok + c.tl + c.ab + c.iz, pc = function (n) { return tot ? Math.round(n * 1000 / tot) / 10 : 0; };
   var h = '<div class="ar-ch">' + [['ok', 'Tepat waktu'], ['tl', 'Terlambat'], ['ab', 'Tidak hadir'], ['iz', 'Izin / Sakit / Cuti']].map(function (t) { return '<span class="ar-c ar-' + t[0] + '"><b>' + c[t[0]] + '</b> ' + esc(tt(t[1])) + '</span>'; }).join('') + '<span class="ar-c ar-mr"><b>12</b> ' + esc(tt('Tanggal merah')) + '</span>' +
     (tot && !sisi ? arBilah(c, tot) : '') + '</div>';
@@ -438,6 +440,7 @@ function arKalender(d, pisah, sisi) {   // sisi (Web 1049): menu Log Aktivitas W
     if (x && x.status !== 'LIBUR') { var s = arSt(x), ns = ss[t] === undefined || isNaN(ss[t]) ? null : ss[t], na = kc[t] || 0;
       var isiSel = sisi ? ((ns !== null || na) ? '<span class="ar-ci">' + (ns !== null ? '<span class="ar-cj" title="' + esc(tt('Skor hari ini')) + '"><svg class="ar-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.8z"/></svg>' + arPersen(ns) + '</span>' : '') + (na ? '<span class="ar-cl ar-ca">' + na + ' ' + esc(tt('aktivitas')) + '</span>' : '') + '</span>' : '') : '';
       h += '<button type="button" class="ar-sel ar-' + s[0] + '" data-t="' + t + '" onclick="arHari(\'' + t + '\')" aria-label="' + esc(tglPendek(t) + ': ' + tt(s[1])) + '"><span class="ar-n">' + i + '</span><span class="ar-l">' + esc(tt(s[2])) + '</span>' + (sisi ? isiSel : arJam(x.waktu_hadir) ? '<span class="ar-ci"><span class="ar-cj"><svg class="ar-ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + arJam(x.waktu_hadir) + '</span>' + (x.luar ? '<span class="ar-cl ar-cr">⚠ ' + esc(tt('di luar lokasi kerja')) + '</span>' : (x.lokasi ? '<span class="ar-cl">' + esc(x.lokasi) + '</span>' : '')) + '</span>' : '') + '</button>'; }
+    else if (sisi && !x && kc[t] && !luar) { h += '<button type="button" class="ar-sel ar-nt ar-rc" data-t="' + t + '" onclick="arHari(\'' + t + '\')" aria-label="' + esc(tglPendek(t) + ': ' + tt('Rencana')) + '"><span class="ar-n">' + i + '</span><span class="ar-l">' + esc(tt('Rencana')) + '</span><span class="ar-ci"><span class="ar-cl ar-ca">' + kc[t] + ' ' + esc(tt('aktivitas')) + '</span></span></button>'; }
     else { h += '<div class="ar-sel ar-kosong' + (luar ? ' ar-luar' : '') + (merah ? ' ar-mrh' : '') + '"' + (nl ? ' title="' + esc(nl) + '"' : '') + '><span class="ar-n">' + i + '</span>' + (nl ? '<span class="ar-lb">' + esc(nl) + '</span>' : '') + '</div>'; }
   }
   kep = kep.replace('<b>12</b> ' + esc(tt('Tanggal merah')), '<b>' + nLibur + '</b> ' + esc(tt('Hari libur')));
@@ -467,7 +470,9 @@ function arTutupHari(b) {
   Array.prototype.forEach.call(document.querySelectorAll('.ar-sel.on'), function (n) { n.classList.remove('on'); });
 }
 function arHari(t, instan) {
-  var sm = AR.sem, src = (AR.det && AR.det.kehadiran) || (AR.d && AR.d.kehadiran_semua) || (sm && sm.hadir) || [], x = src.filter(function (r) { return String(r.tanggal).substring(0, 10) === t; }).pop(), w = el('arHari_' + t.substring(0, 7)); if (!x || !w) { return; }
+  var sm = AR.sem, src = (AR.det && AR.det.kehadiran) || (AR.d && AR.d.kehadiran_semua) || (sm && sm.hadir) || [], x = src.filter(function (r) { return String(r.tanggal).substring(0, 10) === t; }).pop(), w = el('arHari_' + t.substring(0, 7));
+  if (!x && w && w.classList.contains('ar-pn') && t > rkIsoHariIni() && ((AR.d && AR.d.kegiatan_semua) || []).some(function (k) { return String(k.tanggal).substring(0, 10) === t; })) { x = {tanggal: t, status: 'RENCANA'}; }   // Web 1069: hari ke depan: hanya rencana kegiatan
+  if (!x || !w) { return; }
   var sisiP = w.classList.contains('ar-pn');
   if (sisiP && AR.hs === t && w.classList.contains('buka') && !instan) { arTutupHari(t.substring(0, 7)); return; }   // ketuk tanggal yang sama = tutup
   if (sisiP) { Array.prototype.forEach.call(document.querySelectorAll('.ar-pn.buka'), function (n) { if (n !== w) { n.classList.remove('buka'); } }); Array.prototype.forEach.call(document.querySelectorAll('.ar-sel.on'), function (n) { if (n.getAttribute('data-t').substring(0, 7) !== t.substring(0, 7)) { n.classList.remove('on'); } }); }
@@ -496,8 +501,8 @@ function arHari(t, instan) {
     var pg = Number(h.progress); pg = isNaN(pg) || h.progress === '' ? null : Math.max(0, Math.min(100, pg));
     return '<div class="ar-dkr"><span class="ar-dkn"><b>' + esc(h.judul || 'Task') + '</b>' + (h.catatan ? '<span class="m ar-dks">' + esc(h.catatan) + '</span>' : '') + '</span>' + (pg !== null ? '<span class="pill p-wait">' + pg + '%</span>' : '') + '</div>';
   }).join('') + '</div>' : '';
-  var skT = '';
-  if (sisiP) {   // Web 1051: tabel skor harian: Attendance dan Submission (RKH, Activity Report, Daily Report, Admin); N/A = –
+  var skT = '', rencana = x.status === 'RENCANA'; if (rencana) { g = ''; }
+  if (sisiP && !rencana) {   // Web 1051: tabel skor harian: Attendance dan Submission (RKH, Activity Report, Daily Report, Admin); N/A = –
     var sb = ((AR.d && AR.d.skor_sub) || []).filter(function (z) { return String(z.tanggal).substring(0, 10) === t; })[0] || {};
     var fm = function (v) { return v === null || v === undefined || v === '' || isNaN(Number(v)) ? '–' : arPersen(Number(v)); };
     var br = function (n, v, k) { return '<tr' + (k ? ' class="' + k + '"' : '') + '><td>' + esc(tt(n)) + '</td><td>' + fm(v) + '</td></tr>'; };

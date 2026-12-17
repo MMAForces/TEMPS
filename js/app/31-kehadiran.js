@@ -267,8 +267,10 @@ function ciBulanGambar(d) {
   if (AR.bln && d.bulan && AR.bln !== d.bulan) { return; }   // Web 1056: jawaban bulan lama yang datang terlambat tidak menimpa bulan yang sedang dipilih
   var rg = d.rentang || {}, awal = String(rg.awal || '').substring(0, 7), akhir = String(rg.akhir || '').substring(0, 7), bl = [];
   if (!awal) { awal = akhir; }
+  var psl = d.periode && d.periode.selesai ? String(d.periode.selesai).substring(0, 7) : '', ht = rkIsoHariIni().substring(0, 7), bk = (function (s) { var y = +s.substring(0, 4), m = +s.substring(5, 7) + 1; if (m > 12) { y++; m = 1; } return y + '-' + ('0' + m).slice(-2); })(ht);   // Web 1069: bulan depan ikut tersedia (RKH hari ke depan), tidak melewati periode selesai
+  if (psl && psl < bk) { bk = psl; } if (bk > akhir) { akhir = bk; }
   for (var b = awal; b && b <= akhir && bl.length < 24; b = (function (s) { var y = +s.substring(0, 4), m = +s.substring(5, 7) + 1; if (m > 12) { y++; m = 1; } return y + '-' + ('0' + m).slice(-2); })(b)) { bl.push(b); }
-  AR.d = {kehadiran_semua: d.kehadiran_semua || [], skor_sub: d.skor_sub_semua || [], kegiatan_semua: d.kegiatan_semua || [], task_semua: [], harian_semua: d.harian_semua || [], izin: d.izin_sebagian_semua || [], libur: d.libur || [], rentang: rg, ringkas: bl.map(function (x) { return {bulan: x}; })};
+  AR.d = {kehadiran_semua: d.kehadiran_semua || [], skor_sub: d.skor_sub_semua || [], kegiatan_semua: d.kegiatan_semua || [], task_semua: [], harian_semua: d.harian_semua || [], izin: d.izin_sebagian_semua || [], libur: d.libur || [], periode: d.periode || null, rentang: rg, ringkas: bl.map(function (x) { return {bulan: x}; })};
   AR.det = null;
   w.innerHTML = arHadirHtml(AR.d);
   if (AR.hs) { arHari(AR.hs, true); }   // Web 1049: kartu rincian yang sedang terbuka tetap terbuka saat disegarkan
