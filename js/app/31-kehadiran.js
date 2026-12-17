@@ -32,23 +32,23 @@ function ciDariCache() {
   if (e && !e.wajib && e.r && e.r.kode_hasil === 'OK' && e.r.data && e.r.data.tanggal === h) { var d = caSalin(e.r).data; d._t = e.tc || e.t || Date.now(); return d; }
   return null;
 }
-function ciSkelAbsensi() {   // Web 1077: kerangka seukuran kartu Absensi asli (judul asli, isi berupa kerangka)
-  var kotak = skB('100%', 68, ';border-radius:18px;margin:0');
-  return skKartu('<div class="ar-jd"><h2>' + esc(tt('Absensi')) + '</h2></div>' +
-    '<div style="display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;margin-bottom:12px">' + skB('100%', 52, ';border-radius:14px;margin:0') + skB('100%', 68, ';border-radius:18px;margin:0') + skB('100%', 68, ';border-radius:18px;margin:0') + '</div>' +
-    '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">' + skB('100%', 78, ';border-radius:20px;margin:0') + skB('100%', 78, ';border-radius:20px;margin:0') + '</div>', 'ci-k ci-lg');
+function ciSkelAbsensi() {   // Web 1077: kerangka = struktur asli kartu Absensi (menu Log Aktivitas WM): judul asli, nilai berupa kerangka
+  var cel = function (ik, lb) { return '<div><span class="ci-ic"></span><span>' + esc(tt(lb)) + '</span>' + skB('48px', 18, ';margin:0') + '</div>'; };
+  return '<div class="kartu sk ci-k ci-lg" aria-hidden="true"><div class="ar-jd"><div class="ci-jt"><div class="ci-jr"><h2>' + esc(BAHASA === 'en' ? 'Attendance' : 'Absensi') + '</h2>' + skB('64px', 22, ';border-radius:11px;margin:0') + '</div>' + skB('210px', 10, ';margin:3px 0 0') + '</div><span class="grow"></span><div class="ci-jp">' + skB('150px', 24, ';border-radius:12px;margin:0') + '</div></div>' +
+    '<div class="ci-row"><div class="ci-jam">' + skB('150px', 40, ';border-radius:12px;margin:0') + '</div><div class="ci-grid">' + cel('masuk', 'Clock in') + cel('nilai', 'Nilai') + '</div>' + skB('90px', 14, ';margin:0') + '</div>' +
+    '<div class="ci-aksi"><div class="ci-kb"><div class="grow"><b>' + esc(tt('Tidak dapat hadir?')) + '</b>' + skB('70%', 12, ';margin:6px 0 0') + '</div>' + skB('110px', 38, ';border-radius:19px;margin:0') + '</div></div></div>';
 }
-function ciSkelKalender() {   // kerangka kartu Kalender Kerja: judul asli, kisi kalender 7 kolom
+function ciSkelKalender() {   // kartu Kalender Kerja asli: judul + (kisi kalender dalam kartu bersarang)
   var h = '', g = '', i, n = ['SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB', 'MIN'];
-  for (i = 0; i < 7; i++) { h += '<div style="text-align:center;font-size:12px;font-weight:700;opacity:.6">' + n[i] + '</div>'; }
+  for (i = 0; i < 7; i++) { h += '<div class="ar-hd' + (i === 6 ? ' ar-mrh' : '') + '">' + n[i] + '</div>'; }
   for (i = 0; i < 35; i++) { g += skB('100%', 84, ';border-radius:14px;margin:0'); }
-  return skKartu('<div class="ar-jd"><h2>' + esc(tt('Kalender Kerja')) + '</h2></div><div style="padding:12px 0 0"><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:8px">' + h + '</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">' + g + '</div></div>', 'ci-k ci-lg');
+  return '<div class="kartu sk" aria-hidden="true"><div class="ar-jd"><h2>' + esc(tt('Kalender Kerja')) + '</h2><span class="grow"></span>' + skB('130px', 38, ';border-radius:19px;margin:0') + '</div><div class="kartu ar-bk"><div class="ar-kal ar-wk">' + h + '</div><div class="ar-kal" style="margin-top:6px">' + g + '</div></div></div>';
 }
 async function ciMuat() {
   var w = el('ciWadah'); if (!w) { return; }
   if (CI.d && CI.d.tanggal !== rkIsoHariIni()) { CI.d = null; }   // pergantian hari: data kemarin tidak pernah ditampilkan
   if (!CI.d) { CI.d = ciDariCache(); }
-  if (CI.d) { ciGambar(); } else { CI.skel = true; w.innerHTML = ciSkelAbsensi() + ciSkelKalender(); }
+  if (CI.d) { ciGambar(); } else { CI.skel = true; w.innerHTML = el('lgHadir') ? ciSkelAbsensi() + ciSkelKalender() : skKartu('<div class="sk-hd" style="margin-bottom:10px">' + skB('46%', 14) + '<span class="sk-sp"></span>' + skB('88px', 26, ';border-radius:13px') + '</div>' + skB('54%', 40, ';border-radius:14px') + skB('100%', 46, ';border-radius:16px;margin-top:8px') + skB('34%', 12, ';margin:2px 0 0')); }
   if (!CI.d) { CI.kali = (CI.kali || 0) + 1; var kali = CI.kali; setTimeout(function () { if (CI.skel && CI.kali === kali && el('ciWadah') && kali < 3) { ciMuat(); } }, 3000); }   // Index 825: kerangka masih tampil > 3 dtk -> muat ulang (maks. 2 kali)
   var r = await ambil('ci_lihat', {}, {langsung: true, senyap: true});
   if (r.kode_hasil !== 'OK') { if (!CI.d && el('ciWadah')) { el('ciWadah').innerHTML = '<div class="kartu"><p class="m">' + esc(pesanHasil(r).teks) + '</p></div>'; } return; }
@@ -260,10 +260,7 @@ function ciBulanAmbil(b) {   // Web 1048: satu permintaan berjalan dipakai bersa
   return CIB.p[kk];
 }
 function ciBulanRangkaIsi() { var g = '', i; for (i = 0; i < 35; i++) { g += skB('100%', 66, ';border-radius:12px'); } return '<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">' + g + '</div>'; }
-function ciBulanRangka() {   // kerangka kartu Riwayat kehadiran: judul + kisi kalender seukuran asli
-  var g = '', i; for (i = 0; i < 35; i++) { g += skB('100%', 66, ';border-radius:12px'); }
-  return skKartu('<div class="sk-hd" style="margin-bottom:12px">' + skB('36%', 24) + '<span class="sk-sp"></span></div>' + skB('30%', 18, ';margin:0 0 12px') + '<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">' + g + '</div>');
-}
+function ciBulanRangka() { return ciSkelKalender(); }   // Web 1077: sama dengan kartu Kalender Kerja asli
 function ciBulanMuat() {   // aturan preload (4b): dari cache seketika (disimpan juga di peramban), disinkron senyap; kerangka hanya bila belum ada data
   var bm = AR.bln, c = CA[caKunci('kehadiran_bulan_saya', ciBulanDt(bm))], ada = !!(c && c.r && c.r.kode_hasil === 'OK');
   if (ada) { ciBulanGambar(c.r.data); }
