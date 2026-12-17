@@ -89,8 +89,7 @@ function khGambarTT() {
 function khKartuIzin() {   // Index 690: di Beranda, baris Minta izin ikut di dalam kartu Absensi (hilang setelah Clock in); di menu Kehadiran dan hari libur tetap kartu sendiri
   var w = el('khIzin'), lama = el('ciIzr'); if (lama && lama.parentNode) { lama.parentNode.removeChild(lama); }
   var hi = CI.d && CI.d.hari_ini, sdh = !!(hi && hi.waktu_hadir);   // Web 1059: sudah Clock in: izin seharian tidak diperlukan lagi, tetapi izin sebagian hari tersedia
-  var isi = sdh ? '<div class="grow"><b>' + esc(tt('Perlu meninggalkan pekerjaan?')) + '</b><div class="m">' + esc(tt('Ajukan izin sebagian hari mulai jam tertentu.')) + '</div></div><button onclick="khDlgIzinSebagian()">' + esc(tt('Izin sebagian hari')) + '</button>'
-    : '<div class="grow"><b>' + esc(tt('Tidak dapat hadir?')) + '</b><div class="m">' + esc(tt('Izin, sakit, cuti, atau lainnya.')) + '</div></div><button onclick="khDlgAjukan()">' + esc(tt('Minta izin')) + '</button>';
+  var isi = '<div class="grow"><b>' + esc(tt(sdh ? 'Perlu izin?' : 'Tidak dapat hadir?')) + '</b><div class="m">' + esc(tt(sdh ? 'Izin hari mendatang, atau izin sebagian hari ini.' : 'Izin, sakit, cuti, atau lainnya.')) + '</div></div><button onclick="khDlgAjukan()">' + esc(tt('Minta izin')) + '</button> <button class="s" onclick="khDlgIzinSebagian()">' + esc(tt('Izin sebagian hari')) + '</button>';
   var gab = HAL === 'beranda' || !!el('lgHadir');   // Web 1031: di menu Log Activity (WM Active) izin juga digabung ke kartu Absensi
   if (gab && !CI.d) { if (w) { w.innerHTML = ''; } return; }   // kartu Absensi belum tergambar: tunggu, supaya tidak berkedip
   var k = gab ? document.querySelector('#ciWadah .ci-k:not(.ci-lb)') : null;
@@ -98,8 +97,10 @@ function khKartuIzin() {   // Index 690: di Beranda, baris Minta izin ikut di da
   if (!w) { return; }
   w.innerHTML = '<div class="kartu ci-iz">' + isi + '</div>';
 }
+function khBesokIso() { var b = new Date(); b.setDate(b.getDate() + 1); return b.getFullYear() + '-' + ('0' + (b.getMonth() + 1)).slice(-2) + '-' + ('0' + b.getDate()).slice(-2); }
+function khSudahHadir() { var hi = CI.d && CI.d.hari_ini; return !!(hi && hi.waktu_hadir); }
 function khDlgAjukan() {
-  var hari = new Date(); var iso = hari.getFullYear() + '-' + ('0' + (hari.getMonth() + 1)).slice(-2) + '-' + ('0' + hari.getDate()).slice(-2);
+  var hari = new Date(); var iso0 = hari.getFullYear() + '-' + ('0' + (hari.getMonth() + 1)).slice(-2) + '-' + ('0' + hari.getDate()).slice(-2), iso = khSudahHadir() ? khBesokIso() : iso0;   // sudah Clock in: izin seharian untuk hari ini tidak berlaku, mulai dari besok
   dlg('<h3>Minta izin (tidak dapat hadir)</h3><p class="m">Isi tanggal atau rentang. Hanya hari kerja yang dihitung; Minggu dan hari libur dilewati. Cukup keterangan singkat, tanpa diagnosis atau bukti.</p>' +
     '<label>Tanggal izin</label><input type="hidden" id="khDari" value="' + iso + '"><input type="hidden" id="khSampai" value="' + iso + '">' +
     '<div class="rentang" id="khRentang" role="button" tabindex="0" onclick="perBuka(false,true)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){perBuka(false,true);event.preventDefault();}">' + esc(tglIndah(iso)) + '</div><p class="m">Ketuk satu tanggal untuk satu hari, atau ketuk dua tanggal untuk rentang.</p>' +
@@ -109,9 +110,9 @@ function khDlgAjukan() {
 }
 /* ---------- Web 1059: izin sebagian hari (WM yang sudah Clock in) ---------- */
 function khDlgIzinSebagian() {
-  var n = new Date(), iso = n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2), jam = ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2);
-  dlg('<h3>Izin sebagian hari</h3><p class="m">Untuk hari ini, setelah Clock in. Isi jam mulai Anda tidak bekerja. Kehadiran dan nilai Attendance tidak berubah; kegiatan setelah jam itu dilaporkan di Submission. Staff pengampu akan mengesahkan.</p>' +
-    '<input type="hidden" id="isTgl" value="' + iso + '"><label for="isJam">Jam mulai tidak bekerja</label><input type="time" id="isJam" value="' + jam + '">' +
+  var n = new Date(), hrIni = n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2), iso = khSudahHadir() ? hrIni : khBesokIso(), jam = khSudahHadir() ? ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2) : '13:00', m3 = new Date(n.getTime() - 3 * 86400000), min = m3.getFullYear() + '-' + ('0' + (m3.getMonth() + 1)).slice(-2) + '-' + ('0' + m3.getDate()).slice(-2);
+  dlg('<h3>Izin sebagian hari</h3><p class="m">Untuk hari ini (setelah Clock in), 3 hari ke belakang, atau hari mendatang. Hari ini dan hari lalu hanya bila Anda sudah Clock in pada hari itu. Isi jam mulai Anda tidak bekerja. Kehadiran dan nilai Attendance tidak berubah; kegiatan setelah jam itu dilaporkan di Submission. Staff pengampu akan mengesahkan.</p>' +
+    '<label for="isTgl">Tanggal</label><input type="date" id="isTgl" value="' + iso + '" min="' + min + '"><label for="isJam">Jam mulai tidak bekerja</label><input type="time" id="isJam" value="' + jam + '">' +
     '<label for="isJenis">Jenis</label><select id="isJenis"><option value="IZIN">Izin</option><option value="SAKIT">Sakit</option><option value="LAINNYA">Lainnya</option></select>' +
     '<label for="isKet">Keterangan singkat (maks. 200 karakter)</label><textarea id="isKet" rows="2" maxlength="200"></textarea><div class="galat" id="isGalat"></div>' +
     '<button id="isKirim" onclick="khIzinSebagianKirim()">Kirim pengajuan</button> <button class="s" onclick="tutupDlg()">Batal</button>');

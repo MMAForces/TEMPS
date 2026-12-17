@@ -220,7 +220,7 @@ function krGambar() {
 }
 function krSemuaHari(b) { var p = b.split('-'), n = new Date(Date.UTC(+p[0], +p[1], 0)).getUTCDate(), o = []; for (var i = 1; i <= n; i++) { o.push(b + '-' + ('0' + i).slice(-2)); } return o; }
 
-Object.assign(KAMUS, {'Log Aktivitas Harian': 'Daily Activity Log', 'Terlaksana': 'Carried out', 'Izin sebagian hari': 'Partial-day leave', 'Perlu meninggalkan pekerjaan?': 'Need to leave work early?', 'Ajukan izin sebagian hari mulai jam tertentu.': 'Request partial-day leave from a set time.', 'Mulai': 'From', 'Alasan penolakan': 'Rejection reason', 'Menunggu': 'Pending', 'Disahkan': 'Approved', 'Ditolak': 'Rejected', 'Tidak terlaksana': 'Not carried out'});   // Web 1045
+Object.assign(KAMUS, {'Log Aktivitas Harian': 'Daily Activity Log', 'Terlaksana': 'Carried out', 'Izin sebagian hari': 'Partial-day leave', 'Perlu izin?': 'Need leave?', 'Izin hari mendatang, atau izin sebagian hari ini.': 'Leave for upcoming days, or partial-day leave today.', 'Perlu meninggalkan pekerjaan?': 'Need to leave work early?', 'Ajukan izin sebagian hari mulai jam tertentu.': 'Request partial-day leave from a set time.', 'Mulai': 'From', 'Alasan penolakan': 'Rejection reason', 'Menunggu': 'Pending', 'Disahkan': 'Approved', 'Ditolak': 'Rejected', 'Tidak terlaksana': 'Not carried out'});   // Web 1045
 
 /* ---------- Web 1047: menu Log Aktivitas Tim (Staff): tab Kehadiran Tim = tabel kehadiran tim (khRiw); tab Log Aktivitas Harian Tim = semua kegiatan RKH tim per bulan (aksi kh_log_tim) ---------- */
 function lgTimMode() { return khStaff() && !khWm() && !rkButuhTim(); }
