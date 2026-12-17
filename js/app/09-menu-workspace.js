@@ -4,8 +4,8 @@ var WS = {buka: false, terakhir: '', ptBuka: false, ptTerakhir: ''}, PT_ANAK = [
 var WS_ID = {workspace: 'Workspace', pt: 'Project & Task', rkh: 'RKH', submission: 'Submission', kehadiran: 'Kehadiran', approval: 'Approval', project: 'Project', task: 'Task', jadwal: 'Jadwal Danton & Admin', tim: 'Tim Saya'};
 var WS_EN = {workspace: 'Workspace', pt: 'Project & Task', rkh: 'Daily Plan (RKH)', submission: 'Submission', kehadiran: 'Attendance', approval: 'Approval', project: 'Project', task: 'Task', jadwal: 'Weekly Schedule', tim: 'My Team'};
 var WS_JUDUL = {rkh: ['Rencana Kerja Harian', 'Daily Plan'], submission: ['Submission Harian', 'Daily Submission'], kehadiran: ['Kehadiran', 'Attendance'], approval: ['Approval', 'Approval'], project: ['Project', 'Project'], task: ['Task', 'Task'], jadwal: ['Jadwal Danton & Admin', 'Weekly Schedule'], tim: ['Tim Saya', 'My Team']};
-function wsLabel(k) { return (BAHASA === 'en' ? WS_EN : WS_ID)[k] || k; }
-function wsJudul(k) { return (WS_JUDUL[k] || [k, k])[BAHASA === 'en' ? 1 : 0]; }
+function wsLabel(k) { if (k === 'kehadiran' && khWm() && !rkButuhTim()) { return BAHASA === 'en' ? 'Activity Log' : 'Log Activity'; } return (BAHASA === 'en' ? WS_EN : WS_ID)[k] || k; }   // Web 1014: menu Kehadiran Working Member aktif bernama Log Activity
+function wsJudul(k) { if (k === 'kehadiran' && khWm() && !rkButuhTim()) { return BAHASA === 'en' ? 'Activity Log' : 'Log Activity'; } return (WS_JUDUL[k] || [k, k])[BAHASA === 'en' ? 1 : 0]; }
 function wsGrup(k) { return PT_ANAK.indexOf(k) >= 0 ? 'pt' : 'workspace'; }
 function wsDesktop() { return !!(window.matchMedia && window.matchMedia('(min-width:900px)').matches); }
 function mnLabel(k) {   // CH-094: label menu utama yang bergantung pada bahasa dan peran

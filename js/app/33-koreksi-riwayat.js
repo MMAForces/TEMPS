@@ -108,10 +108,32 @@ function tampilSubmissionHal() {   // Workspace > Submission
 }
 function tampilKehadiran() {   // Workspace > Kehadiran: riwayat (tabel tim untuk Staff, pribadi untuk WM), pengajuan Tidak Hadir (WM), titik lokasi kerja
   var tim = rkButuhTim(), wm = khWm();
+  if (wm && !tim) { return tampilLogActivity(); }   // Web 1014: Working Member aktif: menu bernama Log Activity, berisi tab Kehadiran dan Daily Log Activity
   el('isi').innerHTML = kepala(wsJudul('kehadiran')) + (tim ? '<div id="rkPilihTim"></div><div id="ciWadah"></div>' : '') + (wm ? '<div id="khIzin"></div>' : '') +
     '<div id="khRiw"></div><div id="khKabar" class="pita" role="status" hidden></div>' + (wm ? '<div id="khTT"></div><h3 style="margin:14px 4px 6px">Titik lokasi kerja</h3><div id="khTitik"></div>' : '');   // Index 790: Staff kelola titik di menu Konfigurasi
   if (tim) { if (!RK.tgl) { RK.tgl = rkIsoHariIni(); } rkMuatDaftar(); }
   khInit(); khKartuIzin(); ciInit(); krInit();
+}
+var LG = {tab: 'hadir'};
+function tampilLogActivity() {
+  LG.tab = 'hadir';
+  el('isi').innerHTML = kepala(wsJudul('kehadiran')) + '<div id="lgBar">' + lgBarHtml() + '</div>' +
+    '<div id="lgHadir"><div id="khIzin"></div><div id="ciWadah"></div><div id="khRiw"></div><div id="khKabar" class="pita" role="status" hidden></div><div id="khTT"></div><h3 style="margin:14px 4px 6px">Titik lokasi kerja</h3><div id="khTitik"></div></div>' +
+    '<div id="lgLog" hidden></div>';
+  khInit(); khKartuIzin(); ciInit(); krInit();
+  if (AR.d) { lgLogIsi(); }
+}
+function lgBarHtml() { return tbHtml('lg', [['hadir', tt('Kehadiran')], ['log', tt('Daily Log Activity')]], LG.tab, 'lgTab'); }
+function lgTab(k) {
+  if (LG.tab === k) { return; }
+  LG.tab = k; var w = document.querySelector('.tb-wrap[data-tb="lg"]');
+  if (w) { tbSet(w, k); }
+  el('lgHadir').hidden = k !== 'hadir'; el('lgLog').hidden = k !== 'log';
+  if (k === 'log') { lgLogIsi(); }
+}
+function lgLogIsi() {
+  var w = el('lgLog'); if (!w || !AR.d) { return; }
+  w.innerHTML = arLogHtml(AR.d);
 }
 
 /* ---------- CH-094: riwayat kehadiran bulanan ---------- */
