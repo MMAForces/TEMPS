@@ -474,9 +474,9 @@ function arHari(t, instan) {
   var RS = {DONE: 'Selesai', SELESAI: 'Selesai', RUN: 'Dijalankan', DIJALANKAN: 'Dijalankan', NOT_RUN: 'Tidak dijalankan', TIDAK_DIJALANKAN: 'Tidak dijalankan'};
   var kh = kg.length ? '<div class="ar-dk"><span class="ar-dl">' + esc(tt('Kegiatan RKH')) + ' (' + kg.length + ')</span>' + kg.map(function (k) {
     var a = arMenit(k.jam_mulai), b = arMenit(k.jam_selesai), lk = k.lokasi && !/^[A-Z]{2,4}-[0-9A-F]{6,}$/.test(String(k.lokasi)) ? k.lokasi : '', rs = k.real ? (RS[String(k.real).toUpperCase()] || pr(k.real)) : '', lm = Number(k.lembur) || 0;
-    var det = [k.kategori ? esc(k.kategori) : '', k.main && k.sub ? esc(k.main) : '', lk ? esc(lk) : '', lm > 0 ? esc(tt('Lembur')) + ' ' + lm + ' ' + esc(tt('menit')) : ''].filter(function (v) { return v; }).join(' · ');
-    return '<div class="ar-dkr"><span class="ar-dkj">' + (a ? esc(a) + ' – ' + esc(b) : '–') + '</span><span class="ar-dkn"><b>' + esc(k.sub || k.main) + '</b>' + (det ? '<span class="m ar-dks">' + det + '</span>' : '') + (k.alasan_not_run ? '<span class="m ar-dks">' + esc(tt('Alasan tidak dijalankan')) + ': ' + esc(k.alasan_not_run) + '</span>' : '') + '</span>' +
-      (rs ? '<span class="pill p-' + (/tidak/i.test(rs) ? 'off' : 'ok') + '">' + esc(tt(rs)) + '</span>' : '') + '<span class="ar-pr ar-pp' + (k.peran === 'PIC' ? ' pic' : '') + '">' + esc(k.peran) + '</span></div>';
+    var det = [k.main && k.sub ? esc(k.main) : '', lk ? esc(lk) : '', lm > 0 ? esc(tt('Lembur')) + ' ' + lm + ' ' + esc(tt('menit')) : ''].filter(function (v) { return v; }).join(' · ');
+    return '<div class="ar-dkr"><span class="ar-dkn"><b>' + esc(k.sub || k.main) + '</b><span class="ar-dkj">' + (a ? esc(a) + ' – ' + esc(b) : '–') + '</span>' + (det ? '<span class="m ar-dks">' + det + '</span>' : '') + (k.alasan_not_run ? '<span class="m ar-dks">' + esc(tt('Alasan tidak dijalankan')) + ': ' + esc(k.alasan_not_run) + '</span>' : '') + '</span>' +
+      '<span class="ar-dkp">' + (rs ? '<span class="pill p-' + (/tidak/i.test(rs) ? 'off' : 'ok') + '">' + esc(tt(rs)) + '</span>' : '') + '<span class="ar-pr ar-pp' + (k.peran === 'PIC' ? ' pic' : '') + '">' + esc(k.peran) + '</span></span></div>';
   }).join('') + '</div>' : '';
   var hr = ((sx && sx.har) || []).filter(function (h) { return String(h.tanggal).substring(0, 10) === t; });
   var th = hr.length ? '<div class="ar-dk"><span class="ar-dl">' + esc(tt('Task dikerjakan')) + ' (' + hr.length + ')</span>' + hr.map(function (h) {
