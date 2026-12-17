@@ -396,7 +396,7 @@ function arPersen(n) { return (Math.round(n * 10) / 10).toString().replace('.', 
 function arBilah(c, tot) {
   var hadir = Math.round((c.ok + c.tl) * 1000 / tot) / 10;
   var sg = [['ok', 'Tepat waktu'], ['tl', 'Terlambat'], ['iz', 'Izin / Sakit / Cuti'], ['ab', 'Tidak hadir']].filter(function (t) { return c[t[0]] > 0; });
-  return '<span class="ar-bw"><span class="ar-pc"><b>' + arPersen(hadir) + '%</b> ' + esc(tt('Kehadiran')) + '</span><span class="ar-bar" role="img" aria-label="' + esc(tt('Kehadiran')) + ' ' + arPersen(hadir) + '%">' +
+  return '<span class="ar-bw"><span class="ar-pc">' + esc(tt('Kehadiran')) + ' <b>' + arPersen(hadir) + '%</b></span><span class="ar-bar" role="img" aria-label="' + esc(tt('Kehadiran')) + ' ' + arPersen(hadir) + '%">' +
     sg.map(function (t, i) { var q = Math.round(c[t[0]] * 1000 / tot) / 10; return '<i class="ar-' + t[0] + (i === 0 ? ' ar-f' : '') + (i === sg.length - 1 ? ' ar-z' : '') + '" style="width:' + q + '%" data-t="' + esc(tt(t[1])) + ': ' + c[t[0]] + ' ' + esc(tt('hari')) + ' (' + arPersen(q) + '%)"></i>'; }).join('') + '</span></span>';
 }
 function arKalender(d, pisah) {
