@@ -2637,3 +2637,5 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .ar-w button.ar-sel .ar-cr{left:10px;text-align:right}
 .ar-w button.ar-sel .ar-cr::before{display:none}
 @media(max-width:600px){.ar-w button.ar-sel .ar-cl{display:block;left:10px}.ar-w button.ar-sel .ar-cr{display:block}.ar-w button.ar-sel .ar-cj{font-size:10.5px}}
+
+.ar-w button.ar-sel .ar-cl{text-align:left}
