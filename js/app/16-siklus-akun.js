@@ -213,7 +213,7 @@ async function skTolak(i) {
 }
 
 /* ---------- Web 989 (CH-214): Mode Arsip akun Inactive: menu Arsip Kerja + Sertifikat & Raport + kartu pintasan di Beranda ---------- */
-var AR = {d: null, bulan: '', det: null, dok: null, sibuk: false, tab: 'periode'}, INA_PV = {}, INA_PV_SIBUK = false;   // AR.d = arsip_kerja_saya (daftar bulan); AR.det = rincian satu bulan; AR.dok = jumlah dokumen (sertifikat + raport)
+var AR = {d: null, bulan: '', det: null, dok: null, sibuk: false, tab: 'periode'}, INA_PV = {}, INA_DOC = {}, INA_PV_SIBUK = false;   // AR.d = arsip_kerja_saya (daftar bulan); AR.det = rincian satu bulan; AR.dok = jumlah dokumen (sertifikat + raport)
 function arBlnUi(b) { var p = String(b || '').split('-'); return p.length === 2 ? tglNamaBulan(Number(p[1]) - 1) + ' ' + p[0] : esc(b); }
 function arDokHitung() {   // jumlah dokumen: sertifikat + raport bulanan; menentukan menu Sertifikat & Raport tampil
   return Promise.all([ambil('sertifikat_saya_daftar', {}, {cache: true}), ambil('raport_bulanan_saya', {}, {cache: true})]).then(function (rs) {
@@ -370,8 +370,14 @@ async function arUnduh(b) {
   } finally { AR.sibuk = false; }
 }
 /* ---- Sertifikat & Raport (akun Inactive): kartu dokumen dengan gambar pratinjau asli (PDF digambar di peramban, difoto halaman 1) ---- */
-function inaPer(x) { return /^\d{4}-\d{2}$/.test(x.periode || '') ? srdBln3(x.periode) : (/^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/.test(x.periode || '') ? x.periode.split('..').map(srdTgl3).join(' – ') : (x.periode || '–')); }
-function inaDokRangka() { var k = '', i; for (i = 0; i < 3; i++) { k += '<div class="kartu">' + skB('100%', 170, ';border-radius:12px;margin:0 0 10px') + skB('60%', 16) + skB('40%', 12, ';margin:6px 0 0') + '</div>'; } return '<div class="ina-g" aria-hidden="true">' + k + '</div><span class="sr-only" role="status">' + esc(tt('Memuat…')) + '</span>'; }
+function inaTglTanpaThn(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? Number(m[3]) + ' ' + srdBlnNama()[Number(m[2]) - 1] : String(iso || ''); }
+function inaPer(x) {   // periode dalam satu tahun: tahun cukup di tanggal akhir
+  var p = String(x.periode || '');
+  if (/^\d{4}-\d{2}$/.test(p)) { return srdBln3(p); }
+  if (/^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/.test(p)) { var t = p.split('..'); return (t[0].substring(0, 4) === t[1].substring(0, 4) ? inaTglTanpaThn(t[0]) : srdTgl3(t[0])) + ' – ' + srdTgl3(t[1]); }
+  return p || '–';
+}
+function inaDokRangka() { var k = '', i; for (i = 0; i < 3; i++) { k += '<div class="ina-k">' + skB('100%', 170, ';border-radius:12px;margin:0 0 10px') + skB('60%', 16) + skB('40%', 12, ';margin:6px 0 0') + '</div>'; } return '<div class="kartu ina-sec" aria-hidden="true"><div class="ina-hd">' + skB('160px', 24, ';margin:0') + '</div><div class="ina-g">' + k + '</div></div><span class="sr-only" role="status">' + esc(tt('Memuat…')) + '</span>'; }
 function tampilSertRaportIna() {
   SKP.jenis = 'SERTIFIKAT';
   el('isi').innerHTML = kepala(tt('Sertifikat & Raport')) + '<div id="inaDok"></div>';
@@ -394,34 +400,49 @@ function inaKartu(x, i) {
   var sk = (x.skor !== null && x.skor !== undefined && x.skor !== '') ? String(x.skor).replace('.', ',') : '';
   var ket = x.raport ? ((x.peringkat ? (x.keterangan || '') + (x.ket_dari ? ' · ' + tt('dari') + ' ' + x.ket_dari : '') : '')) : (x.peringkat ? (x.keterangan || '') : sertKet(x));
   var img = INA_PV[x.id];
-  return '<div class="kartu ina-k"><button type="button" class="ina-pv" data-pv="' + i + '" onclick="sertLihat(\'sertDaftarUnduh\',' + i + ')" aria-label="' + esc(tt('Pratinjau') + ' ' + tt(x.jenis || '')) + '">' + (img ? '<img src="' + img + '" alt="">' : skB('100%', 100, ';border-radius:0;margin:0;height:100%')) + '</button>' +
+  return '<div class="ina-k"><button type="button" class="ina-pv" data-pv="' + i + '" onclick="inaLihat(' + i + ')" aria-label="' + esc(tt('Pratinjau') + ' ' + tt(x.jenis || '')) + '">' + (img ? '<img src="' + img + '" alt="">' : skB('100%', 100, ';border-radius:0;margin:0;height:100%')) + '</button>' +
     '<div class="ina-bd"><div class="ina-r"><b>' + esc(tt(x.jenis || '')) + '</b><span class="pn-chip pn-k0">' + esc(inaPer(x)) + '</span></div>' +
     '<div class="ina-r"><span class="m">' + esc(x.nomor || '') + '</span>' + (sk ? '<span class="pn-chip pn-k2">' + esc(tt('Skor')) + ' ' + esc(sk) + '</span>' : '') + '</div>' +
     '<div class="ina-r ina-b"><div>' + (ket ? '<div class="m">' + esc(ket) + '</div>' : '') + (x.tanggal_terbit ? '<div class="m">' + esc(tt('Tgl terbit')) + ': ' + esc(srdTgl3(x.tanggal_terbit)) + '</div>' : '') + '</div>' +
-    '<button type="button" class="s" onclick="SERT_LIHAT=false;sertDaftarUnduh(' + i + ')">' + esc(tt('Unduh')) + '</button></div></div></div>';
+    '<button type="button" class="s" onclick="inaUnduh(' + i + ')">' + esc(tt('Unduh')) + '</button></div></div></div>';
 }
+function inaBaris() {   // urutan kartu = urutan SRD.tampil (dipakai tombol dan pratinjau)
+  var b = sertDaftarSemuaBaris().slice(), sr = b.filter(function (x) { return !x.raport; }).sort(function (p, q) { return String(q.tanggal_terbit) < String(p.tanggal_terbit) ? -1 : 1; }), rp = b.filter(function (x) { return x.raport; }).sort(function (p, q) { return String(q.periode) < String(p.periode) ? -1 : 1; });
+  SRD.tampil = sr.concat(rp); return {sr: sr, rp: rp};
+}
+function inaSeksi(judul, daftar, awal) { return '<div class="kartu ina-sec"><div class="ina-hd"><h2>' + esc(judul) + '</h2><span class="grow"></span><span class="pn-chip pn-k0">' + daftar.length + '</span></div><div class="ina-g">' + daftar.map(function (x, i) { return inaKartu(x, awal + i); }).join('') + '</div></div>'; }
 function inaDokGambar() {
   var w = el('inaDok'); if (!w) { return; }
-  var b = sertDaftarSemuaBaris().slice(), sr = b.filter(function (x) { return !x.raport; }).sort(function (p, q) { return String(q.tanggal_terbit) < String(p.tanggal_terbit) ? -1 : 1; }), rp = b.filter(function (x) { return x.raport; }).sort(function (p, q) { return String(q.periode) < String(p.periode) ? -1 : 1; });
-  SRD.tampil = sr.concat(rp);
+  var o = inaBaris();
   if (!SRD.tampil.length) { w.innerHTML = '<div class="kartu"><p class="m">' + esc(tt('Belum ada dokumen yang terbit.')) + '</p></div>'; return; }
-  var h = '';
-  if (sr.length) { h += '<div class="kartu ina-jd"><div class="pn-st"><h2>' + esc(tt('Sertifikat')) + '</h2><span class="grow"></span><span class="pn-chip pn-k0">' + sr.length + '</span></div></div><div class="ina-g">' + sr.map(function (x, i) { return inaKartu(x, i); }).join('') + '</div>'; }
-  if (rp.length) { h += '<div class="kartu ina-jd"><div class="pn-st"><h2>' + esc(tt('Raport Bulanan')) + '</h2><span class="grow"></span><span class="pn-chip pn-k0">' + rp.length + '</span></div></div><div class="ina-g">' + rp.map(function (x, i) { return inaKartu(x, sr.length + i); }).join('') + '</div>'; }
-  w.innerHTML = h; inaPvJalan();
+  w.innerHTML = (o.sr.length ? inaSeksi(tt('Sertifikat'), o.sr, 0) : '') + (o.rp.length ? inaSeksi(tt('Raport Bulanan'), o.rp, o.sr.length) : '');
+  inaPvJalan();
+}
+function inaLihat(i) {   // pratinjau memakai PDF yang sudah dibuat untuk gambar kartu: langsung tampil, tanpa memuat ulang
+  var x = SRD.tampil[i]; if (!x) { return; }
+  var e = INA_DOC[x.id]; if (!e) { sertLihat('sertDaftarUnduh', i); return; }
+  SERT_LIHAT = true; sertPvBuka(); sertKeluar(e.doc, e.nama);
+}
+function inaUnduh(i) {
+  var x = SRD.tampil[i]; if (!x) { return; }
+  var e = INA_DOC[x.id]; SERT_LIHAT = false;
+  if (e && !x.kode_ringkas) { e.doc.save(e.nama); } else { sertDaftarUnduh(i); }
 }
 async function inaPvBuat(x) {   // gambar halaman 1 dokumen sebagai pratinjau (salinan beku di server; Raport dari raport_bulanan_saya)
-  var doc;
+  var doc, nm = '';
   if (x.raport) {
     var r = await panggil('raport_bulanan_saya', {periode: x.periode});
     if (!r || r.kode_hasil !== 'OK' || !r.data || !r.data.isi) { return ''; }
     doc = await sertPdf({jenis: 'RAPORT', isi: r.data.isi, nomor: '', kode: '', tanggal_terbit: '', penanda: [], penerbit: r.data.penerbit});
+    nm = 'Raport ' + String(r.data.isi.nama || '').replace(/[^A-Za-z0-9 ._-]/g, '').trim().replace(/\s+/g, ' ') + ' ' + x.periode + '.pdf';
   } else {
     if (!x.kode) { return ''; }
     var v = await panggil('sertifikat_verifikasi', {kode: x.kode});
     if (!v || v.kode_hasil !== 'OK' || !v.data || v.data.status !== 'TERBIT' || !v.data.salinan) { return ''; }
     var d = v.data; doc = await sertPdf({jenis: d.jenis, isi: d.isi, nomor: d.nomor, kode: x.kode, tanggal_terbit: d.tanggal_terbit, kota: (d.penanda[0] || {}).kota || '', group: '', penanda: d.penanda, penerbit: d.penerbit});
+    nm = sertNamaBerkas(sertDaftarKode(x), d.nama);
   }
+  INA_DOC[x.id] = {doc: doc, nama: nm};
   var g = await sertRaster(doc, 640); return g && g[0] ? g[0] : '';
 }
 function inaPvPasang(i, img) {
@@ -430,12 +451,18 @@ function inaPvPasang(i, img) {
   var t = new Image(); t.onload = function () { n.style.aspectRatio = t.naturalWidth + ' / ' + t.naturalHeight; }; t.src = img;
   n.innerHTML = '<img src="' + img + '" alt="">';
 }
+async function inaPvPra() {   // pra-muat akun Inactive (data tetap): data dokumen dari cache, lalu gambar pratinjau di latar sehingga halaman Sertifikat & Raport terbuka lengkap
+  var rs = await Promise.all([ambil('sertifikat_saya_daftar', {}, {senyap: true}), ambil('raport_bulanan_saya', {}, {senyap: true})]);
+  if (!SAYA || !TOKEN) { return; }
+  if (rs[0].kode_hasil === 'OK') { SRD.d = rs[0].data; } if (rs[1].kode_hasil === 'OK') { SRS.r = rs[1].data; }
+  inaBaris(); return inaPvJalan();
+}
 async function inaPvJalan() {   // satu per satu (ringan untuk HP); berhenti bila halaman ditinggalkan
   if (INA_PV_SIBUK) { return; }
   INA_PV_SIBUK = true;
   try {
     for (var i = 0; i < SRD.tampil.length; i++) {
-      if (HAL !== 'sert_raport' || !el('inaDok')) { break; }
+      if (!SAYA || !TOKEN) { break; }
       var x = SRD.tampil[i], k = x.id; if (!k) { continue; }
       if (INA_PV[k] === undefined) { var u = ''; try { u = await inaPvBuat(x); } catch (e) { u = ''; } INA_PV[k] = u; }
       inaPvPasang(i, INA_PV[k]);

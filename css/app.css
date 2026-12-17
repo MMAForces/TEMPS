@@ -2558,3 +2558,9 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 /* Web 994: kartu dokumen: pil dan tombol Unduh rata kanan */
 .ina-r{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}.ina-r:first-child{margin-top:0}.ina-r.ina-b{margin-top:8px}.ina-r.ina-b>button{flex:none}
 .ina-r>b{font-size:15px;min-width:0}.ina-r .pn-chip{flex:none}
+/* Web 995: Sertifikat & Raport: kartu dibungkus satu kartu per bagian, judul menempel */
+.ina-sec{padding:0 18px 18px}
+.ina-hd{position:sticky;top:var(--hh,68px);z-index:6;display:flex;align-items:center;gap:12px;height:56px;margin:0 -18px 12px;padding:0 22px;background:var(--solid);border-radius:26px 26px 0 0;box-shadow:0 1px 0 var(--line)}
+.ina-hd h2{margin:0;font-size:24px}.ina-hd .grow{flex:1}
+.ina-sec .ina-g{margin:0}
+.ina-g>.ina-k{margin:0;padding:12px;border-radius:18px;background:var(--field)}

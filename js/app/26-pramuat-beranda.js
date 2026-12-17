@@ -48,6 +48,7 @@ async function praIsi(gen, paksa) {
     var tsp = bk(['NOT_STARTED', 'ON_PROGRESS']).slice(0, 24).concat(bk(['DONE']).slice(0, 10), bk(['CANCELLED']).slice(0, 4));
     await praAntre(tsp.map(function (x) { return function () { return ok() ? ambil('task_detail', {task_id: x.id}, o) : null; }; }), 3);
   });
+  if (SAYA && SAYA.status === 'INACTIVE') { P = 2; ca('arsip_kerja_saya'); P = 3; ca('sertifikat_saya_daftar'); ca('raport_bulanan_saya'); ca('sertifikat_saya'); tp(function () { return ok() ? inaPvPra() : null; }); }   // Mode Arsip: data tetap; dipra-muat termasuk gambar pratinjau dokumen
   P = 2;   // 2 BERANDA: layar pertama sesudah masuk
   if (!adm && rkBolehLihat()) {
     P = 4; ca('peringkat_tabel_lihat', {tampilan: 'OVERALL'}); if (khStaff()) { ca('nilai_staff_lihat'); ca('nilai_peer_tinjau', {}); ca('nilai_kepatuhan', {}); ca('ta_staff_daftar'); ca('titik_staff_daftar'); }   // 4 MINGGUAN: asesmen dan skor mingguan
