@@ -273,4 +273,4 @@ async function ltMuat() {   // aturan preload (4b): cache seketika, sinkron seny
   var baru = JSON.stringify(r.data), tua = LT.d && LT.kunci === k ? JSON.stringify(LT.d) : '';
   LT.d = r.data; LT.kunci = k; if (baru !== tua || el('lgLog').querySelector('.sk, .sk-b')) { ltGambar(); }
 }
-Object.assign(KAMUS, {'Kehadiran Tim': 'Team Attendance', 'Log Aktivitas Harian Tim': 'Team Daily Activity Log', 'Anggota': 'Members', 'aktivitas': 'activities', 'Skor hari ini': 'Score today', 'Skor harian': 'Daily score', 'Bulan': 'Month'});   // Web 1047, 1049
+Object.assign(KAMUS, {'Kehadiran Tim': 'Team Attendance', 'Log Aktivitas Harian Tim': 'Team Daily Activity Log', 'Anggota': 'Members', 'aktivitas': 'activities', 'Skor hari ini': 'Score today', 'Skor harian': 'Daily score', 'Skor': 'Score', 'Bulan': 'Month'});   // Web 1047, 1049

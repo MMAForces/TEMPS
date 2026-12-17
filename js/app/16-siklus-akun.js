@@ -418,7 +418,8 @@ function arBilah(c, tot) {
 function arKalender(d, pisah, sisi) {   // sisi (Web 1049): menu Log Aktivitas WM: sel = skor + jumlah aktivitas; rincian muncul sebagai kartu dari kanan
   var b = d.periode, y = Number(b.substring(0, 4)), m = Number(b.substring(5, 7)), hari = new Date(Date.UTC(y, m, 0)).getUTCDate(), awal = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
   var peta = {}, c = {ok: 0, tl: 0, ab: 0, iz: 0}, lb = {}, kc = {};
-  if (sisi) { ((AR.d && AR.d.kegiatan_semua) || []).forEach(function (k) { var tk = String(k.tanggal).substring(0, 10); kc[tk] = (kc[tk] || 0) + 1; }); }
+  var ss = {};
+  if (sisi) { ((AR.d && AR.d.kegiatan_semua) || []).forEach(function (k) { var tk = String(k.tanggal).substring(0, 10); kc[tk] = (kc[tk] || 0) + 1; }); ((AR.d && AR.d.skor_sub) || []).forEach(function (z) { if (z.skor !== null && z.skor !== undefined && z.skor !== '') { ss[String(z.tanggal).substring(0, 10)] = Number(z.skor); } }); }   // Web 1052: sel memakai skor harian (Attendance + Submission)
   ((AR.d && AR.d.libur) || []).forEach(function (l) { lb[String(l.tanggal).substring(0, 10)] = l.nama || 'Libur'; });
   (d.kehadiran || []).forEach(function (x) { peta[String(x.tanggal).substring(0, 10)] = x; var k = arSt(x)[0]; if (c[k] !== undefined) { c[k]++; } });
   var rg = (AR.d && AR.d.rentang) || {}, nm = BAHASA === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
@@ -432,7 +433,7 @@ function arKalender(d, pisah, sisi) {   // sisi (Web 1049): menu Log Aktivitas W
   for (i = 1; i <= hari; i++) {
     var t = b + '-' + ('0' + i).slice(-2), x = peta[t], luar = (rg.awal && t < rg.awal) || (rg.akhir && t > rg.akhir), mg = ((awal + i - 1) % 7) === 6, nl = lb[t], merah = mg || !!nl || (x && x.status === 'LIBUR');
     if (nl || (x && x.status === 'LIBUR')) { nLibur++; }
-    if (x && x.status !== 'LIBUR') { var s = arSt(x), ns = (x.nilai === '' || x.nilai === undefined || x.nilai === null || isNaN(Number(x.nilai))) ? null : Number(x.nilai), na = kc[t] || 0;
+    if (x && x.status !== 'LIBUR') { var s = arSt(x), ns = ss[t] === undefined || isNaN(ss[t]) ? null : ss[t], na = kc[t] || 0;
       var isiSel = sisi ? ((ns !== null || na) ? '<span class="ar-ci">' + (ns !== null ? '<span class="ar-cj" title="' + esc(tt('Skor hari ini')) + '"><svg class="ar-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.8z"/></svg>' + arPersen(ns) + '</span>' : '') + (na ? '<span class="ar-cl ar-ca">' + na + ' ' + esc(tt('aktivitas')) + '</span>' : '') + '</span>' : '') : '';
       h += '<button type="button" class="ar-sel ar-' + s[0] + '" data-t="' + t + '" onclick="arHari(\'' + t + '\')" aria-label="' + esc(tglPendek(t) + ': ' + tt(s[1])) + '"><span class="ar-n">' + i + '</span><span class="ar-l">' + esc(tt(s[2])) + '</span>' + (sisi ? isiSel : arJam(x.waktu_hadir) ? '<span class="ar-ci"><span class="ar-cj"><svg class="ar-ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + arJam(x.waktu_hadir) + '</span>' + (x.luar ? '<span class="ar-cl ar-cr">⚠ ' + esc(tt('di luar lokasi kerja')) + '</span>' : (x.lokasi ? '<span class="ar-cl">' + esc(x.lokasi) + '</span>' : '')) + '</span>' : '') + '</button>'; }
     else { h += '<div class="ar-sel ar-kosong' + (luar ? ' ar-luar' : '') + (merah ? ' ar-mrh' : '') + '"' + (nl ? ' title="' + esc(nl) + '"' : '') + '><span class="ar-n">' + i + '</span>' + (nl ? '<span class="ar-lb">' + esc(nl) + '</span>' : '') + '</div>'; }
@@ -487,7 +488,7 @@ function arHari(t, instan) {
     var sb = ((AR.d && AR.d.skor_sub) || []).filter(function (z) { return String(z.tanggal).substring(0, 10) === t; })[0] || {};
     var fm = function (v) { return v === null || v === undefined || v === '' || isNaN(Number(v)) ? '–' : arPersen(Number(v)); };
     var br = function (n, v, k) { return '<tr' + (k ? ' class="' + k + '"' : '') + '><td>' + esc(tt(n)) + '</td><td>' + fm(v) + '</td></tr>'; };
-    skT = '<div class="ar-dk"><span class="ar-dl">' + esc(tt('Skor harian')) + '</span><table class="ar-st"><tbody>' + br('Attendance', x.nilai, 'ar-str') + br('Submission', sb.sub, 'ar-str') + br('RKH', sb.rkh, 'ar-sbr') + br('Activity Report', sb.ar, 'ar-sbr') + br('Daily Report', sb.dr, 'ar-sbr') + br('Admin', sb.admin, 'ar-sbr') + '</tbody></table></div>';
+    skT = '<div class="ar-dk"><span class="ar-dl">' + esc(tt('Skor harian')) + '</span><table class="ar-st"><tbody>' + br('Skor', sb.skor, 'ar-skr') + br('Attendance', sb.att !== undefined ? sb.att : x.nilai, 'ar-str') + br('Submission', sb.sub, 'ar-str') + br('RKH', sb.rkh, 'ar-sbr') + br('Activity Report', sb.ar, 'ar-sbr') + br('Daily Report', sb.dr, 'ar-sbr') + br('Admin', sb.admin, 'ar-sbr') + '</tbody></table></div>';
   }
   if (sisiP) {
     w.innerHTML = '<div class="ar-pi"><div class="ar-dh"><b>' + esc(tglPanjang(t)) + '</b><span class="pill p-' + pc + '">' + esc(tt(s[1])) + '</span><button type="button" class="ar-x" onclick="arTutupHari(\'' + t.substring(0, 7) + '\')" aria-label="' + esc(tt('Tutup')) + '">×</button></div><div class="ar-dg">' + g + '</div>' + skT + kh + th + '</div>';

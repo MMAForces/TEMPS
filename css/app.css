@@ -2764,3 +2764,6 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .ar-x{box-sizing:border-box;flex:none !important;width:30px !important;min-width:30px !important;max-width:30px !important;height:30px !important;min-height:30px !important;aspect-ratio:1/1;padding:0 !important;margin:0 0 0 auto;border:0 !important;border-radius:50% !important;background:#d9534f !important;color:#fff !important;font-size:19px;line-height:1;box-shadow:none !important}
 .ar-x:hover{background:#c0392b !important}
 @media(max-width:700px){.ar-w .ar-jd .ar-bar{width:64px}}
+
+/* Web 1052: baris Skor (skor harian) di tabel rincian */
+.ar-st tr.ar-skr td{font-size:15px;font-weight:800;color:var(--t);background:color-mix(in srgb,var(--t) 11%,transparent)}
