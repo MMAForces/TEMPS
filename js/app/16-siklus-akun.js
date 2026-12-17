@@ -503,7 +503,7 @@ function arHari(t, instan) {
   var izT = '';   // Web 1059: izin sebagian hari pada tanggal ini (status: menunggu / disahkan / ditolak)
   ((AR.d && AR.d.izin) || []).filter(function (z) { return z.tanggal === t; }).forEach(function (z) {
     var zs = {MENUNGGU: ['p-wait', 'Menunggu'], SAH: ['p-ok', 'Disahkan'], DITOLAK: ['p-off', 'Ditolak']}[z.status] || ['p-off', z.status], jn = {IZIN: 'Izin', SAKIT: 'Sakit', LAINNYA: 'Lainnya'}[z.jenis] || z.jenis;
-    izT += '<div class="ar-dkr"><span class="ar-dkn"><b>' + esc(tt('Mulai')) + ' ' + esc(z.jam_mulai) + ' · ' + esc(tt(jn)) + '</b>' + (z.keterangan ? '<span class="m ar-dks">' + esc(z.keterangan) + '</span>' : '') + (z.status === 'DITOLAK' && z.alasan_tolak ? '<span class="m ar-dks">' + esc(tt('Alasan penolakan')) + ': ' + esc(z.alasan_tolak) + '</span>' : '') + '</span><span class="pill ' + zs[0] + '">' + esc(tt(zs[1])) + '</span></div>';
+    izT += '<div class="ar-dkr"><span class="ar-dkn"><b>' + esc(z.jam_mulai + ' – ' + (z.jam_selesai || tt('akhir hari'))) + ' · ' + esc(tt(jn)) + '</b>' + (z.keterangan ? '<span class="m ar-dks">' + esc(z.keterangan) + '</span>' : '') + (z.status === 'DITOLAK' && z.alasan_tolak ? '<span class="m ar-dks">' + esc(tt('Alasan penolakan')) + ': ' + esc(z.alasan_tolak) + '</span>' : '') + '</span><span class="pill ' + zs[0] + '">' + esc(tt(zs[1])) + '</span></div>';
   });
   if (izT) { izT = '<div class="ar-dk"><span class="ar-dl">' + esc(tt('Izin sebagian hari')) + '</span>' + izT + '</div>'; }
   if (sisiP) {

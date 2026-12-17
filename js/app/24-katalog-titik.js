@@ -108,9 +108,9 @@ function khDlgAjukan() {   // Web 1061: satu dialog; Cakupan = Seharian penuh | 
     '<label>Tanggal izin</label><input type="hidden" id="khDari" value="' + iso + '"><input type="hidden" id="khSampai" value="' + iso + '">' +
     '<div class="rentang" id="khRentang" role="button" tabindex="0" onclick="perBuka(false,true)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){perBuka(false,true);event.preventDefault();}">' + esc(tglIndah(iso)) + '</div><p class="m">Ketuk satu tanggal untuk satu hari, atau ketuk dua tanggal untuk rentang.</p>' +
     '<label for="khJenis">Jenis</label><select id="khJenis"><option value="IZIN">Izin</option><option value="SAKIT">Sakit</option><option value="CUTI">Cuti</option><option value="LAINNYA">Lainnya</option></select></div>' +
-    '<div id="khBagSebagian" hidden><p class="m">Untuk satu tanggal (hari ini, hari lalu, atau hari mendatang). Kehadiran dan nilai Attendance tidak berubah; kegiatan setelah jam itu dilaporkan di Submission. Staff pengampu akan mengesahkan.</p>' +
+    '<div id="khBagSebagian" hidden><p class="m">Untuk satu tanggal (hari ini, hari lalu, atau hari mendatang). Kehadiran dan nilai Attendance tidak berubah; kegiatan pada rentang jam itu dilaporkan di Submission (PIC aktual dipilih Admin Harian). Staff pengampu akan mengesahkan.</p>' +
     '<label for="isTgl">Tanggal</label><input type="date" id="isTgl" value="' + iso0 + '">' +
-    '<label>Jam mulai tidak bekerja</label><input type="hidden" id="isJam" value="13:00"><div class="rentang" id="isJamTampil" role="button" tabindex="0" onclick="isJamBuka()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){isJamBuka();event.preventDefault();}">13:00</div>' +
+    '<label>Jam tidak bekerja (mulai – selesai)</label><input type="hidden" id="isJam" value="13:00"><input type="hidden" id="isJamS" value="17:00"><div class="rentang" id="isJamTampil" role="button" tabindex="0" onclick="isJamBuka()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){isJamBuka();event.preventDefault();}">13:00 – 17:00</div>' +
     '<label for="isJenis">Jenis</label><select id="isJenis"><option value="IZIN">Izin</option><option value="SAKIT">Sakit</option><option value="LAINNYA">Lainnya</option></select></div>' +
     '<label for="khKet">Keterangan singkat (maks. 200 karakter)</label><textarea id="khKet" rows="2" maxlength="200"></textarea><div class="galat" id="khGalat"></div>' +
     '<button id="khKirim" onclick="khAjukan()">Kirim pengajuan</button> <button class="s" onclick="tutupDlg()">Batal</button>');
@@ -121,37 +121,42 @@ function khCakupan(c) {
   el('khBagPenuh').hidden = c !== 'penuh'; el('khBagSebagian').hidden = c !== 'sebagian'; khPesan('khGalat', '');
 }
 /* pemilih jam mulai (gaya pemilih jam RKH: lembar bawah, gagang pada garis waktu, tombol geser) */
-var IJ = {m: 780, lo: 360, hi: 1080, seret: false};
+var IJ = {a: 780, b: 1020, lo: 360, hi: 1080, seret: ''};   // a = mulai, b = selesai (menit); dua gagang
 function isJamBuka() {
-  var v = (el('isJam').value || '13:00').split(':'); IJ.m = +v[0] * 60 + +v[1];
+  var v = (el('isJam').value || '13:00').split(':'), w = (el('isJamS').value || '17:00').split(':'); IJ.a = +v[0] * 60 + +v[1]; IJ.b = +w[0] * 60 + +w[1];
   var tg = el('isTgl') ? el('isTgl').value : '', jk = (typeof rkJkTeks === 'function' && tg) ? rkJkTeks(tg) : '', lo = 360, hi = 1080;
   if (jk) { var nm = jk.match(/\d{2}:\d{2}/g) || []; if (nm.length >= 2) { lo = Math.min(lo, +nm[0].slice(0, 2) * 60); hi = Math.max(hi, +nm[nm.length - 1].slice(0, 2) * 60 + +nm[nm.length - 1].slice(3)); } }
-  IJ.lo = Math.floor(lo / 60) * 60; IJ.hi = Math.ceil(hi / 60) * 60; if (IJ.m < IJ.lo) { IJ.m = IJ.lo; } if (IJ.m > IJ.hi) { IJ.m = IJ.hi; }
+  lo = Math.min(lo, IJ.a); hi = Math.max(hi, IJ.b);
+  IJ.lo = Math.floor(lo / 60) * 60; IJ.hi = Math.ceil(hi / 60) * 60; if (IJ.a < IJ.lo) { IJ.a = IJ.lo; } if (IJ.b > IJ.hi) { IJ.b = IJ.hi; } if (IJ.b <= IJ.a) { IJ.b = Math.min(IJ.hi, IJ.a + 15); if (IJ.b <= IJ.a) { IJ.a = IJ.b - 15; } }
   var ax = ''; for (var t = IJ.lo; t <= IJ.hi; t += 60) { ax += '<span style="left:' + ((t - IJ.lo) / (IJ.hi - IJ.lo) * 100) + '%">' + ('0' + t / 60).slice(-2) + '</span>'; }
   var sh = document.createElement('div'); sh.id = 'isjSheet'; sh.className = 'rjs isj'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
-  sh.innerHTML = '<div class="rj-c"><div class="ps-h"><div class="ps-top"><button type="button" aria-label="Tutup" onclick="isJamTutup()">✕</button><button type="button" onclick="isJamSimpan()">Simpan</button></div><div class="ps-lbl">Jam mulai tidak bekerja</div><div class="ps-r"><span id="isjR">--:--</span></div></div>' +
-    '<div class="rj-p"><div class="m">Geser gagang atau ketuk garis waktu. Bagian setelah jam ini dianggap tidak bekerja.</div>' +
-    '<div class="rj-st" id="isjSt"><div class="gt rj-gt"></div><div class="rj-bl" id="isjBl"></div><div class="rj-h" id="isjH"><i></i></div></div><div class="gt-ax" aria-hidden="true">' + ax + '</div>' +
-    '<div class="rj-f" style="grid-template-columns:1fr"><div><div class="rj-fl">Mulai</div><div class="rj-fb"><button type="button" aria-label="Lebih awal" onclick="isJamGeser(-1)">‹</button><b id="isjF">--:--</b><button type="button" aria-label="Lebih lambat" onclick="isJamGeser(1)">›</button></div></div></div></div></div>';
+  sh.innerHTML = '<div class="rj-c"><div class="ps-h"><div class="ps-top"><button type="button" aria-label="Tutup" onclick="isJamTutup()">✕</button><button type="button" onclick="isJamSimpan()">Simpan</button></div><div class="ps-lbl">Waktu tidak bekerja</div><div class="ps-r"><span id="isjR">--:-- – --:--</span></div></div>' +
+    '<div class="rj-p"><div class="m">Geser dua gagang atau ketuk garis waktu: gagang kiri = mulai, gagang kanan = selesai. Bagian biru dianggap tidak bekerja.</div>' +
+    '<div class="rj-st" id="isjSt"><div class="gt rj-gt"></div><div class="rj-bl" id="isjBl"></div><div class="rj-h" id="isjH"><i></i></div><div class="rj-h" id="isjH2"><i></i></div></div><div class="gt-ax" aria-hidden="true">' + ax + '</div>' +
+    '<div class="rj-f"><div><div class="rj-fl">Mulai</div><div class="rj-fb"><button type="button" aria-label="Mulai lebih awal" onclick="isJamGeser(\'a\',-1)">‹</button><b id="isjFa">--:--</b><button type="button" aria-label="Mulai lebih lambat" onclick="isJamGeser(\'a\',1)">›</button></div></div>' +
+    '<div><div class="rj-fl">Selesai</div><div class="rj-fb"><button type="button" aria-label="Selesai lebih awal" onclick="isJamGeser(\'b\',-1)">‹</button><b id="isjFb">--:--</b><button type="button" aria-label="Selesai lebih lambat" onclick="isJamGeser(\'b\',1)">›</button></div></div></div></div></div>';
   var dk = el('dlg') && el('dlg').firstElementChild; if (dk) { dk.style.position = 'relative'; dk.appendChild(sh); } else { document.body.appendChild(sh); }   // di dalam dialog, selebar dialog
   document.addEventListener('keydown', isJamEsc);
   sh.addEventListener('mousedown', function (e) { if (e.target === sh) { isJamTutup(); } });
   var st = el('isjSt');
-  st.addEventListener('pointerdown', function (e) { e.preventDefault(); st.setPointerCapture(e.pointerId); IJ.seret = true; isJamTitik(e); });
+  st.addEventListener('pointerdown', function (e) { e.preventDefault(); st.setPointerCapture(e.pointerId); var m = isJamMenit(e), da = Math.abs(m - IJ.a), db = Math.abs(m - IJ.b); IJ.seret = da < db ? 'a' : (da > db ? 'b' : (m < IJ.a ? 'a' : 'b')); isJamTitik(e); });
   st.addEventListener('pointermove', function (e) { if (IJ.seret) { isJamTitik(e); } });
-  st.addEventListener('pointerup', function () { IJ.seret = false; }); st.addEventListener('pointercancel', function () { IJ.seret = false; });
+  st.addEventListener('pointerup', function () { IJ.seret = ''; }); st.addEventListener('pointercancel', function () { IJ.seret = ''; });
   isJamSel();
 }
 function isJamEsc(e) { if (e.key === 'Escape') { e.preventDefault(); isJamTutup(); } }   // Esc pertama hanya menutup pemilih jam; dialog dijaga di 21-utilitas
 function isJamTutup() { document.removeEventListener('keydown', isJamEsc); var s = el('isjSheet'); if (s) { if (typeof tutupAnim === 'function') { tutupAnim(s); } else { s.remove(); } } }
-function isJamTitik(e) { var r = el('isjSt').getBoundingClientRect(), t = IJ.lo + (e.clientX - r.left) / r.width * (IJ.hi - IJ.lo); IJ.m = Math.max(IJ.lo, Math.min(IJ.hi - 15, Math.round(t / 15) * 15)); isJamSel(); }
-function isJamGeser(n) { IJ.m = Math.max(IJ.lo, Math.min(IJ.hi - 15, IJ.m + n * 15)); isJamSel(); }
+function isJamMenit(e) { var r = el('isjSt').getBoundingClientRect(); return IJ.lo + (e.clientX - r.left) / r.width * (IJ.hi - IJ.lo); }
+function isJamAtur(h, m) { m = Math.round(m / 15) * 15; if (h === 'a') { IJ.a = Math.max(IJ.lo, Math.min(IJ.b - 15, m)); } else { IJ.b = Math.min(IJ.hi, Math.max(IJ.a + 15, m)); } isJamSel(); }
+function isJamTitik(e) { isJamAtur(IJ.seret, isJamMenit(e)); }
+function isJamGeser(h, n) { isJamAtur(h, (h === 'a' ? IJ.a : IJ.b) + n * 15); }
 function isJamTeks(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
 function isJamSel() {
-  var x = (IJ.m - IJ.lo) / (IJ.hi - IJ.lo) * 100; el('isjH').style.left = x + '%'; var b = el('isjBl'); b.style.left = x + '%'; b.style.right = '0'; b.style.width = 'auto';
-  el('isjR').textContent = isJamTeks(IJ.m); el('isjF').textContent = isJamTeks(IJ.m);
+  var xa = (IJ.a - IJ.lo) / (IJ.hi - IJ.lo) * 100, xb = (IJ.b - IJ.lo) / (IJ.hi - IJ.lo) * 100; el('isjH').style.left = xa + '%'; el('isjH2').style.left = xb + '%';
+  var b = el('isjBl'); b.style.left = xa + '%'; b.style.right = 'auto'; b.style.width = (xb - xa) + '%';
+  el('isjR').textContent = isJamTeks(IJ.a) + ' – ' + isJamTeks(IJ.b); el('isjFa').textContent = isJamTeks(IJ.a); el('isjFb').textContent = isJamTeks(IJ.b);
 }
-function isJamSimpan() { el('isJam').value = isJamTeks(IJ.m); el('isJamTampil').textContent = isJamTeks(IJ.m); isJamTutup(); }
+function isJamSimpan() { el('isJam').value = isJamTeks(IJ.a); el('isJamS').value = isJamTeks(IJ.b); el('isJamTampil').textContent = isJamTeks(IJ.a) + ' – ' + isJamTeks(IJ.b); isJamTutup(); }
 async function khAjukan() {
   var sebagian = el('khBagSebagian') && !el('khBagSebagian').hidden;
   if (sebagian) { return khIzinSebagianKirim(); }
@@ -169,7 +174,7 @@ async function khAjukan() {
 }
 async function khIzinSebagianKirim() {
   var b = el('khKirim'); if (b) { b.disabled = true; }
-  var d = {tanggal: el('isTgl').value, jam_mulai: el('isJam').value, jenis: el('isJenis').value, keterangan: el('khKet').value};
+  var d = {tanggal: el('isTgl').value, jam_mulai: el('isJam').value, jam_selesai: el('isJamS').value, jenis: el('isJenis').value, keterangan: el('khKet').value};
   var r = await tulisAman('is_ajukan', d);
   if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); toastKh('Pengajuan izin sebagian hari terkirim. Menunggu pengesahan Staff.'); Object.keys(CA).forEach(function (k) { if (CA[k] && CA[k].a === 'kehadiran_bulan_saya') { CA[k].t = 0; } }); if (typeof ciBulanMuat === 'function' && el('ciBulan')) { ciBulanMuat(); } return; }
   var p = pesanHasil(r); khPesan('khGalat', p.teks); if (b) { b.disabled = false; }
@@ -185,7 +190,7 @@ async function isMuat() {   // Staff: daftar izin sebagian hari tim (Approval > 
 }
 function isBaris(x, nama) {
   var jn = {IZIN: 'Izin', SAKIT: 'Sakit', LAINNYA: 'Lainnya'}[x.jenis] || x.jenis;
-  return '<div class="baris" style="cursor:default;gap:8px;flex-wrap:wrap"><div class="grow"><b>' + esc(khTgl(x.tanggal)) + '</b> · mulai ' + esc(x.jam_mulai) + ' · ' + esc(jn) + (nama ? ' · ' + esc(x.wm_nama) : '') +
+  return '<div class="baris" style="cursor:default;gap:8px;flex-wrap:wrap"><div class="grow"><b>' + esc(khTgl(x.tanggal)) + '</b> · jam ' + esc(x.jam_mulai + (x.jam_selesai ? ' – ' + x.jam_selesai : ' – akhir hari')) + ' · ' + esc(jn) + (nama ? ' · ' + esc(x.wm_nama) : '') +
     (x.keterangan ? '<div class="m">' + esc(x.keterangan) + '</div>' : '') + (x.status === 'DITOLAK' && x.alasan_tolak ? '<div class="m">Alasan penolakan: ' + esc(x.alasan_tolak) + '</div>' : '') + '</div>' + khPill(x.status) + '</div>';
 }
 function isGambar() {
