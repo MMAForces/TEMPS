@@ -2803,3 +2803,17 @@ button.ar-sel.ar-rc{background:color-mix(in srgb,var(--ac) 8%,var(--solid));box-
 :root[data-tema="gelap"] #lgLog:has(.sk-b)+#lgHadir::after,:root[data-tema="gelap"] #lgHadir>#ciWadah:has(.sk-b)~#khTitik::after{background:linear-gradient(90deg,rgba(255,255,255,.06) 0,rgba(255,255,255,.15) 50%,rgba(255,255,255,.06) 100%);background-size:220% 100%}
 /* Absensi (Log Aktivitas WM): tinggi baris jam/Clock in/Nilai dikunci agar isi kartu tidak bergeser saat font selesai dimuat */
 .ci-lg .ci-row{min-height:70px}.ci-lg .ci-row .ci-grid>div{min-height:68px;box-sizing:border-box}.ci-lg .ci-row .ci-jam{min-height:34px}
+
+/* Web 1084: bagan struktur + pop up orang */
+.bg-k{cursor:pointer}.bg-k:focus-visible{outline:2px solid var(--b);outline-offset:2px}.bg-k:hover{box-shadow:0 6px 18px var(--shadow2)}
+.bg-pp .bg-tg{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 0}
+.bg-lv{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:#0E7C7B}
+.bg-l1{background:#0E7C7B}.bg-l2{background:#5B9BF0}.bg-l3{background:#B07CD6}.bg-l41{background:#E57373}.bg-l42{background:#F0A93B;color:#3a2a00}
+.bg-lt{font-size:13px;font-weight:600}
+.bg-r{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}.bg-r:last-child{border-bottom:0}.bg-r b{text-align:right;min-width:0;overflow-wrap:anywhere}
+.bg-sos{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+a.bg-s{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1px solid var(--fline);background:var(--solid);color:var(--b);text-decoration:none;font-size:13px;min-height:40px}
+.bg-kg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bg-kt{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:14px;background:var(--solid)}.bg-kt b{font-size:22px;line-height:1.1}
+.bg-lg{display:flex;flex-wrap:wrap;gap:8px}
+.bg-pp .lc-bd{-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.dlg:has(.bg-pp){align-items:flex-end;padding:0}.dlg>div:has(>.bg-pp){max-width:none;border-radius:26px 26px 0 0;margin:0}.bg-pp{max-height:88dvh}}

@@ -454,22 +454,22 @@ async function fotoMuat() {
   }
 }
 function orgAvt(nama, o) { return fotoAvt(orgIni(nama), o); }
-function orgKepalaBlok(head, jabatan) {
+function orgKepalaBlok(head, jabatan, lv) {
   if (!head) return '<div class="ot-kp"><div class="ot-b"><div class="cap">' + esc(jabatan || '') + '</div><b>Belum ada Head</b></div>' + '<div class="avt" aria-hidden="true">–</div></div>';
-  return '<div class="ot-kp"><div class="ot-b"><div class="cap">' + esc(jabatan || '') + '</div><b>' + esc(orgNama(head)) + '</b><div class="ot-ch"><span class="oc x">Executive</span></div>' + orgSos(head) + '</div>' + orgAvt(head.nama_lengkap || head.nama, head) + '</div>';
+  return '<div class="ot-kp bg-k" data-bg="' + esc(head.id) + '" data-l="' + (lv || '2') + '" role="button" tabindex="0" aria-label="' + esc(orgNama(head)) + '"><div class="ot-b"><div class="cap">' + esc(jabatan || '') + '</div><b>' + esc(orgNama(head)) + '</b><div class="ot-ch"><span class="oc x">' + esc(lv === '1' ? 'Group Department Head' : 'Department Head') + '</span></div></div>' + orgAvt(head.nama_lengkap || head.nama, head) + '</div>';
 }
 function orgUnitKartu(label, unit, head, jab, toggle) {
-  return '<div class="ot-c' + (toggle ? ' tg' : '') + '"><div class="ot-b"><div class="cap">' + esc(label) + '</div><h3>' + unitNama(unit) + '</h3>' + orgKepalaBlok(head, jab) + '</div>' + (toggle || '') + '</div>';
+  return '<div class="ot-c' + (toggle ? ' tg' : '') + '"><div class="ot-b"><div class="cap">' + esc(label) + '</div><h3>' + unitNama(unit) + '</h3>' + orgKepalaBlok(head, jab, label === 'Group Department' ? '1' : '2') + '</div>' + (toggle || '') + '</div>';
 }
 function orgAnggota(a) {
   var stu = a.tipe === 'STUDENT', sisa = null;
   if (stu && a.periode_selesai) { var t = new Date(a.periode_selesai + 'T00:00:00'), n = new Date(); n.setHours(0, 0, 0, 0); var dd = Math.round((t - n) / 864e5); if (!isNaN(dd) && dd >= 0 && dd <= 7) sisa = dd; }
-  return '<div class="ot-it"><div class="ot-c"><div class="ot-b"><b>' + esc(orgNama(a)) + '</b><div class="m">' + esc(a.jabatan || '') + '</div>' + (stu && a.institusi ? '<div class="m">' + esc(a.institusi) + '</div>' : '') +
-    '<div class="ot-ch"><span class="oc ' + (stu ? 'u' : 'e') + '">' + (stu ? 'Student' : 'Employee') + '</span>' + (sisa !== null ? '<span class="oc u">' + esc(sisa === 0 ? 'Periode berakhir hari ini' : 'Periode berakhir ' + sisa + ' hari lagi') + '</span>' : '') + '</div>' + orgSos(a) + '</div>' + orgAvt(a.nama_lengkap || a.nama, a) + '</div></div>';
+  return '<div class="ot-it"><div class="ot-c bg-k" data-bg="' + esc(a.id) + '" data-l="' + (stu ? '4.2' : '4.1') + '" role="button" tabindex="0" aria-label="' + esc(orgNama(a)) + '"><div class="ot-b"><b>' + esc(orgNama(a)) + '</b><div class="m">' + esc(a.jabatan || '') + '</div>' + (stu && a.institusi ? '<div class="m">' + esc(a.institusi) + '</div>' : '') +
+    '<div class="ot-ch"><span class="oc ' + (stu ? 'u' : 'e') + '">' + (stu ? 'Student' : 'Employee') + '</span>' + (sisa !== null ? '<span class="oc u">' + esc(sisa === 0 ? 'Periode berakhir hari ini' : 'Periode berakhir ' + sisa + ' hari lagi') + '</span>' : '') + '</div></div>' + orgAvt(a.nama_lengkap || a.nama, a) + '</div></div>';
 }
 function orgStaff(st, B) {
   var kS = 'S:' + st.id, bS = !!B[kS], tog = st.anggota.length ? orgTog_(kS, bS, st.jumlah_anggota, st.nama) : '';
-  var h = '<div class="ot-it"><div class="ot-c' + (tog ? ' tg' : '') + '"><div class="ot-b"><b>' + esc(orgNama(st)) + '</b><div class="m">' + esc(st.jabatan || 'Staff') + '</div><div class="ot-ch"><span class="oc">Staff</span>' + (st.tim_saya ? '<span class="oc me">Tim saya</span>' : '') + '</div>' + orgSos(st) + '</div>' + orgAvt(st.nama_lengkap || st.nama, st) + tog + '</div>';
+  var h = '<div class="ot-it"><div class="ot-c bg-k' + (tog ? ' tg' : '') + '" data-bg="' + esc(st.id) + '" data-l="3" role="button" tabindex="0" aria-label="' + esc(orgNama(st)) + '"><div class="ot-b"><b>' + esc(orgNama(st)) + '</b><div class="m">' + esc(st.jabatan || 'Staff') + '</div><div class="ot-ch"><span class="oc">Staff</span>' + (st.tim_saya ? '<span class="oc me">Tim saya</span>' : '') + '</div></div>' + orgAvt(st.nama_lengkap || st.nama, st) + tog + '</div>';
   if (bS) {
     var f = ORG.f, daftar = st.anggota.filter(function (a) { return f === 'semua' || (f === 'student') === (a.tipe === 'STUDENT'); });
     daftar.sort(function (a, b) { return (a.tipe === 'STUDENT' ? 1 : 0) - (b.tipe === 'STUDENT' ? 1 : 0); });
@@ -506,13 +506,116 @@ function orgGambar() {
   el('timIsi').innerHTML = '<div class="org' + (SEGAR_JALAN || Date.now() < TANPA_ANIM ? '' : ' org-isi') + '">' + g + '<div class="ot-wrap"><div class="ot-tree">' + t + '</div></div></div>';
   fotoMuat();
 }
+
+// ===== Web 1084: pop up informasi orang pada bagan struktur =====
+var BGP = {};   // id -> {o: data kartu, l: level '1'|'2'|'3'|'4.1'|'4.2', dep, grp, staff}
+function bgIndeks(d) {
+  BGP = {};
+  if (d.group && d.group.head) { BGP[d.group.head.id] = {o: d.group.head, l: '1', grp: d.group}; }
+  (d.departments || []).forEach(function (dp) {
+    if (dp.head) { BGP[dp.head.id] = {o: dp.head, l: '2', dep: dp, grp: d.group}; }
+    (dp.staff || []).forEach(function (st) {
+      BGP[st.id] = {o: st, l: '3', dep: dp, grp: d.group};
+      (st.anggota || []).forEach(function (a) { BGP[a.id] = {o: a, l: a.tipe === 'STUDENT' ? '4.2' : '4.1', dep: dp, grp: d.group, staff: st}; });
+    });
+  });
+}
+var BG_LV = {'1': ['L1', 'Group Department Head'], '2': ['L2', 'Department Head'], '3': ['L3', 'Staff'], '4.1': ['L4.1', 'Employee'], '4.2': ['L4.2', 'Student']};
+var BG_BLN = {id: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'], en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']};
+function bgLahir(v) { var m = /^(\d{2})-(\d{2})$/.exec(String(v || '')); if (!m) { return ''; } return Number(m[1]) + ' ' + BG_BLN[BAHASA === 'en' ? 'en' : 'id'][Number(m[2]) - 1]; }
+function bgKet(x) { return {INTERNSHIP: 'Magang/PKL', RESEARCH: 'Penelitian', INTERNSHIP_RESEARCH: 'Magang/PKL dan Penelitian'}[x] || ''; }
+function bgBaris(k, v) { return v ? '<div class="bg-r"><span class="m">' + esc(tt(k)) + '</span><b>' + esc(v) + '</b></div>' : ''; }
+function bgTombol(o) {
+  var h = '';
+  [['telp', o.wa, 'WhatsApp'], ['instagram', o.ig, 'Instagram'], ['linkedin', o.li, 'LinkedIn']].forEach(function (x) {
+    var href = hrefSos(x[0], x[1]);
+    if (href) { h += '<a class="bg-s" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(x[2]) + '" title="' + esc(x[2]) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SVG_ORG[x[0]] + '</svg><span>' + esc(x[2]) + '</span></a>'; }
+  });
+  return h ? '<div class="bg-sos">' + h + '</div>' : '';
+}
+function bgPopHtml(e, kin, lcn) {
+  var o = e.o, lv = BG_LV[e.l], isWm = e.l === '4.1' || e.l === '4.2', h = '';
+  h += '<div class="lc-pp bg-pp"><div class="pn-st">' + fotoAvt(awalNama(o.nama), o) + '<div class="lc-hn"><h2>' + esc(orgNama(o)) + '</h2><span class="m">' + esc(o.jabatan || lv[1]) + '</span></div><span class="grow"></span><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button></div><div class="lc-bd">';
+  h += '<div class="bg-tg"><span class="bg-lv bg-l' + e.l.replace('.', '') + '">' + lv[0] + '</span><span class="bg-lt">' + esc(lv[1]) + '</span>' + (o.tim_saya ? '<span class="oc me">' + esc(tt('Tim saya')) + '</span>' : '') + '</div>';
+  var b = '';
+  if (e.l === '1') { b += bgBaris('Group Department', e.grp && e.grp.nama); }
+  if (e.l === '2') { b += bgBaris('Department', e.dep && e.dep.nama); }
+  if (e.l === '3') { b += bgBaris('Department', e.dep && e.dep.nama) + bgBaris('Jumlah anggota', o.jumlah_anggota !== undefined ? String(o.jumlah_anggota) : ''); }
+  if (isWm) {
+    b += bgBaris('Department', e.dep && e.dep.nama) + bgBaris('Penanggung jawab (Staff)', e.staff && orgNama(e.staff));
+    if (e.l === '4.2') {
+      b += bgBaris('Pendamping', (o.pendamping || []).join(', ')) + bgBaris('Jenis keterlibatan', bgKet(o.keterlibatan)) +
+        bgBaris('Periode', o.periode_mulai && o.periode_selesai ? o.periode_mulai + ' – ' + o.periode_selesai : '') +
+        bgBaris('Institusi', o.institusi) + bgBaris('Fakultas', o.fak) + bgBaris('Jurusan', o.jur) + bgBaris('Jenjang', o.jenjang);
+    }
+  }
+  b += bgBaris('Pendidikan terakhir', o.pend) + bgBaris('Kab/Kota', o.kota) + bgBaris('Provinsi', o.provinsi) + bgBaris('Jenis kelamin', o.jk) + bgBaris('Tanggal lahir', bgLahir(o.lahir));
+  h += '<div class="kartu bg-info">' + (b || '<span class="m">' + esc(tt('Belum ada informasi.')) + '</span>') + '</div>';
+  h += bgTombol(o);
+  if (isWm) { h += '<div class="kartu bg-kin"><h4 style="margin:0 0 8px">' + esc(tt('Kinerja ringkas')) + '</h4><div id="bgKin">' + (kin || bgKinRangka()) + '</div></div>'; }
+  if (isWm) { h += '<div class="kartu bg-lcn"><h4 style="margin:0 0 8px">' + esc(tt('Lencana pengakuan')) + '</h4><div id="bgLcn">' + (lcn || '<span class="m">' + esc(tt('Memuat…')) + '</span>') + '</div></div>'; }
+  return h + '</div></div>';
+}
+function bgKinRangka() { return '<div class="bg-kg">' + skB('100%', 40, ';margin:0') + skB('100%', 40, ';margin:0') + '</div>'; }
+function bgBulanHtml(r) {
+  if (!r || r.kode_hasil !== 'OK' || !r.data) { return '<b>–</b><span class="m">' + esc(tt('Belum dibuka')) + '</span>'; }
+  if (r.data.tersembunyi) { return '<b>–</b><span class="m">' + esc(tt('Belum dibuka')) + '</span>'; }
+  var ini = null, tot = (r.data.diperingkat || []).length;
+  (r.data.diperingkat || []).concat(r.data.tidak || []).forEach(function (x) { if (x.wm_id === BG.pop) { ini = x; } });
+  if (!ini) { return '<b>–</b><span class="m">' + esc(tt('Belum dibuka')) + '</span>'; }
+  return '<b>' + (ini.skor !== null && ini.skor !== undefined && ini.skor !== '' ? skpAngka(ini.skor) : '–') + '</b><span class="m">' + (ini.nomor ? esc(tt('Peringkat')) + ' ' + ini.nomor + ' / ' + tot : esc(tt('Belum diperingkat'))) + '</span>';
+}
+function bgKinHtml(rm, rb) {
+  var h = '<div class="bg-kg">', ini = null;
+  if (rm && rm.kode_hasil === 'OK' && rm.data) {
+    (rm.data.diperingkat || []).concat(rm.data.tidak || []).forEach(function (x) { if (x.wm_id === BG.pop) { ini = x; } });
+    var tot = (rm.data.diperingkat || []).length;
+    h += '<div class="bg-kt"><span class="m">' + esc(tt('Minggu ini')) + '</span><b>' + (ini && ini.skor !== null && ini.skor !== undefined && ini.skor !== '' ? skpAngka(ini.skor) : '–') + '</b><span class="m">' + (ini && ini.nomor ? esc(tt('Peringkat')) + ' ' + ini.nomor + ' / ' + tot : esc(tt('Belum diperingkat'))) + (ini && ini.sementara ? ' · ' + esc(tt('sementara')) : '') + '</span></div>';
+  } else { h += '<div class="bg-kt"><span class="m">' + esc(tt('Minggu ini')) + '</span><b>–</b></div>'; }
+  h += '<div class="bg-kt"><span class="m">' + esc(tt('Bulan terakhir')) + '</span>' + (rb || '<b>–</b>') + '</div></div>';
+  return h;
+}
+function bgLcnHtml(r) {
+  if (!r || r.kode_hasil !== 'OK' || !r.data) { return '<span class="m">' + esc(tt('Belum ada lencana.')) + '</span>'; }
+  var k = (r.data.koleksi || []).filter(function (x) { return x.tipe === 'BULANAN' || x.tipe === 'MINGGUAN' || !x.tipe; });
+  var ik = [];
+  k.forEach(function (x) { ik.push(x); });
+  if (!ik.length) { return '<span class="m">' + esc(tt('Belum ada lencana.')) + '</span>'; }
+  return '<div class="bg-lg">' + ik.slice(0, 40).map(function (x) {
+    var tip = x.nama + (x.jumlah > 1 ? ' ×' + x.jumlah : '') + (x.tier ? ' · ' + x.tier : '');
+    return '<span class="lc-bi lc-lgo" data-tip="' + esc(tip) + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + lcnLogo(x.kode, x.tier, 30, false) + '</span>';
+  }).join('') + '</div>';
+}
+var BG = {pop: ''};
+async function bgBuka(id) {
+  var e = BGP[id]; if (!e) { return; }
+  BG.pop = id; var isWm = e.l === '4.1' || e.l === '4.2';
+  dlg(bgPopHtml(e)); try { fotoMuat(); } catch (x) {}
+  if (!isWm) { return; }
+  var pas = function () { var dd = el('dlg'); return BG.pop === id && dd && dd.querySelector('.bg-pp'); };
+  var pm = ambil('peringkat_lihat', {jenis: 'MINGGU', tampilan: 'OVERALL'}, {cache: true}), pl = ambil('lencana_lihat', {wm_id: id}, {cache: true}), pb = ambil('peringkat_lihat', {jenis: 'BULAN', tampilan: 'OVERALL'}, {cache: true});
+  var rm = await pm; if (!pas()) { return; }
+  var rb = await pb; if (!pas()) { return; }
+  var kb = el('bgKin'); if (kb) { kb.innerHTML = bgKinHtml(rm, bgBulanHtml(rb)); }
+  var rl = await pl; if (!pas()) { return; }
+  var lb = el('bgLcn'); if (lb) { lb.innerHTML = bgLcnHtml(rl); }
+}
+document.addEventListener('click', function (ev) {
+  var k = ev.target.closest && ev.target.closest('.bg-k'); if (!k || ev.target.closest('a,button')) { return; }
+  bgBuka(k.getAttribute('data-bg'));
+});
+document.addEventListener('keydown', function (ev) {
+  if (ev.key !== 'Enter' && ev.key !== ' ') { return; }
+  var k = ev.target && ev.target.classList && ev.target.classList.contains('bg-k') ? ev.target : null; if (!k) { return; }
+  ev.preventDefault(); bgBuka(k.getAttribute('data-bg'));
+});
 async function strukturTim() {
   if (!caAda('struktur_tim')) { el('timIsi').innerHTML = skKartu('<div class="sk-hd" style="gap:8px;margin-bottom:14px">' + skB('90px', 32, ';border-radius:16px') + skB('90px', 32, ';border-radius:16px') + skB('90px', 32, ';border-radius:16px') + '</div><div style="display:flex;flex-direction:column;align-items:center;gap:16px">' + skB('220px', 64, ';border-radius:16px') + '<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">' + skB('170px', 56, ';border-radius:16px') + skB('170px', 56, ';border-radius:16px') + skB('170px', 56, ';border-radius:16px') + '</div></div>'); }   // Index 509: kerangka (bukan spinner) hanya bila belum ada cache
   var r = await ambil('struktur_tim', {}, {cache: true});
   if (r.kode_hasil !== 'OK') { el('timIsi').innerHTML = galatBox(r); return; }
   var d = r.data;
   if (!d.siap) { el('timIsi').innerHTML = '<div class="kartu kosong">Struktur tim belum tersedia.</div>'; return; }
-  ORG.d = d; ORG.buka = orgAwal(d); ORG.f = 'semua';
+  ORG.d = d; ORG.buka = orgAwal(d); ORG.f = 'semua'; bgIndeks(d);
   orgGambar();
 }
 async function timSaya() {
@@ -656,3 +759,5 @@ async function bbBatalKirim() {
   BB.ket = uuid(); bbLokal(a.id); bbBatalDialog(a);
   var g2 = el('bbGalat'); if (g2) { g2.textContent = pesanHasil(r).teks; }
 }
+
+Object.assign(KAMUS, {'Kinerja ringkas': 'Performance summary', 'Lencana pengakuan': 'Recognition badges', 'Bulan terakhir': 'Latest month', 'Belum dibuka': 'Not revealed yet', 'Belum diperingkat': 'Not ranked yet', 'sementara': 'provisional', 'Belum ada informasi.': 'No information yet.', 'Penanggung jawab (Staff)': 'Responsible (Staff)', 'Pendamping': 'Mentor', 'Jenis keterlibatan': 'Involvement type', 'Periode': 'Period', 'Institusi': 'Institution', 'Fakultas': 'Faculty', 'Jurusan': 'Major', 'Jenjang': 'Level', 'Pendidikan terakhir': 'Latest education', 'Kab/Kota': 'City/Regency', 'Provinsi': 'Province', 'Jenis kelamin': 'Gender', 'Tanggal lahir': 'Birth date', 'Jumlah anggota': 'Members', 'Belum ada lencana.': 'No badges yet.', 'Minggu ini': 'This week', 'Peringkat': 'Rank'});
