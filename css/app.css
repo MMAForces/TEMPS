@@ -2706,3 +2706,7 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .ci-lg .ar-jd .ci-jr{display:flex;align-items:center;gap:12px}
 .ci-lg .ar-jd .ci-jr h2{line-height:1.1}
 .ci-lg .ar-jd .ci-jw{font-size:11px;line-height:1.2;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Web 1039: alasan "Sudah tutup..." di header, di bawah pil status, berhuruf sama dengan batas jam */
+.ci-lg .ar-jd .ci-jp{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;min-width:0;max-width:60%}
+.ci-lg .ar-jd .ci-jp .ci-jw{white-space:normal;text-align:right}
