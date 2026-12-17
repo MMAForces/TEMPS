@@ -89,7 +89,7 @@ function khGambarTT() {
 function khKartuIzin() {   // Index 690: di Beranda, baris Minta izin ikut di dalam kartu Absensi (hilang setelah Clock in); di menu Kehadiran dan hari libur tetap kartu sendiri
   var w = el('khIzin'), lama = el('ciIzr'); if (lama && lama.parentNode) { lama.parentNode.removeChild(lama); }
   var hi = CI.d && CI.d.hari_ini, sdh = !!(hi && hi.waktu_hadir);   // Web 1059: sudah Clock in: izin seharian tidak diperlukan lagi, tetapi izin sebagian hari tersedia
-  var isi = '<div class="grow"><b>' + esc(tt(sdh ? 'Perlu izin?' : 'Tidak dapat hadir?')) + '</b><div class="m">' + esc(tt(sdh ? 'Izin hari mendatang, atau izin sebagian hari ini.' : 'Izin, sakit, cuti, atau lainnya.')) + '</div></div><button onclick="khDlgAjukan()">' + esc(tt('Minta izin')) + '</button> <button class="s" onclick="khDlgIzinSebagian()">' + esc(tt('Izin sebagian hari')) + '</button>';
+  var isi = '<div class="grow"><b>' + esc(tt('Tidak dapat hadir?')) + '</b><div class="m">' + esc(tt('Izin seharian atau sebagian hari, sekarang maupun hari mendatang.')) + '</div></div><button onclick="khDlgAjukan()">' + esc(tt('Minta izin')) + '</button>';
   var gab = HAL === 'beranda' || !!el('lgHadir');   // Web 1031: di menu Log Activity (WM Active) izin juga digabung ke kartu Absensi
   if (gab && !CI.d) { if (w) { w.innerHTML = ''; } return; }   // kartu Absensi belum tergambar: tunggu, supaya tidak berkedip
   var k = gab ? document.querySelector('#ciWadah .ci-k:not(.ci-lb)') : null;
@@ -97,32 +97,81 @@ function khKartuIzin() {   // Index 690: di Beranda, baris Minta izin ikut di da
   if (!w) { return; }
   w.innerHTML = '<div class="kartu ci-iz">' + isi + '</div>';
 }
+function khIsoHariIni() { var n = new Date(); return n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2); }
 function khBesokIso() { var b = new Date(); b.setDate(b.getDate() + 1); return b.getFullYear() + '-' + ('0' + (b.getMonth() + 1)).slice(-2) + '-' + ('0' + b.getDate()).slice(-2); }
 function khSudahHadir() { var hi = CI.d && CI.d.hari_ini; return !!(hi && hi.waktu_hadir); }
-function khDlgAjukan() {
-  var hari = new Date(); var iso0 = hari.getFullYear() + '-' + ('0' + (hari.getMonth() + 1)).slice(-2) + '-' + ('0' + hari.getDate()).slice(-2), iso = khSudahHadir() ? khBesokIso() : iso0;   // sudah Clock in: izin seharian untuk hari ini tidak berlaku, mulai dari besok
-  dlg('<h3>Minta izin (tidak dapat hadir)</h3><p class="m">Isi tanggal atau rentang. Hanya hari kerja yang dihitung; Minggu dan hari libur dilewati. Cukup keterangan singkat, tanpa diagnosis atau bukti.</p>' +
+function khDlgAjukan() {   // Web 1061: satu dialog; Cakupan = Seharian penuh | Sebagian hari
+  var iso0 = khIsoHariIni(), iso = khSudahHadir() ? khBesokIso() : iso0, m3 = new Date(Date.now() - 3 * 86400000), min = m3.getFullYear() + '-' + ('0' + (m3.getMonth() + 1)).slice(-2) + '-' + ('0' + m3.getDate()).slice(-2);
+  dlg('<h3>Minta izin (tidak dapat hadir)</h3>' +
+    '<label>Cakupan izin</label><div class="seg" role="radiogroup" id="khCak" style="display:flex;gap:8px;margin-bottom:6px"><button type="button" class="on" role="radio" aria-checked="true" data-c="penuh" onclick="khCakupan(\'penuh\')">Seharian penuh</button><button type="button" class="s" role="radio" aria-checked="false" data-c="sebagian" onclick="khCakupan(\'sebagian\')">Sebagian hari</button></div>' +
+    '<div id="khBagPenuh"><p class="m">Isi tanggal atau rentang. Hanya hari kerja yang dihitung; Minggu dan hari libur dilewati. Cukup keterangan singkat, tanpa diagnosis atau bukti.</p>' +
     '<label>Tanggal izin</label><input type="hidden" id="khDari" value="' + iso + '"><input type="hidden" id="khSampai" value="' + iso + '">' +
     '<div class="rentang" id="khRentang" role="button" tabindex="0" onclick="perBuka(false,true)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){perBuka(false,true);event.preventDefault();}">' + esc(tglIndah(iso)) + '</div><p class="m">Ketuk satu tanggal untuk satu hari, atau ketuk dua tanggal untuk rentang.</p>' +
-    '<label for="khJenis">Jenis</label><select id="khJenis"><option value="IZIN">Izin</option><option value="SAKIT">Sakit</option><option value="CUTI">Cuti</option><option value="LAINNYA">Lainnya</option></select>' +
+    '<label for="khJenis">Jenis</label><select id="khJenis"><option value="IZIN">Izin</option><option value="SAKIT">Sakit</option><option value="CUTI">Cuti</option><option value="LAINNYA">Lainnya</option></select></div>' +
+    '<div id="khBagSebagian" hidden><p class="m">Untuk satu tanggal: hari ini, 3 hari ke belakang, atau hari mendatang. Kehadiran dan nilai Attendance tidak berubah; kegiatan setelah jam itu dilaporkan di Submission. Staff pengampu akan mengesahkan.</p>' +
+    '<label for="isTgl">Tanggal</label><input type="date" id="isTgl" value="' + iso0 + '" min="' + min + '">' +
+    '<label>Jam mulai tidak bekerja</label><input type="hidden" id="isJam" value="13:00"><div class="rentang" id="isJamTampil" role="button" tabindex="0" onclick="isJamBuka()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){isJamBuka();event.preventDefault();}">13:00</div>' +
+    '<label for="isJenis">Jenis</label><select id="isJenis"><option value="IZIN">Izin</option><option value="SAKIT">Sakit</option><option value="LAINNYA">Lainnya</option></select></div>' +
     '<label for="khKet">Keterangan singkat (maks. 200 karakter)</label><textarea id="khKet" rows="2" maxlength="200"></textarea><div class="galat" id="khGalat"></div>' +
     '<button id="khKirim" onclick="khAjukan()">Kirim pengajuan</button> <button class="s" onclick="tutupDlg()">Batal</button>');
 }
-/* ---------- Web 1059: izin sebagian hari (WM yang sudah Clock in) ---------- */
-function khDlgIzinSebagian() {
-  var n = new Date(), hrIni = n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2), iso = khSudahHadir() ? hrIni : khBesokIso(), jam = khSudahHadir() ? ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2) : '13:00', m3 = new Date(n.getTime() - 3 * 86400000), min = m3.getFullYear() + '-' + ('0' + (m3.getMonth() + 1)).slice(-2) + '-' + ('0' + m3.getDate()).slice(-2);
-  dlg('<h3>Izin sebagian hari</h3><p class="m">Untuk hari ini (setelah Clock in), 3 hari ke belakang, atau hari mendatang. Hari ini dan hari lalu hanya bila Anda sudah Clock in pada hari itu. Isi jam mulai Anda tidak bekerja. Kehadiran dan nilai Attendance tidak berubah; kegiatan setelah jam itu dilaporkan di Submission. Staff pengampu akan mengesahkan.</p>' +
-    '<label for="isTgl">Tanggal</label><input type="date" id="isTgl" value="' + iso + '" min="' + min + '"><label for="isJam">Jam mulai tidak bekerja</label><input type="time" id="isJam" value="' + jam + '">' +
-    '<label for="isJenis">Jenis</label><select id="isJenis"><option value="IZIN">Izin</option><option value="SAKIT">Sakit</option><option value="LAINNYA">Lainnya</option></select>' +
-    '<label for="isKet">Keterangan singkat (maks. 200 karakter)</label><textarea id="isKet" rows="2" maxlength="200"></textarea><div class="galat" id="isGalat"></div>' +
-    '<button id="isKirim" onclick="khIzinSebagianKirim()">Kirim pengajuan</button> <button class="s" onclick="tutupDlg()">Batal</button>');
+function khCakupan(c) {
+  var w = el('khCak'); if (!w) { return; }
+  Array.prototype.forEach.call(w.querySelectorAll('button'), function (b) { var on = b.getAttribute('data-c') === c; b.className = on ? 'on' : 's'; b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+  el('khBagPenuh').hidden = c !== 'penuh'; el('khBagSebagian').hidden = c !== 'sebagian'; khPesan('khGalat', '');
+}
+/* pemilih jam mulai (gaya pemilih jam RKH: lembar bawah, gagang pada garis waktu, tombol geser) */
+var IJ = {m: 780, lo: 360, hi: 1080, seret: false};
+function isJamBuka() {
+  var v = (el('isJam').value || '13:00').split(':'); IJ.m = +v[0] * 60 + +v[1];
+  var tg = el('isTgl') ? el('isTgl').value : '', jk = (typeof rkJkTeks === 'function' && tg) ? rkJkTeks(tg) : '', lo = 360, hi = 1080;
+  if (jk) { var nm = jk.match(/\d{2}:\d{2}/g) || []; if (nm.length >= 2) { lo = Math.min(lo, +nm[0].slice(0, 2) * 60); hi = Math.max(hi, +nm[nm.length - 1].slice(0, 2) * 60 + +nm[nm.length - 1].slice(3)); } }
+  IJ.lo = Math.floor(lo / 60) * 60; IJ.hi = Math.ceil(hi / 60) * 60; if (IJ.m < IJ.lo) { IJ.m = IJ.lo; } if (IJ.m > IJ.hi) { IJ.m = IJ.hi; }
+  var ax = ''; for (var t = IJ.lo; t <= IJ.hi; t += 60) { ax += '<span style="left:' + ((t - IJ.lo) / (IJ.hi - IJ.lo) * 100) + '%">' + ('0' + t / 60).slice(-2) + '</span>'; }
+  var sh = document.createElement('div'); sh.id = 'isjSheet'; sh.className = 'rjs isj'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
+  sh.innerHTML = '<div class="rj-c"><div class="ps-h"><div class="ps-top"><button type="button" aria-label="Tutup" onclick="isJamTutup()">✕</button><button type="button" onclick="isJamSimpan()">Simpan</button></div><div class="ps-lbl">Jam mulai tidak bekerja</div><div class="ps-r"><span id="isjR">--:--</span></div></div>' +
+    '<div class="rj-p"><div class="m">Geser gagang atau ketuk garis waktu. Bagian setelah jam ini dianggap tidak bekerja.</div>' +
+    '<div class="rj-st" id="isjSt"><div class="gt rj-gt"></div><div class="rj-bl" id="isjBl"></div><div class="rj-h" id="isjH"><i></i></div></div><div class="gt-ax" aria-hidden="true">' + ax + '</div>' +
+    '<div class="rj-f" style="grid-template-columns:1fr"><div><div class="rj-fl">Mulai</div><div class="rj-fb"><button type="button" aria-label="Lebih awal" onclick="isJamGeser(-1)">‹</button><b id="isjF">--:--</b><button type="button" aria-label="Lebih lambat" onclick="isJamGeser(1)">›</button></div></div></div></div></div>';
+  document.body.appendChild(sh); document.addEventListener('keydown', isJamEsc);
+  sh.addEventListener('mousedown', function (e) { if (e.target === sh) { isJamTutup(); } });
+  var st = el('isjSt');
+  st.addEventListener('pointerdown', function (e) { e.preventDefault(); st.setPointerCapture(e.pointerId); IJ.seret = true; isJamTitik(e); });
+  st.addEventListener('pointermove', function (e) { if (IJ.seret) { isJamTitik(e); } });
+  st.addEventListener('pointerup', function () { IJ.seret = false; }); st.addEventListener('pointercancel', function () { IJ.seret = false; });
+  isJamSel();
+}
+function isJamEsc(e) { if (e.key === 'Escape') { isJamTutup(); } }
+function isJamTutup() { document.removeEventListener('keydown', isJamEsc); var s = el('isjSheet'); if (s) { if (typeof tutupAnim === 'function') { tutupAnim(s); } else { s.remove(); } } }
+function isJamTitik(e) { var r = el('isjSt').getBoundingClientRect(), t = IJ.lo + (e.clientX - r.left) / r.width * (IJ.hi - IJ.lo); IJ.m = Math.max(IJ.lo, Math.min(IJ.hi - 15, Math.round(t / 15) * 15)); isJamSel(); }
+function isJamGeser(n) { IJ.m = Math.max(IJ.lo, Math.min(IJ.hi - 15, IJ.m + n * 15)); isJamSel(); }
+function isJamTeks(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+function isJamSel() {
+  var x = (IJ.m - IJ.lo) / (IJ.hi - IJ.lo) * 100; el('isjH').style.left = x + '%'; var b = el('isjBl'); b.style.left = x + '%'; b.style.right = '0'; b.style.width = 'auto';
+  el('isjR').textContent = isJamTeks(IJ.m); el('isjF').textContent = isJamTeks(IJ.m);
+}
+function isJamSimpan() { el('isJam').value = isJamTeks(IJ.m); el('isJamTampil').textContent = isJamTeks(IJ.m); isJamTutup(); }
+async function khAjukan() {
+  var sebagian = el('khBagSebagian') && !el('khBagSebagian').hidden;
+  if (sebagian) { return khIzinSebagianKirim(); }
+  var b = el('khKirim'); if (b) { b.disabled = true; }
+  var d = {dari: el('khDari').value, sampai: el('khSampai').value || el('khDari').value, jenis: el('khJenis').value, keterangan: el('khKet').value};
+  var r = await tulisAman('tt_ajukan', d);
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') {
+    tutupDlg(); khAjukanLokal(d, r.data || {}); khMuatTT();   // Index 730: baris pengajuan langsung tampil dari hasil simpan; dibaca senyap sesudahnya
+
+    var x = r.data || {}, lewat = (x.dilewati || []).length;
+    toastKh('Pengajuan terkirim untuk ' + (x.dibuat || 0) + ' hari kerja' + (lewat ? ' (' + lewat + ' hari dilewati karena bukan hari kerja)' : '') + '.');
+    return;
+  }
+  var p = pesanHasil(r); khPesan('khGalat', p.teks); if (b) { b.disabled = false; }
 }
 async function khIzinSebagianKirim() {
-  var b = el('isKirim'); if (b) { b.disabled = true; }
-  var d = {tanggal: el('isTgl').value, jam_mulai: el('isJam').value, jenis: el('isJenis').value, keterangan: el('isKet').value};
+  var b = el('khKirim'); if (b) { b.disabled = true; }
+  var d = {tanggal: el('isTgl').value, jam_mulai: el('isJam').value, jenis: el('isJenis').value, keterangan: el('khKet').value};
   var r = await tulisAman('is_ajukan', d);
   if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); toastKh('Pengajuan izin sebagian hari terkirim. Menunggu pengesahan Staff.'); Object.keys(CA).forEach(function (k) { if (CA[k] && CA[k].a === 'kehadiran_bulan_saya') { CA[k].t = 0; } }); if (typeof ciBulanMuat === 'function' && el('ciBulan')) { ciBulanMuat(); } return; }
-  var p = pesanHasil(r); khPesan('isGalat', p.teks); if (b) { b.disabled = false; }
+  var p = pesanHasil(r); khPesan('khGalat', p.teks); if (b) { b.disabled = false; }
 }
 var IS = {a: null};
 async function isMuat() {   // Staff: daftar izin sebagian hari tim (Approval > Kehadiran)
@@ -181,19 +230,6 @@ function khAjukanLokal(d, x) {
     if (baru.length !== x.dibuat) { return; }   // tidak cocok dengan hitungan server: tunggu data server saja
     t.daftar = baru.reverse().concat(t.daftar); khGambarTT();
   } catch (e) { }
-}
-async function khAjukan() {
-  var b = el('khKirim'); if (b) { b.disabled = true; }
-  var d = {dari: el('khDari').value, sampai: el('khSampai').value || el('khDari').value, jenis: el('khJenis').value, keterangan: el('khKet').value};
-  var r = await tulisAman('tt_ajukan', d);
-  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') {
-    tutupDlg(); khAjukanLokal(d, r.data || {}); khMuatTT();   // Index 730: baris pengajuan langsung tampil dari hasil simpan; dibaca senyap sesudahnya
-
-    var x = r.data || {}, lewat = (x.dilewati || []).length;
-    toastKh('Pengajuan terkirim untuk ' + (x.dibuat || 0) + ' hari kerja' + (lewat ? ' (' + lewat + ' hari dilewati karena bukan hari kerja)' : '') + '.');
-    return;
-  }
-  var p = pesanHasil(r); khPesan('khGalat', p.teks); if (b) { b.disabled = false; }
 }
 function toastKh(teks) { var e = el('khKabar'); if (e) { e.textContent = teks; e.hidden = false; setTimeout(function () { if (e) { e.hidden = true; } }, 6000); } }
 function khTerpilih(wm) { return Array.prototype.map.call(document.querySelectorAll('input[data-kh="' + wm + '"]:checked'), function (c) { return c.value; }); }

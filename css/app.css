@@ -2776,3 +2776,5 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .ar-dkn>.ar-dkj{display:block;font-size:12px;font-weight:700;color:var(--b,#2f8f83);margin-top:2px}
 .ar-dkp{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
 .ar-dkp .pill,.ar-dkp .ar-pp{margin:0;white-space:nowrap}
+
+.rjs.isj{position:fixed;z-index:60}#khCak button{flex:1}#khCak button.on{background:var(--b);color:#fff}
