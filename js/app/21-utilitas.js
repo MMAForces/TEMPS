@@ -81,11 +81,11 @@ function dlg(html) { var ada = el('dlg'); if (ada && ada.firstElementChild) { ad
 function bukaKonfirmasiKeluar() {}
 
 // Tulis dengan coba-ulang bila server sibuk; kode_ketukan SAMA dipakai pada semua percobaan.
-async function tulisAman(aksi, data) {
+async function tulisAman(aksi, data, opsi) {
   data = Object.assign({}, data, {kode_ketukan: data.kode_ketukan || uuid()});
   var jeda = [500, 1000, 2000, 4000], r;
   for (var i = 0; i <= 4; i++) {
-    try { r = await panggil(aksi, data); } catch (e) { r = {kode_hasil: 'GALAT_JARINGAN', data: {alasan: e.message}}; }
+    try { r = await panggil(aksi, data, opsi); } catch (e) { r = {kode_hasil: 'GALAT_JARINGAN', data: {alasan: e.message}}; }
     if (r.kode_hasil !== 'SIBUK' && r.kode_hasil !== 'GALAT_JARINGAN') break;
     if (i < 4) await tunda(jeda[i] + Math.random() * 500);
   }

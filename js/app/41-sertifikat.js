@@ -711,8 +711,8 @@ function sertPerbaruiDlg(i) {
 async function sertPerbarui(i) {
   var x = SRD.tampil[i]; if (!x) { return; }
   el('sfBPerbarui').disabled = true; el('sfGalat').textContent = '';
-  var r = await tulisAman('sertifikat_perbarui', {id: x.id}), m = pesanHasil(r);
-  if (m.ok) { tutupDlg(); sertSetelahTarik(x.id); } else { el('sfGalat').textContent = m.teks; el('sfBPerbarui').disabled = false; }
+  var r = await tulisAman('sertifikat_perbarui', {id: x.id}, {batasMs: 120000}), m = pesanHasil(r);   // Web 979: batas tunggu 120 dtk (dulu 40 dtk memicu kirim ulang); server mengenali kirim ulang (A_206 1.3)
+  if (m.ok) { tutupDlg(); sertSetelahPerbarui(); } else { el('sfGalat').textContent = m.teks; el('sfBPerbarui').disabled = false; }
 }
 Object.assign(KAMUS, {'Terbit lebih awal': 'Issued early', 'skor dihitung sampai hari terbit': 'score counted up to issue date', 'Perbarui skor': 'Update score', 'Perbarui skor (versi final)': 'Update score (final version)', 'Skor, jumlah bulan, dan Raport diambil ulang dari data terbaru. Nomor dan QR tetap sama; versi lama disimpan sebagai riwayat. Versi final juga dibuat otomatis beberapa hari setelah periode selesai.': 'Score, month count and Raport are re-pulled from the latest data. Number and QR stay the same; the old version is kept as history. A final version is also created automatically a few days after the period ends.'});
 function sertDaftarTarikDlg(i) {
@@ -752,6 +752,9 @@ function sertSetelahTarik(id) {
   if (SRT.b && SRT.b.baris) { SRT.b.baris.forEach(function (b) { (b.dokumen || []).forEach(function (d) { if (d.id === id) { d.status = 'DICABUT'; } }); }); }
   try { if (el('srdWadah') && SRD.d) { sertDaftarGambar(); } } catch (e) {}
   sertSegarSenyap();
+}
+function sertSetelahPerbarui() {   // Web 979: baris TIDAK dihapus (dulu memakai rutin Tarik sehingga baris sempat hilang); data segar dibaca senyap
+  SRW.d = null; sertSegarSenyap();
 }
 async function sertSegarSenyap() {
   var L = {langsung: true};
