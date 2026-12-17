@@ -81,7 +81,7 @@ function tampilApproval() {
   if (!CI.tgl) { CI.tgl = rkIsoHariIni(); }
   el('isi').innerHTML = kepala(wsJudul('approval')) + apTabBar() +
     '<div class="ap-w"><div id="apRingkas"></div>' +
-    '<div id="apPKeh" hidden><div id="khTT"></div><div class="kartu" id="apKor"><div id="koWadah"></div></div></div>' +
+    '<div id="apPKeh" hidden><div id="khTT"></div><div id="khIS"></div><div class="kartu" id="apKor"><div id="koWadah"></div></div></div>' +
     '<div id="apPLap" hidden><div id="apSub">' + (AP.h.sub || '') + '</div></div>' +
     '<div id="apPKat" hidden><div id="apLok">' + (AP.h.lok || '') + '</div><div id="apKat">' + (AP.h.kat || '') + '</div></div>' +
     '<div id="apPPrj" hidden><div id="apPrj">' + (AP.h.prj || '') + '</div></div>' +
@@ -89,7 +89,7 @@ function tampilApproval() {
     '<div id="apPRwy" hidden><div id="apRwy">' + (AP.h.rwy || '') + '</div></div></div>';
   if (KO.d && KO.kunci === ciTimKunci() && el('koWadah')) { el('koWadah').innerHTML = koTimHtml(); }   // dari memori seketika, lalu disinkron senyap
   apTampilPanel(); apSegarAngka();
-  khMuatTT(); koMuat(); apMuatSub(); apMuatKat(); apMuatLok(); apMuatPrj(); apMuatPrf(); apMuatRwy(); apPantau();
+  khMuatTT(); isMuat(); koMuat(); apMuatSub(); apMuatKat(); apMuatLok(); apMuatPrj(); apMuatPrf(); apMuatRwy(); apPantau();
 }
 /* tanda 'Perlu tindakan' pada kartu menu Approval: kartu yang berisi hitungan menunggu (pil) diberi bingkai merah; hilang bila antrean kosong */
 var AP_OBS = null;

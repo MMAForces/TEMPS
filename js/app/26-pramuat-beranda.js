@@ -85,7 +85,7 @@ async function praIsi(gen, paksa) {
       if (!rkButuhTim()) { ca('sub_lihat', smData({tanggal: tg})); }
     } else if (khStaff()) {   // Index 683: kartu Beranda Staff (T5.1b-2) di tingkat 2; nilai_kepatuhan (tingkat 4) dan final_ringkas (tingkat 5) sudah terdaftar di atas
       P = 2; ca('tt_antrean'); ca('kor_lihat', ciTimData({})); if (!rkButuhTim()) { ca('sub_daftar', smData({tanggal: tg})); } ca('ta_usulan_daftar'); ca('lok_daftar'); ca('tindakan_hitung'); ca('task_daftar'); ca('proyek_daftar');
-      P = 3; ca('pengajuan_staff_daftar');   // Index 747 (CH-171): tab Data anggota di menu Approval
+      P = 3; ca('pengajuan_staff_daftar'); ca('is_antrean');   // Index 747 (CH-171): tab Data anggota di menu Approval
     }
     P = 3;
     tp(function () { return ok() ? rkPraMuat(paksa, 2) : null; });   // Index 486: RKH hari ini = menu paling sering dibuka pertama: tingkat 2 (bersama Beranda)

@@ -500,8 +500,14 @@ function arHari(t, instan) {
     var br = function (n, v, k) { return '<tr' + (k ? ' class="' + k + '"' : '') + '><td>' + esc(tt(n)) + '</td><td>' + fm(v) + '</td></tr>'; };
     skT = '<div class="ar-dk"><div class="ar-skh"><span class="ar-dl">' + esc(tt('Skor harian')) + '</span><span class="pill p-' + pc + '">' + esc(tt(s[1])) + '</span></div><table class="ar-st"><tbody>' + br('Skor', sb.skor, 'ar-skr') + br('Attendance', sb.att !== undefined ? sb.att : x.nilai, 'ar-str') + br('Submission', sb.sub, 'ar-str') + br('RKH', sb.rkh, 'ar-sbr') + br('Activity Report', sb.ar, 'ar-sbr') + br('Daily Report', sb.dr, 'ar-sbr') + br('Admin', sb.admin, 'ar-sbr') + '</tbody></table></div>';
   }
+  var izT = '';   // Web 1059: izin sebagian hari pada tanggal ini (status: menunggu / disahkan / ditolak)
+  ((AR.d && AR.d.izin) || []).filter(function (z) { return z.tanggal === t; }).forEach(function (z) {
+    var zs = {MENUNGGU: ['p-wait', 'Menunggu'], SAH: ['p-ok', 'Disahkan'], DITOLAK: ['p-off', 'Ditolak']}[z.status] || ['p-off', z.status], jn = {IZIN: 'Izin', SAKIT: 'Sakit', LAINNYA: 'Lainnya'}[z.jenis] || z.jenis;
+    izT += '<div class="ar-dkr"><span class="ar-dkn"><b>' + esc(tt('Mulai')) + ' ' + esc(z.jam_mulai) + ' · ' + esc(tt(jn)) + '</b>' + (z.keterangan ? '<span class="m ar-dks">' + esc(z.keterangan) + '</span>' : '') + (z.status === 'DITOLAK' && z.alasan_tolak ? '<span class="m ar-dks">' + esc(tt('Alasan penolakan')) + ': ' + esc(z.alasan_tolak) + '</span>' : '') + '</span><span class="pill ' + zs[0] + '">' + esc(tt(zs[1])) + '</span></div>';
+  });
+  if (izT) { izT = '<div class="ar-dk"><span class="ar-dl">' + esc(tt('Izin sebagian hari')) + '</span>' + izT + '</div>'; }
   if (sisiP) {
-    w.innerHTML = '<div class="ar-pi"><div class="ar-dh"><b>' + esc(tglPanjang(t)) + '</b><button type="button" class="ar-x" onclick="arTutupHari(\'' + t.substring(0, 7) + '\')" aria-label="' + esc(tt('Tutup')) + '">×</button></div><div class="ar-dg">' + g + '</div>' + skT + kh + th + '</div>';
+    w.innerHTML = '<div class="ar-pi"><div class="ar-dh"><b>' + esc(tglPanjang(t)) + '</b><button type="button" class="ar-x" onclick="arTutupHari(\'' + t.substring(0, 7) + '\')" aria-label="' + esc(tt('Tutup')) + '">×</button></div><div class="ar-dg">' + g + '</div>' + izT + skT + kh + th + '</div>';
     AR.hs = t; w.setAttribute('aria-hidden', 'false');
     if (instan) { w.classList.add('ar-ni'); }
     w.classList.add('buka');
