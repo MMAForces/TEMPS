@@ -832,7 +832,7 @@ function sertRiwayatIsi(x) {   // garis waktu seperti riwayat Project: per tangg
   if (!b.length) { w.innerHTML = '<p class="m">' + esc(tt('Belum ada riwayat.')) + '</p>'; return; }
   var ev = [];
   b.forEach(function (r) {
-    var per = /^\d{4}-\d{2}$/.test(r.periode || '') ? sertBlnUi(r.periode) : (/^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/.test(r.periode || '') ? r.periode.split('..').map(sertTgl).join(' – ') : (r.periode || ''));
+    var per = /^\d{4}-\d{2}$/.test(r.periode || '') ? sertBlnUi(r.periode) : (/^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/.test(r.periode || '') ? r.periode.split('..').map(sertTglUi).join(' – ') : (r.periode || ''));
     var wt = String(r.waktu_terbit || r.tanggal_terbit || '').replace(' ', 'T'), wc = String(r.dicabut_pada || '').replace(' ', 'T');
     ev.push({w: wt, k: 'terbit', judul: tt('Terbit'), nomor: r.nomor, per: per, alasan: ''});
     (r.perbarui || []).forEach(function (u) { ev.push({w: String(u.waktu || '').replace(' ', 'T'), k: 'perbarui', judul: tt('Skor diperbarui') + (u.versi ? ' (' + tt('versi') + ' ' + u.versi + ')' : ''), nomor: r.nomor, per: per, alasan: ''}); });
