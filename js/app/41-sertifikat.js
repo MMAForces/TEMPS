@@ -575,9 +575,10 @@ function sertKet(x) {   // keterangan tidak pernah kosong
   if (x.peringkat) { return '#' + x.peringkat + (x.keterangan ? ' ' + x.keterangan : ''); }
   return tt(x.jenis || '');
 }
-var SRD_BLN3 = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-function srdBln3(p) { var m = /^(\d{4})-(\d{2})$/.exec(String(p || '')); return m ? SRD_BLN3[Number(m[2]) - 1] + ' ' + m[1] : String(p || ''); }
-function srdTgl3(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? Number(m[3]) + ' ' + SRD_BLN3[Number(m[2]) - 1] + ' ' + m[1] : String(iso || '–'); }
+var SRD_BLN3 = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], SRD_BLN3_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function srdBlnNama() { return BAHASA === 'en' ? SRD_BLN3_EN : SRD_BLN3; }   // Web 982: nama bulan mengikuti bahasa
+function srdBln3(p) { var m = /^(\d{4})-(\d{2})$/.exec(String(p || '')); return m ? srdBlnNama()[Number(m[2]) - 1] + ' ' + m[1] : String(p || ''); }
+function srdTgl3(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? Number(m[3]) + ' ' + srdBlnNama()[Number(m[2]) - 1] + ' ' + m[1] : String(iso || '–'); }
 function sertDaftarTabel() {   // isi tbody
   var b = SRD.tampil;
   if (!b.length) { return '<tr><td colspan="8" class="kiri" style="color:var(--m);padding:14px 18px">' + esc(tt(SRD.d.baris && SRD.d.baris.length ? 'Tidak ada yang cocok dengan filter.' : 'Belum ada dokumen yang terbit.')) + '</td></tr>'; }
@@ -586,7 +587,7 @@ function sertDaftarTabel() {   // isi tbody
     var sk = (x.skor !== null && x.skor !== undefined && x.skor !== '') ? String(x.skor).replace('.', ',') : '–';
     if (x.tunda) {
       return '<tr class="srd-tunda"><td class="kiri"><span class="srd-nn">' + esc(tt('Belum ada nomor')) + '</span></td><td class="kiri">' + esc(tt(x.jenis || '')) + '</td><td class="kiri">' + esc(per) + '</td><td class="kiri">' + esc(x.nama || '') + '<div class="m">' + esc(tt('Tim staff')) + ': ' + esc(sertStaffSaya()) + '</div></td>' +
-        '<td class="kiri"><span class="pn-chip ' + (x.siap ? 'pn-k2' : 'pn-k1') + '">' + esc(tt(x.siap ? 'Siap diterbitkan' : 'Belum lengkap')) + '</span>' + (x.kurang.length ? '<div class="m">' + esc(x.kurang.join('; ')) + '</div>' : '') + (x.ganti ? '<div class="m">' + esc(tt('Mengganti') + ' ' + x.ganti.nomor + ' · ' + tt('periode berubah sejak terbit')) + '</div>' : '') + (x.bebasAda ? '<div class="m">' + esc(tt('Final report dibebaskan')) + '</div>' : '') + (x.jendela ? '<div class="m">' + esc(tt('Terbit lebih awal') + ' · H-' + x.sisa + ' · ' + tt('skor dihitung sampai hari terbit')) + '</div>' : '') + '</td><td class="pt-c">–</td><td class="kiri">–</td>' +
+        '<td class="kiri"><span class="pn-chip ' + (x.siap ? 'pn-k2' : 'pn-k1') + '">' + esc(tt(x.siap ? 'Siap diterbitkan' : 'Belum lengkap')) + '</span>' + (x.kurang.length ? '<div class="m">' + esc(x.kurang.join('; ')) + '</div>' : '') + (x.ganti ? '<div class="m">' + esc(tt('Mengganti') + ' ' + x.ganti.nomor + ' · ' + tt('periode berubah sejak terbit')) + '</div>' : '') + (x.bebasAda ? '<div class="m">' + esc(tt('Final report dibebaskan')) + '</div>' : '') + (x.jendela ? '<div class="m">' + esc(tt('Terbit lebih awal') + ' · ' + (BAHASA === 'en' ? 'D-' : 'H-') + x.sisa + ' · ' + tt('skor dihitung sampai hari terbit')) + '</div>' : '') + '</td><td class="pt-c">–</td><td class="kiri">–</td>' +
         '<td class="kiri srd-ak">' + (x.bebas ? '<button type="button" class="s" onclick="sertBebasBuka(' + x.si + ')">' + esc(tt('Bebaskan…')) + '</button>' : pfIkon('utama', tt(x.ganti ? 'Terbitkan ulang' : 'Terbitkan'), 'sertForm(' + x.si + ')', SRD_IK.terbit) + (x.bebasBatal ? pfIkon('', tt('Batalkan pembebasan'), 'sertBebasBatalBuka(' + x.si + ')', SRD_IK.tarik) : '')) + '</td></tr>';
     }
     return '<tr><td class="kiri"><b>' + esc(x.nomor) + '</b></td><td class="kiri">' + esc(tt(x.jenis || '')) + '</td><td class="kiri">' + esc(per) + '</td><td class="kiri">' + esc(x.nama || '') + '<div class="m">' + esc(tt('Tim staff')) + ': ' + esc(x.tim_nama || '–') + '</div></td>' +
