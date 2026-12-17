@@ -391,17 +391,22 @@ function arJam(t) { var m = /(\d{2}:\d{2})/.exec(String(t || '')); return m ? m[
 function arMenit(v) { if (v === '' || v === null || v === undefined) { return ''; } if (/^\d+$/.test(String(v))) { var n = Number(v); return ('0' + Math.floor(n / 60)).slice(-2) + ':' + ('0' + (n % 60)).slice(-2); } return arJam(v) || String(v); }
 function arKalender(d) {
   var b = d.periode, y = Number(b.substring(0, 4)), m = Number(b.substring(5, 7)), hari = new Date(Date.UTC(y, m, 0)).getUTCDate(), awal = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
-  var peta = {}, c = {ok: 0, tl: 0, ab: 0, iz: 0};
+  var peta = {}, c = {ok: 0, tl: 0, ab: 0, iz: 0}, lb = {};
+  ((AR.d && AR.d.libur) || []).forEach(function (l) { lb[String(l.tanggal).substring(0, 10)] = l.nama || 'Libur'; });
   (d.kehadiran || []).forEach(function (x) { peta[String(x.tanggal).substring(0, 10)] = x; var k = arSt(x)[0]; if (c[k] !== undefined) { c[k]++; } });
   var rg = (AR.d && AR.d.rentang) || {}, nm = BAHASA === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-  var h = '<div class="ar-ch">' + [['ok', 'Tepat waktu'], ['tl', 'Terlambat'], ['ab', 'Tidak hadir'], ['iz', 'Izin / Sakit / Cuti']].map(function (t) { return '<span class="ar-c ar-' + t[0] + '"><b>' + c[t[0]] + '</b> ' + esc(tt(t[1])) + '</span>'; }).join('') + '</div>';
-  h += '<div class="ar-kal" role="grid">' + nm.map(function (x, i) { return '<div class="ar-hd' + (i > 4 ? ' ar-w' : '') + '" role="columnheader">' + x + '</div>'; }).join('');
-  var i; for (i = 0; i < awal; i++) { h += '<div class="ar-sel ar-kos"></div>'; }
+  var tot = c.ok + c.tl + c.ab + c.iz, pc = function (n) { return tot ? Math.round(n * 1000 / tot) / 10 : 0; };
+  var h = '<div class="ar-ch">' + [['ok', 'Tepat waktu'], ['tl', 'Terlambat'], ['ab', 'Tidak hadir'], ['iz', 'Izin / Sakit / Cuti']].map(function (t) { return '<span class="ar-c ar-' + t[0] + '"><b>' + c[t[0]] + '</b> ' + esc(tt(t[1])) + '</span>'; }).join('') + '<span class="ar-c ar-mr"><b>12</b> ' + esc(tt('Tanggal merah')) + '</span>' +
+    (tot ? '<span class="ar-bar" aria-hidden="true"><i class="ar-ok" style="width:' + pc(c.ok) + '%"></i><i class="ar-tl" style="width:' + pc(c.tl) + '%"></i><i class="ar-iz" style="width:' + pc(c.iz) + '%"></i><i class="ar-ab" style="width:' + pc(c.ab) + '%"></i></span>' : '') + '</div>';
+  h += '<div class="ar-kal" role="grid">' + nm.map(function (x, i) { return '<div class="ar-hd' + (i === 6 ? ' ar-mrh' : '') + '" role="columnheader">' + x + '</div>'; }).join('');
+  var i, nLibur = 0; for (i = 0; i < awal; i++) { h += '<div class="ar-sel ar-kos"></div>'; }
   for (i = 1; i <= hari; i++) {
-    var t = b + '-' + ('0' + i).slice(-2), x = peta[t], luar = (rg.awal && t < rg.awal) || (rg.akhir && t > rg.akhir), w = ((awal + i - 1) % 7) > 4;
-    if (x) { var s = arSt(x); h += '<button type="button" class="ar-sel ar-' + s[0] + '" data-t="' + t + '" onclick="arHari(\'' + t + '\')" aria-label="' + esc(tglPendek(t) + ': ' + tt(s[1])) + '"><span class="ar-n">' + i + '</span><span class="ar-l">' + esc(tt(s[2])) + '</span></button>'; }
-    else { h += '<div class="ar-sel ar-kosong' + (luar ? ' ar-luar' : '') + (w ? ' ar-w' : '') + '"><span class="ar-n">' + i + '</span></div>'; }
+    var t = b + '-' + ('0' + i).slice(-2), x = peta[t], luar = (rg.awal && t < rg.awal) || (rg.akhir && t > rg.akhir), mg = ((awal + i - 1) % 7) === 6, nl = lb[t], merah = mg || !!nl || (x && x.status === 'LIBUR');
+    if (merah) { nLibur++; }
+    if (x && x.status !== 'LIBUR') { var s = arSt(x); h += '<button type="button" class="ar-sel ar-' + s[0] + '" data-t="' + t + '" onclick="arHari(\'' + t + '\')" aria-label="' + esc(tglPendek(t) + ': ' + tt(s[1])) + '"><span class="ar-n">' + i + '</span><span class="ar-l">' + esc(tt(s[2])) + '</span></button>'; }
+    else { h += '<div class="ar-sel ar-kosong' + (luar ? ' ar-luar' : '') + (merah ? ' ar-mrh' : '') + '"' + (nl ? ' title="' + esc(nl) + '"' : '') + '><span class="ar-n">' + i + '</span>' + (nl ? '<span class="ar-lb">' + esc(nl) + '</span>' : '') + '</div>'; }
   }
+  h = h.replace('<b>12</b> ' + esc(tt('Tanggal merah')), '<b>' + nLibur + '</b> ' + esc(tt('Tanggal merah')));
   return h + '</div><div id="arHari_' + b + '" class="ar-hr m">' + esc(tt('Ketuk tanggal berwarna untuk melihat rincian.')) + '</div>';
 }
 function arHari(t) {
