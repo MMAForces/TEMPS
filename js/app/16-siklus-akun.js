@@ -435,9 +435,22 @@ function arKalender(d, pisah) {
 function arHari(t) {
   var sm = AR.sem, src = (AR.det && AR.det.kehadiran) || (AR.d && AR.d.kehadiran_semua) || (sm && sm.hadir) || [], x = src.filter(function (r) { return String(r.tanggal).substring(0, 10) === t; }).pop(), w = el('arHari_' + t.substring(0, 7)); if (!x || !w) { return; }
   Array.prototype.forEach.call(document.querySelectorAll('.ar-sel[data-t]'), function (n) { if (n.getAttribute('data-t').substring(0, 7) === t.substring(0, 7)) { n.classList.toggle('on', n.getAttribute('data-t') === t); } });
-  var s = arSt(x), jam = arJam(x.waktu_hadir);
-  w.className = 'ar-hr'; w.innerHTML = '<b>' + esc(tglPanjang(t)) + '</b><br><span class="pill p-' + (s[0] === 'ok' ? 'ok' : (s[0] === 'ab' ? 'off' : (s[0] === 'nt' ? 'off' : 'wait'))) + '">' + esc(tt(s[1])) + '</span>' +
-    (jam ? ' <span class="m">' + esc(tt('Jam hadir')) + ' ' + jam + (Number(x.menit_terlambat) > 0 ? ' · ' + esc(tt('Terlambat')) + ' ' + esc(x.menit_terlambat) + ' ' + esc(tt('menit')) : '') + '</span>' : '');
+  var s = arSt(x), jam = arJam(x.waktu_hadir), tl = Number(x.menit_terlambat) || 0;
+  var pc = s[0] === 'ok' ? 'ok' : (s[0] === 'ab' || s[0] === 'nt' ? 'off' : 'wait');
+  var it = function (lb, v) { return v ? '<div class="ar-di"><span class="ar-dl">' + esc(tt(lb)) + '</span><b>' + v + '</b></div>' : ''; };   // Web 1033: rincian hari lebih lengkap
+  var lok = x.luar ? '⚠ ' + esc(tt('di luar lokasi kerja')) : (x.lokasi ? esc(x.lokasi) : '');
+  var g = it('Clock in', jam ? esc(jam) + ' WIB' : '');
+  g += it('Ketepatan', jam ? (tl > 0 ? esc(tt('Terlambat')) + ' ' + tl + ' ' + esc(tt('menit')) : esc(tt('Tepat waktu'))) : '');
+  g += it('Lokasi Clock in', jam ? (lok || '–') : '');
+  g += it('Jenis', !jam && x.jenis ? esc(String(x.jenis).replace(/_/g, ' ').toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); })) : '');
+  if (!jam && !x.jenis) { g += it('Keterangan', esc(tt(s[1]))); }
+  var sx = arSemua(), kg = ((sx && sx.keg) || (AR.d && AR.d.kegiatan_semua) || []).filter(function (k) { return String(k.tanggal).substring(0, 10) === t; });
+  var kh = kg.length ? '<div class="ar-dk"><span class="ar-dl">' + esc(tt('Kegiatan RKH')) + ' (' + kg.length + ')</span>' + kg.map(function (k) {
+    var a = arMenit(k.jam_mulai), b = arMenit(k.jam_selesai), lk = k.lokasi && !/^[A-Z]{2,4}-[0-9A-F]{6,}$/.test(String(k.lokasi)) ? k.lokasi : '';
+    return '<div class="ar-dkr"><span class="ar-dkj">' + (a ? esc(a) + ' – ' + esc(b) : '–') + '</span><span class="ar-dkn">' + esc(k.sub || k.main) + (lk ? ' <span class="m">· ' + esc(lk) + '</span>' : '') + '</span><span class="ar-pr ar-pp' + (k.peran === 'PIC' ? ' pic' : '') + '">' + esc(k.peran) + '</span></div>';
+  }).join('') + '</div>' : '';
+  w.className = 'ar-hr ar-dt';
+  w.innerHTML = '<div class="ar-dh"><b>' + esc(tglPanjang(t)) + '</b><span class="pill p-' + pc + '">' + esc(tt(s[1])) + '</span></div><div class="ar-dg">' + g + '</div>' + kh;
 }
 function arKegiatan(d) {
   var l = d.kegiatan || []; if (!l.length) { return '<p class="m">' + esc(tt('Tidak ada data.')) + '</p>'; }

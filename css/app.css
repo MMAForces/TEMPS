@@ -2674,3 +2674,19 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 @media(max-width:600px){.ar-w button.ar-sel .ar-l{font-size:10.5px}}
 /* Web 1032: kartu Absensi (Log Activity) tidak boleh overflow:hidden, kalau tidak judul sticky terdorong turun ke tengah kartu */
 .ci-k.ci-lg{overflow:visible}.ci-k.ci-lg::before{display:none}
+
+/* Web 1033: kalender Arsip Kerja lebih rapat + rincian hari lengkap (Clock in, ketepatan, lokasi, kegiatan RKH) */
+.ar-w .ar-sel{min-height:66px}.ar-w .ar-kal{gap:5px}
+.ar-w button.ar-sel .ar-n{top:7px}.ar-w button.ar-sel .ar-cj{top:8px}.ar-w button.ar-sel .ar-cl{bottom:7px}
+.ar-w .ar-bk{margin:0 0 10px}
+.ar-w .ar-bh .ar-bln{margin:0 0 6px}
+.ar-hr.ar-dt{padding:12px 14px;line-height:1.4}
+.ar-dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ar-dh>b{font-size:14.5px}
+.ar-dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.ar-di{display:flex;flex-direction:column;gap:2px;padding:8px 11px;border-radius:12px;background:var(--solid);border:1px solid var(--line)}
+.ar-dl{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--m)}
+.ar-di>b{font-size:14px;line-height:1.3;font-weight:700}
+.ar-dk{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.ar-dkr{display:flex;align-items:center;gap:10px;padding:7px 11px;border-radius:12px;background:var(--solid);border:1px solid var(--line)}
+.ar-dkj{flex:none;font-weight:700;font-size:12.5px;font-variant-numeric:tabular-nums}.ar-dkn{flex:1;min-width:0;font-size:13px;line-height:1.3}
+.ar-dkr .ar-pp{flex:none;font-size:11px}
