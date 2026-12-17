@@ -231,7 +231,7 @@ function arDokHitung() {   // jumlah dokumen: sertifikat + raport bulanan; menen
 }
 function arKerangka() { var k = '', i; for (i = 0; i < 4; i++) { k += skKartu(skB('40%', 18) + skB('70%', 12, ';margin:8px 0 0') + skB('55%', 12, ';margin:8px 0 0')); } return k; }
 async function tampilArsipKerja() {
-  AR.bulan = ''; AR.det = null;
+  AR.bulan = ''; AR.det = null; if (!SEGAR_JALAN) { AR.hs = ''; AR.bln = ''; }
   var c = CA[caKunci('arsip_kerja_saya', {})], h = kepala(tt('Arsip Kerja'));
   if (c && c.r && c.r.kode_hasil === 'OK') { AR.d = c.r.data; arGambar(); } else { el('isi').innerHTML = h + arKerangka(); }
   var r = await ambil('arsip_kerja_saya', {});
@@ -240,7 +240,7 @@ async function tampilArsipKerja() {
   var baru = JSON.stringify(r.data), tua = AR.d ? JSON.stringify(AR.d) : '';
   AR.d = r.data; if (baru !== tua || !el('arPanel')) { arGambar(); }
 }
-function arTabBar() { var h = tbHtml('perf', [['perf', tt('Performance')], ['hadir', tt('Kehadiran')], ['log', tt('Log Aktivitas Harian')], ['task', tt('Task')], ['project', tt('Project')], ['lencana', tt('Lencana')]], AR.tab, 'arTab');
+function arTabBar() { var h = tbHtml('perf', [['perf', tt('Performance')], ['hadir', tt('Log Aktivitas Harian')], ['task', tt('Task')], ['project', tt('Project')], ['lencana', tt('Lencana')]], AR.tab, 'arTab');
   var k = '<button type="button" class="ar-unduh s" onclick="arUnduh(\'\')" aria-label="' + esc(tt('Unduh arsip')) + '">' + esc(tt('Unduh arsip')) + '</button>';
   return h.replace(/<\/div>$/, k + '</div>'); }
 function arTbh() { var tw = document.querySelector('.tb-wrap[data-tb="perf"]'); if (tw) { document.documentElement.style.setProperty('--tbh', tw.offsetHeight + 'px'); } }   // header tabel menempel tepat di bawah bilah tab (sama dengan Performance akun aktif)
@@ -288,16 +288,16 @@ function arHadirHtml(d) {
   var dm = {}; sm.hadir.forEach(function (x) { dm[String(x.tanggal).substring(0, 10)] = x; });   // satu catatan per tanggal (yang terakhir), sama dengan yang tampil di sel
   sm = {hadir: Object.keys(dm).sort().map(function (k) { return dm[k]; }), keg: sm.keg, task: sm.task};
   var bl = (d.ringkas || []).map(function (b) { return b.bulan; }).sort();
-  if (!bl.length) { return '<div class="kartu">' + arKartuJudul(el('lgHadir') ? tt('Riwayat kehadiran saya') : tt('Kehadiran')) + arKosong() + '</div>'; }
-  if (el('lgHadir')) {   // Web 1051: menu Log Aktivitas WM: satu bulan per tampilan, pemilih bulan di judul, Kehadiran n% di judul
+  if (!bl.length) { return '<div class="kartu">' + arKartuJudul((el('lgHadir') || HAL === 'arsip_kerja') ? tt('Riwayat kehadiran saya') : tt('Kehadiran')) + arKosong() + '</div>'; }
+  if (el('lgHadir') || HAL === 'arsip_kerja') {   // Web 1067: Arsip Kerja juga memakai tampilan ini (tanpa Absensi dan Minta izin)   // Web 1051: menu Log Aktivitas WM: satu bulan per tampilan, pemilih bulan di judul, Kehadiran n% di judul
     var bln = AR.bln && bl.indexOf(AR.bln) >= 0 ? AR.bln : bl[bl.length - 1]; AR.bln = bln;
     var rw = sm.hadir.filter(function (x) { return String(x.tanggal).substring(0, 7) === bln; }), kk = arKalender({periode: bln, kehadiran: rw}, true, true);
     var dftr = bl.slice().reverse().map(function (b) { return [b, arBlnUi(b)]; });
-    return '<div class="kartu"><div class="ar-jd"><h2>' + esc(tt('Log Aktivitas Harian')) + '</h2><span class="grow"></span>' + kk.bilah + (kk.bilah ? '<span class="ar-pis" aria-hidden="true"></span>' : '') + ddHtml(tt('Bulan'), dftr, bln, 'arPilihBln') + '</div><div class="kartu ar-bk">' + kk.badan + '</div></div>';
+    return '<div class="kartu"><div class="ar-jd"><h2>' + esc(tt('Log Aktivitas Harian')) + '</h2><span class="grow"></span>' + kk.bilah + (kk.bilah ? '<span class="ar-pis" aria-hidden="true"></span>' : '') + ddHtml(tt('Bulan'), dftr, bln, el('lgHadir') ? 'arPilihBln' : 'arPilihBlnArsip') + '</div><div class="kartu ar-bk">' + kk.badan + '</div></div>';
   }
-  var h = '<div class="kartu">' + arKartuJudul(el('lgHadir') ? tt('Riwayat kehadiran saya') : tt('Kehadiran'), sm.hadir.length);
+  var h = '<div class="kartu">' + arKartuJudul((el('lgHadir') || HAL === 'arsip_kerja') ? tt('Riwayat kehadiran saya') : tt('Kehadiran'), sm.hadir.length);
   bl.forEach(function (b) {
-    var rows = sm.hadir.filter(function (x) { return String(x.tanggal).substring(0, 7) === b; }), k = arKalender({periode: b, kehadiran: rows}, true, !!el('lgHadir'));
+    var rows = sm.hadir.filter(function (x) { return String(x.tanggal).substring(0, 7) === b; }), k = arKalender({periode: b, kehadiran: rows}, true, !!el('lgHadir') || HAL === 'arsip_kerja');
     h += '<div class="kartu ar-bk"><div class="ar-bh"><h3 class="ar-bln">' + esc(arBlnUi(b)) + '</h3>' + k.kepala + '</div>' + k.badan + '</div>';
   });
   return h + '</div>';
@@ -355,9 +355,11 @@ function arProjectHtml(d) {
 function arPanel(tab, d) {
   if (AR.dt && AR.dt.j === tab && AR.dl[tab] && AR.dl[tab][AR.dt.i]) { return tab === 'task' ? arTaskDetil(AR.dl[tab][AR.dt.i]) : arProjectDetil(AR.dl[tab][AR.dt.i]); }
   AR.dt = null;
-  return tab === 'perf' ? arSkorTabel(d.skor || []) : (tab === 'lencana' ? arLencanaHtml(d) : (tab === 'log' ? arLogHtml(d) : (tab === 'task' ? arTaskHtml(d) : (tab === 'project' ? arProjectHtml(d) : arHadirHtml(d))))); }
+  return tab === 'perf' ? arSkorTabel(d.skor || []) : (tab === 'lencana' ? arLencanaHtml(d) : (tab === 'task' ? arTaskHtml(d) : (tab === 'project' ? arProjectHtml(d) : arHadirHtml(d)))); }
 function arGambar() {
   var d = AR.d; if (!d) { return; }
+  if (AR.tab === 'log') { AR.tab = 'hadir'; }   // Web 1067: tab Kehadiran dan Log Aktivitas Harian digabung
+  if (d.skor_sub === undefined) { d.skor_sub = d.skor_sub_semua || []; } if (d.izin === undefined) { d.izin = d.izin_sebagian_semua || []; }
   el('isi').innerHTML = kepala(tt('Arsip Kerja')) + arTabBar() + '<div id="arPanel" class="skp-w ar-w">' + arPanel(AR.tab, d) + '</div>';
   arTbh(); if (AR.tab === 'perf') { arSrsMuat(); }
 }
@@ -447,6 +449,7 @@ function arKalender(d, pisah, sisi) {   // sisi (Web 1049): menu Log Aktivitas W
   return pisah ? {kepala: kep, badan: h} : kep + h;
 }
 function h0chip(kep, wk) { return kep.replace(wk, ''); }   // Web 1049: kepala hanya berisi pil ringkasan; baris nama hari ikut kolom kalender
+function arPilihBlnArsip(v) { if (!v || v === AR.bln || !AR.d) { return; } AR.bln = v; AR.hs = ''; var p = el('arPanel'); if (p) { p.innerHTML = arPanel(AR.tab, AR.d); arTbh(); } }   // Web 1067
 function arPilihBln(v) {   // Web 1056: bulan yang belum pernah dimuat tampil sebagai kerangka sampai datang dari server, baru disimpan di cache
   if (!v || v === AR.bln) { return; } AR.bln = v; AR.hs = ''; var w = el('ciBulan'); if (!w || !AR.d) { return; }
   var c = CA[caKunci('kehadiran_bulan_saya', ciBulanDt(v))];
