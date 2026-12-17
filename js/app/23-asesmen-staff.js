@@ -220,7 +220,7 @@ function pkGambar() {
       mg.map(function (t, n) { return pkSel(x.minggu[t], t === d.minggu_ini, n === 0); }).join('') +
       (d.tersembunyi ? '<td class="pt-c sub-kol"><span class="m">' + esc(tt('Menunggu pengumuman')) + '</span></td>' : pkSel(x.bulan, false, true)) + (wm ? pkAksi(x, d.periode) : '') + '</tr>';
   });
-  return h + '</tbody></table><p class="m pf-cat">' + esc(tt('Setiap kolom minggu adalah peringkat pada minggu itu. Overall adalah peringkat bulan; sebelum pengumuman (reveal) hasil bulan tidak ditampilkan kepada Working Member.')) + '</p></div>';
+  w.innerHTML = h + '</tbody></table><p class="m pf-cat">' + esc(tt('Setiap kolom minggu adalah peringkat pada minggu itu. Overall adalah peringkat bulan; sebelum pengumuman (reveal) hasil bulan tidak ditampilkan kepada Working Member.')) + '</p></div>';
 }
 Object.assign(KAMUS, {'Tim': 'Team', 'Nama': 'Name', 'Sementara': 'Provisional', 'Menunggu pengumuman': 'Awaiting announcement', 'Overall lintas tim dibuka setelah semua Staff mengumumkan hasil bulanan. Saat ini yang tampil Overall tim sendiri.': 'Cross-team Overall opens after all Staff announce the monthly results. Your own team Overall is shown for now.', 'Setiap kolom minggu adalah peringkat pada minggu itu. Overall adalah peringkat bulan; sebelum pengumuman (reveal) hasil bulan tidak ditampilkan kepada Working Member.': 'Each week column is the ranking for that week. Overall is the month ranking; before the announcement (reveal) the monthly result is not shown to Working Members.'});
 
