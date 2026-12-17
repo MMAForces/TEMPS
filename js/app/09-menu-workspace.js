@@ -17,7 +17,7 @@ function mnLabel(k) {   // CH-094: label menu utama yang bergantung pada bahasa 
 function judulHal(k) {
   if (WS_ANAK.indexOf(k) >= 0 && !(k === 'tim' && MODE === 'ADMINISTRATOR')) { return wsJudul(k); }
   if (k === 'nilai' || k === 'performa') { return mnLabel(k); }
-  return {beranda: 'Beranda', approval: 'Approval', tim: 'Tim', profil: 'Profil', sistem: 'Sistem', konfigurasi: 'Konfigurasi', audit: 'Audit', lainnya: 'Lainnya', laporan_magang: 'Laporan Magang'}[k] || '';
+  return {beranda: 'Beranda', approval: 'Approval', tim: 'Tim', profil: 'Profil', sistem: 'Sistem', konfigurasi: 'Konfigurasi', audit: 'Audit', lainnya: 'Lainnya', laporan_magang: 'Laporan Magang', arsip_kerja: tt('Arsip Kerja'), sert_raport: tt('Sertifikat & Raport')}[k] || '';
 }
 function wsAnakAktif(g) {   // submenu menurut hak pengguna. Workspace: RKH, Submission, Kehadiran, Approval (Staff), Jadwal, Tim Saya. Project & Task: Project, Task
   var o = [];
@@ -74,7 +74,7 @@ function wsAnakHtml(anak, kelas) {
 }
 function gambarMenu() {
   var dsk = wsDesktop(); WS.d = dsk; wsTabGambar();
-  var daftar = (SAYA && SAYA.status === 'INACTIVE') ? [['beranda', 'Beranda'], ['profil', 'Profil']] : (MODE === 'ADMINISTRATOR')
+  var daftar = (SAYA && SAYA.status === 'INACTIVE') ? [['beranda', 'Beranda'], ['arsip_kerja', tt('Arsip Kerja')]].concat(AR.dok === null || AR.dok > 0 ? [['sert_raport', tt('Sertifikat & Raport')]] : [], [['profil', 'Profil']]) : (MODE === 'ADMINISTRATOR')
     ? [['beranda', 'Beranda'], ['sistem', 'Sistem'], ['konfigurasi', 'Konfigurasi'], ['audit', 'Audit'], ['approval', 'Approval'], ['lainnya', 'Lainnya']]
     : [['beranda', 'Beranda'], ['workspace', wsLabel('workspace')], ['pt', wsLabel('pt')], ['nilai', mnLabel('nilai')], ['performa', mnLabel('performa')]].concat(khStaff() ? [['approval', 'Approval'], ['konfigurasi', 'Konfigurasi']] : [], [['profil', 'Profil']]);
   var punyaWs = daftar.some(function (d) { return d[0] === 'workspace'; }), GRUP = {workspace: 1, pt: 1};

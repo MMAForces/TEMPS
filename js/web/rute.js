@@ -3,7 +3,7 @@
    Tombol Kembali/Maju peramban berpindah antarmenu. Membuka /app/<menu> langsung: menu itu dibuka setelah "Buka TEMPS" (bila boleh untuk peran). */
 (function () {
   var PETA = {beranda: 'home', rkh: 'daily-plan', jadwal: 'schedule', submission: 'submission', kehadiran: 'attendance', project: 'projects', task: 'tasks', tugas: 'tasks',
-    nilai: 'assessment', performa: 'performance', approval: 'approval', tim: 'team', profil: 'profile', sistem: 'system', konfigurasi: 'configuration', audit: 'audit', lainnya: 'more', laporan_magang: 'internship-report'};
+    nilai: 'assessment', performa: 'performance', approval: 'approval', tim: 'team', profil: 'profile', sistem: 'system', konfigurasi: 'configuration', audit: 'audit', lainnya: 'more', laporan_magang: 'internship-report', arsip_kerja: 'work-archive', sert_raport: 'certificates'};
   var BALIK = {}; Object.keys(PETA).forEach(function (k) { if (k !== 'tugas') { BALIK[PETA[k]] = k; } });
   var diApp = false, dariPop = false;
   WEB.RUTE = PETA;

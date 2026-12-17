@@ -29,6 +29,8 @@ var IK = {
   project: '<path d="M3.5 7.5a2 2 0 012-2h4l2 2.5h7a2 2 0 012 2v8a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/>',
   lainnya: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>'
 };
+IK.arsip_kerja = '<rect x="3.5" y="4" width="17" height="5" rx="1.8"/><path d="M5.5 9v8.5a2 2 0 002 2h9a2 2 0 002-2V9M10 13h4"/>';
+IK.sert_raport = '<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8.5h8M8 12h8M8 15.5h4"/>';
 IK.lock = '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/>';   // v270
 function ikon(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (IK[k] || '') + '</svg>'; }
 var HAL = 'beranda';

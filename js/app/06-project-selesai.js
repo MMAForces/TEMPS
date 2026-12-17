@@ -500,6 +500,7 @@ function petaHalaman(kode) {
     performa: tampilPerforma,
     approval: tampilApproval,
     laporan_magang: tampilLaporanMagang,
+    arsip_kerja: tampilArsipKerja, sert_raport: tampilSertRaportIna,
     tim: function () { return tampilTim(); },
     profil: function () { var p = tampilProfil(); if (window.WEB && WEB.profilSandi) { WEB.profilSandi(p); } return p; }, sistem: function () { return tampilSistem(); }, konfigurasi: function () { return khStaff() ? tampilKonfigurasiStaff() : tampilKonfigurasi(); }, audit: function () { return tampilAudit(); }, lainnya: tampilLainnya}[kode];
 }
