@@ -244,11 +244,18 @@ function ltNav(n) {   // judul gaya Arsip Kerja: judul + jumlah kegiatan + pemil
   if (!daftar.some(function (x) { return x[0] === LT.bulan; })) { daftar.push([LT.bulan, krNamaBulan(LT.bulan)]); }
   return '<div class="ar-jd"><h2>' + esc(tt('Kalender Kerja Tim')) + '</h2>' + (n !== undefined && n !== null ? '<span class="pn-chip pn-k0">' + n + '</span>' : '') + '<span class="grow"></span>' + ddHtml(tt('Bulan'), daftar, LT.bulan, 'ltPilihBulan') + '</div>';
 }
-function ltKartuKg(x) {   // satu kartu per kegiatan; peserta: PIC dan anggota
-  var jm = arMenit(x.jam_mulai), js = arMenit(x.jam_selesai), lok = x.lokasi && !/^[A-Z]{2,4}-[0-9A-F]{6,}$/.test(String(x.lokasi)) ? x.lokasi : '';
-  var ps = (x.pic ? '<b>PIC</b> ' + esc(x.pic) : '') + (x.anggota && x.anggota.length ? (x.pic ? ' · ' : '') + '<b>' + esc(tt('Anggota')) + '</b> ' + esc(x.anggota.join(', ')) : '');
-  return '<div class="ar-kg"><div class="ar-jk">' + esc(x.sub || x.main) + '</div><div class="ar-kj">' + (jm ? esc(jm) + ' – ' + esc(js) : '') + '</div><div class="m ar-mn">' + esc(x.sub ? x.main : '') + '</div>' +
-    (lok ? '<div class="ar-tg ar-lk"><span class="ar-pr">' + esc(lok) + '</span></div>' : '') + (ps ? '<div class="m ar-ps">' + ps + '</div>' : '') + '</div>';
+function ltDaftarKg(l) {   // Web 1070: satu kolom; sub activity dibungkus kartu Main Activity; urutan Main dan Sub mengikuti katalog Staff (um/us), lalu jam
+  var g = {}, urut = [];
+  l.slice().sort(function (a, b) { return (a.um - b.um) || (a.us - b.us) || (String(a.jam_mulai) < String(b.jam_mulai) ? -1 : (String(a.jam_mulai) > String(b.jam_mulai) ? 1 : 0)); }).forEach(function (x) {
+    var k = x.main || x.sub || '-'; if (!g[k]) { g[k] = []; urut.push(k); } g[k].push(x);
+  });
+  return urut.map(function (k) {
+    return '<div class="lt-mc"><div class="lt-mh">' + esc(k) + '</div>' + g[k].map(function (x) {
+      var jm = arMenit(x.jam_mulai), js = arMenit(x.jam_selesai), lok = x.lokasi && !/^[A-Z]{2,4}-[0-9A-F]{6,}$/.test(String(x.lokasi)) ? x.lokasi : '';
+      var ps = (x.pic ? '<b>PIC</b> ' + esc(x.pic) : '') + (x.anggota && x.anggota.length ? (x.pic ? ' · ' : '') + '<b>' + esc(tt('Anggota')) + '</b> ' + esc(x.anggota.join(', ')) : '');
+      return '<div class="lt-sr"><div class="lt-s1"><b>' + esc(x.sub || x.main) + '</b><span class="lt-j">' + (jm ? esc(jm) + ' – ' + esc(js) : '') + '</span></div>' + (lok ? '<div class="m lt-s2">' + esc(lok) + '</div>' : '') + (ps ? '<div class="m lt-s2">' + ps + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }).join('');
 }
 function ltKalender(d) {   // Web 1069: Kalender Kerja Tim: sel = skor harian tim + jumlah kegiatan; hari ke depan menampilkan RKH yang sudah dibuat; tanggal merah ditandai
   var l = d.kegiatan || [], b = LT.bulan, y = +b.substring(0, 4), m = +b.substring(5, 7), hari = new Date(Date.UTC(y, m, 0)).getUTCDate(), awal = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, kc = {}, sk = {}, lb = {}, i, h = '', nHari = 0, nLibur = 0;
@@ -275,7 +282,7 @@ function ltHari(t, instan) {
   if (!l.length) { return; }
   if (LT.hs === t && w.classList.contains('buka') && !instan) { ltTutup(); return; }
   Array.prototype.forEach.call(document.querySelectorAll('.ar-sel[data-t]'), function (n) { n.classList.toggle('on', n.getAttribute('data-t') === t); });
-  w.innerHTML = '<div class="ar-pi"><div class="ar-dh"><b>' + esc(tglPanjang(t)) + '</b><button type="button" class="ar-x" onclick="ltTutup()" aria-label="' + esc(tt('Tutup')) + '">×</button></div><div class="ar-g3">' + l.map(ltKartuKg).join('') + '</div></div>';
+  w.innerHTML = '<div class="ar-pi"><div class="ar-dh"><b>' + esc(tglPanjang(t)) + '</b><button type="button" class="ar-x" onclick="ltTutup()" aria-label="' + esc(tt('Tutup')) + '">×</button></div><div class="lt-ls">' + ltDaftarKg(l) + '</div></div>';
   LT.hs = t; w.setAttribute('aria-hidden', 'false');
   if (instan) { w.classList.add('ar-ni'); }
   w.classList.add('buka');
@@ -287,7 +294,7 @@ function ltTutup() {
 }
 function ltGambar() {
   var w = el('lgLog'), d = LT.d; if (!w || !d) { return; }
-  w.innerHTML = '<div class="kartu">' + ltNav(d.kegiatan.length) + (d.anggota && d.anggota.length ? '' : '<p class="m">' + esc(tt('Belum ada anggota tim pada bulan ini.')) + '</p>') + '</div>' + (d.anggota && d.anggota.length ? ltKalender(d) : '');
+  w.innerHTML = '<div class="kartu">' + ltNav(d.kegiatan.length) + (d.anggota && d.anggota.length ? ltKalender(d) : '<p class="m">' + esc(tt('Belum ada anggota tim pada bulan ini.')) + '</p>') + '</div>';   // Web 1070: kalender di dalam kartu Kalender Kerja Tim
   if (LT.hs && LT.hs.substring(0, 7) === LT.bulan) { ltHari(LT.hs, true); }
 }
 function ltRangka() {
