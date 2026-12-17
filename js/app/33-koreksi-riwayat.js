@@ -117,7 +117,7 @@ function tampilKehadiran() {   // Workspace > Kehadiran: riwayat (tabel tim untu
 }
 var LG = {tab: 'hadir'};
 function tampilLogActivity() {
-  LG.tab = 'hadir';
+  LG.tab = 'hadir'; AR.hs = '';
   el('isi').innerHTML = kepala(wsJudul('kehadiran')) + lgBarHtml() +
     '<div id="lgHadir" class="skp-w ar-w lg-w"><div id="khIzin"></div><div id="ciWadah"></div><div id="khKabar" class="pita" role="status" hidden></div><div id="khTitik"></div></div>' +   // Web 1041: kartu Riwayat kehadiran (tabel) dan Riwayat pengajuan dihapus dari tab ini
     '<div id="lgLog" class="skp-w ar-w lg-w" hidden></div>';
@@ -273,4 +273,4 @@ async function ltMuat() {   // aturan preload (4b): cache seketika, sinkron seny
   var baru = JSON.stringify(r.data), tua = LT.d && LT.kunci === k ? JSON.stringify(LT.d) : '';
   LT.d = r.data; LT.kunci = k; if (baru !== tua || el('lgLog').querySelector('.sk, .sk-b')) { ltGambar(); }
 }
-Object.assign(KAMUS, {'Kehadiran Tim': 'Team Attendance', 'Log Aktivitas Harian Tim': 'Team Daily Activity Log', 'Anggota': 'Members'});   // Web 1047
+Object.assign(KAMUS, {'Kehadiran Tim': 'Team Attendance', 'Log Aktivitas Harian Tim': 'Team Daily Activity Log', 'Anggota': 'Members', 'aktivitas': 'activities', 'Skor hari ini': 'Score today'});   // Web 1047, 1049

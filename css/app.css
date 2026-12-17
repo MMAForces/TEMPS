@@ -2728,3 +2728,24 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 /* Web 1047: kartu kegiatan tim: baris peserta (PIC dan anggota) */
 .ar-kg .ar-ps{grid-column:1 / -1;grid-row:4;margin-top:2px;font-size:12px;line-height:1.45}
 .ar-kg .ar-ps b{font-weight:700;color:var(--t)}
+
+/* Web 1049: Riwayat kehadiran WM: kartu rincian tanggal muncul dari kanan di dalam kartu bulan; kalender menyusut */
+.ar-sp{--pnw:clamp(300px,32vw,460px);display:flex;align-items:flex-start;margin-top:6px}
+.ar-sk{flex:1 1 auto;min-width:0}
+.ar-sk .ar-wk{margin:8px 0 0}.ar-sk .ar-wk .ar-hd{padding:2px 0 6px}
+.ar-sk .ar-hr{margin-top:8px}
+.ar-pn{flex:0 0 auto;width:0;margin-left:0;opacity:0;overflow:hidden;visibility:hidden;transform:translateX(32px);transition:width .34s cubic-bezier(.2,.8,.2,1),margin .34s cubic-bezier(.2,.8,.2,1),opacity .26s ease,transform .34s cubic-bezier(.2,.8,.2,1),visibility 0s linear .34s}
+.ar-pn.buka{width:var(--pnw);margin-left:14px;opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.ar-pn.ar-ni{transition:none !important}
+.ar-pi{width:var(--pnw);box-sizing:border-box;padding:12px 14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--t) 22%,var(--line));background:color-mix(in srgb,var(--t) 5%,var(--zebra));line-height:1.4}
+.ar-pi .ar-dh{flex-wrap:nowrap}.ar-pi .ar-dh>b{min-width:0}
+.ar-x{margin-left:auto;flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--solid);color:var(--t);font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.ar-x:hover{background:color-mix(in srgb,var(--t) 10%,var(--solid))}
+.ar-w button.ar-sel .ar-cl.ar-ca::before{display:none}
+@media(max-width:1239px){
+  .ar-sp{flex-direction:column;align-items:stretch}
+  .ar-pn{width:100%;max-height:0;transform:translateY(-8px);transition:max-height .34s ease,margin .34s ease,opacity .26s ease,transform .34s ease,visibility 0s linear .34s}
+  .ar-pn.buka{width:100%;max-height:2400px;margin:10px 0 0}
+  .ar-pi{width:auto}
+}
+@media(prefers-reduced-motion:reduce){.ar-pn{transition:none !important}}

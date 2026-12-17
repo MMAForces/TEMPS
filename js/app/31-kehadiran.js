@@ -267,5 +267,6 @@ function ciBulanGambar(d) {
   AR.d = {kehadiran_semua: d.kehadiran_semua || [], kegiatan_semua: d.kegiatan_semua || [], task_semua: [], harian_semua: d.harian_semua || [], libur: d.libur || [], rentang: rg, ringkas: bl.map(function (x) { return {bulan: x}; })};
   AR.det = null;
   w.innerHTML = arHadirHtml(AR.d);
+  if (AR.hs) { arHari(AR.hs, true); }   // Web 1049: kartu rincian yang sedang terbuka tetap terbuka saat disegarkan
   if (typeof lgLogIsi === 'function' && el('lgLog')) { lgLogIsi(); }
 }

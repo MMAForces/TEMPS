@@ -291,7 +291,7 @@ function arHadirHtml(d) {
   if (!bl.length) { return '<div class="kartu">' + arKartuJudul(el('lgHadir') ? tt('Riwayat kehadiran saya') : tt('Kehadiran')) + arKosong() + '</div>'; }
   var h = '<div class="kartu">' + arKartuJudul(el('lgHadir') ? tt('Riwayat kehadiran saya') : tt('Kehadiran'), sm.hadir.length);
   bl.forEach(function (b) {
-    var rows = sm.hadir.filter(function (x) { return String(x.tanggal).substring(0, 7) === b; }), k = arKalender({periode: b, kehadiran: rows}, true);
+    var rows = sm.hadir.filter(function (x) { return String(x.tanggal).substring(0, 7) === b; }), k = arKalender({periode: b, kehadiran: rows}, true, !!el('lgHadir'));
     h += '<div class="kartu ar-bk"><div class="ar-bh"><h3 class="ar-bln">' + esc(arBlnUi(b)) + '</h3>' + k.kepala + '</div>' + k.badan + '</div>';
   });
   return h + '</div>';
@@ -409,9 +409,10 @@ function arBilah(c, tot) {
   return '<span class="ar-bw"><span class="ar-pc">' + esc(tt('Kehadiran')) + ' <b>' + arPersen(hadir) + '%</b></span><span class="ar-bar" role="img" aria-label="' + esc(tt('Kehadiran')) + ' ' + arPersen(hadir) + '%">' +
     sg.map(function (t, i) { var q = Math.round(c[t[0]] * 1000 / tot) / 10; return '<i class="ar-' + t[0] + (i === 0 ? ' ar-f' : '') + (i === sg.length - 1 ? ' ar-z' : '') + '" style="width:' + q + '%" data-t="' + esc(tt(t[1])) + ': ' + c[t[0]] + ' ' + esc(tt('hari')) + ' (' + arPersen(q) + '%)"></i>'; }).join('') + '</span></span>';
 }
-function arKalender(d, pisah) {
+function arKalender(d, pisah, sisi) {   // sisi (Web 1049): menu Log Aktivitas WM: sel = skor + jumlah aktivitas; rincian muncul sebagai kartu dari kanan
   var b = d.periode, y = Number(b.substring(0, 4)), m = Number(b.substring(5, 7)), hari = new Date(Date.UTC(y, m, 0)).getUTCDate(), awal = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
-  var peta = {}, c = {ok: 0, tl: 0, ab: 0, iz: 0}, lb = {};
+  var peta = {}, c = {ok: 0, tl: 0, ab: 0, iz: 0}, lb = {}, kc = {};
+  if (sisi) { ((AR.d && AR.d.kegiatan_semua) || []).forEach(function (k) { var tk = String(k.tanggal).substring(0, 10); kc[tk] = (kc[tk] || 0) + 1; }); }
   ((AR.d && AR.d.libur) || []).forEach(function (l) { lb[String(l.tanggal).substring(0, 10)] = l.nama || 'Libur'; });
   (d.kehadiran || []).forEach(function (x) { peta[String(x.tanggal).substring(0, 10)] = x; var k = arSt(x)[0]; if (c[k] !== undefined) { c[k]++; } });
   var rg = (AR.d && AR.d.rentang) || {}, nm = BAHASA === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
@@ -425,15 +426,30 @@ function arKalender(d, pisah) {
   for (i = 1; i <= hari; i++) {
     var t = b + '-' + ('0' + i).slice(-2), x = peta[t], luar = (rg.awal && t < rg.awal) || (rg.akhir && t > rg.akhir), mg = ((awal + i - 1) % 7) === 6, nl = lb[t], merah = mg || !!nl || (x && x.status === 'LIBUR');
     if (nl || (x && x.status === 'LIBUR')) { nLibur++; }
-    if (x && x.status !== 'LIBUR') { var s = arSt(x); h += '<button type="button" class="ar-sel ar-' + s[0] + '" data-t="' + t + '" onclick="arHari(\'' + t + '\')" aria-label="' + esc(tglPendek(t) + ': ' + tt(s[1])) + '"><span class="ar-n">' + i + '</span><span class="ar-l">' + esc(tt(s[2])) + '</span>' + (arJam(x.waktu_hadir) ? '<span class="ar-ci"><span class="ar-cj"><svg class="ar-ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + arJam(x.waktu_hadir) + '</span>' + (x.luar ? '<span class="ar-cl ar-cr">⚠ ' + esc(tt('di luar lokasi kerja')) + '</span>' : (x.lokasi ? '<span class="ar-cl">' + esc(x.lokasi) + '</span>' : '')) + '</span>' : '') + '</button>'; }
+    if (x && x.status !== 'LIBUR') { var s = arSt(x), ns = (x.nilai === '' || x.nilai === undefined || x.nilai === null || isNaN(Number(x.nilai))) ? null : Number(x.nilai), na = kc[t] || 0;
+      var isiSel = sisi ? ((ns !== null || na) ? '<span class="ar-ci">' + (ns !== null ? '<span class="ar-cj" title="' + esc(tt('Skor hari ini')) + '"><svg class="ar-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.8z"/></svg>' + arPersen(ns) + '</span>' : '') + (na ? '<span class="ar-cl ar-ca">' + na + ' ' + esc(tt('aktivitas')) + '</span>' : '') + '</span>' : '') : '';
+      h += '<button type="button" class="ar-sel ar-' + s[0] + '" data-t="' + t + '" onclick="arHari(\'' + t + '\')" aria-label="' + esc(tglPendek(t) + ': ' + tt(s[1])) + '"><span class="ar-n">' + i + '</span><span class="ar-l">' + esc(tt(s[2])) + '</span>' + (sisi ? isiSel : arJam(x.waktu_hadir) ? '<span class="ar-ci"><span class="ar-cj"><svg class="ar-ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + arJam(x.waktu_hadir) + '</span>' + (x.luar ? '<span class="ar-cl ar-cr">⚠ ' + esc(tt('di luar lokasi kerja')) + '</span>' : (x.lokasi ? '<span class="ar-cl">' + esc(x.lokasi) + '</span>' : '')) + '</span>' : '') + '</button>'; }
     else { h += '<div class="ar-sel ar-kosong' + (luar ? ' ar-luar' : '') + (merah ? ' ar-mrh' : '') + '"' + (nl ? ' title="' + esc(nl) + '"' : '') + '><span class="ar-n">' + i + '</span>' + (nl ? '<span class="ar-lb">' + esc(nl) + '</span>' : '') + '</div>'; }
   }
   kep = kep.replace('<b>12</b> ' + esc(tt('Tanggal merah')), '<b>' + nLibur + '</b> ' + esc(tt('Hari libur')));
+  if (sisi) {   // Web 1049: kalender di kolom kiri (ikut menyusut), kartu rincian di kolom kanan
+    h += '</div><div class="ar-hr m">' + esc(tt('Ketuk tanggal berwarna untuk melihat rincian.')) + '</div>';
+    return {kepala: h0chip(kep, wk), badan: '<div class="ar-sp"><div class="ar-sk">' + wk + h + '</div><aside id="arHari_' + b + '" class="ar-pn" aria-hidden="true"></aside></div>'};
+  }
   h += '</div><div id="arHari_' + b + '" class="ar-hr m">' + esc(tt('Ketuk tanggal berwarna untuk melihat rincian.')) + '</div>';
   return pisah ? {kepala: kep, badan: h} : kep + h;
 }
-function arHari(t) {
+function h0chip(kep, wk) { return kep.replace(wk, ''); }   // Web 1049: kepala hanya berisi pil ringkasan; baris nama hari ikut kolom kalender
+function arTutupHari(b) {
+  var w = el('arHari_' + b); if (w) { w.classList.remove('buka'); w.setAttribute('aria-hidden', 'true'); }
+  AR.hs = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.ar-sel.on'), function (n) { n.classList.remove('on'); });
+}
+function arHari(t, instan) {
   var sm = AR.sem, src = (AR.det && AR.det.kehadiran) || (AR.d && AR.d.kehadiran_semua) || (sm && sm.hadir) || [], x = src.filter(function (r) { return String(r.tanggal).substring(0, 10) === t; }).pop(), w = el('arHari_' + t.substring(0, 7)); if (!x || !w) { return; }
+  var sisiP = w.classList.contains('ar-pn');
+  if (sisiP && AR.hs === t && w.classList.contains('buka') && !instan) { arTutupHari(t.substring(0, 7)); return; }   // ketuk tanggal yang sama = tutup
+  if (sisiP) { Array.prototype.forEach.call(document.querySelectorAll('.ar-pn.buka'), function (n) { if (n !== w) { n.classList.remove('buka'); } }); Array.prototype.forEach.call(document.querySelectorAll('.ar-sel.on'), function (n) { if (n.getAttribute('data-t').substring(0, 7) !== t.substring(0, 7)) { n.classList.remove('on'); } }); }
   Array.prototype.forEach.call(document.querySelectorAll('.ar-sel[data-t]'), function (n) { if (n.getAttribute('data-t').substring(0, 7) === t.substring(0, 7)) { n.classList.toggle('on', n.getAttribute('data-t') === t); } });
   var s = arSt(x), jam = arJam(x.waktu_hadir), tl = Number(x.menit_terlambat) || 0;
   var pc = s[0] === 'ok' ? 'ok' : (s[0] === 'ab' || s[0] === 'nt' ? 'off' : 'wait');
@@ -459,6 +475,14 @@ function arHari(t) {
     var pg = Number(h.progress); pg = isNaN(pg) || h.progress === '' ? null : Math.max(0, Math.min(100, pg));
     return '<div class="ar-dkr"><span class="ar-dkn"><b>' + esc(h.judul || 'Task') + '</b>' + (h.catatan ? '<span class="m ar-dks">' + esc(h.catatan) + '</span>' : '') + '</span>' + (pg !== null ? '<span class="pill p-wait">' + pg + '%</span>' : '') + '</div>';
   }).join('') + '</div>' : '';
+  if (sisiP) {
+    w.innerHTML = '<div class="ar-pi"><div class="ar-dh"><b>' + esc(tglPanjang(t)) + '</b><span class="pill p-' + pc + '">' + esc(tt(s[1])) + '</span><button type="button" class="ar-x" onclick="arTutupHari(\'' + t.substring(0, 7) + '\')" aria-label="' + esc(tt('Tutup')) + '">×</button></div><div class="ar-dg">' + g + '</div>' + kh + th + '</div>';
+    AR.hs = t; w.setAttribute('aria-hidden', 'false');
+    if (instan) { w.classList.add('ar-ni'); }
+    w.classList.add('buka');
+    if (instan) { void w.offsetWidth; w.classList.remove('ar-ni'); }
+    return;
+  }
   w.className = 'ar-hr ar-dt';
   w.innerHTML = '<div class="ar-dh"><b>' + esc(tglPanjang(t)) + '</b><span class="pill p-' + pc + '">' + esc(tt(s[1])) + '</span></div><div class="ar-dg">' + g + '</div>' + kh + th;
 }
