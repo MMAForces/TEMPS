@@ -239,7 +239,7 @@ function ltData() { return ciTimData({bulan: LT.bulan || rkIsoHariIni().substrin
 function ltPilihBulan(v) { if (!v || v === LT.bulan) { return; } LT.bulan = v; LT.hs = ''; LT.d = null; ltMuat(); }
 function ltNav(n) {   // judul gaya Arsip Kerja: judul + jumlah kegiatan + pemilih bulan di kanan
   var ini = rkIsoHariIni().substring(0, 7), daftar = [], p = ini.split('-'), y = +p[0], m = +p[1], b, i;
-  m += 2; if (m > 12) { m -= 12; y++; }   // Web 1069: 2 bulan ke depan ikut tersedia (RKH yang sudah dibuat)
+  m += 1; if (m > 12) { m -= 12; y++; }   // Web 1080: hanya 1 bulan ke depan (sama dengan kalender WM); sebelumnya 2 bulan (Web 1069)
   for (i = 0; i < 14; i++) { b = y + '-' + ('0' + m).slice(-2); daftar.push([b, krNamaBulan(b) + (b === ini ? ' · ' + tt('bulan ini') : '')]); m--; if (m < 1) { m = 12; y--; } }
   if (!daftar.some(function (x) { return x[0] === LT.bulan; })) { daftar.push([LT.bulan, krNamaBulan(LT.bulan)]); }
   return '<div class="ar-jd"><h2>' + esc(tt('Kalender Kerja Tim')) + '</h2>' + (n !== undefined && n !== null ? '<span class="pn-chip pn-k0">' + n + '</span>' : '') + '<span class="grow"></span>' + ddHtml(tt('Bulan'), daftar, LT.bulan, 'ltPilihBulan') + '</div>';
