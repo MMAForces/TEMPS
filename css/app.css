@@ -2721,3 +2721,5 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 /* Web 1041: judul kartu tab Kehadiran (Log Activity) tidak melengkung saat menempel; sudut kartu dipotong rapi dengan overflow:clip (tidak mematikan sticky) */
 .lg-w>.kartu,.lg-w>#ciWadah>.kartu,.ci-k.ci-lg{overflow:clip}
 .lg-w .kartu>.ar-jd,.lg-w .kartu:first-child>.ar-jd{border-radius:0!important}
+/* Web 1042: semua kartu berjudul di tab Kehadiran (juga yang ada di dalam pembungkus #ciBulan / #khTitik) dipotong mengikuti sudut kartu */
+.lg-w .kartu:has(>.ar-jd){overflow:clip}
