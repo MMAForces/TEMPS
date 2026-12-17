@@ -2553,3 +2553,5 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .ina-bd{padding:10px 2px 0}.ina-bd>b{font-size:15px}
 .ina-ch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .ina-ak{display:flex;gap:8px;margin-top:10px}
+/* Web 993: tabel Performance: angka rata tengah */
+.pf-t.pf-c td{text-align:center}.pf-t.pf-c td.kiri{text-align:left}

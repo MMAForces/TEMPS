@@ -260,12 +260,12 @@ function arPanel(tab, d) { return tab === 'perf' ? arSkorTabel(d.skor || []) : (
 function arGambar() {
   var d = AR.d; if (!d) { return; }
   el('isi').innerHTML = kepala(tt('Arsip Kerja')) + arTabBar() + '<div id="arPanel" class="skp-w ar-w">' + arPanel(AR.tab, d) + '</div>';
-  arTbh();
+  arTbh(); if (AR.tab === 'perf') { arSrsMuat(); }
 }
 function arTab(k) {
   if (AR.tab === k || !AR.d) { return; }
   AR.tab = k; var w = document.querySelector('.tb-wrap[data-tb="perf"]'), p = el('arPanel'); if (!w || !p) { arGambar(); return; }
-  tbSet(w, k); p.innerHTML = arPanel(k, AR.d); arTbh();
+  tbSet(w, k); p.innerHTML = arPanel(k, AR.d); arTbh(); if (k === 'perf') { arSrsMuat(); }
 }
 async function arBuka(b) {
   AR.bulan = b; AR.det = null;
@@ -277,7 +277,16 @@ async function arBuka(b) {
   AR.det = r.data; arGambarDetil();
 }
 /* ---- Skor Performance: tabel sama dengan tab Performance (minggu dibungkus per bulan) ---- */
+function arSrsCache() { [['raport_bulanan_saya', 'r'], ['sertifikat_saya', 'd']].forEach(function (x) { var cc = CA[caKunci(x[0], {})]; if (cc && cc.r && cc.r.kode_hasil === 'OK') { SRS[x[1]] = cc.r.data; } }); }
+async function arSrsMuat() {   // ikon Raport/Sertifikat di kolom Dokumen
+  var hs = await Promise.all([ambil('raport_bulanan_saya', {}), ambil('sertifikat_saya', {})]);
+  if (HAL !== 'arsip_kerja' || AR.bulan || AR.tab !== 'perf' || !el('arPanel')) { return; }
+  var tua = JSON.stringify([SRS.r, SRS.d]); if (hs[0].kode_hasil === 'OK') { SRS.r = hs[0].data; } if (hs[1].kode_hasil === 'OK') { SRS.d = hs[1].data; }
+  if (JSON.stringify([SRS.r, SRS.d]) !== tua) { el('arPanel').innerHTML = arPanel('perf', AR.d); arTbh(); }
+}
 function arSkorTabel(skor) {
+  var st = AR.d && AR.d.skor_tabel; if (st && st.bulan && st.bulan.length) { arSrsCache(); return pfHtml(st); }
+  if (st && st.bulan) { return '<div class="kartu"><p class="m">' + esc(tt('Belum ada skor.')) + '</p></div>'; }
   var mg = skor.filter(function (x) { return x.jenis === 'MINGGU'; }), bl = skor.filter(function (x) { return x.jenis === 'BULAN'; }), per = {};
   mg.forEach(function (x) { var k = String(x.periode).substring(0, 7); (per[k] = per[k] || {m: [], b: null}).m.push(x); });
   bl.forEach(function (x) { (per[x.periode] = per[x.periode] || {m: [], b: null}).b = x; });
