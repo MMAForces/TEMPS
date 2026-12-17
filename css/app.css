@@ -2614,3 +2614,11 @@ button.ar-sel:hover{transform:translateY(-1px)}button.ar-sel.on{box-shadow:0 0 0
 .ar-bw .ar-bar i:hover{opacity:1;height:12px;filter:saturate(1.15) drop-shadow(0 0 4px rgba(0,0,0,.25))}
 .ar-bw .ar-bar i:hover::after{content:attr(data-t);position:absolute;right:0;bottom:calc(100% + 6px);z-index:20;white-space:nowrap;padding:6px 10px;border-radius:9px;font-size:12px;line-height:1.2;font-weight:600;color:#fff;background:rgba(20,32,32,.94);box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none}
 @media(max-width:600px){.ar-bw{margin-left:0;width:100%}.ar-bw .ar-bar{flex:1;width:auto}}
+
+.ar-w button.ar-sel .ar-n{position:absolute;left:10px;top:8px;font-size:15px}
+.ar-w button.ar-sel .ar-ci{position:absolute;left:10px;right:10px;bottom:7px;display:flex;flex-direction:column;gap:1px;font-size:11px;line-height:1.3;color:var(--m);text-transform:none;font-weight:500;overflow:hidden;-webkit-line-clamp:unset;display:flex}
+.ar-w button.ar-sel .ar-cj{font-weight:600;color:var(--t)}
+.ar-w button.ar-sel .ar-cl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-w button.ar-sel .ar-cr{color:#c0392b;font-weight:600;white-space:normal;line-height:1.2}
+.ar-w button.ar-sel .ar-l{font-size:18px;font-weight:800;letter-spacing:.04em}
+@media(max-width:600px){.ar-w button.ar-sel .ar-cl{display:none}.ar-w button.ar-sel .ar-cr{display:none}.ar-w button.ar-sel .ar-cj{font-size:10.5px}}
