@@ -453,7 +453,8 @@ function arPilihBln(v) {   // Web 1056: bulan yang belum pernah dimuat tampil se
   if (c && c.r && c.r.kode_hasil === 'OK') { ciBulanMuat(); return; }   // sudah ada di cache: seketika, lalu disegarkan senyap
   var d0 = AR.d; AR.d = {kehadiran_semua: [], skor_sub: [], kegiatan_semua: [], task_semua: [], harian_semua: [], libur: [], rentang: d0.rentang, ringkas: d0.ringkas};
   w.innerHTML = arHadirHtml(AR.d); AR.d = d0;
-  var bk = w.querySelector('.ar-bk'); if (bk) { bk.innerHTML = ciBulanRangkaIsi(); }
+  var gr = w.querySelector('.ar-sk .ar-kal[role="grid"]'); if (gr) { var n = gr.children.length, sk = ''; while (n-- > 0) { sk += skB('100%', 66, ';border-radius:12px'); } gr.innerHTML = sk; }   // Web 1058: nama hari tetap tampil, hanya sel tanggal yang berupa kerangka
+  Array.prototype.forEach.call(w.querySelectorAll('.ar-sk>.ar-ch'), function (n) { n.parentNode.removeChild(n); });
   Array.prototype.forEach.call(w.querySelectorAll('.ar-jd .ar-bw,.ar-jd .ar-pis'), function (n) { n.parentNode.removeChild(n); });
   ciBulanMuat();
 }
