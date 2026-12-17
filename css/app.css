@@ -2793,3 +2793,5 @@ button.ar-sel.ar-rc{background:color-mix(in srgb,var(--ac) 8%,var(--solid));box-
 .lt-j{white-space:nowrap;font-size:13px;font-weight:600;color:#0f766e}
 .lt-s2{margin-top:3px;font-size:12.5px}
 #lgLog+#lgHadir{margin-top:14px}
+#lgHadir>#ciWadah:has(.sk-b)~#khTitik{display:none}
+#lgLog>.kartu{border-radius:25px}#lgLog>.kartu>.ar-jd{border-radius:25px 25px 0 0!important}
