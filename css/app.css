@@ -2817,3 +2817,7 @@ a.bg-s{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-ra
 .bg-lg{display:flex;flex-wrap:wrap;gap:8px}
 .bg-pp .lc-bd{-webkit-overflow-scrolling:touch}
 @media(max-width:700px){.dlg:has(.bg-pp){align-items:flex-end;padding:0}.dlg>div:has(>.bg-pp){max-width:none;border-radius:26px 26px 0 0;margin:0}.bg-pp{max-height:88dvh}}
+/* WEB 1087: kolom LinkedIn/Instagram: awalan (https://www.linkedin.com/in/ atau @) di kiri dalam kolom, isian di kanan (menimpa .pf blok milik halaman Performance) */
+.pf.pf-s{display:flex;align-items:stretch;flex-direction:row;overflow:hidden;max-height:none;margin:4px 0;border:1px solid var(--fline);border-radius:14px;background:var(--field)}
+.pf.pf-s .pf-a{flex:none}
+.pf.pf-s input{flex:1;min-width:0;width:auto;padding:12px 14px 12px 6px!important;background:transparent;border:0}

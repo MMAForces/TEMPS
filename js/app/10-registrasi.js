@@ -68,7 +68,7 @@ function dfIn(label, f, v, o) {
   if (f === 'alamat') { return '<label>' + esc(label) + (o.opsional ? '' : ' <span>*</span>') + '</label><textarea class="ta" data-f="' + f + '" rows="2" maxlength="' + (o.maks || 300) + '" placeholder="' + esc(teksPh) + '" oninput="taAuto(this)" onfocus="taAuto(this)">' + esc(v[f] || '') + '</textarea>' + (g ? '<div class="galat">' + esc(g) + '</div>' : ''); }
   var sos = SOS_AWAL[f], nilai = sos ? sosNorm(f, v[f]) : (v[f] || '');
   var inp = '<input data-f="' + f + '" type="' + tipe + '" maxlength="' + (o.maks || 100) + '"' + ph + ' value="' + esc(nilai) + '"' + (o.daftar ? ' list="dl_' + o.daftar + '"' : '') + (sos ? ' autocapitalize="none" autocomplete="off" spellcheck="false" oninput="sosInput(this)"' : (o.on ? ' oninput="' + o.on + '"' : '')) + '>';
-  if (sos) { inp = '<div class="pf"><span class="pf-a">' + esc(sos) + '</span>' + inp + '</div>'; }
+  if (sos) { inp = '<div class="pf pf-s"><span class="pf-a">' + esc(sos) + '</span>' + inp + '</div>'; }
   return '<label>' + esc(label) + (o.opsional ? '' : ' <span>*</span>') + '</label>' + inp +
     (g ? '<div class="galat">' + esc(g) + '</div>' : '');
 }
