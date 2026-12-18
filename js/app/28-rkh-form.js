@@ -206,8 +206,9 @@ function rkSubCari(jagaTutup) {
   var tek = i.value.replace(/\s+/g, ' ').trim(), q = tek.toLowerCase(), pakai = {};
   pil.forEach(function (x) { if (!x.usul) { pakai[x.v] = true; } });
   var semua = m === '__BARU__' ? [] : ((KAT.d && KAT.d.sub) || []).filter(function (x) { return x.main_id === m && x.status === 'ACTIVE'; });
+  var urutKat = {}; semua.forEach(function (x, n) { urutKat[x.id] = n; });   // Web 1088: urutan Sub = urutan di katalog Staff (server sudah mengurutkan per Main)
   var sisa = semua.filter(function (x) { return !pakai[x.id] && (!q || x.nama.toLowerCase().indexOf(q) >= 0); });
-  sisa.sort(function (a, b) { var pa = a.nama.toLowerCase().indexOf(q) === 0 ? 0 : 1, pb = b.nama.toLowerCase().indexOf(q) === 0 ? 0 : 1; return pa - pb || (a.nama.toLowerCase() < b.nama.toLowerCase() ? -1 : 1); });
+  sisa.sort(function (a, b) { var pa = a.nama.toLowerCase().indexOf(q) === 0 ? 0 : 1, pb = b.nama.toLowerCase().indexOf(q) === 0 ? 0 : 1; return pa - pb || (urutKat[a.id] - urutKat[b.id]); });
   var h = sisa.slice(0, 60).map(function (x) { return '<div class="lok-o" role="option" data-id="' + esc(x.id) + '" onmousedown="event.preventDefault();rkSubPilih(\'' + esc(x.id) + '\')">' + esc(x.nama) + '</div>'; }).join('');
   var persis = q && (semua.some(function (x) { return x.nama.toLowerCase() === q; }) || pil.some(function (x) { return x.usul && x.v.toLowerCase() === q; }));
   if (q && !persis) { h += '<div class="lok-o baru" role="option" data-baru="1" onmousedown="event.preventDefault();rkSubUsul()">+ Usulkan “' + esc(tek) + '” sebagai Sub baru</div>'; }
