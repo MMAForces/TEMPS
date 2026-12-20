@@ -145,16 +145,24 @@ function skBukaPeriode(pid) {
   st.forEach(function (x) { opt += '<option value="' + esc(x.person_id) + '"' + (x.person_id === pid ? ' selected' : '') + '>' + esc(x.nama + ' · ' + (x.status === 'ACTIVE' ? 'Aktif' : 'Tidak aktif') + ' · ' + (x.periode_mulai || '?') + ' s.d. ' + (x.periode_selesai || '?')) + '</option>'; });
   dlg('<h3>Ubah periode Student</h3><p class="m">Mengubah tanggal mulai dan selesai periode magang/riset. Tanggal selesai yang sudah lewat membuat akun Aktif menjadi Tidak aktif otomatis pada pemeriksaan berikutnya. Sertifikat yang sudah terbit tidak berubah. Perubahan tercatat di audit.</p>' +
     '<label for="skPOrang">Student <span>*</span></label><select id="skPOrang" onchange="skGantiPeriode()">' + opt + '</select>' +
-    '<label>Tanggal mulai <span>*</span></label><div id="skPMw"></div><div class="galat" id="skGPM" role="alert"></div>' +
-    '<label>Tanggal selesai <span>*</span></label><div id="skPSw"></div><div class="galat" id="skGPS" role="alert"></div>' +
+    '<label>Periode (mulai sampai selesai) <span>*</span></label><div id="skPMw"></div><div class="m" id="skPPer" role="status"></div><div class="galat" id="skGPM" role="alert"></div><div class="galat" id="skGPS" role="alert"></div>' +
     '<label for="skPAlasan">Alasan <span>*</span></label><textarea id="skPAlasan" rows="3" maxlength="200" placeholder="Tulis alasan (maks. 200 karakter)"></textarea><div class="galat" id="skGPA" role="alert"></div>' +
     '<div class="galat" id="skGPG" role="alert"></div><button id="skPKirim" onclick="skSimpanPeriode()">Simpan periode</button> <button class="s" onclick="tutupDlg()">Batal</button>');
   skGantiPeriode();
 }
-function skGantiPeriode() {
+function skGantiPeriode() {   // Web 1089: satu tombol rentang (kalender TEMPS, tanpa batas tanggal)
   var id = el('skPOrang').value, x = ((SK.d && SK.d.student) || []).filter(function (k) { return k.person_id === id; })[0] || {};
-  el('skPMw').innerHTML = tglF('skPM', x.periode_mulai || '', '');
-  el('skPSw').innerHTML = tglF('skPS', x.periode_selesai || '', '');
+  el('skPMw').innerHTML = '<input type="hidden" id="skPM" value="' + esc(x.periode_mulai || '') + '"><input type="hidden" id="skPS" value="' + esc(x.periode_selesai || '') + '">' +
+    '<div class="rentang" id="skPBtn" role="button" tabindex="0" onclick="skKalPeriode()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){skKalPeriode();event.preventDefault();}"></div>';
+  skTampilPeriode();
+}
+function skTampilPeriode() {
+  var m = el('skPM').value, e = el('skPS').value, b = el('skPBtn');
+  b.textContent = m && e ? tglIndah(m) + ' – ' + tglIndah(e) : tt('Pilih tanggal mulai sampai selesai'); b.className = 'rentang' + (m && e ? '' : ' kosong');
+  el('skPPer').textContent = dfPerPeringat(m, e);
+}
+function skKalPeriode() {
+  rkKalRentang(el('skPM').value, el('skPS').value, function (a, b) { el('skPM').value = a; el('skPS').value = b; skTampilPeriode(); });
 }
 async function skSimpanPeriode() {
   ['skGPM', 'skGPS', 'skGPA', 'skGPG'].forEach(function (x) { el(x).textContent = ''; });

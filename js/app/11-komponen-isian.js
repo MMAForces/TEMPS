@@ -420,13 +420,30 @@ function tglIndah(t) {
   var p = t.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
   return d.toLocaleDateString(BAHASA === 'en' ? 'en-GB' : 'id-ID', {day: 'numeric', month: 'short', year: 'numeric'});
 }
-function dfPeriode(v, sm) {
+function dfPeriode(v, sm) {   // Web 1089: tombol periode membuka kalender rentang TEMPS (tanpa batas tanggal); isian tersembunyi tetap periode_mulai/periode_selesai
   var a = v.periode_mulai || '', b = v.periode_selesai || '', g = REG.galat.periode_mulai || REG.galat.periode_selesai || REG.galat.periode;
-  var t = (a && b) ? tglIndah(a) + ' – ' + tglIndah(b) : '';
+  var t = (a && b) ? tglIndah(a) + ' – ' + tglIndah(b) : '', aksi = 'dfPerKal()';
   return '<label>' + esc(sm ? 'Periode PKL' : 'Periode Magang/Penelitian') + ' <span>*</span></label>' +
     '<input type="hidden" data-f="periode_mulai" value="' + esc(a) + '"><input type="hidden" data-f="periode_selesai" value="' + esc(b) + '">' +
-    '<div class="rentang' + (t ? '' : ' kosong') + '" id="dfPerBtn" role="button" tabindex="0" onclick="perBuka(' + (sm ? 'true' : 'false') + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){perBuka(' + (sm ? 'true' : 'false') + ');event.preventDefault();}">' + esc(t || 'Pilih tanggal mulai sampai selesai') + '</div>' +
+    '<div class="rentang' + (t ? '' : ' kosong') + '" id="dfPerBtn" role="button" tabindex="0" onclick="' + aksi + '" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){' + aksi + ';event.preventDefault();}">' + esc(t || 'Pilih tanggal mulai sampai selesai') + '</div>' +
+    '<div class="m" id="dfPerPeringat" role="status">' + esc(dfPerPeringat(a, b)) + '</div>' +
     (g ? '<div class="galat">' + esc(g) + '</div>' : '');
+}
+function dfPerPeringat(a, b) {   // peringatan lembut (tidak menghalangi): menangkap salah ketik tahun; server tidak membatasi tanggal
+  var ok = function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x || ''); }; if (!ok(a) || !ok(b)) { return ''; }
+  var pa = a.split('-'), pb = b.split('-'), da = new Date(+pa[0], +pa[1] - 1, +pa[2]), db = new Date(+pb[0], +pb[1] - 1, +pb[2]), now = new Date();
+  var bln = function (x, y) { return (y.getFullYear() - x.getFullYear()) * 12 + y.getMonth() - x.getMonth(); };
+  if (bln(da, now) > 12) { return tt('Tanggal mulai lebih dari 12 bulan yang lalu. Pastikan tahunnya sudah benar.'); }
+  if (bln(da, db) > 24) { return tt('Periode lebih dari 24 bulan. Pastikan tanggalnya sudah benar.'); }
+  return '';
+}
+function dfPerKal() {
+  var h1 = document.querySelector('[data-f=periode_mulai]'), h2 = document.querySelector('[data-f=periode_selesai]'); if (!h1 || !h2) { return; }
+  rkKalRentang(h1.value, h2.value, function (a, b) {
+    h1.value = a; h2.value = b;
+    var btn = el('dfPerBtn'); if (btn) { btn.textContent = tglIndah(a) + ' – ' + tglIndah(b); btn.className = 'rentang'; }
+    var pr = el('dfPerPeringat'); if (pr) { pr.textContent = dfPerPeringat(a, b); }
+  });
 }
 function perHeader() {
   var t = PS.a ? (PS.izin && PS.a === PS.b ? tglIndah(PS.a) : tglIndah(PS.a) + ' – ' + (PS.b ? tglIndah(PS.b) : '…')) : (PS.izin ? 'Pilih tanggal' : 'Pilih tanggal mulai dan selesai');
