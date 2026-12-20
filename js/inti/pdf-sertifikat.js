@@ -154,8 +154,9 @@ function sertHalStudent(d, o) {
   d.setFont('times', 'bold'); d.setFontSize(sertP(34));
   var lebarSkor = d.getTextWidth(skor) / 0.75;
   sertT(d, skor, 130, 606, 34, SRT_SERIF_B, SRT_EMAS);
-  sertT(d, '/ 100', 130 + lebarSkor + 4, 606, 13, SRT_SANS, SRT_MUTED);
-  if (x.skor_per) { sertT(d, 'per ' + sertTgl(x.skor_per), 130, 632, 9.5, SRT_SANS, SRT_MUTED); }
+  var adaSkor = x.skor !== null && x.skor !== undefined && x.skor !== '';   // Web 1090: tanpa bulan berskor (tim yang baru memakai TEMPS) cukup "–", tanpa "/ 100" dan tanpa "per tanggal"
+  if (adaSkor) { sertT(d, '/ 100', 130 + lebarSkor + 4, 606, 13, SRT_SANS, SRT_MUTED); }
+  if (adaSkor && x.skor_per) { sertT(d, 'per ' + sertTgl(x.skor_per), 130, 632, 9.5, SRT_SANS, SRT_MUTED); }
   var garis = 130 + lebarSkor + 46;
   sertKotak(d, garis, 566, 1, 46, [201, 195, 179]);
   sertT(d, 'PROJECT', garis + 27, 570, 11, SRT_SANS_B, SRT_MUTED, null, 2);
