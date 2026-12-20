@@ -259,7 +259,7 @@ function mbKartuMinggu(ws) {
   else if (semuaLewat) { kanan = '<span class="m" style="font-size:11.5px;display:flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" aria-hidden="true" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + IK.lock + '</svg>Sudah lewat</span>'; }
   var h = '<div class="kartu jb-wk' + (ubah ? ' jb-ed' : '') + '"><div class="jb-wh"><div><div class="jb-wt">' + esc(jdl) + '<span class="pill ' + st[0] + '" style="position:static">' + esc(st[1]) + '</span>' + (ubah ? '<span class="pill p-wait" style="position:static">Sedang diedit</span>' : '') + '</div>' + diubah + '</div><div class="jb-ka">' + kanan + '</div></div>' + sel;
   if (ubah) {
-    h += (final ? '<div class="jb-ft"><label for="mbAlasan">Alasan perubahan (wajib karena minggu Final)</label><input id="mbAlasan" maxlength="200" value="' + esc(JBLN.alasan) + '" oninput="JBLN.alasan=this.value" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--t);font:inherit"></div>' : '') + '<div class="galat" id="mbG" role="alert"></div>';
+    h += (final ? '<div class="jb-ft"><label for="mbAlasan">Alasan perubahan <span>*</span> <span class="m">· wajib karena minggu Final</span></label><input id="mbAlasan" maxlength="200" value="' + esc(JBLN.alasan) + '" oninput="JBLN.alasan=this.value" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--t);font:inherit"></div>' : '') + '<div class="galat" id="mbG" role="alert"></div>';
   }
   return h + '</div>';
 }

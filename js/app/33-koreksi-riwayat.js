@@ -13,9 +13,9 @@ function koBarisRiwayat(x) {
 function koDlgAjukan(tgl) {
   var maks = rkIsoHariIni();
   dlgLanjut('<h3>' + esc(tt('Koreksi kehadiran')) + '</h3><p class="m">Isi tanggal yang kehadirannya perlu dikoreksi. Staff pengampu yang memutuskan; selama menunggu, status semula tetap berlaku.</p>' +
-    '<label for="koTgl">' + esc(tt('Tanggal')) + '</label>' + tglF('koTgl', tgl || '', '', false, maks) +
+    '<label for="koTgl">' + esc(tt('Tanggal')) + ' <span>*</span></label>' + tglF('koTgl', tgl || '', '', false, maks) +
     '<label for="koJenis">' + esc(tt('Jenis')) + '</label><select id="koJenis"><option value="LUPA_CLOCK_IN">' + esc(tt('Lupa Clock in')) + '</option><option value="LOKASI_WAKTU_SALAH">' + esc(tt('Lokasi atau waktu salah')) + '</option><option value="LAINNYA">' + esc(tt('Lainnya')) + '</option></select>' +
-    '<label for="koAlasan">' + esc(tt('Alasan')) + '</label><textarea id="koAlasan" rows="3" maxlength="300"></textarea><div class="galat" id="koGalat"></div>' +
+    '<label for="koAlasan">' + esc(tt('Alasan')) + ' <span>*</span></label><textarea id="koAlasan" rows="3" maxlength="300"></textarea><div class="galat" id="koGalat"></div>' +
     '<button id="koKirim" onclick="koAjukan()">' + esc(tt('Kirim pengajuan')) + '</button> <button class="s" onclick="dlgKembali()">' + esc(tt('Batal')) + '</button>');
 }
 async function koAjukan() {
@@ -52,12 +52,12 @@ function koDlgSetuju(id) {
   if (x.pemohon_aktif === false) { toastKh('Pemohon sudah tidak aktif; koreksi dilakukan oleh Administrator.'); return; }
   dlg('<h3>' + esc(tt('Setujui')) + ' · ' + esc(x.nama) + '</h3><p class="m">' + esc(khTgl(x.tanggal)) + ' · ' + esc(tt(KO_JENIS[x.jenis] || x.jenis)) + '</p><p class="m" style="white-space:pre-wrap">' + esc(x.alasan) + '</p>' +
     '<label for="koWaktu">' + esc(tt('Waktu hadir')) + '</label><input id="koWaktu" type="time" value="' + esc(x.saran_waktu) + '" min="' + esc(x.waktu_awal) + '" max="' + esc(x.saran_waktu) + '"><p class="m">' + esc(tt('Saran: akhir jam kerja (nilai 50).')) + '</p>' +
-    '<label for="koAlasan">' + esc(tt('Alasan (wajib bila waktu lebih awal)')) + '</label><textarea id="koAlasan" rows="2" maxlength="300"></textarea><div class="galat" id="koGalat"></div>' +
+    '<label for="koAlasan">' + esc(tt('Alasan')) + ' <span>*</span> <span class="m">· ' + esc(tt('wajib bila waktu lebih awal')) + '</span></label><textarea id="koAlasan" rows="2" maxlength="300"></textarea><div class="galat" id="koGalat"></div>' +
     '<button id="koKirim" onclick="koKirimPutus(\'' + esc(id) + '\',\'SETUJU\')">' + esc(tt('Simpan koreksi')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
 }
 function koDlgTolak(id) {
   var x = koCari(id); if (!x) { return; }
-  dlg('<h3>' + esc(tt('Tolak')) + ' · ' + esc(x.nama) + '</h3><p class="m">' + esc(khTgl(x.tanggal)) + '</p><label for="koAlasan">' + esc(tt('Alasan penolakan (wajib)')) + '</label><textarea id="koAlasan" rows="3" maxlength="300"></textarea><div class="galat" id="koGalat"></div>' +
+  dlg('<h3>' + esc(tt('Tolak')) + ' · ' + esc(x.nama) + '</h3><p class="m">' + esc(khTgl(x.tanggal)) + '</p><label for="koAlasan">' + esc(tt('Alasan penolakan')) + ' <span>*</span></label><textarea id="koAlasan" rows="3" maxlength="300"></textarea><div class="galat" id="koGalat"></div>' +
     '<button id="koKirim" onclick="koKirimPutus(\'' + esc(id) + '\',\'TOLAK\')">' + esc(tt('Tolak')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
 }
 async function koKirimPutus(id, kep) {
@@ -77,7 +77,7 @@ function koDlgAdmin(wm) {
   var j = d.jendela || {};
   dlg('<h3>' + esc(tt('Koreksi kehadiran')) + ' · ' + esc(x.nama) + '</h3><p class="m">' + esc(khTgl(d.tanggal)) + '. Koreksi Administrator di luar alur pengajuan; tercatat di audit.</p>' +
     '<label for="koWaktu">' + esc(tt('Waktu hadir')) + '</label><input id="koWaktu" type="time" value="' + esc(j.akhir || '') + '"' + (j.buka ? ' min="' + esc(j.buka) + '"' : '') + (j.akhir ? ' max="' + esc(j.akhir) + '"' : '') + '><p class="m">' + esc(tt('Saran: akhir jam kerja (nilai 50).')) + '</p>' +
-    '<label for="koAlasan">' + esc(tt('Alasan koreksi (wajib)')) + '</label><textarea id="koAlasan" rows="3" maxlength="300"></textarea><div class="galat" id="koGalat"></div>' +
+    '<label for="koAlasan">' + esc(tt('Alasan koreksi')) + ' <span>*</span></label><textarea id="koAlasan" rows="3" maxlength="300"></textarea><div class="galat" id="koGalat"></div>' +
     '<button id="koKirim" onclick="koKirimAdmin(\'' + esc(wm) + '\',\'' + esc(d.tanggal) + '\')">' + esc(tt('Simpan koreksi')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
 }
 async function koKirimAdmin(wm, tgl) {

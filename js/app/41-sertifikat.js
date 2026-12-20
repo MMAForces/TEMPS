@@ -271,7 +271,7 @@ async function sertUnduh(i, j, ringkas) {   // dokumen terbit: PDF digambar dari
 function sertTarikDlg(i, j) {
   var b = SRT.d.baris[i], x = b.dokumen[j];
   dlg('<h3>' + esc(tt('Tarik dokumen')) + '</h3><p class="m">' + esc(x.nomor) + ' · ' + esc(x.nama_cetak || b.nama) + '</p><p class="m">' + esc(tt('Dokumen yang ditarik tidak berlaku lagi dan halaman verifikasinya menampilkan Dicabut. Nomornya bisa dipakai lagi oleh dokumen pengganti.')) + '</p>' +
-    '<label for="sfAlasan">' + esc(tt('Alasan (wajib)')) + '</label><textarea id="sfAlasan" rows="3" maxlength="300" style="width:100%"></textarea><div class="galat" id="sfGalat"></div>' +
+    '<label for="sfAlasan">' + esc(tt('Alasan')) + ' <span>*</span></label><textarea id="sfAlasan" rows="3" maxlength="300" style="width:100%"></textarea><div class="galat" id="sfGalat"></div>' +
     '<div class="srt-b"><button type="button" id="sfBTarik" onclick="sertTarik(' + i + ',' + j + ')">' + esc(tt('Tarik dokumen')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button></div>');
 }
 async function sertTarik(i, j) {
@@ -406,7 +406,7 @@ async function sertBulUnduh(i, j) {
 function sertBulTarikDlg(i, j) {
   var b = SRT.b.baris[i], x = b.dokumen[j];
   dlg('<h3>' + esc(tt('Tarik dokumen')) + '</h3><p class="m">' + esc(x.nomor) + ' · ' + esc(b.nama) + '</p><p class="m">' + esc(tt('Dokumen yang ditarik tidak berlaku lagi dan halaman verifikasinya menampilkan Dicabut. Nomornya bisa dipakai lagi oleh dokumen pengganti.')) + '</p>' +
-    '<label for="sfAlasan">' + esc(tt('Alasan (wajib)')) + '</label><textarea id="sfAlasan" rows="3" maxlength="300" style="width:100%"></textarea><div class="galat" id="sfGalat"></div>' +
+    '<label for="sfAlasan">' + esc(tt('Alasan')) + ' <span>*</span></label><textarea id="sfAlasan" rows="3" maxlength="300" style="width:100%"></textarea><div class="galat" id="sfGalat"></div>' +
     '<div class="srt-b"><button type="button" id="sfBTarik" onclick="sertBulTarik(' + i + ',' + j + ')">' + esc(tt('Tarik dokumen')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button></div>');
 }
 async function sertBulTarik(i, j) {
@@ -713,7 +713,7 @@ Object.assign(KAMUS, {'Terbit lebih awal': 'Issued early', 'skor dihitung sampai
 function sertDaftarTarikDlg(i) {
   var x = SRD.tampil[i]; if (!x || !x.boleh_tarik) { return; }
   dlg('<h3>' + esc(tt('Tarik dokumen')) + '</h3><p class="m">' + esc(x.nomor) + ' · ' + esc(x.nama || '') + '</p><p class="m">' + esc(tt('Dokumen yang ditarik tidak berlaku lagi dan halaman verifikasinya menampilkan Dicabut. Nomornya bisa dipakai lagi oleh dokumen pengganti.')) + '</p>' +
-    '<label for="sfAlasan">' + esc(tt('Alasan (wajib)')) + '</label><textarea id="sfAlasan" rows="3" maxlength="300" style="width:100%"></textarea><div class="galat" id="sfGalat"></div>' +
+    '<label for="sfAlasan">' + esc(tt('Alasan')) + ' <span>*</span></label><textarea id="sfAlasan" rows="3" maxlength="300" style="width:100%"></textarea><div class="galat" id="sfGalat"></div>' +
     '<div class="srt-b"><button type="button" id="sfBTarik" onclick="sertDaftarTarik(' + i + ')">' + esc(tt('Tarik dokumen')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button></div>');
 }
 /* Web 964: setelah terbit: HANYA tambah satu dokumen ke daftar yang sudah tampil (tanpa kerangka, tanpa kosongkan). Baris calon langsung hilang, baris terbit langsung muncul; data segar dibaca senyap di latar. */

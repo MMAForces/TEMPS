@@ -1,6 +1,6 @@
 /* TEMPS-Web | js/app/43-masa.js | Web 1091 | 21 Des 2026 | CH-226: Perubahan Masa Magang/Riset. Student mengajukan/menarik dari kartu Periode Magang (Profil); Staff pengampu memutuskan atau mencatat atas nama di Approval > Perubahan periode. Server: A_204 1.2 (aksi masa_*). */
 var MS = {s: null, t: null, nTim: 0};
-Object.assign(KAMUS, {'Perubahan periode': 'Period changes', 'Ajukan perubahan': 'Request a change', 'Usulan menunggu keputusan Staff pengampu': 'Request waiting for your supervisor Staff', 'Tarik usulan': 'Withdraw request', 'Perpanjang': 'Extend', 'Percepat': 'Shorten', 'Koreksi': 'Correct', 'Tanggal mulai': 'Start date', 'Tanggal selesai': 'End date', 'Alasan': 'Reason', 'Kirim usulan': 'Send request', 'Setujui': 'Approve', 'Setujui dengan tanggal lain': 'Approve with another date', 'Tolak': 'Reject', 'Catat atas nama Student': 'Record on behalf of Student', 'Riwayat perubahan periode': 'Period change history', 'Periode Magang': 'Internship period'});
+Object.assign(KAMUS, {'Perubahan periode': 'Period changes', 'Ajukan perubahan': 'Request a change', 'Usulan menunggu keputusan Staff pengampu': 'Request waiting for your supervisor Staff', 'Tarik usulan': 'Withdraw request', 'Perpanjang': 'Extend', 'Percepat': 'Shorten', 'Koreksi': 'Correct', 'Tanggal mulai': 'Start date', 'Tanggal selesai': 'End date', 'Alasan': 'Reason', 'Kirim usulan': 'Send request', 'Setujui': 'Approve', 'Setujui dengan tanggal lain': 'Approve with another date', 'Tolak': 'Reject', 'Catat atas nama Student': 'Record on behalf of Student', 'Riwayat perubahan periode': 'Period change history', 'Periode Magang': 'Internship period', 'Catatan untuk Student': 'Note for the Student', 'Alasan menolak': 'Reason for rejection'});
 function msJenisNama(j) { return tt({PERPANJANG: 'Perpanjang', PERCEPAT: 'Percepat', KOREKSI: 'Koreksi'}[j] || j); }
 function msTgl(t) { return t ? tglPendek(t) : '-'; }
 function msPeriodeTeks(o) { return msTgl(o.mulai) + ' s.d. ' + msTgl(o.selesai); }
@@ -36,14 +36,18 @@ async function msMuatKartu() {
   if (w.getAttribute('data-h') !== h) { w.setAttribute('data-h', h); w.innerHTML = h; }
 }
 function msSlotProfil(p) { return '<div class="kartu" id="msKartu">' + msKartuIsi(MS.s, p) + '</div>'; }
+function msTglSet(id, iso) {   // isi kolom tanggal TEMPS (tglF): nilai ISO di kolom tersembunyi, tampilan dd/mm/yyyy di kolom terlihat
+  var h = el(id), w = h && h.previousElementSibling, t = w && w.querySelector('.tgl-i'); if (!h) { return; }
+  h.value = iso || ''; if (t) { t.value = /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? iso.slice(8) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; }
+}
 function msBukaAjukan() {
   var s = MS.s; if (!s) { return; }
   var per = s.periode;
   dlg('<h3>' + esc(tt('Ajukan perubahan')) + '</h3><p class="m">' + esc(tt('Periode sekarang') + ': ' + msPeriodeTeks(per)) + '</p>' +
     '<label for="msJenis">' + esc(tt('Jenis perubahan')) + '</label><select id="msJenis" onchange="msJenisUbah()"><option value="PERPANJANG">' + esc(tt('Perpanjang')) + '</option><option value="PERCEPAT">' + esc(tt('Percepat')) + '</option><option value="KOREKSI">' + esc(tt('Koreksi')) + '</option></select>' +
-    '<div id="msMulaiW" hidden><label for="msMulai">' + esc(tt('Tanggal mulai')) + '</label><input type="date" id="msMulai" value="' + esc(per.mulai) + '"></div>' +
-    '<label for="msSelesai">' + esc(tt('Tanggal selesai')) + '</label><input type="date" id="msSelesai" value="' + esc(per.selesai) + '">' +
-    '<label for="msAlasan">' + esc(tt('Alasan')) + '</label><textarea id="msAlasan" rows="3" maxlength="300" placeholder="' + esc(tt('Jelaskan alasan perubahan (minimal 10 huruf)')) + '"></textarea>' +
+    '<div id="msMulaiW" hidden><label for="msMulai">' + esc(tt('Tanggal mulai')) + ' <span>*</span></label>' + tglF('msMulai', per.mulai) + '</div>' +
+    '<label for="msSelesai">' + esc(tt('Tanggal selesai')) + ' <span>*</span></label>' + tglF('msSelesai', per.selesai) +
+    '<label for="msAlasan">' + esc(tt('Alasan')) + ' <span>*</span></label><textarea id="msAlasan" rows="3" maxlength="300" placeholder="' + esc(tt('Jelaskan alasan perubahan (minimal 10 huruf)')) + '"></textarea>' +
     '<p class="m" id="msPetunjuk"></p><div class="galat" id="msG" role="alert"></div>' +
     '<button id="msKirim" onclick="msKirim()">' + esc(tt('Kirim usulan')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
   msJenisUbah();
@@ -107,8 +111,8 @@ function msPutusDlg(id, kep) {
   var x = ((MS.t && MS.t.menunggu) || []).filter(function (q) { return q.id === id; })[0]; if (!x) { return; }
   var lain = kep === 'SETUJU_LAIN';
   dlg('<h3>' + esc(tt(lain ? 'Setujui dengan tanggal lain' : 'Tolak')) + '</h3><p class="m">' + esc(x.nama + ' · ' + msJenisNama(x.jenis) + ' · ' + tt('Usulan') + ': ' + msPeriodeTeks(x.baru)) + '</p>' +
-    (lain ? (x.jenis === 'KOREKSI' ? '<label for="msDM">' + esc(tt('Tanggal mulai')) + '</label><input type="date" id="msDM" value="' + esc(x.baru.mulai) + '">' : '') + '<label for="msDS">' + esc(tt('Tanggal selesai')) + '</label><input type="date" id="msDS" value="' + esc(x.baru.selesai) + '">' : '') +
-    '<label for="msDC">' + esc(tt(lain ? 'Catatan untuk Student (wajib)' : 'Alasan menolak (wajib)')) + '</label><textarea id="msDC" rows="3" maxlength="300"></textarea><div class="galat" id="msDG" role="alert"></div>' +
+    (lain ? (x.jenis === 'KOREKSI' ? '<label for="msDM">' + esc(tt('Tanggal mulai')) + ' <span>*</span></label>' + tglF('msDM', x.baru.mulai) : '') + '<label for="msDS">' + esc(tt('Tanggal selesai')) + ' <span>*</span></label>' + tglF('msDS', x.baru.selesai) : '') +
+    '<label for="msDC">' + esc(tt(lain ? 'Catatan untuk Student' : 'Alasan menolak')) + ' <span>*</span></label><textarea id="msDC" rows="3" maxlength="300"></textarea><div class="galat" id="msDG" role="alert"></div>' +
     '<button id="msDK" onclick="msPutusKirim(\'' + esc(id) + '\',\'' + kep + '\')">' + esc(tt(lain ? 'Setujui' : 'Tolak')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
 }
 function msPutusKirim(id, kep) {
@@ -121,15 +125,15 @@ function msBukaCatat() {
   var a = (MS.t && MS.t.anggota) || [];
   dlg('<h3>' + esc(tt('Catat atas nama Student')) + '</h3><label for="msCS">Student</label><select id="msCS" onchange="msCatatPilih()">' + a.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nama) + '</option>'; }).join('') + '</select>' +
     '<p class="m" id="msCP"></p><label for="msCJ">' + esc(tt('Jenis perubahan')) + '</label><select id="msCJ" onchange="msCatatPilih()"><option value="PERPANJANG">' + esc(tt('Perpanjang')) + '</option><option value="PERCEPAT">' + esc(tt('Percepat')) + '</option><option value="KOREKSI">' + esc(tt('Koreksi')) + '</option></select>' +
-    '<div id="msCMW" hidden><label for="msCM">' + esc(tt('Tanggal mulai')) + '</label><input type="date" id="msCM"></div><label for="msCT">' + esc(tt('Tanggal selesai')) + '</label><input type="date" id="msCT">' +
-    '<label for="msCA">' + esc(tt('Alasan')) + '</label><textarea id="msCA" rows="3" maxlength="300" placeholder="' + esc(tt('Minimal 10 huruf')) + '"></textarea><div class="galat" id="msCG" role="alert"></div>' +
+    '<div id="msCMW" hidden><label for="msCM">' + esc(tt('Tanggal mulai')) + ' <span>*</span></label>' + tglF('msCM', '') + '</div><label for="msCT">' + esc(tt('Tanggal selesai')) + ' <span>*</span></label>' + tglF('msCT', '') +
+    '<label for="msCA">' + esc(tt('Alasan')) + ' <span>*</span></label><textarea id="msCA" rows="3" maxlength="300" placeholder="' + esc(tt('Minimal 10 huruf')) + '"></textarea><div class="galat" id="msCG" role="alert"></div>' +
     '<button id="msCK" onclick="msCatatKirim()">' + esc(tt('Catat')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
   msCatatPilih(true);
 }
 function msCatatPilih(awal) {
   var a = (MS.t && MS.t.anggota) || [], p = a.filter(function (q) { return q.id === el('msCS').value; })[0]; if (!p) { return; }
   el('msCP').textContent = tt('Periode sekarang') + ': ' + msPeriodeTeks(p.periode); el('msCMW').hidden = el('msCJ').value !== 'KOREKSI';
-  if (awal !== false) { el('msCM').value = p.periode.mulai; el('msCT').value = p.periode.selesai; }
+  if (awal !== false) { msTglSet('msCM', p.periode.mulai); msTglSet('msCT', p.periode.selesai); }
 }
 async function msCatatKirim() {
   var g = el('msCG'), b = el('msCK'); g.textContent = '';
@@ -139,3 +143,5 @@ async function msCatatKirim() {
   if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); CA = {}; AP.h.per = ''; apMuatPer(); return; }
   b.disabled = false; g.textContent = pesanHasil(r).teks;
 }
+
+(function () { var k = {'Alasan penolakan': 'Rejection reason', 'Alasan koreksi': 'Correction reason', 'wajib bila waktu lebih awal': 'required if the time is earlier', 'Alasan tidak terlaksana': 'Reason not carried out'}; Object.keys(k).forEach(function (x) { if (!KAMUS.hasOwnProperty(x)) { KAMUS[x] = k[x]; } }); })();
