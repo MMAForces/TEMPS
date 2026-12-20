@@ -496,7 +496,7 @@ function tkBatalBuka() {
   var d = TK.det; if (!d || !(d.aksi || {}).batal) { return; }
   TK.ketukan = uuid(); var wajib = !!d.aksi.perlu_alasan_batal;
   dlg('<div class="pj-in"><h3>' + esc(tt('Batalkan Task')) + '</h3><p class="m">' + esc(d.judul) + '</p><div class="pj-bn">' + esc(tt('Task yang dibatalkan tidak dapat dibuka kembali.')) + '</div>' +
-    '<label for="tkAl">' + esc(tt('Alasan')) + (wajib ? '' : ' (' + esc(tt('opsional')) + ')') + '</label><textarea id="tkAl" rows="3" maxlength="500"></textarea>' +
+    '<label for="tkAl">' + esc(tt('Alasan')) + (wajib ? ' <span>*</span>' : ' (' + esc(tt('opsional')) + ')') + '</label><textarea id="tkAl" rows="3" maxlength="500"></textarea>' +
     '<div class="galat" id="tkGalatB" role="alert"></div><button type="button" id="tkKirimB" onclick="tkBatalKirim()">' + esc(tt('Ya, batalkan Task')) + '</button> <button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Kembali')) + '</button></div>');
 }
 async function tkBatalKirim() {
@@ -529,7 +529,7 @@ function tkPenKeluarBuka(pid) {
   var wajib = !!d.aksi.perlu_alasan_keluar;
   dlg('<div class="pj-in"><h3>' + esc(tt('Keluarkan penerima')) + '</h3><p class="m">' + esc(o.nama) + ' · ' + esc(d.judul) + '</p>' +
     (aktif.length === 1 ? '<div class="pj-bn">' + esc(tt('Ini penerima terakhir. Bila dikeluarkan, Task otomatis dibatalkan.')) + '</div>' : '') +
-    '<label for="tkAl">' + esc(tt('Alasan')) + (wajib ? '' : ' (' + esc(tt('opsional')) + ')') + '</label><textarea id="tkAl" rows="3" maxlength="500"></textarea>' +
+    '<label for="tkAl">' + esc(tt('Alasan')) + (wajib ? ' <span>*</span>' : ' (' + esc(tt('opsional')) + ')') + '</label><textarea id="tkAl" rows="3" maxlength="500"></textarea>' +
     '<div class="galat" id="tkGalatK" role="alert"></div><button type="button" id="tkKirimK" onclick="tkPenKeluarKirim(' + pjQ(pid) + ')">' + esc(tt('Keluarkan')) + '</button> <button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button></div>');
 }
 async function tkPenKeluarKirim(pid) {
