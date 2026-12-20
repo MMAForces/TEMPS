@@ -213,7 +213,7 @@ function isPutus(wm, kep) {
   var ids = Array.prototype.map.call(document.querySelectorAll('input[data-is="' + wm + '"]:checked'), function (c) { return c.value; });
   if (!ids.length) { toastKh('Pilih minimal satu pengajuan.'); return; }
   if (kep === 'TOLAK') {
-    dlg('<h3>Tolak ' + ids.length + ' pengajuan</h3><p class="m">Keputusan tidak dapat diubah lagi.</p><label for="isAlasan">Alasan penolakan <span>*</span></label><textarea id="isAlasan" rows="2" maxlength="200"></textarea><div class="galat" id="isGalat"></div>' +
+    dlg('<h3>Tolak ' + ids.length + ' pengajuan</h3><p class="m">Keputusan tidak dapat diubah lagi.</p><label for="isAlasan">Alasan penolakan (wajib)</label><textarea id="isAlasan" rows="2" maxlength="200"></textarea><div class="galat" id="isGalat"></div>' +
       '<button id="isKirim" onclick="isKirimPutus(\'' + esc(wm) + '\',\'TOLAK\')">Tolak</button> <button class="s" onclick="tutupDlg()">Batal</button>');
     return;
   }
@@ -243,7 +243,7 @@ function khPutus(wm, kep) {
   var ids = khTerpilih(wm);
   if (!ids.length) { toastKh('Pilih minimal satu tanggal.'); return; }
   if (kep === 'TOLAK') {
-    dlg('<h3>Tolak ' + ids.length + ' hari</h3><p class="m">Hari yang ditolak tetap wajib hadir kecuali ada Clock in. Keputusan tidak dapat diubah lagi.</p><label for="khAlasan">Alasan penolakan <span>*</span></label><textarea id="khAlasan" rows="2" maxlength="200"></textarea><div class="galat" id="khGalat"></div>' +
+    dlg('<h3>Tolak ' + ids.length + ' hari</h3><p class="m">Hari yang ditolak tetap wajib hadir kecuali ada Clock in. Keputusan tidak dapat diubah lagi.</p><label for="khAlasan">Alasan penolakan (wajib)</label><textarea id="khAlasan" rows="2" maxlength="200"></textarea><div class="galat" id="khGalat"></div>' +
       '<button id="khKirim" onclick="khKirimPutus(\'' + esc(wm) + '\',\'TOLAK\')">Tolak</button> <button class="s" onclick="tutupDlg()">Batal</button>');
     return;
   }

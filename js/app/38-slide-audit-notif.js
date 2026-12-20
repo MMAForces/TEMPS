@@ -139,7 +139,7 @@ function dlgTeks(jenis) {
   var t = KONF.teks.teks.filter(function (x) { return x.jenis === jenis; })[0];
   var hari = KONF.data.hari_ini;
   dlg('<h3>Ubah: ' + esc(t.judul) + '</h3><label>Isi (versi baru)</label><textarea id="tIsi" rows="10" placeholder="Tulis isi teks">' + esc(t.berlaku ? t.berlaku.isi : '') + '</textarea>' +
-    '<label>Berlaku mulai</label>' + tglF('tTgl', hari, hari) + '<label>Alasan <span>*</span></label><textarea id="tAlasan" rows="2" placeholder="Tulis alasan"></textarea><div class="galat" id="fGalat"></div>' +
+    '<label>Berlaku mulai</label>' + tglF('tTgl', hari, hari) + '<label>Alasan (wajib)</label><textarea id="tAlasan" rows="2" placeholder="Tulis alasan"></textarea><div class="galat" id="fGalat"></div>' +
     '<button id="fKirim" onclick="kirimTeks(\'' + jenis + '\')">Simpan versi baru</button> <button class="s" onclick="tutupDlg()">Batal</button>');
 }
 async function kirimTeks(jenis) {
