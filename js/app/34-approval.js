@@ -476,7 +476,7 @@ function katNamaForm(id) {
 function katCatForm(id) {
   var d = KAT.d, it = katNama(d.sub, id), ac = function (x) { return x.status === 'ACTIVE'; };
   dlgLanjut('<h3>Ubah Category</h3><p class="m">' + esc('Sub: ' + it.nama) + '</p><label for="katCat">Category baru</label><select id="katCat" onchange="katToggle()">' + katOpt(d.category.filter(ac), it.category_id) + '<option value="__baru">+ Category baru…</option></select><input id="katCatBaru" maxlength="100" placeholder="Nama Category baru" hidden>' +
-    '<label for="katAl">Alasan (wajib)</label><input id="katAl" maxlength="200"><div class="galat" id="katG" role="alert"></div><button id="katKirim" onclick="katKirimCat(\'' + esc(id) + '\')">Simpan</button> <button class="s" onclick="dlgKembali()">Batal</button>');
+    '<label for="katAl">Alasan <span>*</span></label><input id="katAl" maxlength="200"><div class="galat" id="katG" role="alert"></div><button id="katKirim" onclick="katKirimCat(\'' + esc(id) + '\')">Simpan</button> <button class="s" onclick="dlgKembali()">Batal</button>');
 }
 function katKirimCat(id) { var o = {id: id, alasan: el('katAl').value.trim()}; katPilihan('katCat', 'katCatBaru', 'category_id', 'category_nama', o); katKirim('ta_ubah_category', o); }
 function katPindahForm(id) {
@@ -484,7 +484,7 @@ function katPindahForm(id) {
   dlgLanjut('<h3>Pindah Sub ke Main lain</h3><p class="m">' + esc('Sub: ' + it.nama) + '. Berlaku mulai hari ini; riwayat lama tetap memakai Main lama.</p>' +
     '<label for="katMain">Main tujuan</label><select id="katMain">' + katOpt(d.main.filter(ac).filter(function (m) { return m.id !== it.main_id; }), '', 'Pilih Main…') + '</select>' +
     '<label for="katCat">Category pasangan baru</label><select id="katCat" onchange="katToggle()">' + katOpt(d.category.filter(ac), it.category_id) + '<option value="__baru">+ Category baru…</option></select><input id="katCatBaru" maxlength="100" placeholder="Nama Category baru" hidden>' +
-    '<label for="katAl">Alasan (wajib)</label><input id="katAl" maxlength="200"><div class="galat" id="katG" role="alert"></div><button id="katKirim" onclick="katKirimPindah(\'' + esc(id) + '\')">Pindahkan</button> <button class="s" onclick="dlgKembali()">Batal</button>');
+    '<label for="katAl">Alasan <span>*</span></label><input id="katAl" maxlength="200"><div class="galat" id="katG" role="alert"></div><button id="katKirim" onclick="katKirimPindah(\'' + esc(id) + '\')">Pindahkan</button> <button class="s" onclick="dlgKembali()">Batal</button>');
 }
 function katKirimPindah(id) { var o = {id: id, main_tujuan_id: el('katMain').value, alasan: el('katAl').value.trim()}; katPilihan('katCat', 'katCatBaru', 'category_id', 'category_nama', o); katKirim('ta_pindah_sub', o); }
 function katStatus(id, st) { dlgLanjut('<h3>' + (st === 'INACTIVE' ? 'Nonaktifkan' : 'Aktifkan lagi') + '?</h3><div class="galat" id="katG" role="alert"></div><button id="katKirim" onclick="katKirim(\'ta_status\',{id:\'' + esc(id) + '\',status:\'' + st + '\'})">Ya, lanjut</button> <button class="s" onclick="dlgKembali()">Batal</button>'); }

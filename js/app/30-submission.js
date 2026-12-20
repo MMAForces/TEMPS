@@ -563,7 +563,7 @@ function smPeringatan(per, alasanServer) {
   if (per.tahap === 2) {
     dlg('<h3>Konfirmasi tanda</h3><p class="m">Tanda berikut akan dipasang dan memengaruhi nilai. Staff akan diberi tahu dan dapat memeriksanya.</p>' +
       per.daftar.map(function (x) { return '<div class="baris" style="cursor:default;align-items:flex-start"><div class="grow"><b>' + esc(x.jenis + ' · ' + x.tanda_label) + '</b><div class="m">' + esc(x.label) + '</div><div class="m">Akibat: ' + esc(x.akibat) + '</div></div></div>'; }).join('') +
-      '<label for="smAlasanT">Alasan (wajib)</label><textarea id="smAlasanT" rows="3" maxlength="300" placeholder="Mis. sudah dihubungi lewat WhatsApp pukul …, tetapi laporan belum dikirim"></textarea>' +
+      '<label for="smAlasanT">Alasan <span>*</span></label><textarea id="smAlasanT" rows="3" maxlength="300" placeholder="Mis. sudah dihubungi lewat WhatsApp pukul …, tetapi laporan belum dikirim"></textarea>' +
       '<div class="galat" id="smGalatD">' + esc(alasanServer && alasanServer.indexOf('Alasan') === 0 ? alasanServer : '') + '</div><button id="smKirimD" onclick="smKonfirmasiTanda()">Konfirmasi dan Submit</button> <button class="s" onclick="tutupDlg()">Batal</button>');
     return;
   }
@@ -924,7 +924,7 @@ function smRevisiDlg() {
   dlg('<h3>Revision</h3><p class="m">Kembalikan Submission ke pengisi. Pilih jenis alasan:</p>' +
     '<label style="display:flex;gap:8px;align-items:flex-start;margin-top:6px"><input type="radio" name="smJenis" value="a" style="width:auto"> <span><b>(a) Catatan Admin keliru</b><br><span class="m">Waktu yang dinilai menjadi Submit berikutnya.</span></span></label>' +
     '<label style="display:flex;gap:8px;align-items:flex-start;margin-top:6px"><input type="radio" name="smJenis" value="b" style="width:auto"> <span><b>(b) Permintaan lain</b><br><span class="m">Waktu yang dinilai tetap Submit pertama.</span></span></label>' +
-    '<label for="smAlasanR">Alasan (wajib)</label><textarea id="smAlasanR" rows="3" maxlength="300"></textarea><div class="galat" id="smGalatD"></div>' +
+    '<label for="smAlasanR">Alasan <span>*</span></label><textarea id="smAlasanR" rows="3" maxlength="300"></textarea><div class="galat" id="smGalatD"></div>' +
     '<button id="smKirimD" onclick="smPutus(\'REVISION\')">Kembalikan</button> <button class="s" onclick="tutupDlg()">Batal</button>');
 }
 async function smPutus(k) {

@@ -81,18 +81,18 @@ function dlgUbah(kode) {
     '<label>Tanggal efektif</label>' + tglF('fTgl', p.tanggal_efektif_paling_awal, p.tanggal_efektif_paling_awal) + '<div class="m">' + esc(ketAwal(p)) + '</div>' +
     (p.menunggu ? '<div class="pita">Perubahan yang menunggu (' + esc(p.menunggu.nilai_baru) + ' pada ' + esc(p.menunggu.berlaku_dari) + ') akan diganti.</div>' : '') +
     (kode === 'P-01' ? '<label><input type="checkbox" id="fKonf" style="width:auto"> Saya paham mengubah zona waktu memengaruhi seluruh jadwal.</label>' : '') +
-    '<label>Alasan (wajib)</label><textarea id="fAlasan" rows="2" placeholder="Tulis alasan"></textarea><div class="galat" id="fGalat"></div>' +
+    '<label>Alasan <span>*</span></label><textarea id="fAlasan" rows="2" placeholder="Tulis alasan"></textarea><div class="galat" id="fGalat"></div>' +
     '<button id="fKirim" onclick="kirimUbah(\'' + kode + '\',\'parameter_ubah\')">Simpan</button> <button class="s" onclick="tutupDlg()">Batal</button>');
 }
 function dlgReset(kode) {
   var p = par(kode);
   dlg('<h3>Kembalikan ' + esc(p.kode) + ' ke nilai awal</h3><p>' + esc(p.nama) + '</p><p>Nilai awal: <span class="nilai">' + esc(p.nilai_awal) + '</span></p>' +
     '<label>Tanggal efektif</label>' + tglF('fTgl', p.tanggal_efektif_paling_awal, p.tanggal_efektif_paling_awal) + '<div class="m">' + esc(ketAwal(p)) + '</div>' +
-    '<label>Alasan (wajib)</label><textarea id="fAlasan" rows="2"></textarea><div class="galat" id="fGalat"></div>' +
+    '<label>Alasan <span>*</span></label><textarea id="fAlasan" rows="2"></textarea><div class="galat" id="fGalat"></div>' +
     '<button id="fKirim" onclick="kirimUbah(\'' + kode + '\',\'parameter_reset\')">Kembalikan</button> <button class="s" onclick="tutupDlg()">Batal</button>');
 }
 function dlgBatal(kode) {
-  dlg('<h3>Batalkan perubahan menunggu ' + esc(kode) + '</h3><label>Alasan (wajib)</label><textarea id="fAlasan" rows="2"></textarea><div class="galat" id="fGalat"></div>' +
+  dlg('<h3>Batalkan perubahan menunggu ' + esc(kode) + '</h3><label>Alasan <span>*</span></label><textarea id="fAlasan" rows="2"></textarea><div class="galat" id="fGalat"></div>' +
     '<button id="fKirim" onclick="kirimUbah(\'' + kode + '\',\'parameter_batal\')">Batalkan perubahan</button> <button class="s" onclick="tutupDlg()">Tutup</button>');
 }
 async function kirimUbah(kode, aksi) {
