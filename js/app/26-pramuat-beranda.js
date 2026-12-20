@@ -111,7 +111,7 @@ async function praIsi(gen, paksa) {
   }
   P = 3; if (!adm && (khWm() || khStaff()) && !jadButuhTim()) { jadMingguBulan(hariIniISO().substring(0, 7)).forEach(function (m) { ca('jadwal_lihat', {minggu: m}); }); }   // Index 857: pra-muat semua minggu bulan berjalan lewat cache global (kunci sama dengan menu); sebelumnya hanya minggu ini lewat JAD.cache   // Index 509: Staff juga (sebelumnya hanya Working Member, sehingga Jadwal Danton & Admin Staff selalu berkerangka)
   P = 2; if (khStaff()) { isi('tt_antrean', {}, function (d) { KH.antre = d; }); }
-  P = 3; if (khStaff()) { ca('lok_daftar'); ca('riwayat_keputusan_lihat'); }   // Index 675: tab Riwayat Approval (Staff)   // Index 661: usulan lokasi kini di menu Approval (tingkat Harian)
+  P = 3; if (khStaff()) { ca('lok_daftar'); ca('riwayat_keputusan_lihat'); ca('masa_tim_lihat'); }   // Index 675: tab Riwayat Approval (Staff)   // Index 661: usulan lokasi kini di menu Approval (tingkat Harian)
   P = 4; if (khStaff()) { ca('rkgen_lihat'); if (!rkButuhTim()) { bsMinggu().forEach(function (t) { ca('sub_lihat', smData({tanggal: t})); }); if (BS_GRAFIK) { bsKhBulan().forEach(function (m) { ca('kh_riwayat', ciTimData({bulan: m})); }); } } }   // Index 687: bahan kartu Planning Accuracy dan grafik Kehadiran Minggu Ini (Beranda Staff)   // CH-105: kartu Lokasi dan RKH generator di Profil Staff
   P = 2; if (!adm && (khWm() || khStaff())) { isi('titik_daftar', {}, function (d) { KH.titik = d; }); }
   P = 3; if (lgTimMode()) { ca('kh_log_tim', ciTimData({bulan: tg.substring(0, 7)})); }

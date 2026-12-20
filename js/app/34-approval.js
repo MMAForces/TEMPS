@@ -3,8 +3,8 @@
 var AP = {sub: null};
 /* Index 661 (CH-166 tahap 1): menu Approval = menu utama berbentuk tab (Semua | Kehadiran | Laporan | Katalog & Lokasi). Isi tiap tab memakai kartu lama; tab hanya mengatur kartu mana yang tampil. */
 var AP = {tab: 'SEMUA', h: {}};
-function apTabList() { return admApp() ? ['SEMUA', 'REG', 'AKUN', 'PND', 'OPS', 'RWY'] : ['SEMUA', 'KEH', 'LAP', 'KAT', 'PRJ', 'PRF', 'RWY']; }
-function apNamaTab(k) { return {SEMUA: tt('Semua'), KEH: tt('Kehadiran'), LAP: tt('Laporan'), KAT: tt('Katalog & Lokasi'), PRJ: tt('Project'), PRF: tt('Data anggota'), REG: tt('Registrasi'), AKUN: tt('Akun'), PND: tt('Pendamping'), OPS: tt('Operasi'), RWY: tt('Riwayat')}[k]; }
+function apTabList() { return admApp() ? ['SEMUA', 'REG', 'AKUN', 'PND', 'OPS', 'RWY'] : ['SEMUA', 'KEH', 'LAP', 'KAT', 'PRJ', 'PRF', 'PER', 'RWY']; }
+function apNamaTab(k) { return {SEMUA: tt('Semua'), KEH: tt('Kehadiran'), LAP: tt('Laporan'), KAT: tt('Katalog & Lokasi'), PRJ: tt('Project'), PRF: tt('Data anggota'), PER: tt('Perubahan periode'), REG: tt('Registrasi'), AKUN: tt('Akun'), PND: tt('Pendamping'), OPS: tt('Operasi'), RWY: tt('Riwayat')}[k]; }
 function apTabBar() {
   if (apTabList().indexOf(AP.tab) < 0) { AP.tab = 'SEMUA'; }
   return tbHtml('apr', apTabList().map(function (k) { return [k, esc(apNamaTab(k)) + (k === 'SEMUA' || k === 'RWY' ? '' : '<span class="bdg" data-aptab="' + k + '" hidden></span>'), true]; }), AP.tab, 'apTab');
@@ -15,7 +15,7 @@ function apAngka() {   // jumlah yang menunggu per tab, dari data yang sudah dim
   if (admApp()) { return {REG: PEND.registrasi || 0, AKUN: (PEND.perubahan || 0) + (PEND.aktivasi || 0), PND: PEND.pendamping || 0, OPS: PEND.ditahan || 0}; }
   var a = KH.antre && KH.antre.menunggu ? KH.antre.menunggu.length : 0, ko = (KO.d && KO.kunci === ciTimKunci() && KO.d.menunggu) ? KO.d.menunggu.length : 0;
   var lok = (LOK.d || []).filter(function (x) { return x.status === 'PENDING'; }).length;
-  return {KEH: a + ko, LAP: AP.nSub || 0, KAT: ((KAT.usul || []).length) + lok, PRJ: TND.project || 0, PRF: AP.nPrf || 0};
+  return {KEH: a + ko, LAP: AP.nSub || 0, KAT: ((KAT.usul || []).length) + lok, PRJ: TND.project || 0, PRF: AP.nPrf || 0, PER: MS.nTim || 0};
 }
 function apSegarAngka() {
   var n = apAngka(), tot = 0;
@@ -24,7 +24,7 @@ function apSegarAngka() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-aptab="' + k + '"]'), function (b) { var v = n[k] > 99 ? '99+' : String(n[k]); if (b.textContent !== v) { b.textContent = v; } b.hidden = !(n[k] > 0); });   // hanya menulis bila berubah: penulisan memicu pemantau lagi
   });
   var r = el('apRingkas'); if (!r) { return; }
-  var nama = admApp() ? {REG: 'Registrasi (pendaftar baru)', AKUN: 'Akun (perubahan data dan aktivasi ulang)', PND: 'Pendamping (usulan pendamping untuk Student)', OPS: 'Operasi (jadwal yang ditahan)'} : {KEH: 'Kehadiran (Tidak Hadir dan koreksi)', LAP: 'Laporan (Submission menunggu review)', KAT: 'Katalog & Lokasi (usulan Main/Sub/Category dan lokasi)', PRJ: 'Project (anggota lintas tim, revisi Timeline, Laporan Akhir)', PRF: 'Data anggota (perubahan nama, nomor induk, pendidikan)'};
+  var nama = admApp() ? {REG: 'Registrasi (pendaftar baru)', AKUN: 'Akun (perubahan data dan aktivasi ulang)', PND: 'Pendamping (usulan pendamping untuk Student)', OPS: 'Operasi (jadwal yang ditahan)'} : {KEH: 'Kehadiran (Tidak Hadir dan koreksi)', LAP: 'Laporan (Submission menunggu review)', KAT: 'Katalog & Lokasi (usulan Main/Sub/Category dan lokasi)', PRJ: 'Project (anggota lintas tim, revisi Timeline, Laporan Akhir)', PRF: 'Data anggota (perubahan nama, nomor induk, pendidikan)', PER: 'Perubahan periode (usulan perpanjang, percepat, koreksi dari Student)'};
   var h = '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Ringkasan')) + ' ' + (tot ? '<span class="pill p-wait" style="position:static">' + tot + '</span>' : '') + '</h3>' +
     (tot ? '<p class="m">' + esc(tt('Yang menunggu keputusan Anda. Ketuk satu kelompok untuk membukanya.')) + '</p>' : '<p class="m">' + esc(tt('Tidak ada yang menunggu keputusan Anda.')) + '</p>') +
     '<div class="ap-kt">' + Object.keys(nama).map(function (k) {   // Index 670: kelompok berupa kartu-kartu kecil di dalam kartu Ringkasan
@@ -72,7 +72,7 @@ async function apMuatRwy() {
   if (w.getAttribute('data-h') !== h) { w.setAttribute('data-h', h); w.innerHTML = h; }   // tidak berubah: jangan gambar ulang
 }
 function apTampilPanel() {   // tab Semua: ringkasan saja; tab lain: kartu kelompoknya
-  var t = AP.tab, peta = {apRingkas: t === 'SEMUA', apPKeh: t === 'KEH', apPLap: t === 'LAP', apPKat: t === 'KAT', apPPrj: t === 'PRJ', apPPrf: t === 'PRF', apPReg: t === 'REG', apPAkun: t === 'AKUN', apPPnd: t === 'PND', apPOps: t === 'OPS', apPRwy: t === 'RWY'};
+  var t = AP.tab, peta = {apRingkas: t === 'SEMUA', apPKeh: t === 'KEH', apPLap: t === 'LAP', apPKat: t === 'KAT', apPPrj: t === 'PRJ', apPPrf: t === 'PRF', apPPer: t === 'PER', apPReg: t === 'REG', apPAkun: t === 'AKUN', apPPnd: t === 'PND', apPOps: t === 'OPS', apPRwy: t === 'RWY'};
   Object.keys(peta).forEach(function (id) { var e = el(id); if (e) { e.hidden = !peta[id]; } });
 }
 function tampilApproval() {
@@ -86,15 +86,16 @@ function tampilApproval() {
     '<div id="apPKat" hidden><div id="apLok">' + (AP.h.lok || '') + '</div><div id="apKat">' + (AP.h.kat || '') + '</div></div>' +
     '<div id="apPPrj" hidden><div id="apPrj">' + (AP.h.prj || '') + '</div></div>' +
     '<div id="apPPrf" hidden><div id="apPrf">' + (AP.h.prf || '') + '</div></div>' +
+    '<div id="apPPer" hidden><div id="apPer">' + (AP.h.per || '') + '</div></div>' +
     '<div id="apPRwy" hidden><div id="apRwy">' + (AP.h.rwy || '') + '</div></div></div>';
   if (KO.d && KO.kunci === ciTimKunci() && el('koWadah')) { el('koWadah').innerHTML = koTimHtml(); }   // dari memori seketika, lalu disinkron senyap
   apTampilPanel(); apSegarAngka();
-  khMuatTT(); isMuat(); koMuat(); apMuatSub(); apMuatKat(); apMuatLok(); apMuatPrj(); apMuatPrf(); apMuatRwy(); apPantau();
+  khMuatTT(); isMuat(); koMuat(); apMuatSub(); apMuatKat(); apMuatLok(); apMuatPrj(); apMuatPrf(); apMuatPer(); apMuatRwy(); apPantau();
 }
 /* tanda 'Perlu tindakan' pada kartu menu Approval: kartu yang berisi hitungan menunggu (pil) diberi bingkai merah; hilang bila antrean kosong */
 var AP_OBS = null;
 function apTandai() {
-  Array.prototype.forEach.call(document.querySelectorAll('#khTT>.kartu, #apKor, #apSub>.kartu, #apKat>.kartu, #apLok>.kartu, #apPrj>.kartu, #apPrf>.kartu, #apReg>.kartu, #apAkun>.kartu, #apPnd>.kartu, #apOps>.kartu'), function (c) {
+  Array.prototype.forEach.call(document.querySelectorAll('#khTT>.kartu, #apKor, #apSub>.kartu, #apKat>.kartu, #apLok>.kartu, #apPrj>.kartu, #apPrf>.kartu, #apPer>.kartu, #apReg>.kartu, #apAkun>.kartu, #apPnd>.kartu, #apOps>.kartu'), function (c) {
     var ada = !!c.querySelector('h3 .pill.p-wait, b + .pill.p-wait');
     c.classList.toggle('perlu', ada);
   });

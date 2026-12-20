@@ -180,7 +180,7 @@ function gambarProfil() {
   }
   if (p.bisa_ubah) { h += '<div class="kartu" id="calKartu">' + calKartuHtml() + '</div>'; }
   if (p.periode) {
-    h += '<div class="kartu"><h3 class="lk1">Periode Magang</h3><p>' + esc((p.periode.mulai || '—') + ' s.d. ' + (p.periode.selesai || '—')) + '</p><p class="m">Perubahan periode diajukan lewat alur Perubahan Masa Magang.</p></div>';
+    h += p.bisa_ubah ? msSlotProfil(p) : '<div class="kartu"><h3 class="lk1">Periode Magang</h3><p>' + esc((p.periode.mulai || '—') + ' s.d. ' + (p.periode.selesai || '—')) + '</p></div>';   // CH-226: Student mengajukan perubahan di sini
   }
   if (p.pengajuan.length) {
     h += '<div class="kartu"><h3 class="lk1">Pengajuan perubahan saya</h3>';
@@ -192,7 +192,7 @@ function gambarProfil() {
     h += '</div>';
   }
   h += '<div class="kartu">' + barisMenu('Akun saya', 'tampilAkun()') + lmProfSlot() + (SAYA && SAYA.status === 'INACTIVE' ? '' : barisMenu('Email login tambahan', 'etBuka()')) + barisMenu('Ganti email login', 'geBuka()') + barisMenu('Kebijakan Privasi', 'tampilPrivasi()') + barisMenu('Keluar', 'keluar()') + '</div></div></div>';
-  el('isi').innerHTML = h; try { lmProfInit(); } catch (e) {}   // Index 790: katalog, lokasi, RKH Generator, dan titik lokasi Staff pindah ke menu Konfigurasi
+  el('isi').innerHTML = h; try { lmProfInit(); } catch (e) {} try { msMuatKartu(); } catch (e) {}   // Index 790: katalog, lokasi, RKH Generator, dan titik lokasi Staff pindah ke menu Konfigurasi
 }
 
 function pfFotoPopup() {
