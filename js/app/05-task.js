@@ -733,3 +733,26 @@ function tkFabJadwal() { if (TK_FAB.t) { return; } TK_FAB.t = requestAnimationFr
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', pasang); } else { pasang(); }
 })();
+
+/* Web 1106: timer di kartu Ringkasan (detail Task dan detail Project) melayang di kanan bawah header yang menempel. Salinan timer dipasang di dalam wadah halaman
+   (bukan di kartu kaca, karena kartu kaca membuat posisi 'fixed' ikut kartu); timer asli disembunyikan lewat kelas cdf. Salinan ikut berdetak lewat tkCdTik. */
+function cdFlSinkron() {
+  ['tkWadah', 'pjWadah'].forEach(function (id) {
+    var w = el(id); if (!w) { return; }
+    var hd = w.querySelector(':scope > .pj-hd'), asal = hd ? w.querySelector('.kartu .pn-st > .tk-cd.tk-cdm[data-dl]') : null, fl = w.querySelector(':scope > .cd-fl');
+    if (!hd || !asal) { if (fl) { fl.remove(); } w.classList.remove('cdf'); return; }
+    var dl = asal.getAttribute('data-dl');
+    if (!fl || fl.getAttribute('data-dl') !== dl) {
+      if (fl) { fl.remove(); }
+      fl = document.createElement('div'); fl.className = 'cd-fl'; fl.setAttribute('data-dl', dl); fl.innerHTML = tkCdHtml(dl, true); w.appendChild(fl); w.classList.add('cdf');
+      if (typeof tkCdMulai === 'function') { tkCdMulai(); }
+    }
+    var r = hd.getBoundingClientRect();
+    fl.style.top = Math.round(r.bottom + 6) + 'px'; fl.style.right = Math.max(8, Math.round(window.innerWidth - r.right + 10)) + 'px';
+  });
+}
+(function () {
+  var t = 0; function jadwal() { if (t) { return; } t = requestAnimationFrame(function () { t = 0; try { cdFlSinkron(); } catch (e) {} }); }
+  window.addEventListener('scroll', jadwal, {passive: true}); window.addEventListener('resize', jadwal);
+  setInterval(jadwal, 500);
+})();

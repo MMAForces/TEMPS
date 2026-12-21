@@ -2849,3 +2849,7 @@ body:has(#profPop.on) #hV{border-color:var(--dot2,#0E7C7B)}
   #tkFab button{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;margin:0;padding:0 15px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 5px 14px rgba(0,0,0,.18)}
   #tkFab button svg{width:16px;height:16px;flex:none}
 }
+/* Web 1106: timer Ringkasan melayang di kanan bawah header detail Task/Project */
+.cd-fl{position:fixed;z-index:12;padding:4px 6px;border-radius:12px;background:color-mix(in srgb,var(--solid) 88%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--gl-line,rgba(0,0,0,.08));box-shadow:0 6px 16px rgba(0,0,0,.14);pointer-events:none}
+.cd-fl .tk-cd{margin:0}
+.cdf .kartu .pn-st>.tk-cd.tk-cdm{display:none}
