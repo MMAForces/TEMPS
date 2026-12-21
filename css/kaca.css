@@ -1,0 +1,28 @@
+/* Liquid Glass (gaya iOS 26) untuk elemen melayang. Dipasang oleh js/web/kaca.js lewat kelas .lg (semua peramban) dan .lg-ref (bias cahaya, Chromium). */
+#rkFab button.lg,#tkFab button.lg{
+  position:relative;border:0;color:var(--onb,#fff);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--b) 90%,transparent),color-mix(in srgb,var(--b) 74%,transparent));
+  -webkit-backdrop-filter:blur(10px) saturate(1.9) brightness(1.08);backdrop-filter:blur(10px) saturate(1.9) brightness(1.08);
+  box-shadow:
+    inset 1.5px 1.5px 0 -0.5px rgba(255,255,255,.75),
+    inset -1px -1px 0 -0.5px rgba(255,255,255,.35),
+    inset 0 0 0 1px rgba(255,255,255,.14),
+    inset 0 10px 14px -10px rgba(255,255,255,.5),
+    inset 0 -8px 12px -8px rgba(255,255,255,.18),
+    0 10px 26px rgba(0,0,0,.20),0 2px 7px rgba(0,0,0,.12);
+  text-shadow:0 1px 2px rgba(0,0,0,.22);
+}
+#rkFab button.lg.fb-e{
+  color:var(--t);text-shadow:none;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--solid) 52%,transparent),color-mix(in srgb,var(--solid) 30%,transparent));
+}
+#rkFab button.lg.lg-ref,#tkFab button.lg.lg-ref{
+  -webkit-backdrop-filter:var(--lg-f) blur(3px) saturate(1.9) brightness(1.08);backdrop-filter:var(--lg-f) blur(3px) saturate(1.9) brightness(1.08);
+}
+#rkFab button.lg::before,#tkFab button.lg::before{   /* kilau lengkung di bagian atas, seperti pantulan jendela pada kaca */
+  content:"";position:absolute;left:10%;right:10%;top:2px;height:38%;border-radius:999px;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.42),rgba(255,255,255,0) 72%);opacity:.75;
+}
+#rkFab button.lg>*,#tkFab button.lg>*{position:relative}
+#rkFab button.lg:disabled,#tkFab button.lg:disabled{opacity:.5}
+@media(prefers-reduced-transparency:reduce){#rkFab button.lg,#tkFab button.lg{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--b)}#rkFab button.lg.fb-e{background:var(--solid)}}
