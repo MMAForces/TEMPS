@@ -12,6 +12,7 @@
   function fn(nama) { return function () { if (typeof window[nama] === 'function') { window[nama](); } }; }
   var sheet = function (id, tutup) { return {ada: function () { return ada(id); }, tutup: fn(tutup)}; };
   var LAPISAN = [   // dari yang paling atas
+    {ada: function () { return ada('kfm'); }, tutup: function () { var k = el('kfm'); if (k && k._batal) { k._batal(); } }},   // peringatan "Buang isian?": Kembali = Lanjut mengisi
     sheet('tglPop', 'tglTutup'), sheet('tlSheet', 'tlTutup'), sheet('perSheet', 'perTutup'), sheet('rjSheet', 'rkJamTutup'), sheet('isjSheet', 'isJamTutup'),
     sheet('jmSheet', 'jmTutup'), sheet('smJamPop', 'smJamInTutup'), sheet('sertPop', 'sertPopTutup'), sheet('ciPt', 'ciTutup'), sheet('ultahRayakan', 'ultahTutup'),
     {ada: function () { return ada('dlg'); }, kotor: 'dlg',
@@ -126,7 +127,6 @@
   // dipanggil rute.js: true = peristiwa popstate ini sudah diurus (jangan berpindah menu)
   WEB.lapisanPop = function () {
     if (LP.abaikan > 0) { LP.abaikan--; return true; }
-    if (el('kfm')) { sinkron(true); return true; }
     var d = daftar();
     if (LP.n <= 0) {
       if (!d.length) { return false; }
