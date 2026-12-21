@@ -51,7 +51,29 @@
     if (RINCI_LAPIS.ada()) { d.push(RINCI_LAPIS); }
     return d;
   }
-  function kotor(l) { var e = l.kotor && el(l.kotor); return !!(e && e._kotor); }
+  // Web 1101: panel RKH tidak cukup dipantau lewat ketikan (pilihan Main/Sub, jam, orang, lokasi memakai komponen sendiri), jadi isiannya dibandingkan dengan keadaan awal.
+  function sigPanel(p) {
+    try {
+      var f = window.RK && RK.form; if (!f) { return null; }
+      var a = JSON.stringify(f, function (k, v) { return (k === 'tunggu' || k === 'mengirim' || k === 'sel' || typeof v === 'function') ? undefined : v; });
+      var m = [].map.call(p.querySelectorAll('input,textarea,select'), function (x) { return (x.type === 'checkbox' || x.type === 'radio') ? (x.checked ? 1 : 0) : x.value; });
+      return a + '|' + m.join('\u0001');
+    } catch (x) { return null; }
+  }
+  function pantauPanel() {
+    var p = el('rkPanel'); if (!p || p._kl) { return; }
+    var r = window.RK && RK.form; if (p._ref !== r) { var lama = p._ref; p._ref = r; if (!lama || !r) { p._beku = false; p._dasar = null; } }   // form diganti form lain (mis. ganti tanggal) tidak mengosongkan keadaan awal
+    if (!p._beku) { p._dasar = sigPanel(p); }
+  }
+  ['pointerdown', 'keydown', 'input', 'change'].forEach(function (n) {   // sentuhan pertama pengguna di panel membekukan keadaan awal
+    document.addEventListener(n, function (e) { var p = el('rkPanel'); if (p && e.isTrusted && e.target && e.target.closest && e.target.closest('#rkPanel') && !p._beku) { pantauPanel(); p._beku = true; } }, true);
+  });
+  function kotorEl(e) {
+    if (!e) { return false; }
+    if (e.id === 'rkPanel') { var s0 = sigPanel(e); if (s0 !== null && e._dasar !== undefined && e._dasar !== null) { return e._beku && s0 !== e._dasar; } }
+    return !!e._kotor;
+  }
+  function kotor(l) { var e = l.kotor && el(l.kotor); return kotorEl(e); }
   function en() { return typeof BAHASA !== 'undefined' && BAHASA === 'en'; }
   // Web 1100: konfirmasi bertema TEMPS (kartu kaca, tombol aplikasi), bukan jendela bawaan peramban. ya() dipanggil bila pengguna memilih membuang.
   function tanya(ya, tidak) {
@@ -75,7 +97,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('button'); if (!b || !e.isTrusted) { return; }
     var oc = (b.getAttribute('onclick') || '').replace(/\s|;/g, ''); if (!TOMBOL_TUTUP.test(oc)) { return; }
-    var k = b.closest('#dlg,#rkPanel'); if (!k || !k._kotor) { return; }
+    var k = b.closest('#dlg,#rkPanel'); if (!k || !kotorEl(k)) { return; }
     if (k.id === 'rkPanel' && window.RK && RK.banyak && !RK.form) { return; }   // daftar Ubah RKH sudah punya konfirmasi sendiri ("Buang perubahan?")
     e.stopPropagation(); e.preventDefault();
     tanya(function () { k._kotor = 0; try { b.onclick && b.onclick.call(b, e); } catch (x) {} });
@@ -123,7 +145,7 @@
   };
   // dipanggil rute.js saat pindah menu: entri lapisan yang tertinggal tidak dilepas lewat history.go (menu menimpa entri teratas)
   WEB.lapisanLepas = function () { var ada1 = LP.n > 0; LP.n = 0; LP.lepasTunggu = 0; return ada1; };
-  setInterval(function () { try { sinkron(false); } catch (e) {} }, 150);
+  setInterval(function () { try { pantauPanel(); sinkron(false); } catch (e) {} }, 150);
   var rafT = 0;   // entri dipasang secepat mungkin (satu frame) setelah lapisan terbuka, bukan menunggu denyut berikutnya
   function jadwal() { if (rafT) { return; } rafT = requestAnimationFrame(function () { rafT = 0; try { sinkron(false); } catch (e) {} }); }
   function amati() { if (!document.body) { return setTimeout(amati, 50); } new MutationObserver(jadwal).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'id', 'hidden']}); }
