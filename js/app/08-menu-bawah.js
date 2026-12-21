@@ -27,7 +27,8 @@ var IK = {
   submission: '<path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/>',
   kehadiran: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
   project: '<path d="M3.5 7.5a2 2 0 012-2h4l2 2.5h7a2 2 0 012 2v8a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/>',
-  lainnya: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>'
+  lainnya: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',
+  semua: '<path d="M4 7h16M4 12h16M4 17h16"/>'
 };
 IK.arsip_kerja = '<rect x="3.5" y="4" width="17" height="5" rx="1.8"/><path d="M5.5 9v8.5a2 2 0 002 2h9a2 2 0 002-2V9M10 13h4"/>';
 IK.sert_raport = '<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8.5h8M8 12h8M8 15.5h4"/>';

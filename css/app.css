@@ -2860,3 +2860,23 @@ body:has(#profPop.on) #hV{border-color:var(--dot2,#0E7C7B)}
 .rk-hd .rk-ha .rk-tb{display:inline-flex;align-items:center;justify-content:center}
 .rk-hd .rk-ha .rk-et svg{width:16px;height:16px;margin-right:7px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(min-width:601px){.rk-hd .rk-ha{align-items:center}.rk-hd .rk-ha .rk-tb{padding:8px 16px;min-height:38px}}
+
+/* Web 1122: daftar semua menu bawah Staff (HP). Latar solid seperti sheet lain agar terbaca di atas isi halaman; di layar lebar tidak dipakai (menu samping). */
+#mnSemua{position:fixed;inset:0;z-index:41;background:var(--overlay);display:flex;align-items:flex-end;justify-content:center;animation:dlgLatar .24s ease both}
+#mnSemua>div{width:100%;max-width:520px;max-height:86vh;display:flex;flex-direction:column;border-radius:28px 28px 0 0;background:var(--solid);border:1px solid var(--gl-line);border-bottom:0;box-shadow:0 -12px 40px var(--gl-sh);color:var(--t);animation:msNaik .32s cubic-bezier(.22,1,.36,1) both;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#mnSemua.keluar>div,#mnSemuaTutup.keluar>div{animation:msTurun .2s ease both}
+#mnSemuaTutup{position:fixed;inset:0;z-index:41;background:var(--overlay);display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+#mnSemuaTutup>div{width:100%;max-width:520px;border-radius:28px 28px 0 0;background:var(--solid);border:1px solid var(--gl-line);color:var(--t);max-height:86vh;display:flex;flex-direction:column}
+@keyframes msNaik{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes msTurun{to{transform:translateY(40px);opacity:0}}
+#mnSemua .ms-h,#mnSemuaTutup .ms-h{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 8px}
+#mnSemua .ms-h h3,#mnSemuaTutup .ms-h h3{margin:0;font-size:22px}
+#mnSemua .ms-x,#mnSemuaTutup .ms-x{width:40px;height:40px;min-height:0;padding:0;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--t);font-size:16px;display:flex;align-items:center;justify-content:center}
+#mnSemua .ms-l,#mnSemuaTutup .ms-l{overflow-y:auto;padding:4px 12px 8px;display:flex;flex-direction:column;gap:4px}
+#mnSemua .ms-r,#mnSemuaTutup .ms-r{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 16px;border:0;border-radius:18px;background:transparent;color:var(--t);font-size:15.5px;font-weight:500;text-align:left}
+#mnSemua .ms-r svg,#mnSemuaTutup .ms-r svg{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#mnSemua .ms-r span:not(.bdg),#mnSemuaTutup .ms-r span:not(.bdg){flex:1}
+#mnSemua .ms-r:active{background:var(--chip)}
+#mnSemua .ms-r.cur,#mnSemuaTutup .ms-r.cur{background:var(--b);color:var(--onb);font-weight:700;box-shadow:0 6px 14px -8px var(--shadow2)}
+#mnSemua .ms-r .bdg,#mnSemuaTutup .ms-r .bdg{position:static;flex:none;margin-left:auto}
+@media(min-width:900px){#mnSemua,#mnSemuaTutup{display:none}}

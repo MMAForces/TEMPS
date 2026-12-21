@@ -43,7 +43,7 @@ function biPindai(akar) { if (!akar || akar.nodeType !== 1) { return; } if (akar
 // Badge jumlah yang perlu ditindaklanjuti (Administrator): Persetujuan registrasi, Pengajuan perubahan data, Siklus akun (aktivasi ulang), operasi ditahan
 var PEND = {registrasi: 0, perubahan: 0, aktivasi: 0, ditahan: 0, total: 0}, PEND_T = 0, PEND_TM = 0;
 /* T4.10: badge 'menunggu tindakan' (mode Staff; Administrator punya badge sendiri) dihitung dari antrean asli di server (tindakan_hitung): angka hilang hanya setelah item benar-benar diputuskan. Disegarkan tiap 15 dtk (paling cepat) dan setelah penulisan apa pun. */
-var TND = {}, TND_P = {}, TND_X = {}, TND_T = 0, TND_ANAK = {workspace: ['rkh', 'submission', 'kehadiran', 'jadwal', 'tim'], pt: ['project', 'task']};
+var TND = {}, TND_P = {}, TND_X = {}, TND_T = 0, TND_ANAK = {workspace: ['rkh', 'submission', 'kehadiran', 'jadwal', 'tim'], pt: ['project', 'task'], semua: ['approval']};
 function admApp() { return MODE === 'ADMINISTRATOR'; }
 function tndNilai(k) {   /* Index 661 (CH-166): angka persetujuan hanya di menu Approval; menu Submission Staff tidak lagi menghitung Submission yang menunggu keputusan (cukup baris bergaris merah) */
   if (k === 'submission') { return Math.max(0, (TND.submission || 0) - ((TND_X && TND_X.sub_dobel) || 0)); }

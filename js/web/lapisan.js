@@ -13,7 +13,7 @@
   var sheet = function (id, tutup) { return {ada: function () { return ada(id); }, tutup: fn(tutup)}; };
   var LAPISAN = [   // dari yang paling atas
     sheet('tglPop', 'tglTutup'), sheet('tlSheet', 'tlTutup'), sheet('perSheet', 'perTutup'), sheet('rjSheet', 'rkJamTutup'), sheet('isjSheet', 'isJamTutup'),
-    sheet('jmSheet', 'jmTutup'), sheet('smJamPop', 'smJamInTutup'), sheet('sertPop', 'sertPopTutup'), sheet('ciPt', 'ciTutup'), sheet('ultahRayakan', 'ultahTutup'),
+    sheet('jmSheet', 'jmTutup'), sheet('smJamPop', 'smJamInTutup'), sheet('sertPop', 'sertPopTutup'), sheet('ciPt', 'ciTutup'), sheet('mnSemua', 'mnSemuaTutup'), sheet('ultahRayakan', 'ultahTutup'),
     {ada: function () { return ada('dlg'); }, kotor: 'dlg',
       tutup: function () {   // sama dengan Esc: dialog tanpa tombol X (mis. wajib dibaca) tidak ditutup
         var d = el('dlg'); if (!d) { return; }

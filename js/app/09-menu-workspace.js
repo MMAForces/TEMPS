@@ -79,11 +79,16 @@ function gambarMenu() {
   var daftar = (SAYA && SAYA.status === 'INACTIVE') ? [['beranda', 'Beranda'], ['arsip_kerja', tt('Arsip Kerja')]].concat(AR.dok === null || AR.dok > 0 ? [['sert_raport', tt('Sertifikat & Raport')]] : [], [['profil', 'Profil']]) : (MODE === 'ADMINISTRATOR')
     ? [['beranda', 'Beranda'], ['sistem', 'Sistem'], ['konfigurasi', 'Konfigurasi'], ['audit', 'Audit'], ['approval', 'Approval'], ['lainnya', 'Lainnya']]
     : [['beranda', 'Beranda'], ['workspace', wsLabel('workspace')], ['pt', wsLabel('pt')], ['nilai', mnLabel('nilai')], ['performa', mnLabel('performa')]].concat(khStaff() ? [['approval', 'Approval'], ['konfigurasi', 'Konfigurasi']] : [], [['profil', 'Profil']]);
+  /* Web 1122: Menu bawah Staff di layar sempit dibatasi 6 tombol: 5 menu pertama sama dengan Working Member, tombol ke-6 (tiga garis) membuka daftar semua menu. */
+  var penuh = daftar, kompak = !dsk && khStaff() && MODE !== 'ADMINISTRATOR' && !(SAYA && SAYA.status === 'INACTIVE') && penuh.length > 6;
+  MN.penuh = kompak ? penuh : null;
+  if (kompak) { daftar = penuh.slice(0, 5).concat([['semua', tt('Menu')]]); }
   var punyaWs = daftar.some(function (d) { return d[0] === 'workspace'; }), GRUP = {workspace: 1, pt: 1};
   var AKT = HAL;   // T1.79: halaman yang tidak ada di menu (mis. Struktur Tim / Profil dari Lainnya) menandai 'Lainnya' agar tombol aktif tidak kehilangan warna
   if (punyaWs && WS_ANAK.indexOf(HAL) >= 0) { AKT = wsGrup(HAL); }   // CH-093: induk menyala bila salah satu submenunya sedang dibuka
   else if (!daftar.some(function (d) { return d[0] === HAL; })) { AKT = daftar.some(function (d) { return d[0] === 'lainnya'; }) ? 'lainnya' : HAL; }
   if (HAL === 'laporan_magang') { AKT = (ASAL === 'profil') ? 'profil' : 'beranda'; }   // Web 940: halaman Laporan Magang tidak ada di menu; menu asalnya tetap menyala
+  if (kompak && !daftar.some(function (d) { return d[0] === AKT; }) && penuh.some(function (d) { return d[0] === AKT; })) { AKT = 'semua'; }   // Web 1122: menu yang tersembunyi di dalam daftar Menu menyalakan tombol tiga garis
   var tb = {workspace: punyaWs && WS.buka && dsk, pt: punyaWs && WS.ptBuka && dsk};
   var sig = daftar.map(function (d) { return d[0]; }).join('|') + '|' + BAHASA + '|' + (dsk ? 'd' : 'm') + '|' + (tb.workspace ? 'o:' + wsAnakAktif('workspace').join(',') : 'x') + '|' + (tb.pt ? 'o:' + wsAnakAktif('pt').join(',') : 'x'), m = el('menu');
   var pop = el('wsPop');
@@ -101,6 +106,7 @@ function gambarMenu() {
       return '<button class="' + (AKT === d[0] ? 'on' : '') + '" data-k="' + d[0] + '" onclick="wsToggle(event,\'' + d[0] + '\')" aria-label="' + esc(d[1]) + '"' + (dsk ? ' aria-expanded="' + terbuka + '"' : '') + (AKT === d[0] ? ' aria-current="page"' : '') + '>' + ikon(d[0]) + '<span>' + esc(d[1]) + '</span>' + bdg('t_' + d[0]) + '<svg class="mn-chev' + (terbuka ? ' o' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
         (terbuka && dsk ? '<div class="mn-sub" data-g="' + d[0] + '" role="group" aria-label="' + esc(d[1]) + '"><i class="mn-ind mn-ind-sub" aria-hidden="true"></i>' + wsAnakHtml(anak) + '</div>' : '');
     }
+    if (d[0] === 'semua') { return '<button class="' + (AKT === 'semua' ? 'on' : '') + '" data-k="semua" onclick="mnSemuaBuka()" aria-label="' + esc(d[1]) + '" aria-haspopup="dialog"' + (AKT === 'semua' ? ' aria-current="page"' : '') + '>' + ikon('semua') + '<span>' + esc(d[1]) + '</span>' + bdg('t_semua') + '</button>'; }
     return '<button class="' + (AKT === d[0] ? 'on' : '') + '" onclick="menuKlik(\'' + d[0] + '\')" aria-label="' + d[1] + '"' + (AKT === d[0] ? ' aria-current="page"' : '') + '>' + ikon(d[0] === 'nilai' ? 'asesmen' : d[0]) + '<span>' + d[1] + '</span>' + (d[0] === 'lainnya' || d[0] === 'sistem' ? bdg(d[0]) : (d[0] === 'nilai' ? bdg('t_nilai') : (d[0] === 'approval' ? bdg('t_approval') : ''))) + '</button>';
   }).join('');
   if (pop) { pop.remove(); }
@@ -108,6 +114,32 @@ function gambarMenu() {
 }
 if (window.ResizeObserver) { new ResizeObserver(function () { var n = el('mnInd'), b = document.querySelector('#menu button.on'); if (n && b && b.offsetWidth && !n.classList.contains('jalan')) { mnTata(mnPos(b)); } }).observe(document.documentElement); }
 window.addEventListener('resize', function () { var b = document.querySelector('#menu button.on'); if (b) { mnTata(mnPos(b)); } try { mnSubPindah(false); } catch (e) {} });
+
+/* Web 1122: daftar semua menu bawah (Staff, layar sempit). Lapisan terdaftar di lapisan.js (tombol Kembali menutupnya lebih dulu). */
+function mnSemuaAktif() { return HAL === 'laporan_magang' ? (ASAL === 'profil' ? 'profil' : 'beranda') : (WS_ANAK.indexOf(HAL) >= 0 ? wsGrup(HAL) : HAL); }
+function mnSemuaBuka() {
+  var d = MN.penuh; if (!d || !d.length || el('mnSemua')) { return; }
+  var akt = mnSemuaAktif(), en = BAHASA === 'en';
+  var sh = document.createElement('div'); sh.id = 'mnSemua'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', tt('Menu'));
+  sh.onclick = function (e) { if (e.target === sh) { mnSemuaTutup(); } };
+  sh.innerHTML = '<div><div class="ms-h"><h3>' + esc(tt('Menu')) + '</h3><button type="button" class="ms-x" aria-label="' + (en ? 'Close' : 'Tutup') + '" onclick="mnSemuaTutup()">✕</button></div><div class="ms-l">' +
+    d.map(function (x) {
+      var k = x[0];
+      return '<button type="button" class="ms-r' + (akt === k ? ' cur' : '') + '" onclick="mnSemuaPilih(\'' + k + '\')"' + (akt === k ? ' aria-current="page"' : '') + '>' + ikon(k === 'nilai' ? 'asesmen' : k) + '<span>' + esc(x[1]) + '</span>' +
+        (GRUP_MN[k] || k === 'nilai' || k === 'approval' ? bdg('t_' + k) : '') + '</button>';
+    }).join('') + '</div></div>';
+  document.body.appendChild(sh);
+  document.addEventListener('keydown', mnSemuaEsc);
+}
+var GRUP_MN = {workspace: 1, pt: 1};
+function mnSemuaEsc(e) { if (e.key === 'Escape') { mnSemuaTutup(); } }
+function mnSemuaTutup(sesudah) { var x = el('mnSemua'); document.removeEventListener('keydown', mnSemuaEsc); if (x) { tutupAnim(x, sesudah); } else if (sesudah) { sesudah(); } }
+function mnSemuaPilih(k) {
+  document.removeEventListener('keydown', mnSemuaEsc);
+  var x = el('mnSemua'); if (x) { x.id = 'mnSemuaTutup'; tutupAnim(x); }   // lepas id lebih dulu agar lapisan Kembali tidak menganggapnya masih terbuka
+  if (GRUP_MN[k]) { wsToggle(null, k); } else { menuKlik(k); }
+}
+window.addEventListener('resize', function () { if (wsDesktop() && el('mnSemua')) { mnSemuaTutup(); } });
 
 function salam() {
   var j = Number(new Date().toLocaleString('en-US', {timeZone: 'Asia/Jakarta', hour: 'numeric', hour12: false})) % 24;
