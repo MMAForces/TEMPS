@@ -43,13 +43,19 @@
 }
 #menu.lg.lg-ref{-webkit-backdrop-filter:var(--lg-f) blur(3px) saturate(1.35) brightness(1.04);backdrop-filter:var(--lg-f) blur(3px) saturate(1.35) brightness(1.04)}
 #menu.lg>.mn-ind:not(.mn-ind-sub){
-  background:linear-gradient(180deg,color-mix(in srgb,var(--b) 56%,white 10%),color-mix(in srgb,var(--b) 80%,black 6%));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--b) 46%,white 14%),color-mix(in srgb,var(--b) 72%,transparent));
+  -webkit-backdrop-filter:blur(4px) saturate(1.7) brightness(1.06);backdrop-filter:blur(4px) saturate(1.7) brightness(1.06);
   box-shadow:
-    inset 0 0 0 1px rgba(255,255,255,.18),
-    inset 0 1.5px 0 0 rgba(255,255,255,.45),
-    inset 0 -2px 3px 0 rgba(0,40,40,.28),
-    inset 0 8px 10px -7px rgba(255,255,255,.22),
-    0 7px 12px -3px rgba(14,124,123,.4);
+    inset 0 0 0 1px rgba(255,255,255,.34),
+    inset 0 1.5px 0 0 rgba(255,255,255,.7),
+    inset 0 -3px 5px -1px rgba(0,50,50,.3),
+    inset 0 10px 12px -8px rgba(255,255,255,.35),
+    0 8px 14px -4px rgba(0,70,70,.42),0 1px 3px rgba(0,0,0,.12);
 }
+#menu.lg>.mn-ind:not(.mn-ind-sub)::before{   /* kilau lengkung di bagian atas: lapisan kaca kedua */
+  content:"";position:absolute;left:10%;right:10%;top:2px;height:34%;border-radius:999px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0));
+}
+#menu.lg button.on{text-shadow:0 1px 2px rgba(0,50,50,.4)}
 }
 @media(prefers-reduced-transparency:reduce){#rkFab button.lg,#tkFab button.lg{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--b)}#rkFab button.lg.fb-e{background:var(--solid)}}
