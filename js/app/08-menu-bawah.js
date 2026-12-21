@@ -252,7 +252,7 @@ function entriBuka(id) {
 function tanpaAnim(ms) { TANPA_ANIM = Date.now() + (ms || 500); }
 var MN = {sig: '', raf: 0, r: null};
 function mnPos(b) { return {x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight}; }
-function mnTata(r) { var n = el('mnInd'); if (!n || !r) return; n.style.transform = 'translate(' + r.x + 'px,' + r.y + 'px)'; n.style.width = r.w + 'px'; n.style.height = r.h + 'px'; MN.r = r; }
+function mnTata(r) { var n = el('mnInd'); if (!n || !r) return; n.style.transform = 'translate(' + r.x + 'px,' + r.y + 'px)'; n.style.width = r.w + 'px'; n.style.height = r.h + 'px'; MN.r = r; if (window.kacaLubang) { window.kacaLubang(r); } }
 function mnBez(x1, y1, x2, y2) {   // kurva cubic-bezier yang sama dengan transisi tombol menu (.4,0,.2,1)
   function k(a, b, t) { return 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t; }
   return function (x) {

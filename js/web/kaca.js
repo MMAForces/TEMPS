@@ -1,4 +1,4 @@
-/* TEMPS-Web | js/web/kaca.js | Web 1113 | 21 Des 2026
+/* TEMPS-Web | js/web/kaca.js | Web 1118 | 21 Des 2026
    Liquid Glass (gaya iOS 26) untuk elemen melayang: tombol melayang RKH/Task dan bilah menu bawah (HP).
    Chromium (Chrome, Edge, Chrome Android): bias cahaya di tepi lewat peta pergeseran SVG yang dibuat per elemen dan mengikuti ukurannya.
    Peramban lain (Safari, Firefox): kaca buram biasa dari CSS (blur + saturasi + kilau tepi), tanpa bias.
@@ -39,7 +39,7 @@
     b._lgF = f; b.style.setProperty('--lg-f', 'url(#' + id + ')');
   }
   function pasang(b) {
-    var menu = b.id === 'menu';
+    var menu = b.id === 'menu'; if (menu) { lubangAwal(); }
     if (menu && HP && !HP.matches) { b.classList.remove('lg', 'lg-ref'); return; }   // sisi menu desktop: gaya lama
     b.classList.add('lg');
     if (!kromium) { return; }
@@ -48,6 +48,12 @@
     var k = W + 'x' + H + 'r' + Math.round(R); if (b._lg === k) { return; }
     b._lg = k; bangun(b, W, H, R); b.classList.add('lg-ref');
   }
+  /* Lubang kaca bilah di bawah penanda menu terpilih (dipanggil dari mnTata, 08-menu-bawah.js, tiap bingkai animasi) */
+  window.kacaLubang = function (r) {
+    var m = document.getElementById('menu'); if (!m || !r) { return; }
+    m.style.setProperty('--hx', r.x + 'px'); m.style.setProperty('--hy', r.y + 'px'); m.style.setProperty('--hw', r.w + 'px'); m.style.setProperty('--hh', r.h + 'px');
+  };
+  function lubangAwal() { var n = document.getElementById('mnInd'), m = document.getElementById('menu'); if (n && m && n.offsetWidth) { var a = n.getBoundingClientRect(), b = m.getBoundingClientRect(); window.kacaLubang({x: a.left - b.left - m.clientLeft, y: a.top - b.top - m.clientTop, w: a.width, h: a.height}); } }
   var t = 0, ro = window.ResizeObserver ? new ResizeObserver(function () { jadwal(); }) : null, dipantau = [];
   function pindai() {
     t = 0; var n = document.querySelectorAll(SEL), i;
