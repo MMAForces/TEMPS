@@ -261,23 +261,212 @@ function rkSalinAnim() {   // animasi setelah tombol Salin diklik: ikon berubah 
 }
 function rkSalin() {
   var d = RK.d; if (!d || !d.rencana || !d.rencana.length) { return; }
-  var t = rkgTeks(d), ok = function () { var b = el('rkSalinTks'); if (b) { b.textContent = tt('Tersalin'); clearTimeout(RK.salinT); RK.salinT = setTimeout(function () { var x = el('rkSalinTks'); if (x) { x.textContent = tt('Salin teks'); } }, 1800); } toastKh('RKH disalin. Tempel di WhatsApp atau aplikasi lain.'); };
+  var t = rkgTeks(d), ok = function () { var b = el('rkSalinTks'); if (b) { b.innerHTML = IK_CEK + '<span>' + esc(tt('Tersalin')) + '</span>'; clearTimeout(RK.salinT); RK.salinT = setTimeout(function () { var x = el('rkSalinTks'); if (x) { x.innerHTML = IK_SALIN + '<span>' + esc(tt('Salin teks')) + '</span>'; } }, 1800); } toastKh('RKH disalin. Tempel di WhatsApp atau aplikasi lain.'); };
   if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(ok, function () { rkSalinCadangan(t, ok); }); } else { rkSalinCadangan(t, ok); }
 }
-function rkKirimBuka() {   // WEB 1129: dialog pratinjau teks RKH + Bagikan ke grup + Salin teks
-  var d = RK.d; if (!d || !d.rencana || !d.rencana.length) { return; }
-  var t = rkgTeks(d), pv = esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>');
-  dlg('<h3>' + esc(tt('Kirim RKH')) + '</h3><p class="m">' + esc(tt('Pratinjau pesan. Pilih grup WhatsApp tujuan pada langkah berikutnya.')) + '</p>' +
-    '<div id="rkKirimPv" style="background:rgba(127,127,127,.08);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;white-space:pre-wrap;max-height:50vh;overflow:auto;margin:10px 0 14px">' + pv + '</div>' +
-    '<button id="rkBagiBtn" onclick="rkBagikan()">' + esc(tt('Bagikan ke grup')) + '</button> <button class="s" id="rkSalinTks" onclick="rkSalin()">' + esc(tt('Salin teks')) + '</button>');
+/* ===== WEB 1131: gambar kartu RKH (canvas, satu gambar, tinggi menyesuaikan) + dialog Kirim RKH dengan pratinjau ruang obrolan WhatsApp ===== */
+var RKG_PAL = [['#E4F4F0', '#BFE0D9', '#0E7C7B', '#0B4F4D'], ['#E5F0FB', '#C2DAF0', '#3B82B6', '#1F4E79'], ['#EEEAFB', '#D3CCF0', '#7A63C4', '#4A3A8C'], ['#FDEEE2', '#F5D2B8', '#BF6420', '#8A4B1B'], ['#FCF5D9', '#EBDD9B', '#977B14', '#7A6213'], ['#FCE7EB', '#F2C3CD', '#C75A73', '#8A2F47'], ['#E9F3DE', '#CBE1B3', '#4F7F23', '#3F6120'], ['#DFF4F7', '#B5E0E8', '#1B9AAA', '#0E5F6B'], ['#E6EBFA', '#C5D0F0', '#5B72C9', '#2F428C'], ['#F3EEE4', '#DDD2BB', '#85703F', '#6B5A33']];
+var RKG_IK = {
+  pin: '<path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/>',
+  jam: '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 7v5l3 3"/>',
+  pic: '<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h2.5"/><path d="M17 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M19 15.5v1.5"/><path d="M19 21v1.5"/><path d="M22 17.25l-1.3 .75"/><path d="M17.3 20l-1.3 .75"/><path d="M16 17.25l1.3 .75"/><path d="M20.7 20l1.3 .75"/>',
+  ang: '<path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/>',
+  daftar: '<path d="M3.5 5.5l1.5 1.5l2.5 -2.5"/><path d="M3.5 11.5l1.5 1.5l2.5 -2.5"/><path d="M3.5 17.5l1.5 1.5l2.5 -2.5"/><path d="M11 6l9 0"/><path d="M11 12l9 0"/><path d="M11 18l9 0"/>'
+};
+var RKG_SANS = '"DM Sans", system-ui, sans-serif', RKG_SERIF = '"DM Serif Display", Georgia, serif', RKG_IMG = {};
+function rkgMuatGbr(src) {
+  if (!src) { return Promise.resolve(null); }
+  if (RKG_IMG[src]) { return RKG_IMG[src]; }
+  return (RKG_IMG[src] = new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = src; }));
 }
-function rkBagikan() {   // HP: lembar bagikan bawaan perangkat (pilih WhatsApp lalu grup); komputer: WhatsApp (wa.me) untuk memilih grup
+function rkgIkan(nama, warna) {   // ikon garis (gaya Tabler) -> gambar, diwarnai
+  return rkgMuatGbr('data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="' + warna + '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + RKG_IK[nama] + '</svg>'));
+}
+function rkgWrap(c, teks, lebar) {
+  var kata = String(teks).split(/\s+/).filter(function (x) { return x; }), baris = [], cur = '';
+  kata.forEach(function (k) {
+    var t = cur ? cur + ' ' + k : k;
+    if (c.measureText(t).width <= lebar) { cur = t; return; }
+    if (cur) { baris.push(cur); cur = ''; }
+    while (c.measureText(k).width > lebar && k.length > 1) { var n = k.length; while (n > 1 && c.measureText(k.slice(0, n)).width > lebar) { n--; } baris.push(k.slice(0, n)); k = k.slice(n); }
+    cur = k;
+  });
+  if (cur) { baris.push(cur); }
+  return baris.length ? baris : [''];
+}
+function rkgRR(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function rkgCampur(a, b, t) { var p = function (s) { return [1, 3, 5].map(function (i) { return parseInt(s.substr(i, 2), 16); }); }, x = p(a), y = p(b); return 'rgb(' + x.map(function (v, i) { return Math.round(v + (y[i] - v) * t); }).join(',') + ')'; }
+function rkgSusun(d) {   // data kartu: Main Activity berurutan menurut katalog Staff, tiap Main berisi Sub Activity berurutan menurut katalog
+  var nU = function (v) { return v === undefined || v === null ? 9999 : v; }, grup = [], peta = {};
+  d.rencana.slice().sort(function (a, b) { return nU(a.um) - nU(b.um) || (a.jam_mulai < b.jam_mulai ? -1 : (a.jam_mulai > b.jam_mulai ? 1 : 0)); })
+    .forEach(function (r) { var k = r.main || ''; if (!peta[k]) { peta[k] = {nama: k, l: []}; grup.push(peta[k]); } peta[k].l.push(r); });
+  grup.forEach(function (q) { q.l.sort(function (a, b) { return nU(a.us) - nU(b.us) || (a.jam_mulai < b.jam_mulai ? -1 : (a.jam_mulai > b.jam_mulai ? 1 : 0)); }); });
+  return grup.map(function (q) {
+    return {nama: q.nama || tt('Lainnya'), acts: q.l.map(function (r, i) {
+      var lok = (r.lokasi || []).filter(function (x) { return x.status === 'ACTIVE'; }).map(function (x) { return x.nama; });
+      var kets = (r.anggota || []).map(function (a) { return rkAngKet(r, a, d); }), adaBeda = kets.some(function (k) { return !!k; });
+      return {sub: q.l.length > 1 ? (i + 1) + '. ' + r.sub : r.sub, lok: lok.join(', '),
+        waktu: rkSesiGabung(r, d).map(function (z) { return rkgRg(rkJamTeks(z[0]), rkJamTeks(z[1])); }).join(', '), pic: (r.pic && r.pic.nama) || '',
+        ang: adaBeda ? rkAnggotaJam(r, d) : (r.anggota || []).map(function (a) { return a.nama; }).join(', ')};
+    })};
+  });
+}
+async function rkgKopMuat() {   // nama perusahaan + logo (Profil penerbit dokumen), kode departemen + jabatan + nama Staff (struktur tim)
+  var kop = {perusahaan: 'BUMITAMA GUNAJAYA AGRO GROUP', departemen: 'CORPORATE DEVELOPMENT', logo: '', kode: '', staff: '', jabatan: ''};
+  try { var a = await adkData(); if (a) { var pe = a.penerbit || {}; kop.perusahaan = pe.nama_perusahaan || kop.perusahaan; kop.departemen = pe.departemen || kop.departemen; kop.logo = a.logo && a.logo.ada && a.logo.gambar ? a.logo.gambar : ''; } } catch (e) { /* pakai bawaan */ }
+  try {
+    var sd = ORG.d; if (!sd || !sd.departments) { var r = await ambil('struktur_tim', {}, {cache: true}); sd = r && r.kode_hasil === 'OK' && r.data && r.data.siap ? r.data : null; }
+    if (sd) { (sd.departments || []).forEach(function (dp) { (dp.staff || []).forEach(function (st) { if (!kop.staff && st.tim_saya) { kop.staff = st.nama_panggilan || String(st.nama_lengkap || st.nama || '').split(' ')[0]; kop.jabatan = st.jabatan || ''; kop.kode = dp.kode || ''; } }); }); }
+  } catch (e) { /* tanpa nama Staff */ }
+  return kop;
+}
+async function rkgGambar(d, kop) {   // satu gambar kartu: lebar 1080 px, tinggi menyesuaikan jumlah kegiatan, tanpa ruang kosong
+  try { await Promise.all([document.fonts.load('600 17px "DM Sans"'), document.fonts.load('400 15px "DM Sans"'), document.fonts.load('600 15px "DM Sans"'), document.fonts.load('47px "DM Serif Display"')]); } catch (e) { /* lanjut */ }
+  var W = 1080, HD = 120, FT = 64, PX = 22, PY = 16, GAP = 10, LH = 19.2, grup = rkgSusun(d), n = grup.length;
+  var F_J = '600 17px ' + RKG_SANS, F_S = '600 15px ' + RKG_SANS, F_I = '400 15px ' + RKG_SANS;
+  var cv = document.createElement('canvas'), c = cv.getContext('2d');
+  var ukur = function (g, cw) {
+    var wi = cw - 24 - 17; c.font = F_J; var jl = rkgWrap(c, g.nama, wi - 37), hT = Math.max(27, jl.length * 20.4) + 5;
+    var acts = g.acts.map(function (a) {
+      c.font = F_S; var sl = rkgWrap(c, a.sub, wi); c.font = F_I; var rows = [];
+      [['pin', a.lok], ['jam', a.waktu], ['pic', a.pic], ['ang', a.ang]].forEach(function (r) { if (r[1]) { rows.push({ik: r[0], l: rkgWrap(c, r[1], wi - 26)}); } });
+      return {sl: sl, rows: rows, h: 1 + 6 + sl.length * LH + 1 + rows.reduce(function (t, r) { return t + 2 + r.l.length * LH; }, 0) + 4};
+    });
+    return {jl: jl, hT: hT, acts: acts, h: 1 + 12 + hT + acts.reduce(function (t, a) { return t + a.h; }, 0) + 10 + 1};
+  };
+  var CW = (W - 2 * PX - 16) / 2, kol, ks;
+  if (n === 1) { kol = [[ukur(grup[0], W - 2 * PX)]]; ks = [[0]]; }
+  else {
+    var uk = grup.map(function (g) { return ukur(g, CW); }), terbaik = 1, sel = 1e9;
+    for (var k = 1; k < n; k++) {
+      var a1 = 0, b1 = 0; uk.forEach(function (u, i) { if (i < k) { a1 += u.h + GAP; } else { b1 += u.h + GAP; } });
+      var m = Math.max(a1, b1); if (m < sel - 0.5) { sel = m; terbaik = k; }
+    }
+    kol = [uk.slice(0, terbaik), uk.slice(terbaik)]; ks = [grup.slice(0, terbaik).map(function (g, i) { return i; }), grup.slice(terbaik).map(function (g, i) { return terbaik + i; })];
+  }
+  var tinggiKol = function (l) { return l.reduce(function (t, u) { return t + u.h; }, 0) + GAP * (l.length - 1); };
+  var KH = Math.max.apply(null, kol.map(tinggiKol)), H = HD + PY + KH + PY + FT;
+  var ikon = {}; for (var i = 0; i < 4; i++) { /* ikon per warna dimuat di bawah */ }
+  var gLogo = await rkgMuatGbr(kop.logo), gTemps = await rkgMuatGbr('/img/ikon-192.png');
+  var ikPil = await rkgIkan('ang', '#FFFFFF'), ikDaf = await rkgIkan('daftar', '#FFFFFF');
+  var ikW = {}; for (var gi = 0; gi < n; gi++) { var w2 = RKG_PAL[gi % 10][2]; if (!ikW[w2]) { ikW[w2] = {}; for (var nm in {pin: 1, jam: 1, pic: 1, ang: 1}) { ikW[w2][nm] = await rkgIkan(nm, w2); } } }
+  cv.width = W; cv.height = Math.ceil(H); c = cv.getContext('2d'); c.textBaseline = 'middle';
+  var sp = function (px) { try { c.letterSpacing = px + 'px'; } catch (e) { /* tanpa jarak huruf */ } };
+  // latar badan
+  var lg = c.createLinearGradient(0, HD, 0, H - FT); lg.addColorStop(0, '#EEF7F5'); lg.addColorStop(1, '#FFFFFF'); c.fillStyle = lg; c.fillRect(0, 0, W, H);
+  // header
+  lg = c.createLinearGradient(0, 0, W, HD); lg.addColorStop(0, '#0B4F4D'); lg.addColorStop(1, '#0E7C7B'); c.fillStyle = lg; c.fillRect(0, 0, W, HD);
+  c.fillStyle = '#FFFFFF'; rkgRR(c, 28, 14, 92, 92, 22); c.fill();
+  if (gLogo) { var lw = 68, lh = gLogo.height * lw / gLogo.width; if (lh > 68) { lh = 68; lw = gLogo.width * lh / gLogo.height; } c.drawImage(gLogo, 28 + (92 - lw) / 2, 14 + (92 - lh) / 2, lw, lh); }
+  c.textAlign = 'left'; c.fillStyle = '#FFFFFF'; c.font = '600 19px ' + RKG_SANS; sp(0.76); c.fillText(String(kop.perusahaan).toUpperCase(), 136, 30);
+  c.font = '400 14px ' + RKG_SANS; sp(1.68); c.fillStyle = '#CFEDE9'; c.fillText(String(kop.departemen).toUpperCase() + (kop.kode ? ' · ' + kop.kode : ''), 136, 54); sp(0);
+  var px = 136, py = 74, pil = function (ik, teks) {
+    c.font = '600 14.5px ' + RKG_SANS; var tw = c.measureText(teks).width, w = 13 + 18 + 7 + tw + 13;
+    c.fillStyle = 'rgba(255,255,255,.18)'; rkgRR(c, px, py, w, 29, 14.5); c.fill();
+    if (ik) { c.drawImage(ik, px + 13, py + 5.5, 18, 18); } c.fillStyle = '#FFFFFF'; c.fillText(teks, px + 13 + 18 + 7, py + 15); px += w + 8;
+  };
+  if (kop.staff) { pil(ikPil, 'Tim ' + kop.staff + (kop.jabatan ? ' · ' + kop.jabatan : '')); }
+  pil(ikDaf, n + ' ' + tt('kegiatan'));
+  c.textAlign = 'right'; c.fillStyle = '#FFFFFF'; c.font = '47px ' + RKG_SERIF; c.fillText((d.generator && d.generator.judul) || 'Rencana Kerja Harian', W - 28, 40);
+  c.font = '400 23px ' + RKG_SANS; c.fillStyle = 'rgba(255,255,255,.88)'; c.fillText(rkgTgl(d.tanggal), W - 28, 82);
+  // kartu
+  kol.forEach(function (l, ci) {
+    var x = PX + ci * (CW + 16), cw = n === 1 ? W - 2 * PX : CW, y = HD + PY, tamb = (KH - tinggiKol(l)) / l.length;
+    l.forEach(function (u, ui) {
+      var gi2 = ks[ci][ui], g = grup[gi2], p = RKG_PAL[gi2 % 10], h = u.h + tamb, oy = y + tamb / 2;
+      c.save(); c.shadowColor = 'rgba(18,49,45,.20)'; c.shadowBlur = 14; c.shadowOffsetY = 8; c.fillStyle = p[0]; rkgRR(c, x, y, cw, h, 18); c.fill(); c.restore();
+      var dx = Math.sin(155 * Math.PI / 180), dy = -Math.cos(155 * Math.PI / 180), L = Math.abs(cw * dx) + Math.abs(h * dy), cx = x + cw / 2, cy = y + h / 2;
+      var gr = c.createLinearGradient(cx - dx * L / 2, cy - dy * L / 2, cx + dx * L / 2, cy + dy * L / 2); gr.addColorStop(0, rkgCampur('#FFFFFF', p[0], 0.125)); gr.addColorStop(0.7, p[0]); gr.addColorStop(1, p[0]);
+      c.save(); rkgRR(c, x, y, cw, h, 18); c.fillStyle = gr; c.fill(); c.clip(); c.fillStyle = p[2]; c.fillRect(x, y, 6, h); c.restore();
+      c.strokeStyle = p[1]; c.lineWidth = 1; rkgRR(c, x + 0.5, y + 0.5, cw - 1, h - 1, 17.5); c.stroke();
+      c.fillStyle = p[2]; c.beginPath(); c.arc(x + 24 + 13.5, oy + 13 + (u.hT - 5) / 2, 13.5, 0, 6.2832); c.fill();
+      c.fillStyle = '#FFFFFF'; c.textAlign = 'center'; c.font = '600 13.5px ' + RKG_SANS; c.fillText(String(gi2 + 1), x + 24 + 13.5, oy + 13 + (u.hT - 5) / 2 + 0.5);
+      c.textAlign = 'left'; c.fillStyle = '#12312D'; c.font = F_J;
+      u.jl.forEach(function (t, i) { c.fillText(t, x + 24 + 37, oy + 13 + ((u.hT - 5) - u.jl.length * 20.4) / 2 + (i + 0.5) * 20.4); });
+      var ay = oy + 13 + u.hT;
+      u.acts.forEach(function (a) {
+        c.save(); c.setLineDash([3, 3]); c.strokeStyle = p[1]; c.lineWidth = 1; c.beginPath(); c.moveTo(x + 24, ay + 0.5); c.lineTo(x + cw - 17, ay + 0.5); c.stroke(); c.restore();
+        c.fillStyle = p[3]; c.font = F_S; a.sl.forEach(function (t, i) { c.fillText(t, x + 24, ay + 1 + 6 + (i + 0.5) * LH); });
+        var r0 = ay + 1 + 6 + a.sl.length * LH + 1;
+        a.rows.forEach(function (r) {
+          r0 += 2; if (ikW[p[2]][r.ik]) { c.drawImage(ikW[p[2]][r.ik], x + 24, r0 + 1, 18, 18); }
+          c.fillStyle = '#12312D'; c.font = F_I; r.l.forEach(function (t, i) { c.fillText(t, x + 24 + 26, r0 + (i + 0.5) * LH); }); r0 += r.l.length * LH;
+        });
+        ay += a.h;
+      });
+      y += h + GAP;
+    });
+  });
+  // footer
+  c.save(); c.shadowColor = 'rgba(11,79,77,.35)'; c.shadowBlur = 14; c.shadowOffsetY = -6; c.fillStyle = '#D3EAE5'; c.fillRect(0, H - FT, W, FT); c.restore();
+  c.fillStyle = '#D3EAE5'; c.fillRect(0, H - FT, W, FT); c.fillStyle = '#0E7C7B'; c.fillRect(0, H - FT, W, 4);
+  c.textAlign = 'left'; c.fillStyle = '#12312D'; c.font = '600 17px ' + RKG_SANS; c.fillText('Total Tim = ' + (d.total_tim || 0) + ' Orang', 28, H - FT + 4 + 20);
+  c.fillStyle = '#4F6B67'; c.font = '400 14px ' + RKG_SANS; c.fillText('Danton Harian : ' + ((d.danton && d.danton.nama) || '-'), 28, H - FT + 4 + 40);
+  var xi = W - 28 - 40; if (gTemps) { c.save(); rkgRR(c, xi, H - FT + 4 + 8, 40, 40, 10); c.clip(); c.drawImage(gTemps, xi, H - FT + 4 + 8, 40, 40); c.restore(); }
+  c.textAlign = 'right'; c.fillStyle = '#0E7C7B'; c.font = '26px ' + RKG_SERIF; c.fillText('TEMPS', xi - 10, H - FT + 4 + 19);
+  c.fillStyle = '#4F6B67'; c.font = '400 11.5px ' + RKG_SANS; sp(0.46); c.fillText('Team Management & Performance System', xi - 10, H - FT + 4 + 40); sp(0);
+  return cv;
+}
+function rkgJam() { var t = new Date(); return ('0' + t.getHours()).slice(-2) + '.' + ('0' + t.getMinutes()).slice(-2); }
+var IK_UNDUH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5l5-5"/><path d="M12 4v12"/></svg>';
+var WA_TICK = '<svg viewBox="0 0 16 11" width="16" height="11" fill="none" stroke="#53BDEB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6l3 3l6-7"/><path d="M6 8.5l.7.5l6-7"/></svg>';
+var WA_IK = {
+  cari: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M21 21l-5.2-5.2"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
+  emoji: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2"/><path d="M9 9.5h.01"/><path d="M15 9.5h.01"/></svg>',
+  mik: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',
+  orang: '<svg viewBox="0 0 24 24" width="26" height="26" fill="#FFFFFF"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2z"/></svg>'
+};
+function rkKirimBuka() {   // WEB 1131: dialog Kirim RKH: pratinjau ruang obrolan WhatsApp (gambar kartu + teks, dapat digulir), Bagikan ke grup, Salin teks, Simpan gambar
   var d = RK.d; if (!d || !d.rencana || !d.rencana.length) { return; }
+  var t = rkgTeks(d), pv = esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>'), jam = rkgJam();
+  if (RK.kirim && RK.kirim.url) { try { URL.revokeObjectURL(RK.kirim.url); } catch (e) { /* abaikan */ } }
+  RK.kirim = {d: d, blob: null, url: ''};
+  dlg('<h3>' + esc(tt('Kirim RKH')) + '</h3><p class="m">' + esc(tt('Pratinjau pesan di grup WhatsApp. Pilih grup tujuan pada langkah berikutnya.')) + '</p>' +
+    '<div class="wa"><div class="wa-h"><div class="wa-av">' + WA_IK.orang + '</div><div class="wa-hn"><b id="waNm">' + esc(tt('Grup WhatsApp')) + '</b><span>' + esc(tt('Pratinjau pesan')) + '</span></div><div class="wa-hi">' + WA_IK.cari + WA_IK.menu + '</div></div>' +
+    '<div class="wa-b" id="waB"><div class="wa-tgl">' + esc(tt('HARI INI')) + '</div>' +
+    '<div class="wa-m wa-g" id="waG"><div class="wa-gs" id="waGs"></div></div>' +
+    '<div class="wa-m wa-t"><div class="wa-tx">' + pv + '</div><div class="wa-w">' + jam + ' ' + WA_TICK + '</div></div></div>' +
+    '<div class="wa-f">' + WA_IK.plus + WA_IK.emoji + '<div class="wa-in">' + esc(tt('Ketik pesan')) + '</div>' + WA_IK.mik + '</div></div>' +
+    '<div class="rk-wbs"><button type="button" class="rk-wb" id="rkBagiBtn" onclick="rkBagikan()" disabled>' + IK_KIRIM + esc(tt('Bagikan ke grup')) + '</button>' +
+    '<button type="button" class="s rk-wb" id="rkSalinTks" onclick="rkSalin()">' + IK_SALIN + '<span>' + esc(tt('Salin teks')) + '</span></button>' +
+    '<button type="button" class="s rk-wb" id="rkUnduhBtn" onclick="rkUnduhGambar()" disabled>' + IK_UNDUH + esc(tt('Simpan gambar')) + '</button></div>');
+  rkKirimGambar(RK.kirim, jam);
+}
+async function rkKirimGambar(S, jam) {
+  try {
+    var kop = await rkgKopMuat(); if (RK.kirim !== S || !el('waG')) { return; }
+    if (kop.staff && el('waNm')) { el('waNm').textContent = 'Tim ' + kop.staff; }
+    var cv = await rkgGambar(S.d, kop), blob = await new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
+    if (RK.kirim !== S || !el('waG') || !blob) { if (RK.kirim === S && el('waG')) { throw new Error('kosong'); } return; }
+    S.blob = blob; S.url = URL.createObjectURL(blob);
+    el('waG').innerHTML = '<div class="wa-gi"><img alt="' + esc(tt('Kartu RKH')) + '" src="' + S.url + '" width="' + cv.width + '" height="' + cv.height + '"><div class="wa-gw">' + jam + ' ' + WA_TICK + '</div></div>';
+  } catch (e) {
+    if (RK.kirim !== S || !el('waG')) { return; }
+    var g = el('waG'); if (g) { g.remove(); } toastKh(tt('Gambar kartu tidak dapat dibuat. Pesan teks tetap bisa dikirim.'));
+  }
+  if (RK.kirim === S) { var b = el('rkBagiBtn'), u = el('rkUnduhBtn'); if (b) { b.disabled = false; } if (u && S.blob) { u.disabled = false; } }
+}
+function rkUnduhGambar() {
+  var S = RK.kirim; if (!S || !S.url) { return; }
+  var a = document.createElement('a'); a.href = S.url; a.download = 'RKH ' + (S.d.tanggal || '') + '.png'; document.body.appendChild(a); a.click(); a.remove();
+  toastKh(tt('Gambar kartu RKH disimpan.'));
+}
+async function rkBagikan() {   // HP: lembar bagikan perangkat (gambar + teks); komputer: gambar disalin ke clipboard lalu WhatsApp dibuka dengan teksnya
+  var d = RK.d, S = RK.kirim || {}; if (!d || !d.rencana || !d.rencana.length) { return; }
   var t = rkgTeks(d), hp = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-  if (hp && navigator.share) { navigator.share({text: t}).then(function () { tutupDlg(); }, function () {}); return; }
+  if (hp && navigator.share) {
+    var data = {text: t};
+    if (S.blob) { try { var f = new File([S.blob], 'RKH ' + d.tanggal + '.png', {type: 'image/png'}); if (navigator.canShare && navigator.canShare({files: [f]})) { data = {files: [f], text: t}; } } catch (e) { /* hanya teks */ } }
+    navigator.share(data).then(function () { tutupDlg(); }, function () {}); return;
+  }
+  var gbr = false;
+  if (S.blob && navigator.clipboard && window.ClipboardItem) { try { await navigator.clipboard.write([new ClipboardItem({'image/png': S.blob})]); gbr = true; } catch (e) { gbr = false; } }
   var w = window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
-  if (w) { tutupDlg(); } else { toastKh(tt('Peramban menahan jendela baru. Izinkan pop-up, atau pakai tombol Salin teks.')); }
+  if (w) { if (gbr) { toastKh(tt('Gambar kartu disalin. Di grup WhatsApp, tempel gambar dengan Ctrl+V.')); } tutupDlg(); } else { toastKh(tt('Peramban menahan jendela baru. Izinkan pop-up, atau pakai tombol Salin teks.')); }
 }
+Object.assign(KAMUS, {'Simpan gambar': 'Save image', 'Pratinjau pesan di grup WhatsApp. Pilih grup tujuan pada langkah berikutnya.': 'Message preview in the WhatsApp group. Choose the target group in the next step.', 'Grup WhatsApp': 'WhatsApp group', 'Pratinjau pesan': 'Message preview', 'HARI INI': 'TODAY', 'Ketik pesan': 'Type a message', 'Kartu RKH': 'RKH card', 'Lainnya': 'Others', 'kegiatan': 'activities', 'Gambar kartu tidak dapat dibuat. Pesan teks tetap bisa dikirim.': 'The card image could not be created. The text message can still be sent.', 'Gambar kartu RKH disimpan.': 'RKH card image saved.', 'Gambar kartu disalin. Di grup WhatsApp, tempel gambar dengan Ctrl+V.': 'Card image copied. In the WhatsApp group, paste the image with Ctrl+V.'});
 /* ---- lokasi pada formulir rencana ---- */
 function rkLokOpsi() {   // katalog lokasi tim + lokasi lama yang sudah nonaktif tetapi masih melekat pada rencana ini
   var f = RK.form || {}, kat = (RK.d.lokasi_katalog || []).slice();
