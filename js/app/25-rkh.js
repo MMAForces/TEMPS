@@ -164,7 +164,7 @@ function rkTambahDetailTampil() {   // Index 618: halaman detail: tombol Tambah 
   return d.submit ? !d.hak.buat : !!d.hak.buat;
 }
 function rkHeader(bisaTambah) {   // header lengket di dalam kartu: "Hari ini ▾" (kiri); tombol "+ Tambah rencana kerja" dan "Submit RKH" (kanan)
-  var tb = rkTombolSalin(RK.d) + (bisaTambah && rkTambahDetailTampil() ? '<button type="button" class="rk-tb rk-tm" onclick="rkTambahMulai()"><span class="tb-p">+ Tambah rencana kerja</span><span class="tb-s">+ Tambah RKH</span></button>' : '') + (rkBanyakBisa(RK.d) ? pjIb('ubahBanyak', 'Ubah RKH', 'rkBanyakBuka()').replace('<button ', '<button id="rkBanyakBtn" ').replace('class="pj-ib s"', 'class="pj-ib s rk-ik"') : '') + rkTombolSubmit(RK.d);
+  var tb = rkTombolSalin(RK.d) + (bisaTambah && rkTambahDetailTampil() ? '<button type="button" class="rk-tb rk-tm" onclick="rkTambahMulai()"><span class="tb-p">+ Tambah rencana kerja</span><span class="tb-s">+ Tambah RKH</span></button>' : '') + (rkBanyakBisa(RK.d) ? pjIb('ubahBanyak', 'Ubah RKH', 'rkBanyakBuka()').replace('<button ', '<button id="rkBanyakBtn" ').replace('class="pj-ib s"', 'class="pj-ib s rk-et"').replace(/ data-tip="[^"]*"/, '').replace(/aria-label="[^"]*"/, 'aria-label="Edit RKH"').replace('</svg></button>', '</svg><span class="rk-et-t">Edit RKH</span></button>') : '') + rkTombolSubmit(RK.d);
   return '<div class="rk-hd">' + rkHdIsi('rk', tb ? '<div class="rk-ha">' + tb + '</div>' : '') + '</div>';
 }
 function rkDdTutup() { var l = el('rkDdL'), b = el('rkDtBtn'); if (l) { l.hidden = true; } if (b) { b.setAttribute('aria-expanded', 'false'); } document.removeEventListener('click', rkDdLuar); document.removeEventListener('keydown', rkDdEsc); }
@@ -380,3 +380,36 @@ async function rkPraMuat(paksa, tahap) {   // saat TEMPS dibuka, isi menu RKH di
   await praAntre(daftar.filter(function (t) { return paksa || !RK.cache[t]; }).map(function (t) { return function () { return rkAmbil(t, false, true, paksa).catch(function () {}).then(function () { return (t === h0 || t === b) ? ambil('rkh_riwayat', rkData({tanggal: t}), {senyap: true, langsung: true}).catch(function () {}) : null; }); }; }), 2);   // Index 486: maks. 2 serentak
 }
 var RIWAYAT_PRA = 7;
+
+/* ===== Web 1093: tombol melayang (layar <= 600 px) untuk "+ Tambah RKH" (daftar RKH) dan "Edit RKH" (rincian RKH). Tombol asli disembunyikan lewat CSS; tombol melayang meneruskan klik ke tombol asli, jadi seluruh logika tetap satu. ===== */
+var RK_FAB = {t: 0, mo: null};
+function rkFabSinkron() {
+  RK_FAB.t = 0;
+  var mobil = !!(window.matchMedia && window.matchMedia('(max-width:600px)').matches), isi = el('isi'), daftar = [];
+  if (mobil && isi) {
+    var t = isi.querySelector('.pn-st .rk-tm'), e = el('rkBanyakBtn');
+    if (t) { daftar.push({k: 't', b: t, teks: '+ ' + tt('Tambah RKH'), ik: ''}); }
+    if (e) { var sv = e.querySelector('svg'); daftar.push({k: 'e', b: e, teks: 'Edit RKH', ik: sv ? sv.outerHTML : ''}); }
+  }
+  var w = el('rkFab');
+  if (!daftar.length) { if (w) { w.remove(); } return; }
+  if (!w) { w = document.createElement('div'); w.id = 'rkFab'; document.body.appendChild(w); }
+  var sig = daftar.map(function (x) { return x.k + x.teks + (x.b.disabled ? '0' : '1'); }).join('|');
+  if (w.getAttribute('data-sig') === sig) { return; }
+  w.setAttribute('data-sig', sig); w.innerHTML = '';
+  daftar.forEach(function (x) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fb-' + x.k; b.disabled = !!x.b.disabled;
+    b.innerHTML = x.ik + '<span>' + esc(x.teks) + '</span>';
+    b.onclick = function () { x.b.click(); };
+    w.appendChild(b);
+  });
+}
+function rkFabJadwal() { if (RK_FAB.t) { return; } RK_FAB.t = requestAnimationFrame(rkFabSinkron); }
+(function () {
+  function pasang() {
+    var isi = document.getElementById('isi'); if (!isi || RK_FAB.mo) { return; }
+    RK_FAB.mo = new MutationObserver(rkFabJadwal); RK_FAB.mo.observe(isi, {childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'class']});
+    window.addEventListener('resize', rkFabJadwal); rkFabJadwal();
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', pasang); } else { pasang(); }
+})();

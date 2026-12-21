@@ -167,7 +167,7 @@ function rkFinalBlok(f) {
 /* ===== CH-089: Ringkasan "Rencana Kerja Besok" / "Hari ini" di Beranda (baca saja; disusun sistem dari input rencana pengguna) ===== */
 var RB = {tab: 'HARI_INI', cache: {}, buka: false, sig: '', ti: null, peng: null};
 function rbKunci(tim, hari) { return (hari || RB.tab) + '|' + tim; }
-function rbTglTab() { return RB.tab === 'HARI_INI' ? rkIsoHariIni() : RB.tab; }
+function rbTglTab() { return RB.tab === 'HARI_INI' ? rkIsoHariIni() : (RB.tab === 'BESOK' ? pnTambah(rkIsoHariIni(), 1) : RB.tab); }   // Web 1093: nilai teks 'BESOK' (sisa lama) dipetakan ke tanggal besok, bukan dikirim ke khTgl (hasilnya 'undefined')
 function rbHariKunci() { var t = rbTglTab(), h = rkIsoHariIni(); return t === h ? 'ini' : (t === pnTambah(h, 1) ? 'besok' : 'lain'); }
 function rbTabKlik(k) { var h = rkIsoHariIni(); if (k === 'ini') { rbHariPilih(h); } else if (k === 'besok') { rbHariPilih(pnTambah(h, 1)); } else { rbKal(); } }
 function rbLainHtml(t) { return '<span class="tb-tx">' + esc(t) + '</span><svg class="tb-dd" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'; }   // Index 738: panah ke bawah berupa gambar, bukan huruf ▾ (huruf itu membuat ukuran teks tab "Tanggal lain" berbeda dari tab lain)

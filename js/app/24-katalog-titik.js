@@ -89,7 +89,7 @@ function khGambarTT() {
 function khKartuIzin() {   // Index 690: di Beranda, baris Minta izin ikut di dalam kartu Absensi (hilang setelah Clock in); di menu Kehadiran dan hari libur tetap kartu sendiri
   var w = el('khIzin'), lama = el('ciIzr'); if (lama && lama.parentNode) { lama.parentNode.removeChild(lama); }
   var hi = CI.d && CI.d.hari_ini, sdh = !!(hi && hi.waktu_hadir);   // Web 1059: sudah Clock in: izin seharian tidak diperlukan lagi, tetapi izin sebagian hari tersedia
-  var isi = '<div class="grow"><b>' + esc(tt('Tidak dapat hadir?')) + '</b><div class="m">' + esc(tt('Izin seharian atau sebagian hari, sekarang maupun hari mendatang.')) + '</div></div><button onclick="khDlgAjukan()">' + esc(tt('Minta izin')) + '</button>';
+  var isi = '<div class="grow"><b>' + esc(tt('Tidak dapat hadir?')) + '</b><div class="m"><span class="iz-p">' + esc(tt('Izin seharian atau sebagian hari, sekarang maupun hari mendatang.')) + '</span><span class="iz-s">' + esc(tt('Izin seharian atau sebagian hari.')) + '</span></div></div><button onclick="khDlgAjukan()">' + esc(tt('Minta izin')) + '</button>';
   var gab = HAL === 'beranda' || !!el('lgHadir');   // Web 1031: di menu Log Activity (WM Active) izin juga digabung ke kartu Absensi
   if (gab && !CI.d) { if (w) { w.innerHTML = ''; } return; }   // kartu Absensi belum tergambar: tunggu, supaya tidak berkedip
   var k = gab ? document.querySelector('#ciWadah .ci-k:not(.ci-lb)') : null;
