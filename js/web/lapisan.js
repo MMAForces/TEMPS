@@ -1,0 +1,72 @@
+/* TEMPS-Web | js/web/lapisan.js | Web 1096 | 21 Des 2026
+   Tombol Kembali (HP, tombol Kembali peramban, Alt+panah kiri, tombol mouse Kembali) menutup LAPISAN yang sedang terbuka lebih dulu
+   (dialog, panel, pop up, pemilih tanggal/jam, tampilan rinci), baru berpindah menu bila tidak ada lapisan terbuka.
+   Cara kerja: tiap lapisan yang terbuka mendapat satu entri riwayat (alamat tidak berubah). Kembali = entri itu dibuang dan lapisan teratas ditutup lewat fungsi tutup yang sudah ada.
+   Lapisan ditutup lewat tombol/Esc/Simpan = entri riwayatnya dilepas otomatis. Dialog/panel yang isiannya sudah diubah pengguna: Kembali meminta konfirmasi dulu.
+   LAPISAN BARU WAJIB DIDAFTARKAN di LAPISAN di bawah (urut dari yang paling atas), begitu juga tampilan rinci baru di RINCI (cermin AKAR_MENU di 08-menu-bawah.js). */
+(function () {
+  var WEB = window.WEB = window.WEB || {};
+  var LP = {n: 0, abaikan: 0, lepasTunggu: 0};
+  function el(i) { return document.getElementById(i); }
+  function ada(i, buka) { var e = el(i); return !!(e && !e._kl && !e.classList.contains('keluar') && !e.classList.contains('ul-tutup') && (!buka || buka(e))); }
+  function fn(nama) { return function () { if (typeof window[nama] === 'function') { window[nama](); } }; }
+  var sheet = function (id, tutup) { return {ada: function () { return ada(id); }, tutup: fn(tutup)}; };
+  var LAPISAN = [   // dari yang paling atas
+    sheet('tglPop', 'tglTutup'), sheet('tlSheet', 'tlTutup'), sheet('perSheet', 'perTutup'), sheet('rjSheet', 'rkJamTutup'), sheet('isjSheet', 'isJamTutup'),
+    sheet('jmSheet', 'jmTutup'), sheet('smJamPop', 'smJamInTutup'), sheet('sertPop', 'sertPopTutup'), sheet('ciPt', 'ciTutup'), sheet('ultahRayakan', 'ultahTutup'),
+    {ada: function () { return ada('dlg'); }, kotor: 'dlg',
+      tutup: function () {   // sama dengan Esc: dialog tanpa tombol X (mis. wajib dibaca) tidak ditutup
+        var d = el('dlg'); if (!d) { return; }
+        if (typeof DLG_TUMPUK !== 'undefined' && DLG_TUMPUK.length && typeof dlgKembali === 'function') { dlgKembali(); }
+        else if (d.querySelector('.dlg-x') && typeof tutupDlg === 'function') { tutupDlg(); }
+      }},
+    {ada: function () { return ada('notifPop', function (e) { return e.classList.contains('on') && !e.classList.contains('tutup'); }); }, tutup: fn('tutupNotif')},
+    {ada: function () { return ada('profPop', function (e) { return e.classList.contains('on') && !e.classList.contains('tutup'); }); }, tutup: fn('tutupProf')},
+    {ada: function () { return ada('rkPanel'); }, kotor: 'rkPanel', tutup: function () { if (typeof rkPanelTutup === 'function') { rkPanelTutup(); } }}
+  ];
+  var RINCI = {   // tampilan rinci per menu (cermin AKAR_MENU); penutupnya: fungsi menuKeAkar(HAL)
+    project: function () { return PJ.id; }, task: function () { return TK.id; },
+    submission: function () { return SM.mode === 'form'; }, rkh: function () { return RK.mode === 'rincian'; }
+  };
+  var RINCI_LAPIS = {ada: function () { try { var f = RINCI[HAL]; return !!(f && f()); } catch (e) { return false; } }, kotor: '',
+    tutup: function () { if (typeof menuKeAkar === 'function') { menuKeAkar(HAL); } }};
+  function daftar() {
+    var d = [], i;
+    if (!(el('vApp') && !el('vApp').hidden)) { return d; }
+    for (i = 0; i < LAPISAN.length; i++) { try { if (LAPISAN[i].ada()) { d.push(LAPISAN[i]); } } catch (e) {} }
+    if (RINCI_LAPIS.ada()) { d.push(RINCI_LAPIS); }
+    return d;
+  }
+  function kotor(l) { var e = l.kotor && el(l.kotor); return !!(e && e._kotor); }
+  function tanya() { return window.confirm(typeof BAHASA !== 'undefined' && BAHASA === 'en' ? 'Your input has not been saved. Close and discard it?' : 'Isian belum disimpan. Tutup dan buang isian?'); }
+  document.addEventListener('input', function (e) {   // tandai dialog/panel yang isiannya diubah pengguna (bukan diisi otomatis)
+    if (!e.isTrusted || !e.target || !e.target.closest) { return; }
+    var l = e.target.closest('#dlg,#rkPanel'); if (l) { l._kotor = 1; }
+  }, true);
+  function dorong() { LP.n++; try { history.pushState({temps: location.pathname, lapisan: LP.n}, '', location.href); } catch (e) {} }
+  function sinkron(tegas) {
+    var n = daftar().length;
+    if (n > LP.n) { LP.lepasTunggu = 0; while (LP.n < n) { dorong(); } return; }
+    if (n < LP.n) {
+      if (!tegas && ++LP.lepasTunggu < 2) { return; }   // lepas hanya bila selisih bertahan dua denyut (menghindari balapan dengan pergantian menu)
+      LP.lepasTunggu = 0; var s = LP.n - n; LP.n = n; LP.abaikan += s; try { history.go(-s); } catch (e) { LP.abaikan = 0; }
+      return;
+    }
+    LP.lepasTunggu = 0;
+  }
+  // dipanggil rute.js: true = peristiwa popstate ini sudah diurus (jangan berpindah menu)
+  WEB.lapisanPop = function () {
+    if (LP.abaikan > 0) { LP.abaikan--; return true; }
+    if (LP.n <= 0) { return false; }
+    var d = daftar(); LP.n--;
+    if (d.length > LP.n) {   // masih ada lapisan terbuka di atas entri yang tersisa: tutup yang teratas
+      var l = d[0];
+      if (kotor(l) && !tanya()) { sinkron(true); return true; }   // batal: lapisan tetap, entri dipasang lagi
+      try { l.tutup(); } catch (e) {}
+    }
+    sinkron(true); return true;
+  };
+  // dipanggil rute.js saat pindah menu: entri lapisan yang tertinggal tidak dilepas lewat history.go (menu menimpa entri teratas)
+  WEB.lapisanLepas = function () { var ada1 = LP.n > 0; LP.n = 0; LP.lepasTunggu = 0; return ada1; };
+  setInterval(function () { try { sinkron(false); } catch (e) {} }, 150);
+})();

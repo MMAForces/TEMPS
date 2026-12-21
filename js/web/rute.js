@@ -28,7 +28,7 @@
     var slug = PETA[kode]; if (!slug) { return; }
     var p = '/' + slug;
     if (!diApp) { diApp = true; WEB.ruteSet(p, false); return; }   // masuk aplikasi: ganti entri riwayat
-    if (!dariPop) { WEB.ruteSet(p, true); }
+    if (!dariPop) { var timpa = !!(WEB.lapisanLepas && WEB.lapisanLepas()); WEB.ruteSet(p, !timpa); }   // Web 1096: ada entri lapisan di atas = menu menimpa entri itu
   };
   WEB.bukaRuteAwal = function () {
     var k = WEB.ruteAwal; WEB.ruteAwal = '';
@@ -38,6 +38,7 @@
     if (ok) { setTimeout(function () { try { menuKlik(k); } catch (e) {} }, 0); }
   };
   window.addEventListener('popstate', function () {
+    if (WEB.lapisanPop && WEB.lapisanPop()) { return; }   // Web 1096: Kembali menutup dialog/panel/rincian lebih dulu
     var app = document.getElementById('vApp') && !document.getElementById('vApp').hidden, k = kodeDari(location.pathname);
     if (!app) { return; }
     if (k) { if (k !== HAL) { dariPop = true; try { menuKlik(k); } catch (e) {} dariPop = false; } return; }
