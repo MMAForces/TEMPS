@@ -36,14 +36,19 @@ function rkAngJam(a, d) {   // jam seorang anggota sebagai teks WA (gabungan ren
 }
 function rkSesiTeks(r, d) { return rkSesiGabung(r, d).map(function (z) { return rkgRg(rkJamTeks(z[0]), rkJamTeks(z[1])); }).join(', '); }
 function rkNamaGabung(n) { return n.length <= 1 ? (n[0] || '') : n.slice(0, -1).join(', ') + ' & ' + n[n.length - 1]; }   // Web 1124: A, B & C (& hanya sebelum nama terakhir dalam satu kelompok)
-function rkAnggotaJam(r, d) {   // Web 1124: anggota dengan jam yang sama digabung: "Lida & Devi (14.00 - 16.30)"; beda jam: "Ayu (07.00 - 16.30) & Mara (07.00 - 12.00)"
+function rkAnggotaJam(r, d) {   // Web 1124: anggota dengan jam yang sama digabung: "Lida & Devi (14.00 - 16.30)"; beda jam: "Ayu (07.00 - 16.30) & Mara (07.00 - 12.00)". Web 1130: urutan kelompok: rentang terlengkap dulu, lalu yang mulai lebih awal (Devi (07.00 - 12.00, 14.00 - 16.30), Ihcsan (07.00 - 12.00) dan Lida (14.00 - 16.30))
   var peta = {}, grup = [];
   (r.anggota || []).forEach(function (a) {
     var jam = rkAngJam(a, d) || rkSesiTeks(r, d);
-    if (!peta[jam]) { peta[jam] = { jam: jam, nama: [] }; grup.push(peta[jam]); }
+    if (!peta[jam]) {
+      var rg = (a.rentang || []).length ? rkGabungRg(a.rentang.map(function (z) { return [rkMenit(z[0]), rkMenit(z[1])]; }), d) : rkSesiGabung(r, d);
+      peta[jam] = { jam: jam, nama: [], tot: rg.reduce(function (t, z) { return t + (z[1] - z[0]); }, 0), mulai: rg.length ? rg[0][0] : 0, no: grup.length };
+      grup.push(peta[jam]);
+    }
     peta[jam].nama.push(a.nama);
   });
-  return grup.map(function (g) { return rkNamaGabung(g.nama) + ' (' + g.jam + ')'; }).join(' dan ');
+  grup.sort(function (x, y) { return y.tot - x.tot || x.mulai - y.mulai || x.no - y.no; });
+  return rkDan(grup.map(function (g) { return rkNamaGabung(g.nama) + ' (' + g.jam + ')'; }));   // tiga kelompok atau lebih: dipisah koma, "dan" hanya sebelum kelompok terakhir
 }
 function rkKeping(r, d) {   // potongan waktu kegiatan menurut siapa saja yang terlibat: [{m, s, nama:[...]}] (potongan tanpa anggota dilewati)
   var sesi = (r.sesi && r.sesi.length ? r.sesi : [[r.jam_mulai, r.jam_selesai]]).map(function (z) { return [rkMenit(z[0]), rkMenit(z[1])]; });
