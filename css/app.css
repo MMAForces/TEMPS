@@ -2853,3 +2853,5 @@ body:has(#profPop.on) #hV{border-color:var(--dot2,#0E7C7B)}
 .cd-fl{position:fixed;z-index:12;padding:4px 6px;border-radius:12px;background:color-mix(in srgb,var(--solid) 88%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--gl-line,rgba(0,0,0,.08));box-shadow:0 6px 16px rgba(0,0,0,.14);pointer-events:none}
 .cd-fl .tk-cd{margin:0}
 .cdf .kartu .pn-st>.tk-cd.tk-cdm{display:none}
+/* Web 1107: di HP (satu kolom) urutan detail Task: Ringkasan, Sub-task, Catatan, Penerima */
+@media(max-width:899px){.pj-c2.tk-d>.pj-cl{display:contents}.pj-c2.tk-d .kartu.tk-cc{order:1}.pj-c2.tk-d .kartu.tk-pen{order:2}}

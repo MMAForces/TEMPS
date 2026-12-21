@@ -316,7 +316,7 @@ function tkDetailGambar() {
     tkBaris(tt('Dibuat'), d.dibuat ? esc(tkWaktuTeks(d.dibuat)) : '–') + (d.status === 'DONE' && d.tanggal_selesai ? tkBaris(tt('Selesai'), esc(String(d.selesai_pada || '').slice(0, 10) === String(d.tanggal_selesai).slice(0, 10) ? tkWaktuTeks(d.selesai_pada) : pjTgl(d.tanggal_selesai))) : '') +
     (d.status === 'CANCELLED' ? '<div class="pj-bn"><b>' + esc(tt('Dibatalkan')) + '</b>' + (d.alasan_cancel ? ' · ' + esc(d.alasan_cancel) : '') + '</div>' : '') + '</div>';
   var indiv = d.mode === 'INDIVIDUAL';   // Index 772: Bersama = pil berjajar ke kanan (foto + nama per orang); Masing-masing = 2 kolom dengan bar progress
-  var pen = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Penerima')) + '</h2><span class="grow"></span>' + (a.assignee_tambah ? pjIb('tambah', 'Tambah penerima', 'tkPenTambahBuka()') : '') + '</div><div class="tk-pn ' + (indiv ? 'tk-pi' + (aktif.length + keluar.length === 1 ? ' tk-p1' : '') : 'tk-ps') + '">' + aktif.map(function (x) {
+  var pen = '<div class="kartu tk-pen"><div class="pn-st"><h2>' + esc(tt('Penerima')) + '</h2><span class="grow"></span>' + (a.assignee_tambah ? pjIb('tambah', 'Tambah penerima', 'tkPenTambahBuka()') : '') + '</div><div class="tk-pn ' + (indiv ? 'tk-pi' + (aktif.length + keluar.length === 1 ? ' tk-p1' : '') : 'tk-ps') + '">' + aktif.map(function (x) {
     return '<div class="tk-pb2">' + tkAvt(x) + '<div class="tk-pt"><b>' + esc(x.nama) + (x.id === d.saya_id ? ' <span class="m">(' + esc(tt('Anda')) + ')</span>' : '') + '</b>' + (indiv && x.progress !== undefined ? '<div class="tk-pr">' + tkBar(x.progress) + '<b>' + (+x.progress || 0) + '%</b></div>' : '') + '</div>' + (a.assignee_keluar ? pjIb('hapus', 'Keluarkan penerima', 'tkPenKeluarBuka(' + pjQ(x.id) + ')') : '') + '</div>';
   }).join('') + keluar.map(function (x) { return '<div class="tk-pb2 tk-kl">' + tkAvt(x) + '<div class="tk-pt"><b>' + esc(x.nama) + '</b><div class="m">' + esc(tt('Keluar')) + (x.alasan_keluar ? ' · ' + esc(x.alasan_keluar) : '') + '</div></div></div>'; }).join('') + '</div></div>';
   var sub = '';
@@ -338,7 +338,7 @@ function tkDetailGambar() {
   var rw = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Riwayat Task')) + '</h2></div>' + pjRiwayatHtml(tkRwEvent(d)) + '</div>';
   var lamaCl = null, oCl = w.querySelector('#tkCl'), hCl = w.querySelector('.pj-hd');
   if (oCl && hCl && hCl.getAttribute('data-tkt') === d.id) { lamaCl = oCl.scrollHeight - oCl.scrollTop - oCl.clientHeight; }
-  w.innerHTML = kep + '<div class="pj-c2"><div class="pj-cl">' + ring + pen + sub + '</div><div class="pj-cl">' + cat + '</div></div>' + rw;
+  w.innerHTML = kep + '<div class="pj-c2 tk-d"><div class="pj-cl">' + ring + pen + sub + '</div><div class="pj-cl">' + cat + '</div></div>' + rw;
   var hdT = w.querySelector('.pj-hd'); if (hdT) { w.style.setProperty('--pino', hdT.offsetHeight + 'px'); if (STK_RO && STK_ADA && !STK_ADA.has(hdT)) { STK_ADA.add(hdT); STK_RO.observe(hdT); } }   // Index 772: judul kartu menempel tepat di bawah header Task, sama seperti RKH dan Submission
   tkCatPosisi(lamaCl); setTimeout(function () { tkCatPosisi(lamaCl); }, 250);
   tkMasuk(); if (typeof fotoMuat === 'function') { fotoMuat(); } tkCdMulai();
@@ -747,8 +747,9 @@ function cdFlSinkron() {
       fl = document.createElement('div'); fl.className = 'cd-fl'; fl.setAttribute('data-dl', dl); fl.innerHTML = tkCdHtml(dl, true); w.appendChild(fl); w.classList.add('cdf');
       if (typeof tkCdMulai === 'function') { tkCdMulai(); }
     }
-    var r = hd.getBoundingClientRect();
-    fl.style.top = Math.round(r.bottom + 6) + 'px'; fl.style.right = Math.max(8, Math.round(window.innerWidth - r.right + 10)) + 'px';
+    var r = hd.getBoundingClientRect(), st = asal.parentNode, rs = st.getBoundingClientRect(), kt = st.parentNode.getBoundingClientRect();   // awal: sejajar tengah baris judul kartu Ringkasan; saat digulir ikut naik lalu menempel di bawah header
+    var atas = Math.max(r.bottom + 6, rs.top + rs.height / 2 - fl.offsetHeight / 2);
+    fl.style.top = Math.round(atas) + 'px'; fl.style.right = Math.max(8, Math.round(window.innerWidth - kt.right + 12)) + 'px';
   });
 }
 (function () {
