@@ -65,12 +65,38 @@
     var r = window.RK && RK.form; if (p._ref !== r) { var lama = p._ref; p._ref = r; if (!lama || !r) { p._beku = false; p._dasar = null; } }   // form diganti form lain (mis. ganti tanggal) tidak mengosongkan keadaan awal
     if (!p._beku) { p._dasar = sigPanel(p); }
   }
-  ['pointerdown', 'keydown', 'input', 'change'].forEach(function (n) {   // sentuhan pertama pengguna di panel membekukan keadaan awal
-    document.addEventListener(n, function (e) { var p = el('rkPanel'); if (p && e.isTrusted && e.target && e.target.closest && e.target.closest('#rkPanel') && !p._beku) { pantauPanel(); p._beku = true; } }, true);
+  // Web 1105: dialog umum (#dlg) memakai cara yang sama: isian dibandingkan dengan keadaan awal (nilai kolom, centang, pilihan), bukan hanya ketikan.
+  var KONTROL = 'input:not([type=search]):not([type=button]):not([type=submit]):not([type=file]),textarea,select';
+  function sigDlg(d) {
+    try {
+      var m = [].map.call(d.querySelectorAll(KONTROL), function (x) { return (x.type === 'checkbox' || x.type === 'radio') ? (x.checked ? 1 : 0) : x.value; });
+      var t = d.querySelectorAll('.on,.sel,.act,.aktif,.pilih,.dipilih,[aria-pressed=true],[aria-checked=true],[aria-selected=true]').length;
+      return m.join('\u0001') + '|' + t;
+    } catch (x) { return null; }
+  }
+  function strDlg(d) { return [].map.call(d.querySelectorAll(KONTROL), function (x) { return x.tagName + '#' + x.id + '.' + (x.name || '') + x.type; }).join(','); }
+  function pantauDlg() {
+    var d = el('dlg'); if (!d || !ada('dlg')) { return; }
+    var st = strDlg(d);
+    if (d._str !== st) {
+      var lama = d._str !== undefined; d._str = st;
+      if (lama && !st) { d._kotor = 0; d._strBeda = 0; d._beku = false; }   // isi baru tanpa kolom isian (mis. hasil/konfirmasi): tidak ada yang bisa hilang
+      else if (lama && d._beku && d._kotor) { d._strBeda = 1; }   // sudah diketik lalu isinya berganti langkah: tetap dianggap terisi
+      else { d._beku = false; }
+    }
+    if (!d._beku) { d._dasar = sigDlg(d); }
+  }
+  ['pointerdown', 'keydown', 'input', 'change'].forEach(function (n) {   // sentuhan pertama pengguna membekukan keadaan awal
+    document.addEventListener(n, function (e) {
+      if (!e.isTrusted || !e.target || !e.target.closest) { return; }
+      var p = e.target.closest('#rkPanel'); if (p && !p._beku) { pantauPanel(); p._beku = true; }
+      var d = e.target.closest('#dlg'); if (d && !d._beku) { pantauDlg(); d._beku = true; }
+    }, true);
   });
   function kotorEl(e) {
     if (!e) { return false; }
     if (e.id === 'rkPanel') { var s0 = sigPanel(e); if (s0 !== null && e._dasar !== undefined && e._dasar !== null) { return e._beku && s0 !== e._dasar; } }
+    if (e.id === 'dlg') { if (e._strBeda) { return true; } var s1 = sigDlg(e); if (s1 !== null && e._dasar !== undefined && e._dasar !== null && e._beku) { return s1 !== e._dasar; } }
     return !!e._kotor;
   }
   function kotor(l) { var e = l.kotor && el(l.kotor); return kotorEl(e); }
@@ -90,7 +116,7 @@
     if (!e.isTrusted || !e.target || !e.target.closest) { return; }
     var l = e.target.closest('#dlg,#rkPanel'); if (l) { l._kotor = 1; }
   }, true);
-  function bersih(l) { var e = l && l.kotor && el(l.kotor); if (e) { e._kotor = 0; } }
+  function bersih(l) { var e = l && l.kotor && el(l.kotor); if (e) { e._kotor = 0; e._strBeda = 0; e._dasar = null; e._beku = false; } }
   // Web 1100: peringatan "isian belum disimpan" juga untuk tombol X, Batal, dan Esc (sebelumnya hanya Kembali).
   // Penutupan karena berhasil menyimpan memanggil fungsi tutup lewat kode, bukan lewat ketukan/Esc, jadi tidak ikut ditanya.
   var TOMBOL_TUTUP = /^(tutupDlg|dlgKembali|rkPanelTutup)\(\)$/;
@@ -100,7 +126,7 @@
     var k = b.closest('#dlg,#rkPanel'); if (!k || !kotorEl(k)) { return; }
     if (k.id === 'rkPanel' && window.RK && RK.banyak && !RK.form) { return; }   // daftar Ubah RKH sudah punya konfirmasi sendiri ("Buang perubahan?")
     e.stopPropagation(); e.preventDefault();
-    tanya(function () { k._kotor = 0; try { b.onclick && b.onclick.call(b, e); } catch (x) {} });
+    tanya(function () { k._kotor = 0; k._strBeda = 0; k._dasar = null; k._beku = false; try { b.onclick && b.onclick.call(b, e); } catch (x) {} });
   }, true);
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') { return; }
@@ -110,7 +136,7 @@
     if (l.kotor === 'dlg') { if (!k || k.classList.contains('keluar') || !k.querySelector('.dlg-x') || k.querySelector('.dlg-x:disabled')) { return; } }
     if (l.kotor === 'rkPanel' && window.RK && RK.banyak && !RK.form) { return; }
     e.stopPropagation(); e.preventDefault();
-    tanya(function () { k._kotor = 0; try { l.tutup(); } catch (x) {} });
+    tanya(function () { k._kotor = 0; k._strBeda = 0; k._dasar = null; k._beku = false; try { l.tutup(); } catch (x) {} });
   }, true);
   // Web 1103: entri cadangan. Dialog/panel yang sudah disentuh pengguna menyimpan 2 entri riwayat cadangan yang dipasang SAAT disentuh (Chrome melewati entri
   // yang dipasang tanpa sentuhan). Kembali pertama memakai cadangan -> peringatan "Buang isian?" tampil; Kembali kedua (saat peringatan tampil) = Lanjut mengisi.
@@ -164,7 +190,7 @@
   };
   // dipanggil rute.js saat pindah menu: entri lapisan yang tertinggal tidak dilepas lewat history.go (menu menimpa entri teratas)
   WEB.lapisanLepas = function () { var ada1 = LP.n > 0; LP.n = 0; LP.lepasTunggu = 0; return ada1; };
-  setInterval(function () { try { pantauPanel(); sinkron(false); } catch (e) {} }, 150);
+  setInterval(function () { try { pantauPanel(); pantauDlg(); sinkron(false); } catch (e) {} }, 150);
   var rafT = 0;   // entri dipasang secepat mungkin (satu frame) setelah lapisan terbuka, bukan menunggu denyut berikutnya
   function jadwal() { if (rafT) { return; } rafT = requestAnimationFrame(function () { rafT = 0; try { sinkron(false); } catch (e) {} }); }
   function amati() { if (!document.body) { return setTimeout(amati, 50); } new MutationObserver(jadwal).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'id', 'hidden']}); }
