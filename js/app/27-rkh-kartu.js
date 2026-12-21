@@ -35,7 +35,7 @@ function rkAngJam(a, d) {   // jam seorang anggota sebagai teks WA (gabungan ren
   return l.length ? rkGabungRg(l, d).map(function (z) { return rkgRg(rkJamTeks(z[0]), rkJamTeks(z[1])); }).join(', ') : '';
 }
 function rkSesiTeks(r, d) { return rkSesiGabung(r, d).map(function (z) { return rkgRg(rkJamTeks(z[0]), rkJamTeks(z[1])); }).join(', '); }
-function rkNamaGabung(n) { return n.length <= 1 ? (n[0] || '') : n.slice(0, -1).join(', ') + ' & ' + n[n.length - 1]; }   // Web 1124: A, B & C
+function rkNamaGabung(n) { return n.length <= 1 ? (n[0] || '') : n.slice(0, -1).join(', ') + ' & ' + n[n.length - 1]; }   // Web 1124: A, B & C (& hanya sebelum nama terakhir dalam satu kelompok)
 function rkAnggotaJam(r, d) {   // Web 1124: anggota dengan jam yang sama digabung: "Lida & Devi (14.00 - 16.30)"; beda jam: "Ayu (07.00 - 16.30) & Mara (07.00 - 12.00)"
   var peta = {}, grup = [];
   (r.anggota || []).forEach(function (a) {
@@ -43,7 +43,7 @@ function rkAnggotaJam(r, d) {   // Web 1124: anggota dengan jam yang sama digabu
     if (!peta[jam]) { peta[jam] = { jam: jam, nama: [] }; grup.push(peta[jam]); }
     peta[jam].nama.push(a.nama);
   });
-  return grup.map(function (g) { return rkNamaGabung(g.nama) + ' (' + g.jam + ')'; }).join(' & ');
+  return grup.map(function (g) { return rkNamaGabung(g.nama) + ' (' + g.jam + ')'; }).join(', ');
 }
 function rkKeping(r, d) {   // potongan waktu kegiatan menurut siapa saja yang terlibat: [{m, s, nama:[...]}] (potongan tanpa anggota dilewati)
   var sesi = (r.sesi && r.sesi.length ? r.sesi : [[r.jam_mulai, r.jam_selesai]]).map(function (z) { return [rkMenit(z[0]), rkMenit(z[1])]; });
