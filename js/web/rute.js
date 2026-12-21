@@ -5,7 +5,7 @@
   var PETA = {beranda: 'home', rkh: 'daily-plan', jadwal: 'schedule', submission: 'submission', kehadiran: 'attendance', project: 'projects', task: 'tasks', tugas: 'tasks',
     nilai: 'assessment', performa: 'performance', approval: 'approval', tim: 'team', profil: 'profile', sistem: 'system', konfigurasi: 'configuration', audit: 'audit', lainnya: 'more', laporan_magang: 'internship-report', arsip_kerja: 'work-archive', sert_raport: 'certificates'};
   var BALIK = {}; Object.keys(PETA).forEach(function (k) { if (k !== 'tugas') { BALIK[PETA[k]] = k; } });
-  var diApp = false, dariPop = false;
+  var diApp = false, dariPop = false, bawahBeranda = false;   // bawahBeranda: entri tepat di bawah entri menu sekarang adalah Beranda
   WEB.RUTE = PETA;
   WEB.ruteSet = function (p, dorong) {
     if (location.pathname === p) { return; }
@@ -28,7 +28,16 @@
     var slug = PETA[kode]; if (!slug) { return; }
     var p = '/' + slug;
     if (!diApp) { diApp = true; WEB.ruteSet(p, false); return; }   // masuk aplikasi: ganti entri riwayat
-    if (!dariPop) { var timpa = !!(WEB.lapisanLepas && WEB.lapisanLepas()); WEB.ruteSet(p, !timpa); }   // Web 1096: ada entri lapisan di atas = menu menimpa entri itu
+    if (!dariPop) {
+      var timpa = !!(WEB.lapisanLepas && WEB.lapisanLepas());   // Web 1096: ada entri lapisan di atas = menu menimpa entri itu
+      var skr = kodeDari(location.pathname);
+      /* Web 1108 (AGREED pemilik 21 Des): riwayat menu hanya dua tingkat: [Beranda][menu yang terbuka]. Dari Beranda ke menu = entri baru; dari menu ke menu lain = menimpa entri menu;
+         ke Beranda dari menu = kembali ke entri Beranda yang sudah ada. Jadi Kembali di halaman utama menu mana pun langsung ke Beranda, dan keluar aplikasi hanya dari Beranda. */
+      if (timpa) { WEB.ruteSet(p, false); }
+      else if (kode === 'beranda') { if (bawahBeranda && skr && skr !== 'beranda') { bawahBeranda = false; try { history.back(); } catch (e) {} } else { WEB.ruteSet(p, false); } }
+      else if (!skr || skr === 'beranda') { WEB.ruteSet(p, true); bawahBeranda = true; }
+      else { WEB.ruteSet(p, false); }
+    }
   };
   WEB.bukaRuteAwal = function () {
     var k = WEB.ruteAwal; WEB.ruteAwal = '';
@@ -41,6 +50,7 @@
     if (WEB.lapisanPop && WEB.lapisanPop()) { return; }   // Web 1096: Kembali menutup dialog/panel/rincian lebih dulu
     var app = document.getElementById('vApp') && !document.getElementById('vApp').hidden, k = kodeDari(location.pathname);
     if (!app) { return; }
+    bawahBeranda = !!k && k !== 'beranda';
     if (k) { if (k !== HAL) { dariPop = true; try { menuKlik(k); } catch (e) {} dariPop = false; } return; }
     WEB.ruteSet('/' + (PETA[HAL] || 'home'), true);   // tetap di aplikasi
   });
