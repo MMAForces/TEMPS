@@ -237,7 +237,17 @@ async function rbMuatAlur(tgl, tim) {
   var r = await ambil('rkh_alur', {tanggal: tgl, tim_id: tim}, {senyap: true});
   if (r.kode_hasil !== 'OK' || !r.data) { return; }
   var lama = JSON.stringify(RB.alur[k] || null); RB.alur[k] = r.data;
-  if (JSON.stringify(r.data) !== lama && el('rbIsi')) { rbGambar(); }
+  if (JSON.stringify(r.data) !== lama && el('rbIsi')) { if (!rbAutoBesok()) { rbGambar(); } }
+}
+function rbAutoBesok() {   // WEB 1128: Staff: begitu semua laporan hari ini selesai (Activity Report, Daily Report, Submission), kartu Pekerjaan Tim pindah sendiri ke hari kerja berikutnya; sekali per hari, jadi pilihan tab manual tidak dipaksa balik
+  if (rbSatuHari() || RB.tab !== 'HARI_INI') { return false; }
+  var h = rkIsoHariIni(); if (RB.autoBesok === h) { return false; }
+  var tim = rbTimSkrg(), a = rbAkhirTimSkrg(); if (!tim || isNaN(a) || rbMenitSkrg() < a) { return false; }
+  var al = RB.alur && RB.alur[rbAlurK(h, tim)]; if (!al || !al.ada) { return false; }
+  var ls = rbAlurDaftar(al); if (!ls.length || !ls.every(function (x) { return x.done; })) { return false; }
+  RB.autoBesok = h;
+  var b = RB.cache.BESOK; rbHariPilih(b && b.tanggal && b.tanggal > h ? b.tanggal : pnTambah(h, 1));
+  return true;
 }
 function rbAlurDetak() {   // sesudah kegiatan tim selesai, status laporan disegarkan berkala sampai semuanya selesai
   var a = rbAkhirTimSkrg(), tim = rbTimSkrg(); if (isNaN(a) || !tim || rbMenitSkrg() < a) { return; }
@@ -496,7 +506,7 @@ function rbGambar() {
 function rbSigSekarang() {
   var ak = rbAkhirTimSkrg(), k = '#' + (rbKerjaSelesai() ? 1 : 0) + (!isNaN(ak) && rbMenitSkrg() >= ak ? 'e' : '') + rbAlurSig();
   if (!rbSatuHari()) { var dl = RB.tab === 'HARI_INI' && RB.lihat && RB.lihat[rbKunci(RB.tim, 'HARI_INI')], nn = rbMenitSkrg(); var gg = dl ? rbSlotTim(dl).map(function (x) { return nn >= x.s ? 'L' : (nn >= x.m ? 'B' : 'N'); }).join('') : ''; return k + gg + (gg.indexOf('B') >= 0 ? ':' + nn : ''); } var d = RB.cache[RB.tab]; if (!d || !d.tim) { return k; } return d.tim.map(function (t) { return t.rencana && t.rencana.length ? rbWmSig(t, d) : ''; }).join('|') + k; }
-function rbDetak() { if (!el('rbKartu')) { if (RB.ti) { clearInterval(RB.ti); RB.ti = null; } return; } if (RB.sig !== rbSigSekarang()) { rbGambar(); } rbAlurDetak(); }
+function rbDetak() { if (!el('rbKartu')) { if (RB.ti) { clearInterval(RB.ti); RB.ti = null; } return; } if (RB.sig !== rbSigSekarang()) { rbGambar(); } rbAlurDetak(); rbAutoBesok(); }
 async function rbMuat() {
   if (!rbSatuHari()) { return rbMuatSt(); }
   var tab = RB.tab, lama = RB.cache[tab];
