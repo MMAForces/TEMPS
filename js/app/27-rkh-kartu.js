@@ -205,9 +205,10 @@ function rkTombolSubmit(d) {   // CH-100: tombol Submit di header, di kanan "+ T
   return '<button type="button" class="rk-tb" id="rkSubmitBtn" onclick="rkSubmitKonfirm()"' + (alasan ? ' disabled aria-describedby="rkSubmitKet" title="' + esc(alasan) + '"' : '') + '>' + (d.submit_ulang ? 'Submit ulang RKH' : 'Submit RKH') + '</button>';
 }
 var IK_SALIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-function rkTombolSalin(d) {   // CH-105: tombol salin RKH (teks siap kirim), di kiri "+ Tambah rencana kerja"
+var IK_KIRIM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
+function rkTombolSalin(d) {   // WEB 1129: tombol Kirim RKH (dulu Salin RKH): membuka dialog pratinjau teks, lalu Bagikan ke grup / Salin teks; di kiri "+ Tambah rencana kerja"
   if (!d || !d.hari_kerja || !(d.submit || d.final) || !(d.rencana && d.rencana.length)) { return ''; }   // setelah RKH disubmit Danton atau otomatis Final karena Cutoff
-  return '<button type="button" class="s pj-ib rk-cp rk-ik" id="rkSalinBtn" onclick="rkSalin()" data-tip="' + esc(tt('Salin RKH')) + '" aria-label="' + esc(tt('Salin RKH')) + '">' + IK_SALIN + '<span class="rk-cpt">Salin</span></button>';   // Index 614: tombol ikon
+  return '<button type="button" class="s pj-ib rk-cp rk-ik" id="rkSalinBtn" onclick="rkKirimBuka()" data-tip="' + esc(tt('Kirim RKH')) + '" aria-label="' + esc(tt('Kirim RKH')) + '">' + IK_KIRIM + '<span class="rk-cpt">' + esc(tt('Kirim')) + '</span></button>';
 }
 var RKG_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 function rkgTgl(t) { var p = t.split('-'), dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); return RKG_HARI[dt.getUTCDay()] + ', ' + (+p[2]) + ' ' + KR_BLN.id[+p[1] - 1] + ' ' + p[0]; }
@@ -255,8 +256,22 @@ function rkSalinAnim() {   // animasi setelah tombol Salin diklik: ikon berubah 
 }
 function rkSalin() {
   var d = RK.d; if (!d || !d.rencana || !d.rencana.length) { return; }
-  var t = rkgTeks(d), ok = function () { rkSalinAnim(); toastKh('RKH disalin. Tempel di WhatsApp atau aplikasi lain.'); };
+  var t = rkgTeks(d), ok = function () { var b = el('rkSalinTks'); if (b) { b.textContent = tt('Tersalin'); clearTimeout(RK.salinT); RK.salinT = setTimeout(function () { var x = el('rkSalinTks'); if (x) { x.textContent = tt('Salin teks'); } }, 1800); } toastKh('RKH disalin. Tempel di WhatsApp atau aplikasi lain.'); };
   if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(ok, function () { rkSalinCadangan(t, ok); }); } else { rkSalinCadangan(t, ok); }
+}
+function rkKirimBuka() {   // WEB 1129: dialog pratinjau teks RKH + Bagikan ke grup + Salin teks
+  var d = RK.d; if (!d || !d.rencana || !d.rencana.length) { return; }
+  var t = rkgTeks(d), pv = esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>');
+  dlg('<h3>' + esc(tt('Kirim RKH')) + '</h3><p class="m">' + esc(tt('Pratinjau pesan. Pilih grup WhatsApp tujuan pada langkah berikutnya.')) + '</p>' +
+    '<div id="rkKirimPv" style="background:rgba(127,127,127,.08);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;white-space:pre-wrap;max-height:50vh;overflow:auto;margin:10px 0 14px">' + pv + '</div>' +
+    '<button id="rkBagiBtn" onclick="rkBagikan()">' + esc(tt('Bagikan ke grup')) + '</button> <button class="s" id="rkSalinTks" onclick="rkSalin()">' + esc(tt('Salin teks')) + '</button>');
+}
+function rkBagikan() {   // HP: lembar bagikan bawaan perangkat (pilih WhatsApp lalu grup); komputer: WhatsApp (wa.me) untuk memilih grup
+  var d = RK.d; if (!d || !d.rencana || !d.rencana.length) { return; }
+  var t = rkgTeks(d), hp = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  if (hp && navigator.share) { navigator.share({text: t}).then(function () { tutupDlg(); }, function () {}); return; }
+  var w = window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
+  if (w) { tutupDlg(); } else { toastKh(tt('Peramban menahan jendela baru. Izinkan pop-up, atau pakai tombol Salin teks.')); }
 }
 /* ---- lokasi pada formulir rencana ---- */
 function rkLokOpsi() {   // katalog lokasi tim + lokasi lama yang sudah nonaktif tetapi masih melekat pada rencana ini
@@ -357,7 +372,7 @@ function rkRincianRangka() {   // kerangka rincian: kartu atas + dua kolom, seuk
 }
 /* ===== CH-149 (Index 612): kartu "Riwayat RKH" per tanggal (garis waktu seperti Riwayat Task/Project). Data aksi rkh_riwayat: dari cache seketika, disegarkan senyap di latar; kerangka hanya bila belum ada cache. ===== */
 var RK_RW = {};
-Object.assign(KAMUS, {"Salin RKH": "Copy RKH", "Riwayat RKH": "RKH History", "Rencana ditambahkan": "Plan added", "Rencana diubah": "Plan edited", "Rencana dihapus": "Plan deleted", "Rencana dipindah ke tanggal lain": "Plan moved to another date", "Rencana dipindah dari tanggal lain": "Plan moved from another date", "RKH disubmit": "RKH submitted", "RKH final (Cutoff)": "RKH finalized (Cutoff)", "Pemegang RKH beralih": "RKH holder changed", "oleh Staff": "by Staff", "Submit gugur": "Submit cancelled", "Waktu kirim": "Submitted at", "Sistem": "System", "Tampilkan semua": "Show all", "Sembunyikan": "Hide"});
+Object.assign(KAMUS, {"Kirim RKH": "Send RKH", "Kirim": "Send", "Pratinjau pesan. Pilih grup WhatsApp tujuan pada langkah berikutnya.": "Message preview. Pick the WhatsApp group in the next step.", "Bagikan ke grup": "Share to group", "Salin teks": "Copy text", "Tersalin": "Copied", "Peramban menahan jendela baru. Izinkan pop-up, atau pakai tombol Salin teks.": "The browser blocked the new window. Allow pop-ups, or use Copy text.", "Salin RKH": "Copy RKH", "Riwayat RKH": "RKH History", "Rencana ditambahkan": "Plan added", "Rencana diubah": "Plan edited", "Rencana dihapus": "Plan deleted", "Rencana dipindah ke tanggal lain": "Plan moved to another date", "Rencana dipindah dari tanggal lain": "Plan moved from another date", "RKH disubmit": "RKH submitted", "RKH final (Cutoff)": "RKH finalized (Cutoff)", "Pemegang RKH beralih": "RKH holder changed", "oleh Staff": "by Staff", "Submit gugur": "Submit cancelled", "Waktu kirim": "Submitted at", "Sistem": "System", "Tampilkan semua": "Show all", "Sembunyikan": "Hide"});
 var RW_JUDUL = {RENCANA_BUAT: 'Rencana ditambahkan', RENCANA_UBAH: 'Rencana diubah', RENCANA_HAPUS: 'Rencana dihapus', RENCANA_PINDAH_KELUAR: 'Rencana dipindah ke tanggal lain', RENCANA_PINDAH_MASUK: 'Rencana dipindah dari tanggal lain', SUBMIT: 'RKH disubmit', FINAL: 'RKH final (Cutoff)', PEMEGANG_BERALIH: 'Pemegang RKH beralih'};
 function rkRwEvent(riw) {
   return (riw || []).map(function (e) {
