@@ -371,6 +371,7 @@ function profGambarKartu() {
   var p = PROF_C, n = (p && p.nilai && (p.nilai.nama_panggilan || p.nilai.nama_lengkap)) || SAYA.nama || SAYA.email || '';
   b.innerHTML = '<span class="hk-t"><span class="hk-n">' + esc(n) + '</span><span class="hk-j">' + esc(profJabatan(p)) + '</span></span>' + profAvt(p);
   b.hidden = false;
+  var hv = el('hV'); if (hv) { hv.innerHTML = profAvt(p); }   // Web 1095: HP: tombol Pengaturan dan akun berupa foto profil kecil (bukan tanda v)
   try { sapaIdSimpan(); sapaSegarkan(); } catch (e) {}
 }
 async function profMuat() {

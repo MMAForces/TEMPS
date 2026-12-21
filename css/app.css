@@ -2835,3 +2835,8 @@ a.bg-s{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-ra
   #rkFab button.fb-e{background:var(--solid);color:var(--t);border:1px solid var(--fline)}
   #rkFab button svg{width:18px;height:18px;flex:none}
 }
+
+/* Web 1095: tombol akun di header HP berupa foto profil kecil (bukan tanda v) */
+#hV{padding:0;overflow:hidden;border-radius:50%;background:none;border:2px solid var(--line)}
+#hV .hk-f{width:100%;height:100%;font-size:13px}
+body:has(#profPop.on) #hV{border-color:var(--dot2,#0E7C7B)}
