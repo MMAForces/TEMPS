@@ -1,4 +1,4 @@
-/* TEMPS-Web | js/web/kaca.js | Web 1119 | 21 Des 2026
+/* TEMPS-Web | js/web/kaca.js | Web 1120 | 21 Des 2026
    Liquid Glass (gaya iOS 26) untuk elemen melayang: tombol melayang RKH/Task dan bilah menu bawah (HP).
    Chromium (Chrome, Edge, Chrome Android): bias cahaya di tepi lewat peta pergeseran SVG yang dibuat per elemen dan mengikuti ukurannya.
    Peramban lain (Safari, Firefox): kaca buram biasa dari CSS (blur + saturasi + kilau tepi), tanpa bias.
@@ -39,8 +39,7 @@
     b._lgF = f; b.style.setProperty('--lg-f', 'url(#' + id + ')');
   }
   function pasang(b) {
-    var menu = b.id === 'menu'; if (menu) { lubangAwal(); }
-    if (menu && HP && !HP.matches) { b.classList.remove('lg', 'lg-ref'); return; }   // sisi menu desktop: gaya lama
+    var menu = b.id === 'menu'; if (menu && HP && HP.matches) { lubangAwal(); }
     b.classList.add('lg');
     if (!kromium) { return; }
     var r = b.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height); if (W < 20 || H < 20 || W > 900 || H > 300) { return; }
