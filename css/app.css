@@ -2855,5 +2855,8 @@ body:has(#profPop.on) #hV{border-color:var(--dot2,#0E7C7B)}
 .cdf .kartu .pn-st>.tk-cd.tk-cdm{display:none}
 /* Web 1107: di HP (satu kolom) urutan detail Task: Ringkasan, Sub-task, Catatan, Penerima */
 @media(max-width:899px){.pj-c2.tk-d>.pj-cl{display:contents}.pj-c2.tk-d .kartu.tk-cc{order:1}.pj-c2.tk-d .kartu.tk-pen{order:2}}
-/* Web 1109: tombol "Edit RKH" desktop disamakan dengan "+ Tambah rencana kerja" (tinggi mengikuti tombol di sebelahnya, huruf sama, ikon sejajar) */
-@media(min-width:601px){.rk-hd .rk-ha{align-items:stretch}.rk-hd .rk-ha .rk-et{align-self:stretch;height:auto;min-height:0;margin:0;padding:8px 16px;gap:8px;font-size:12.5px;font-weight:600;line-height:inherit;box-shadow:none}.rk-hd .rk-ha .rk-et svg{width:16px;height:16px;flex:none}.rk-hd .rk-ha .rk-tb,.rk-hd .rk-ha .rk-et{display:inline-flex;align-items:center;justify-content:center}}
+/* Web 1110: "Edit RKH" kini tombol .rk-tb biasa (bentuk sama dengan "+ Tambah rencana kerja"); aturan khusus lama dinetralkan */
+.rk-hd .rk-ha .rk-et{width:auto;height:auto;min-height:0;align-self:auto;gap:0;padding:8px 16px;font-size:12.5px;font-weight:inherit;box-shadow:none}
+.rk-hd .rk-ha .rk-tb{display:inline-flex;align-items:center;justify-content:center}
+.rk-hd .rk-ha .rk-et svg{width:16px;height:16px;margin-right:7px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:601px){.rk-hd .rk-ha{align-items:center}.rk-hd .rk-ha .rk-tb{padding:8px 16px;min-height:38px}}
