@@ -114,12 +114,13 @@
   }, true);
   // Web 1103: entri cadangan. Dialog/panel yang sudah disentuh pengguna menyimpan 2 entri riwayat cadangan yang dipasang SAAT disentuh (Chrome melewati entri
   // yang dipasang tanpa sentuhan). Kembali pertama memakai cadangan -> peringatan "Buang isian?" tampil; Kembali kedua (saat peringatan tampil) = Lanjut mengisi.
+  var SP_MAX = 24;   // cadangan banyak: peringatan muncul-tutup berulang tiap Kembali (±12 kali) tanpa perlu sentuhan
   function spareTotal() { var t = 0; ['dlg', 'rkPanel'].forEach(function (id) { var e = el(id); if (e && ada(id)) { t += e._sp || 0; } }); return t; }
   function isiCadangan(e) {
     var k = e.target && e.target.closest && e.target.closest('#dlg,#rkPanel'); if (!k || !e.isTrusted || !ada(k.id)) { return; }
     var d = daftar(); if (!d.length || !d[0].kotor || el(d[0].kotor) !== k) { return; }   // hanya lapisan teratas
     if (LP.n < d.length + spareTotal()) { return; }   // entri lapisannya sendiri belum terpasang
-    while ((k._sp || 0) < 2) { k._sp = (k._sp || 0) + 1; dorong(); }
+    while ((k._sp || 0) < SP_MAX) { k._sp = (k._sp || 0) + 1; dorong(); }
   }
   ['pointerdown', 'touchstart', 'keydown'].forEach(function (n) { document.addEventListener(n, isiCadangan, true); });
   function dorong() { LP.n++; try { history.pushState({temps: location.pathname, lapisan: LP.n}, '', location.href); } catch (e) {} }
@@ -128,13 +129,14 @@
     if (n > LP.n) { LP.lepasTunggu = 0; while (LP.n < n) { dorong(); } return; }
     if (n < LP.n) {
       if (!tegas) { if (!LP.lepasTunggu) { LP.lepasTunggu = Date.now(); return; } if (Date.now() - LP.lepasTunggu < 900) { return; } }   // lepas hanya bila selisih bertahan ~0,9 detik: dialog/panel yang ditutup lalu dibuka lagi (mis. Tambah RKH -> Edit RKH, jeda 230 ms) tidak boleh kehilangan entrinya
-      LP.lepasTunggu = 0; var s = LP.n - n; LP.n = n; LP.abaikan += s; try { history.go(-s); } catch (e) { LP.abaikan = 0; }
+      LP.lepasTunggu = 0; var s = LP.n - n; LP.n = n; LP.abaikan++; LP.abTs = Date.now(); try { history.go(-s); } catch (e) { LP.abaikan = 0; }   // satu go() = satu popstate
       return;
     }
     LP.lepasTunggu = 0;
   }
   // dipanggil rute.js: true = peristiwa popstate ini sudah diurus (jangan berpindah menu)
   WEB.lapisanPop = function () {
+    if (LP.abaikan > 0 && Date.now() - (LP.abTs || 0) > 1500) { LP.abaikan = 0; }
     if (LP.abaikan > 0) { LP.abaikan--; return true; }
     var d = daftar();
     if (LP.n <= 0) {
