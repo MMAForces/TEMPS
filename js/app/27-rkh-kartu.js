@@ -43,7 +43,7 @@ function rkAnggotaJam(r, d) {   // Web 1124: anggota dengan jam yang sama digabu
     if (!peta[jam]) { peta[jam] = { jam: jam, nama: [] }; grup.push(peta[jam]); }
     peta[jam].nama.push(a.nama);
   });
-  return grup.map(function (g) { return rkNamaGabung(g.nama) + ' (' + g.jam + ')'; }).join(', ');
+  return grup.map(function (g) { return rkNamaGabung(g.nama) + ' (' + g.jam + ')'; }).join(' dan ');
 }
 function rkKeping(r, d) {   // potongan waktu kegiatan menurut siapa saja yang terlibat: [{m, s, nama:[...]}] (potongan tanpa anggota dilewati)
   var sesi = (r.sesi && r.sesi.length ? r.sesi : [[r.jam_mulai, r.jam_selesai]]).map(function (z) { return [rkMenit(z[0]), rkMenit(z[1])]; });
