@@ -30,6 +30,11 @@ function rkAngKet(r, a, d) {   // keterangan jam seorang anggota (teks WA): hany
   var g = rkGabungRg(l, d);
   return rkSamaRg(g, rkSesiGabung(r, d)) ? '' : g.map(function (z) { return rkgRg(rkJamTeks(z[0]), rkJamTeks(z[1])); }).join(', ');
 }
+function rkAngJam(a, d) {   // jam seorang anggota sebagai teks WA (gabungan rentangnya); kosong bila tidak punya rentang
+  var l = (a.rentang || []).map(function (z) { return [rkMenit(z[0]), rkMenit(z[1])]; });
+  return l.length ? rkGabungRg(l, d).map(function (z) { return rkgRg(rkJamTeks(z[0]), rkJamTeks(z[1])); }).join(', ') : '';
+}
+function rkSesiTeks(r, d) { return rkSesiGabung(r, d).map(function (z) { return rkgRg(rkJamTeks(z[0]), rkJamTeks(z[1])); }).join(', '); }
 function rkKeping(r, d) {   // potongan waktu kegiatan menurut siapa saja yang terlibat: [{m, s, nama:[...]}] (potongan tanpa anggota dilewati)
   var sesi = (r.sesi && r.sesi.length ? r.sesi : [[r.jam_mulai, r.jam_selesai]]).map(function (z) { return [rkMenit(z[0]), rkMenit(z[1])]; });
   var tik = {}; sesi.forEach(function (z) { tik[z[0]] = 1; tik[z[1]] = 1; });
@@ -213,7 +218,9 @@ function rkgTeks(d) {   // teks RKH untuk ditempel (huruf tebal gaya WhatsApp: *
     q.l.forEach(function (r, i) {
       var sl = r.sesi && r.sesi.length ? r.sesi : [[r.jam_mulai, r.jam_selesai]];
       var lok = (r.lokasi || []).filter(function (x) { return x.status === 'ACTIVE'; }).map(function (x) { return x.nama; });
-      var ang = (r.anggota || []).map(function (a) { var kt = rkAngKet(r, a, d); return kt ? a.nama + ' (' + kt + ')' : a.nama; });
+      /* Web 1123: bila ada anggota yang jamnya berbeda dari jam kegiatan, SEMUA anggota diberi jamnya sendiri (anggota yang jamnya sama dengan kegiatan tidak lagi kosong, supaya tidak ambigu). */
+      var kets = (r.anggota || []).map(function (a) { return rkAngKet(r, a, d); }), adaBeda = kets.some(function (k) { return !!k; });
+      var ang = (r.anggota || []).map(function (a, ix) { var kt = kets[ix]; if (adaBeda && !kt) { kt = rkAngJam(a, d) || rkSesiTeks(r, d); } return kt ? a.nama + ' (' + kt + ')' : a.nama; });
       if (q.l.length > 1) { L.push((i + 1) + '. ' + r.sub); } else { L.push('- Kegiatan : ' + r.sub); }
       if (lok.length) { L.push('- Lokasi : ' + lok.join(', ')); }
       L.push('- Waktu : ' + rkSesiGabung(r, d).map(function (z) { return rkgRg(rkJamTeks(z[0]), rkJamTeks(z[1])); }).join(', ')); L.push('- PIC : ' + ((r.pic && r.pic.nama) || '-'));
