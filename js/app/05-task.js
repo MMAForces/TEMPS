@@ -22,7 +22,15 @@ function barisDari_(daftar, dt) {   // baris daftar disamakan dengan detail (han
 }
 var TK_PATCH = {   // aturan per aksi: apa yang pasti berubah di layar dari data kiriman (yang dihitung server dikoreksi oleh pembacaan senyap)
   task_catatan: function (d, x) { d.catatan = (d.catatan || []).concat([{penulis: {id: d.saya_id, nama: (SAYA && SAYA.nama) || ''}, waktu: jamSkrgWIB(), teks: x.teks}]); },
-  task_ubah: function (d, x) { if (x.deadline !== undefined) { d.deadline = x.deadline; } },
+  task_ubah: function (d, x) {
+    if (x.deadline !== undefined) { d.deadline = x.deadline; }
+    if (x.judul !== undefined) { d.judul = x.judul; }
+    if (x.deskripsi !== undefined) { d.deskripsi = x.deskripsi; }
+    if (x.konteks_id !== undefined) {
+      var ks = ((TK.opsi && TK.opsi.konteks) || []).filter(function (k) { return k.jenis === x.konteks_jenis && k.id === x.konteks_id; })[0];
+      d.konteks = x.konteks_id && ks ? {jenis: ks.jenis, id: ks.id, nama: ks.nama} : (x.konteks_id ? d.konteks : null);
+    }
+  },
   task_progress: function (d, x) {
     var v = +x.progress; if (!(v >= 0)) { return; }
     var m = (d.assignee_semua || []).filter(function (a) { return a.id === d.saya_id && !a.keluar; })[0];
@@ -298,7 +306,7 @@ function tkDetailGambar() {
   var a = d.aksi || {}, aktif = (d.assignee_semua || []).filter(function (x) { return !x.keluar; }), keluar = (d.assignee_semua || []).filter(function (x) { return x.keluar; });
   var kep = '<div class="kartu pj-hd" data-tkt="' + esc(d.id) + '"><div class="pj-hr">' + pjIb('kembali', 'Daftar', 'tkKembali()') +
     '<div class="pj-hn"><h2>' + esc(d.judul) + '</h2><p class="pj-t">' + esc(tt(TK_JN[d.jenis] || d.jenis)) + ' · ' + tkDibuat(d.creator) + '</p></div>' +
-    '<div class="pj-ha">' + tkChipT(d) + tkOtoChip(d) + (d.asesmen ? '<button type="button" class="s tk-bn2" onclick="tkBukaNilai()">' + esc(tt(tkOtoTombol(d))) + '</button>' : '') + (d.terlambat && !tkAsTutup(d) ? '<span class="pn-chip pn-k1 tk-tl">' + esc(tt('Terlambat')) + '</span>' : '') + (d.selesai_terlambat ? '<span class="pn-chip pn-k0">' + esc(tt('Selesai terlambat')) + '</span>' : '') + (a.ubah ? pjIb('kalenderPena', 'Ubah deadline', 'tkDlUbahBuka()') : '') + (a.progress && !tkSubAktif(d) ? pjIb('progres', 'Perbarui progress', 'tkProgBuka()', true) : '') + (a.batal ? pjIb('batal', 'Batalkan Task', 'tkBatalBuka()') : '') + '</div></div></div>';
+    '<div class="pj-ha">' + tkChipT(d) + tkOtoChip(d) + (d.asesmen ? '<button type="button" class="s tk-bn2" onclick="tkBukaNilai()">' + esc(tt(tkOtoTombol(d))) + '</button>' : '') + (d.terlambat && !tkAsTutup(d) ? '<span class="pn-chip pn-k1 tk-tl">' + esc(tt('Terlambat')) + '</span>' : '') + (d.selesai_terlambat ? '<span class="pn-chip pn-k0">' + esc(tt('Selesai terlambat')) + '</span>' : '') + (a.ubah ? pjIb('ubah', 'Ubah Task', 'tkUbahBuka()') + pjIb('kalenderPena', 'Ubah deadline', 'tkDlUbahBuka()') : '') + (a.progress && !tkSubAktif(d) ? pjIb('progres', 'Perbarui progress', 'tkProgBuka()', true) : '') + (a.batal ? pjIb('batal', 'Batalkan Task', 'tkBatalBuka()') : '') + '</div></div></div>';
   var ring = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Ringkasan')) + '</h2>' + ((d.status === 'NOT_STARTED' || d.status === 'ON_PROGRESS') && d.deadline && !tkAsTutup(d) ? '<span class="grow"></span>' + tkCdHtml(d.deadline, true) : '') + '</div>' +
     (d.deskripsi ? '<p class="pj-ww tk-ds">' + esc(d.asesmen ? tkIstAsesmen(d.deskripsi) : d.deskripsi) + '</p>' : '') +
     '<div class="tk-pr tk-pbig">' + tkBar(d.progress, d.status === 'DONE' ? 'sl' : (d.terlambat ? 'tl' : '')) + '<b>' + (+d.progress || 0) + '%</b></div>' +
@@ -409,6 +417,42 @@ function tkAkanSelesai(d, v) {   // Index 491: meniru aturan server (tkHitung_):
   return aktif.every(function (a) { return (a.id === d.saya_id ? v : (+a.progress || 0)) === 100; });
 }
 function tkProgSinkron(v, tujuan) { var n = Math.max(0, Math.min(100, Math.round(+v || 0))), t = el(tujuan); if (t) { t.value = n; } if (TK.prog) { TK.prog.konfirmasi = false; } var k = el('tkPk'); if (k) { k.hidden = true; } var b = el('tkKirimP'); if (b) { b.textContent = tt('Simpan'); } }
+/* Web 1097: Creator mengubah judul, deskripsi, dan konteks Task yang masih terbuka (M14-BR-13); server: task_ubah (riwayat JUDUL/DESKRIPSI/KONTEKS, audit A-49). Penerima: tombol yang sudah ada; deadline: dialog sendiri. */
+async function tkUbahBuka() {
+  var d = TK.det; if (!d || !(d.aksi || {}).ubah) { return; }
+  TK.ketukan = uuid();
+  var ada = TK.opsi && TK.opsiMode === MODE;
+  if (!ada) {
+    dlg('<div class="pj-in"><h3>' + esc(tt('Ubah Task')) + '</h3>' + skB('100%', 44, ';border-radius:14px') + skB('100%', 70, ';border-radius:14px') + skB('100%', 44, ';border-radius:14px') + '</div>');
+    var r = await tkOpsiMuat(); if (!el('dlg')) { return; }
+    if (r.kode_hasil !== 'OK') { dlg('<div class="pj-in"><h3>' + esc(tt('Ubah Task')) + '</h3><p class="m">' + esc(pesanHasil(r).teks) + '</p><button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button></div>'); return; }
+  } else { tkOpsiMuat(); }
+  d = TK.det; if (!d) { return; }
+  var daftar = ((TK.opsi && TK.opsi.konteks) || []).slice(), sk = d.konteks && d.konteks.id ? d.konteks.jenis + '|' + d.konteks.id : '';
+  if (sk && !daftar.some(function (k) { return k.jenis + '|' + k.id === sk; })) { daftar.unshift({jenis: d.konteks.jenis, id: d.konteks.id, nama: d.konteks.nama}); }
+  var kons = '<option value="">' + esc(tt('Tanpa konteks')) + '</option>' + daftar.map(function (k) { var v = k.jenis + '|' + k.id; return '<option value="' + esc(v) + '"' + (v === sk ? ' selected' : '') + '>' + esc(tt(k.jenis === 'ACTIVITY' ? 'Activity' : 'Project')) + ': ' + esc(k.nama) + '</option>'; }).join('');
+  dlg('<div class="pj-in"><h3>' + esc(tt('Ubah Task')) + '</h3>' +
+    '<label for="tkUj">' + esc(tt('Judul')) + ' <span>*</span></label><input id="tkUj" maxlength="150" autocomplete="off" value="' + esc(d.judul) + '">' +
+    '<label for="tkUd">' + esc(tt('Deskripsi')) + ' <span class="m">· ' + esc(tt('opsional')) + '</span></label><textarea id="tkUd" rows="4" maxlength="2000">' + esc(d.deskripsi || '') + '</textarea>' +
+    '<label for="tkUk">' + esc(tt('Konteks')) + ' <span class="m">· ' + esc(tt('opsional')) + '</span></label><select id="tkUk">' + kons + '</select>' +
+    '<p class="m tk-dlh">' + esc(tt('Penerima dan deadline diubah lewat tombolnya masing-masing. Setiap perubahan tercatat di riwayat.')) + '</p>' +
+    '<div class="galat" id="tkGalatU" role="alert"></div><button type="button" id="tkKirimU" onclick="tkUbahKirim()">' + esc(tt('Simpan')) + '</button> <button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button></div>');
+  var j = el('tkUj'); if (j) { j.focus(); }
+}
+async function tkUbahKirim() {
+  var g = el('tkGalatU'), b = el('tkKirimU'), d = TK.det; if (!g || !d) { return; }
+  g.textContent = '';
+  var judul = el('tkUj').value.trim(), desk = el('tkUd').value.trim(), kv = (el('tkUk').value || '').split('|');
+  if (!judul) { g.textContent = tt('Judul wajib diisi.'); el('tkUj').focus(); return; }
+  var data = {task_id: TK.id}, sk = d.konteks && d.konteks.id ? d.konteks.jenis + '|' + d.konteks.id : '';
+  if (judul !== String(d.judul || '')) { data.judul = judul; }
+  if (desk !== String(d.deskripsi || '').trim()) { data.deskripsi = desk; }
+  if ((el('tkUk').value || '') !== sk) { data.konteks_jenis = kv[0] || ''; data.konteks_id = kv[1] || ''; }
+  if (Object.keys(data).length === 1) { tutupDlg(); return; }
+  b.disabled = true; var r = await tulisAman('task_ubah', Object.assign({kode_ketukan: TK.ketukan}, data));
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); tkSesudah('task_ubah', data, r); return; }
+  TK.ketukan = uuid(); b.disabled = false; g.textContent = pesanHasil(r).teks;
+}
 /* CH-125: Creator mengubah deadline (tanggal dan jam opsional) Task yang masih terbuka; server: task_ubah (riwayat dan audit A-49) */
 function tkDlUbahBuka() {
   var d = TK.det; if (!d || !(d.aksi || {}).ubah) { return; }
