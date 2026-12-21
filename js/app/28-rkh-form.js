@@ -181,7 +181,7 @@ function usulCatAmbil(idSel, idBaru, p) {   // isi p.usul_category_*; kembalikan
   else { return 'Pilih Category untuk Main–Sub baru ini.'; }
   return '';
 }
-var RK_MAKS_SUB = 5;   // Index 656 (CH-165): Sub utama + sampai 4 Sub tambahan per rencana
+var RK_MAKS_SUB = Infinity;   // WEB 1127: jumlah Sub per rencana tidak dibatasi (semula 5, Index 656 CH-165)
 function rkSubGabung(a) { a = a.filter(function (x) { return x; }); return a.length < 2 ? (a[0] || '') : (a.length === 2 ? a[0] + ' & ' + a[1] : a.slice(0, -1).join(', ') + ' dan ' + a[a.length - 1]); }   // "A", "A & B", "A, B dan C"
 function rkMainGanti() { var m = el('rkMain').value; el('rkSubBox').innerHTML = rkSubHtml(m); if (RK.form) { RK.form.subs = []; } rkUsulTampil(); rkSubGambar(); }
 function rkSubNamaId(id) { var x = ((KAT.d && KAT.d.sub) || []).filter(function (y) { return y.id === id; })[0]; return x ? x.nama + (x.status !== 'ACTIVE' ? ' (nonaktif)' : '') : id; }
