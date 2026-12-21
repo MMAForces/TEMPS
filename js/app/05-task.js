@@ -699,3 +699,28 @@ async function tkBuatKirim() {
   if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); var id = r.data && r.data.task_id; if (id) { try { tkBaruLangsung(id, data, bt, ids); } catch (e) { TK.daftar = null; TK.det = null; TK.id = id; TK.masuk = 'maju'; } } else { TK.daftar = null; TK.det = null; } tampilTask(); return; }
   TK.ketukan = uuid(); b.disabled = false; g.textContent = (r.data && r.data.galat && Object.keys(r.data.galat).length ? Object.keys(r.data.galat).map(function (k) { return r.data.galat[k]; })[0] : pesanHasil(r).teks);
 }
+
+/* Web 1098: HP: tombol "Perbarui progress" di detail Task menjadi tombol melayang di pojok kanan bawah (di atas menu bawah); tombol aslinya di kepala disembunyikan lewat CSS.
+   Memakai tombol asli (klik diteruskan), jadi syarat tampil (hak ubah progress, tanpa Sub-task aktif, Task masih terbuka) tetap ditentukan satu tempat. */
+var TK_FAB = {t: 0, mo: null};
+function tkFabSinkron() {
+  TK_FAB.t = 0;
+  var mobil = !!(window.matchMedia && window.matchMedia('(max-width:600px)').matches), isi = el('isi'), asal = (mobil && isi) ? isi.querySelector('.pj-ha button[onclick="tkProgBuka()"]') : null, w = el('tkFab');
+  if (!asal) { if (w) { w.remove(); } return; }
+  if (!w) { w = document.createElement('div'); w.id = 'tkFab'; document.body.appendChild(w); }
+  var sv = asal.querySelector('svg'), teks = tt('Perbarui progress'), sig = teks + (asal.disabled ? '0' : '1');
+  if (w.getAttribute('data-sig') === sig && w.firstChild) { return; }
+  w.setAttribute('data-sig', sig); w.innerHTML = '';
+  var b = document.createElement('button'); b.type = 'button'; b.disabled = !!asal.disabled; b.innerHTML = (sv ? sv.outerHTML : '') + '<span>' + esc(teks) + '</span>';
+  b.onclick = function () { var a = isi && isi.querySelector('.pj-ha button[onclick="tkProgBuka()"]'); if (a) { a.click(); } };
+  w.appendChild(b);
+}
+function tkFabJadwal() { if (TK_FAB.t) { return; } TK_FAB.t = requestAnimationFrame(tkFabSinkron); }
+(function () {
+  function pasang() {
+    var isi = document.getElementById('isi'); if (!isi || TK_FAB.mo) { return; }
+    TK_FAB.mo = new MutationObserver(tkFabJadwal); TK_FAB.mo.observe(isi, {childList: true, subtree: true, attributes: true, attributeFilter: ['disabled']});
+    window.addEventListener('resize', tkFabJadwal); tkFabJadwal();
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', pasang); } else { pasang(); }
+})();

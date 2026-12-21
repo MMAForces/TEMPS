@@ -48,7 +48,7 @@
     var n = daftar().length;
     if (n > LP.n) { LP.lepasTunggu = 0; while (LP.n < n) { dorong(); } return; }
     if (n < LP.n) {
-      if (!tegas && ++LP.lepasTunggu < 2) { return; }   // lepas hanya bila selisih bertahan dua denyut (menghindari balapan dengan pergantian menu)
+      if (!tegas) { if (!LP.lepasTunggu) { LP.lepasTunggu = Date.now(); return; } if (Date.now() - LP.lepasTunggu < 900) { return; } }   // lepas hanya bila selisih bertahan ~0,9 detik: dialog/panel yang ditutup lalu dibuka lagi (mis. Tambah RKH -> Edit RKH, jeda 230 ms) tidak boleh kehilangan entrinya
       LP.lepasTunggu = 0; var s = LP.n - n; LP.n = n; LP.abaikan += s; try { history.go(-s); } catch (e) { LP.abaikan = 0; }
       return;
     }
@@ -57,8 +57,15 @@
   // dipanggil rute.js: true = peristiwa popstate ini sudah diurus (jangan berpindah menu)
   WEB.lapisanPop = function () {
     if (LP.abaikan > 0) { LP.abaikan--; return true; }
-    if (LP.n <= 0) { return false; }
-    var d = daftar(); LP.n--;
+    var d = daftar();
+    if (LP.n <= 0) {
+      if (!d.length) { return false; }
+      // Pengaman: ada lapisan terbuka tetapi entrinya tidak tercatat (mis. baru terbuka di antara dua denyut). Kembali tetap hanya menutup lapisan; alamat menu dipulihkan.
+      var l0 = d[0]; if (!(kotor(l0) && !tanya())) { try { l0.tutup(); } catch (e) {} }
+      if (typeof HAL !== 'undefined' && WEB.RUTE && WEB.RUTE[HAL] && location.pathname !== '/' + WEB.RUTE[HAL]) { try { history.pushState({temps: '/' + WEB.RUTE[HAL]}, '', '/' + WEB.RUTE[HAL] + location.search); } catch (e) {} }
+      sinkron(true); return true;
+    }
+    LP.n--;
     if (d.length > LP.n) {   // masih ada lapisan terbuka di atas entri yang tersisa: tutup yang teratas
       var l = d[0];
       if (kotor(l) && !tanya()) { sinkron(true); return true; }   // batal: lapisan tetap, entri dipasang lagi
@@ -69,4 +76,8 @@
   // dipanggil rute.js saat pindah menu: entri lapisan yang tertinggal tidak dilepas lewat history.go (menu menimpa entri teratas)
   WEB.lapisanLepas = function () { var ada1 = LP.n > 0; LP.n = 0; LP.lepasTunggu = 0; return ada1; };
   setInterval(function () { try { sinkron(false); } catch (e) {} }, 150);
+  var rafT = 0;   // entri dipasang secepat mungkin (satu frame) setelah lapisan terbuka, bukan menunggu denyut berikutnya
+  function jadwal() { if (rafT) { return; } rafT = requestAnimationFrame(function () { rafT = 0; try { sinkron(false); } catch (e) {} }); }
+  function amati() { if (!document.body) { return setTimeout(amati, 50); } new MutationObserver(jadwal).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'id', 'hidden']}); }
+  amati();
 })();

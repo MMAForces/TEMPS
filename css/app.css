@@ -2840,3 +2840,12 @@ a.bg-s{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-ra
 #hV{padding:0;overflow:hidden;border-radius:50%;background:none;border:2px solid var(--line)}
 #hV .hk-f{width:100%;height:100%;font-size:13px}
 body:has(#profPop.on) #hV{border-color:var(--dot2,#0E7C7B)}
+
+/* Web 1098: tombol melayang Perbarui progress (detail Task, HP) */
+#tkFab{display:none}
+@media (max-width:600px){
+  .pj-ha button[onclick="tkProgBuka()"]{display:none!important}
+  #tkFab{position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:13;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none}
+  #tkFab button{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;min-height:48px;margin:0;padding:0 20px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+  #tkFab button svg{width:18px;height:18px;flex:none}
+}
