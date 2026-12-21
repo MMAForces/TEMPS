@@ -1,4 +1,4 @@
-/* TEMPS-Web | js/web/kaca.js | Web 1112 | 21 Des 2026
+/* TEMPS-Web | js/web/kaca.js | Web 1113 | 21 Des 2026
    Liquid Glass (gaya iOS 26) untuk elemen melayang: tombol melayang RKH/Task dan bilah menu bawah (HP).
    Chromium (Chrome, Edge, Chrome Android): bias cahaya di tepi lewat peta pergeseran SVG yang dibuat per elemen dan mengikuti ukurannya.
    Peramban lain (Safari, Firefox): kaca buram biasa dari CSS (blur + saturasi + kilau tepi), tanpa bias.
@@ -30,7 +30,7 @@
     x.putImageData(im, 0, 0); return c.toDataURL('image/png');
   }
   function bangun(b, W, H, R) {
-    var B = Math.min(H * 0.28, 11), S = Math.min(H * 0.42, 16), id = 'lg' + (++nomor);
+    var B = Math.min(H * 0.3, 12), S = Math.min(H * 0.25, 9), id = 'lg' + (++nomor);
     var f = document.createElementNS('http://www.w3.org/2000/svg', 'filter'); f.setAttribute('id', id); f.setAttribute('x', '0'); f.setAttribute('y', '0'); f.setAttribute('width', W); f.setAttribute('height', H);
     f.setAttribute('filterUnits', 'userSpaceOnUse'); f.setAttribute('primitiveUnits', 'userSpaceOnUse'); f.setAttribute('color-interpolation-filters', 'sRGB');
     f.innerHTML = '<feImage href="' + peta(W, H, R, B) + '" x="0" y="0" width="' + W + '" height="' + H + '" result="p"/><feDisplacementMap in="SourceGraphic" in2="p" scale="' + (S * 2) + '" xChannelSelector="R" yChannelSelector="G"/>';
