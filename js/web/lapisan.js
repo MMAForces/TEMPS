@@ -12,7 +12,6 @@
   function fn(nama) { return function () { if (typeof window[nama] === 'function') { window[nama](); } }; }
   var sheet = function (id, tutup) { return {ada: function () { return ada(id); }, tutup: fn(tutup)}; };
   var LAPISAN = [   // dari yang paling atas
-    {ada: function () { return ada('kfm'); }, tutup: function () { var k = el('kfm'); if (k && k._batal) { k._batal(); } }},   // peringatan "Buang isian?": Kembali = Lanjut mengisi
     sheet('tglPop', 'tglTutup'), sheet('tlSheet', 'tlTutup'), sheet('perSheet', 'perTutup'), sheet('rjSheet', 'rkJamTutup'), sheet('isjSheet', 'isJamTutup'),
     sheet('jmSheet', 'jmTutup'), sheet('smJamPop', 'smJamInTutup'), sheet('sertPop', 'sertPopTutup'), sheet('ciPt', 'ciTutup'), sheet('ultahRayakan', 'ultahTutup'),
     {ada: function () { return ada('dlg'); }, kotor: 'dlg',
@@ -113,9 +112,19 @@
     e.stopPropagation(); e.preventDefault();
     tanya(function () { k._kotor = 0; try { l.tutup(); } catch (x) {} });
   }, true);
+  // Web 1103: entri cadangan. Dialog/panel yang sudah disentuh pengguna menyimpan 2 entri riwayat cadangan yang dipasang SAAT disentuh (Chrome melewati entri
+  // yang dipasang tanpa sentuhan). Kembali pertama memakai cadangan -> peringatan "Buang isian?" tampil; Kembali kedua (saat peringatan tampil) = Lanjut mengisi.
+  function spareTotal() { var t = 0; ['dlg', 'rkPanel'].forEach(function (id) { var e = el(id); if (e && ada(id)) { t += e._sp || 0; } }); return t; }
+  function isiCadangan(e) {
+    var k = e.target && e.target.closest && e.target.closest('#dlg,#rkPanel'); if (!k || !e.isTrusted || !ada(k.id)) { return; }
+    var d = daftar(); if (!d.length || !d[0].kotor || el(d[0].kotor) !== k) { return; }   // hanya lapisan teratas
+    if (LP.n < d.length + spareTotal()) { return; }   // entri lapisannya sendiri belum terpasang
+    while ((k._sp || 0) < 2) { k._sp = (k._sp || 0) + 1; dorong(); }
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (n) { document.addEventListener(n, isiCadangan, true); });
   function dorong() { LP.n++; try { history.pushState({temps: location.pathname, lapisan: LP.n}, '', location.href); } catch (e) {} }
   function sinkron(tegas) {
-    var n = daftar().length;
+    var n = daftar().length + spareTotal();
     if (n > LP.n) { LP.lepasTunggu = 0; while (LP.n < n) { dorong(); } return; }
     if (n < LP.n) {
       if (!tegas) { if (!LP.lepasTunggu) { LP.lepasTunggu = Date.now(); return; } if (Date.now() - LP.lepasTunggu < 900) { return; } }   // lepas hanya bila selisih bertahan ~0,9 detik: dialog/panel yang ditutup lalu dibuka lagi (mis. Tambah RKH -> Edit RKH, jeda 230 ms) tidak boleh kehilangan entrinya
@@ -135,8 +144,16 @@
       if (typeof HAL !== 'undefined' && WEB.RUTE && WEB.RUTE[HAL] && location.pathname !== '/' + WEB.RUTE[HAL]) { try { history.pushState({temps: '/' + WEB.RUTE[HAL]}, '', '/' + WEB.RUTE[HAL] + location.search); } catch (e) {} }
       sinkron(true); return true;
     }
+    var kf0 = el('kfm'); if (kf0) { LP.n--; var ek0 = d.length && d[0].kotor && el(d[0].kotor); if (ek0 && ek0._sp > 0) { ek0._sp--; } kf0._batal(); sinkron(true); return true; }   // Kembali saat peringatan tampil = Lanjut mengisi
     LP.n--;
-    if (d.length > LP.n) {   // masih ada lapisan terbuka di atas entri yang tersisa: tutup yang teratas
+    var et = d.length && d[0].kotor && el(d[0].kotor);
+    if (et && et._sp > 0) {   // entri yang terpakai adalah cadangan milik lapisan teratas
+      et._sp--; var lt = d[0];
+      if (kotor(lt)) { tanya(function () { bersih(lt); try { lt.tutup(); } catch (e) {} sinkron(true); }); }
+      else { try { lt.tutup(); } catch (e) {} }
+      sinkron(true); return true;
+    }
+    if (d.length + spareTotal() > LP.n) {   // masih ada lapisan terbuka di atas entri yang tersisa: tutup yang teratas
       var l = d[0];
       if (kotor(l)) { sinkron(true); tanya(function () { bersih(l); try { l.tutup(); } catch (e) {} sinkron(true); }); return true; }   // lapisan tetap, entri dipasang lagi; ditutup hanya bila pengguna memilih Buang
       try { l.tutup(); } catch (e) {}
