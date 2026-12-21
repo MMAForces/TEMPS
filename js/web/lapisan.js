@@ -52,10 +52,43 @@
     return d;
   }
   function kotor(l) { var e = l.kotor && el(l.kotor); return !!(e && e._kotor); }
-  function tanya() { return window.confirm(typeof BAHASA !== 'undefined' && BAHASA === 'en' ? 'Your input has not been saved. Close and discard it?' : 'Isian belum disimpan. Tutup dan buang isian?'); }
+  function en() { return typeof BAHASA !== 'undefined' && BAHASA === 'en'; }
+  // Web 1100: konfirmasi bertema TEMPS (kartu kaca, tombol aplikasi), bukan jendela bawaan peramban. ya() dipanggil bila pengguna memilih membuang.
+  function tanya(ya, tidak) {
+    if (el('kfm')) { return; }
+    var d = document.createElement('div'); d.id = 'kfm'; d.className = 'dlg'; d.style.zIndex = 60; d.setAttribute('role', 'alertdialog');
+    d.innerHTML = '<div><h3>' + (en() ? 'Discard unsaved input?' : 'Buang isian?') + '</h3><p class="m">' + (en() ? 'Your input has not been saved and will be lost.' : 'Isian belum disimpan dan akan hilang bila ditutup.') + '</p>' +
+      '<button type="button" id="kfmYa">' + (en() ? 'Discard' : 'Buang') + '</button> <button type="button" class="s" id="kfmTidak">' + (en() ? 'Keep editing' : 'Lanjut mengisi') + '</button></div>';
+    document.body.appendChild(d);
+    function tutup(f) { return function () { if (!el('kfm')) { return; } d.remove(); try { f && f(); } catch (x) {} }; }
+    d.querySelector('#kfmYa').onclick = tutup(ya); d.querySelector('#kfmTidak').onclick = tutup(tidak); d._batal = tutup(tidak);
+    setTimeout(function () { var b = d.querySelector('#kfmTidak'); if (b) { b.focus(); } }, 30);
+  }
   document.addEventListener('input', function (e) {   // tandai dialog/panel yang isiannya diubah pengguna (bukan diisi otomatis)
     if (!e.isTrusted || !e.target || !e.target.closest) { return; }
     var l = e.target.closest('#dlg,#rkPanel'); if (l) { l._kotor = 1; }
+  }, true);
+  function bersih(l) { var e = l && l.kotor && el(l.kotor); if (e) { e._kotor = 0; } }
+  // Web 1100: peringatan "isian belum disimpan" juga untuk tombol X, Batal, dan Esc (sebelumnya hanya Kembali).
+  // Penutupan karena berhasil menyimpan memanggil fungsi tutup lewat kode, bukan lewat ketukan/Esc, jadi tidak ikut ditanya.
+  var TOMBOL_TUTUP = /^(tutupDlg|dlgKembali|rkPanelTutup)\(\)$/;
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('button'); if (!b || !e.isTrusted) { return; }
+    var oc = (b.getAttribute('onclick') || '').replace(/\s|;/g, ''); if (!TOMBOL_TUTUP.test(oc)) { return; }
+    var k = b.closest('#dlg,#rkPanel'); if (!k || !k._kotor) { return; }
+    if (k.id === 'rkPanel' && window.RK && RK.banyak && !RK.form) { return; }   // daftar Ubah RKH sudah punya konfirmasi sendiri ("Buang perubahan?")
+    e.stopPropagation(); e.preventDefault();
+    tanya(function () { k._kotor = 0; try { b.onclick && b.onclick.call(b, e); } catch (x) {} });
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') { return; }
+    var kf = el('kfm'); if (kf) { e.stopPropagation(); e.preventDefault(); kf._batal(); return; }
+    var d = daftar(), l = d[0]; if (!l || !kotor(l)) { return; }
+    var k = el(l.kotor);
+    if (l.kotor === 'dlg') { if (!k || k.classList.contains('keluar') || !k.querySelector('.dlg-x') || k.querySelector('.dlg-x:disabled')) { return; } }
+    if (l.kotor === 'rkPanel' && window.RK && RK.banyak && !RK.form) { return; }
+    e.stopPropagation(); e.preventDefault();
+    tanya(function () { k._kotor = 0; try { l.tutup(); } catch (x) {} });
   }, true);
   function dorong() { LP.n++; try { history.pushState({temps: location.pathname, lapisan: LP.n}, '', location.href); } catch (e) {} }
   function sinkron(tegas) {
@@ -71,18 +104,19 @@
   // dipanggil rute.js: true = peristiwa popstate ini sudah diurus (jangan berpindah menu)
   WEB.lapisanPop = function () {
     if (LP.abaikan > 0) { LP.abaikan--; return true; }
+    if (el('kfm')) { sinkron(true); return true; }
     var d = daftar();
     if (LP.n <= 0) {
       if (!d.length) { return false; }
       // Pengaman: ada lapisan terbuka tetapi entrinya tidak tercatat (mis. baru terbuka di antara dua denyut). Kembali tetap hanya menutup lapisan; alamat menu dipulihkan.
-      var l0 = d[0]; if (!(kotor(l0) && !tanya())) { try { l0.tutup(); } catch (e) {} }
+      var l0 = d[0]; if (kotor(l0)) { tanya(function () { bersih(l0); try { l0.tutup(); } catch (e) {} sinkron(true); }); } else { try { l0.tutup(); } catch (e) {} }
       if (typeof HAL !== 'undefined' && WEB.RUTE && WEB.RUTE[HAL] && location.pathname !== '/' + WEB.RUTE[HAL]) { try { history.pushState({temps: '/' + WEB.RUTE[HAL]}, '', '/' + WEB.RUTE[HAL] + location.search); } catch (e) {} }
       sinkron(true); return true;
     }
     LP.n--;
     if (d.length > LP.n) {   // masih ada lapisan terbuka di atas entri yang tersisa: tutup yang teratas
       var l = d[0];
-      if (kotor(l) && !tanya()) { sinkron(true); return true; }   // batal: lapisan tetap, entri dipasang lagi
+      if (kotor(l)) { sinkron(true); tanya(function () { bersih(l); try { l.tutup(); } catch (e) {} sinkron(true); }); return true; }   // lapisan tetap, entri dipasang lagi; ditutup hanya bila pengguna memilih Buang
       try { l.tutup(); } catch (e) {}
     }
     sinkron(true); return true;
