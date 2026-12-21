@@ -73,3 +73,27 @@
 #menu.lg button.on{text-shadow:0 1px 2px rgba(0,50,50,.4)}
 }
 @media(prefers-reduced-transparency:reduce){#rkFab button.lg,#tkFab button.lg{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--b)}#rkFab button.lg.fb-e{background:var(--solid)}}
+
+/* --- kartu keterangan (caption) di halaman awal / layar sapaan --- */
+body #hero .hero-t.lg,body #hero .hero-t.lg.buka{
+  border:0;
+  background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.07)),rgba(8,38,44,.30);
+  -webkit-backdrop-filter:blur(12px) saturate(1.5) brightness(1.05);backdrop-filter:blur(12px) saturate(1.5) brightness(1.05);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.30),
+    inset 0 1.5px 0 0 rgba(255,255,255,.5),
+    inset 0 -2px 5px 0 rgba(0,30,30,.22),
+    inset 0 14px 16px -12px rgba(255,255,255,.3),
+    0 14px 26px -8px rgba(0,30,40,.4),0 2px 6px rgba(0,0,0,.14);
+}
+body #hero .hero-t.lg.lg-ref,body #hero .hero-t.lg.lg-ref.buka{-webkit-backdrop-filter:var(--lg-f) blur(3px) saturate(1.5) brightness(1.05);backdrop-filter:var(--lg-f) blur(3px) saturate(1.5) brightness(1.05)}
+body #hero .hero-t.lg.buka{background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.06)),rgba(8,38,44,.62)}
+:root[data-tema="terang"] body #hero .hero-t.lg,:root[data-tema="terang"] body #hero .hero-t.lg.buka{
+  background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,255,255,.46));
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.7),
+    inset 0 1.5px 0 0 rgba(255,255,255,.9),
+    inset 0 -2px 5px 0 rgba(0,70,70,.12),
+    0 14px 26px -8px rgba(0,60,60,.3),0 2px 6px rgba(0,0,0,.1);
+}
+:root[data-tema="terang"] body #hero .hero-t.lg.buka{background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(255,255,255,.8))}

@@ -1,10 +1,10 @@
-/* TEMPS-Web | js/web/kaca.js | Web 1118 | 21 Des 2026
+/* TEMPS-Web | js/web/kaca.js | Web 1119 | 21 Des 2026
    Liquid Glass (gaya iOS 26) untuk elemen melayang: tombol melayang RKH/Task dan bilah menu bawah (HP).
    Chromium (Chrome, Edge, Chrome Android): bias cahaya di tepi lewat peta pergeseran SVG yang dibuat per elemen dan mengikuti ukurannya.
    Peramban lain (Safari, Firefox): kaca buram biasa dari CSS (blur + saturasi + kilau tepi), tanpa bias.
    Tambah elemen baru: masukkan selektornya ke SEL dan beri gayanya di css/kaca.css. */
 (function () {
-  var SEL = '#rkFab button, #tkFab button, #menu';
+  var SEL = '#rkFab button, #tkFab button, #menu, #hero .hero-t';
   var ua = navigator.userAgent || '', kromium = /Chrome\//.test(ua) && !/CriOS|FxiOS/.test(ua) && !!(window.CSS && CSS.supports && CSS.supports('backdrop-filter', 'url(#x)'));
   var HP = window.matchMedia ? window.matchMedia('(max-width:899px)') : null;
   var host = null, nomor = 0;
@@ -46,7 +46,8 @@
     var r = b.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height); if (W < 20 || H < 20 || W > 900 || H > 300) { return; }
     var R = Math.min(parseFloat(getComputedStyle(b).borderTopLeftRadius) || H / 2, H / 2, W / 2);
     var k = W + 'x' + H + 'r' + Math.round(R); if (b._lg === k) { return; }
-    b._lg = k; bangun(b, W, H, R); b.classList.add('lg-ref');
+    var now = performance.now(); if (b._lgT && now - b._lgT < 90) { setTimeout(jadwal, 100); b.classList.add('lg'); return; }   // batasi pembuatan ulang saat ukuran berubah (animasi)
+    b._lg = k; b._lgT = now; bangun(b, W, H, R); b.classList.add('lg-ref');
   }
   /* Lubang kaca bilah di bawah penanda menu terpilih (dipanggil dari mnTata, 08-menu-bawah.js, tiap bingkai animasi) */
   window.kacaLubang = function (r) {
