@@ -24,6 +24,13 @@
     {ada: function () { return ada('profPop', function (e) { return e.classList.contains('on') && !e.classList.contains('tutup'); }); }, tutup: fn('tutupProf')},
     {ada: function () { return ada('rkPanel'); }, kotor: 'rkPanel', tutup: function () { if (typeof rkPanelTutup === 'function') { rkPanelTutup(); } }}
   ];
+  /* Langkah di dalam satu lapisan dihitung sebagai lapisan sendiri, supaya tiap langkah punya entri riwayat yang dipasang saat pengguna mengetuk
+     (peramban hanya menganggap entri yang dipasang sesudah ketukan sebagai entri biasa; entri yang dipasang ulang tanpa ketukan dapat dilewati saat Kembali).
+     - Dialog bertingkat (DLG_TUMPUK): tiap tingkat = satu lapisan.  - Panel Ubah RKH yang sedang membuka form satu rencana (Tambah/Ubah): form = satu lapisan. */
+  var LANGKAH = [
+    {ada: function () { return !!(window.RK && RK.banyak && RK.form && ada('rkPanel')); }, kotor: 'rkPanel', tutup: function () { if (typeof rkPanelTutup === 'function') { rkPanelTutup(); } }}
+  ];
+  function dlgTingkat() { return (ada('dlg') && typeof DLG_TUMPUK !== 'undefined') ? DLG_TUMPUK.length : 0; }
   var RINCI = {   // tampilan rinci per menu (cermin AKAR_MENU); penutupnya: fungsi menuKeAkar(HAL)
     project: function () { return PJ.id; }, task: function () { return TK.id; },
     submission: function () { return SM.mode === 'form'; }, rkh: function () { return RK.mode === 'rincian'; }
@@ -33,7 +40,14 @@
   function daftar() {
     var d = [], i;
     if (!(el('vApp') && !el('vApp').hidden)) { return d; }
-    for (i = 0; i < LAPISAN.length; i++) { try { if (LAPISAN[i].ada()) { d.push(LAPISAN[i]); } } catch (e) {} }
+    for (i = 0; i < LAPISAN.length; i++) {
+      try {
+        if (!LAPISAN[i].ada()) { continue; }
+        if (LAPISAN[i].kotor === 'dlg') { for (var j = dlgTingkat(); j > 0; j--) { d.push(LAPISAN[i]); } }   // tiap tingkat dialog bertingkat
+        if (LAPISAN[i].kotor === 'rkPanel') { for (var m = 0; m < LANGKAH.length; m++) { if (LANGKAH[m].ada()) { d.push(LANGKAH[m]); } } }
+        d.push(LAPISAN[i]);
+      } catch (e) {}
+    }
     if (RINCI_LAPIS.ada()) { d.push(RINCI_LAPIS); }
     return d;
   }

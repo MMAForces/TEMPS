@@ -403,6 +403,7 @@ function rkFabSinkron() {
     b.onclick = function () { x.b.click(); };
     w.appendChild(b);
   });
+  if (typeof fabPosisi === 'function') { fabPosisi(); }
 }
 function rkFabJadwal() { if (RK_FAB.t) { return; } RK_FAB.t = requestAnimationFrame(rkFabSinkron); }
 (function () {
