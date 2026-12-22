@@ -225,7 +225,7 @@ function pjDetailGambar() {
   var nanti = '<div id="pjRenW" class="pj-w">' + pjRenIsi() + '</div>';
   var dariSk = !!w.querySelector('.sk');
   w.innerHTML = kep + '<div class="pj-g pj-g0">' + ring + '<div class="pj-kol">' + tim + '<div id="pjBnW">' + pjBanHtml(PJ.ren) + '</div></div></div>' + nanti + '<div id="pjPyW" class="pj-c2"></div>';
-  var hd = w.querySelector('.pj-hd'); if (hd) { w.style.setProperty('--pino', hd.offsetHeight + 'px'); if (typeof pjGwUkur === 'function') { pjGwUkur(); } }   // judul kartu lain menempel tepat di bawah header Project
+  var hd = w.querySelector('.pj-hd'); if (hd) { stkPino(w, hd); if (typeof pjGwUkur === 'function') { pjGwUkur(); } }   // judul kartu lain menempel tepat di bawah header Project
   pjMasuk(dariSk); pjRenMuat(); pjPyMuat(); pjTandaTindakan(); pjSorot(); if (typeof fotoMuat === 'function') { fotoMuat(); }
 }
 /* ---------- pemilih orang gaya pil (sama seperti kolom Lokasi di form rencana): ketik, pilih dari daftar, tampil sebagai pil ber-x ---------- */

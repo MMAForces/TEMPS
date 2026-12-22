@@ -346,13 +346,13 @@ function tkDetailGambar() {
   var lamaCl = null, oCl = w.querySelector('#tkCl'), hCl = w.querySelector('.pj-hd');
   if (oCl && hCl && hCl.getAttribute('data-tkt') === d.id) { lamaCl = oCl.scrollHeight - oCl.scrollTop - oCl.clientHeight; }
   w.innerHTML = kep + '<div class="pj-c2 tk-d"><div class="pj-cl">' + ring + pen + sub + '</div><div class="pj-cl">' + cat + '</div></div>' + rw;
-  var hdT = w.querySelector('.pj-hd'); if (hdT) { w.style.setProperty('--pino', hdT.offsetHeight + 'px'); if (STK_RO && STK_ADA && !STK_ADA.has(hdT)) { STK_ADA.add(hdT); STK_RO.observe(hdT); } }   // Index 772: judul kartu menempel tepat di bawah header Task, sama seperti RKH dan Submission
+  var hdT = w.querySelector('.pj-hd'); if (hdT) { stkPino(w, hdT); if (STK_RO && STK_ADA && !STK_ADA.has(hdT)) { STK_ADA.add(hdT); STK_RO.observe(hdT); } }   // Index 772: judul kartu menempel tepat di bawah header Task, sama seperti RKH dan Submission
   tkCatPosisi(lamaCl); setTimeout(function () { tkCatPosisi(lamaCl); }, 250);
   tkMasuk(); if (typeof fotoMuat === 'function') { fotoMuat(); } tkCdMulai();
 }
 /* ---- countdown (Hari | Jam | Menit | Detik): dipakai kartu Task, detail Task, dan batas Laporan Akhir Project. Batas = akhir hari (23:59:59 WIB) pada tanggal tersebut; setelah lewat menghitung naik (terlambat). Satu penghitung 1 detik untuk semua kotak di layar; berhenti sendiri bila tidak ada kotaknya. ---- */
 /* nama kelompok daftar menempel tepat di bawah kartu judul/filter (tinggi kartu itu diukur ulang saat tampil dan saat layar berubah) */
-function dkLhUkur() { var lh = document.querySelector('.pj-w > .kartu.pj-lh'); if (lh && lh.parentNode) { var ps = lh.parentNode.style, tp = parseFloat(getComputedStyle(lh).top); ps.setProperty('--lhh', lh.offsetHeight + 'px'); if (!isNaN(tp)) { ps.setProperty('--lhb', (tp + lh.offsetHeight) + 'px'); } try { if (window.ResizeObserver && !lh._ro) { lh._ro = new ResizeObserver(function () { dkLhUkur(); }); lh._ro.observe(lh); } } catch (eLh) { } } }
+function dkLhUkur() { var lh = document.querySelector('.pj-w > .kartu.pj-lh'); if (lh && lh.parentNode) { var ps = lh.parentNode.style, tp = parseFloat(getComputedStyle(lh).top); ps.setProperty('--lhh', lh.offsetHeight + 'px'); if (!isNaN(tp)) { var jr = stkJarak(lh); ps.setProperty('--jr', jr + 'px'); ps.setProperty('--lhb', (tp + lh.offsetHeight + jr - 2) + 'px'); } try { if (window.ResizeObserver && !lh._ro) { lh._ro = new ResizeObserver(function () { dkLhUkur(); }); lh._ro.observe(lh); } } catch (eLh) { } } }
 window.addEventListener('resize', dkLhUkur);
 var TK_CD_T = null;
 function tkCdHitung(dl) {

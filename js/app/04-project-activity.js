@@ -20,7 +20,7 @@ async function pjRenMuat() {
 /* tinggi tabel Gantt dibatasi: header kartu (sticky) + tabel + legenda muat satu layar; isi Activity bergulir di dalam tabel */
 function pjGwUkur() {
   var w = el('pjRenW'), gw = w && w.querySelector('.pj-gw'); if (!gw) { return; }
-  var hd0 = document.querySelector('.pj-w > .pj-hd'); if (hd0) { hd0.parentNode.style.setProperty('--pino', hd0.offsetHeight + 'px'); }
+  var hd0 = document.querySelector('.pj-w > .pj-hd'); if (hd0) { stkPino(hd0.parentNode, hd0); }
   var th = gw.querySelector('thead'); if (th) { gw.style.setProperty('--thh', th.offsetHeight + 'px'); }
   var k = gw.parentNode, lk = k.querySelector(':scope > .lk1'), lg = k.querySelector(':scope > .pj-lg2'); if (!lk || !lg) { return; }
   var cs = function (e, p) { return parseFloat(getComputedStyle(e)[p]) || 0; }, ant = 0, e = gw.previousElementSibling;
