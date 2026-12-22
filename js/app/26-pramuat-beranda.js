@@ -239,8 +239,8 @@ async function rbMuatAlur(tgl, tim) {
   var lama = JSON.stringify(RB.alur[k] || null); RB.alur[k] = r.data;
   if (JSON.stringify(r.data) !== lama && el('rbIsi')) { if (!rbAutoBesok()) { rbGambar(); } }
 }
-function rbAutoBesok() {   // WEB 1128: Staff: begitu semua laporan hari ini selesai (Activity Report, Daily Report, Submission), kartu Pekerjaan Tim pindah sendiri ke hari kerja berikutnya; sekali per hari, jadi pilihan tab manual tidak dipaksa balik
-  if (rbSatuHari() || RB.tab !== 'HARI_INI') { return false; }
+function rbAutoBesok() {   // WEB 1128 (Staff), Web 1160 (juga WM): begitu semua laporan hari ini selesai (Activity Report, Daily Report, Submission), kartu Pekerjaan Tim/Pekerjaan Saya pindah sendiri ke hari kerja berikutnya; sekali per hari, jadi pilihan tab manual tidak dipaksa balik
+  if (RB.tab !== 'HARI_INI') { return false; }
   var h = rkIsoHariIni(); if (RB.autoBesok === h) { return false; }
   var tim = rbTimSkrg(), a = rbAkhirTimSkrg(); if (!tim || isNaN(a) || rbMenitSkrg() < a) { return false; }
   var al = RB.alur && RB.alur[rbAlurK(h, tim)]; if (!al || !al.ada) { return false; }
