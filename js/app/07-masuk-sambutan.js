@@ -275,7 +275,7 @@ function masukSungguh() {
 function ubahMode(m) {
   try { if (el('rkPanel')) { rkPanelTutup(true); } msBuangSemua(); } catch (e) {}   // Index 521: ganti mode membuang state menu
   MODE = m; simpanLokal(kunciMode(), m); praBersih();
-  try { TK.tab = 'TASK'; TK.tabAuto = true; TK.daftar = null; TK.id = ''; TK.det = null; TK.cari = ''; TK.saring = 'SEMUA'; PJ.id = ''; PJ.det = null; PJ.ren = null; PJ.daftar = null; } catch (e) {}   // Index 517: konteks mode baru, tab awal Task dipilih ulang
+  try { TK.tab = 'TASK'; TK.tabAuto = true; TK.daftar = null; TK.id = ''; TK.det = null; TK.cari = ''; TK.saring = 'SEMUA'; PJ.id = ''; PJ.det = null; PJ.ren = null; PJ.daftar = null; PJ.repo = null; PJ.milik = 'SAYA'; } catch (e) {}   // Index 517: konteks mode baru, tab awal Task dipilih ulang
   var lanjutMode = function () { buka('beranda'); setTimeout(function () { try { praSemua(true); } catch (e) {} }, 400); };
   cpMuat().then(lanjutMode, lanjutMode);
   if (SAYA) { SAYA.mode_terakhir = m; }

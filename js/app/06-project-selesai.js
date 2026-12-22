@@ -171,7 +171,24 @@ function pjRiwayatHtml(ev) {
 /* Riwayat selalu selebar layar di bawah Lampiran dan Laporan Akhir (tinggi keduanya disamakan lewat CSS) */
 function pjSeimbang() { var w = el('pjPyW'), k = el('pjRwK'); if (w && k && k.parentNode !== w) { w.appendChild(k); } }
 (function () { var t = null; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (el('pjCL')) { pjSeimbang(); } }, 150); }); })();
+function pjLpRepoHtml(lp) {   // Web 1132: bukan anggota tim; hanya versi Laporan Akhir yang sudah disetujui
+  var v = lp.versi, h = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Laporan Akhir')) + '</h2><span class="grow"></span>' + (v ? pjChipX(PJ_LP_ST, 'DISETUJUI') : '') + '</div>';
+  if (!v) { return h + '<p class="m">' + esc(tt('Belum ada Laporan Akhir yang disetujui.')) + '</p></div>'; }
+  var fn = v.jenis === 'PEMBARUAN' ? 'pjPb' : 'pjLp';
+  return h + '<div class="pj-ww"><b>' + esc(v.nama_berkas) + '</b><div class="m">' + esc(pjUk(v.ukuran) + (v.tanggal ? ' · ' + pjTgl(v.tanggal) : '')) + '</div></div><div class="pj-ab">' +
+    pjIb('lihat', 'Lihat', fn + 'Lihat(' + (+v.nomor) + ',this)') + pjIb('simpan', 'Unduh Laporan Akhir', fn + 'Unduh(' + (+v.nomor) + ',this)') + '</div></div>';
+}
+function pjLmRepoHtml(lm) {   // Web 1132: hanya daftar (judul, kategori, Activity); tanpa berkas, tautan, atau aksi
+  var h = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Lampiran')) + '</h2></div><p class="m">' + esc(tt('Hanya daftar. Isi lampiran hanya dapat dibuka oleh tim Project.')) + '</p>';
+  if (!(lm.lampiran || []).length) { return h + '<p class="m">' + esc(tt('Belum ada lampiran.')) + '</p></div>'; }
+  h += '<div class="pj-sc" onscroll="pjScUjung(this)">';
+  lm.lampiran.forEach(function (x) {
+    h += '<div class="pj-rd"><div class="pj-rv" style="padding-left:0"><b class="pj-ww">' + esc(x.judul) + '</b><span class="pn-chip pn-k0 pj-rva">' + esc(tt(x.kategori)) + '</span>' + (x.activity ? '<div class="m">' + esc(x.activity) + '</div>' : '') + '</div></div>';
+  });
+  return h + '</div></div>';
+}
 function pjLpHtml(lp) {
+  if (lp.hanya_lihat) { return pjLpRepoHtml(lp); }
   var d = PJ.det || {}, a = lp.aksi || {}, bt = lp.batas, h = '', pp = lp.perpanjangan || [], rs = (lp.putaran || []).slice().reverse(), sdhBaris = false;
   if (!(d.status === 'READY_FOR_COMPLETION' || d.status === 'COMPLETED' || rs.length || pp.length)) { return ''; }
   h += '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Laporan Akhir')) + '</h2><span class="grow"></span>' + pjChipX(PJ_LP_ST, lp.status_laporan) + (a.perbarui ? pjIb('impor', 'Perbarui Laporan Akhir', 'pjPbBuka()', true) : '') + '</div>';
@@ -230,6 +247,7 @@ function pjLpHtml(lp) {
 /* baris keterangan satu baris: bagian panjang (nama berkas/tautan) dipotong dengan …, sisanya tetap utuh */
 function pjSub(panjang, sisa, penuh) { return '<div class="pj-ln m"><span class="pj-fn" title="' + esc(penuh || '') + '">' + panjang.join('') + '</span><span class="pj-rs"> · ' + sisa + '</span></div>'; }
 function pjLmHtml(lm) {
+  if (lm.hanya_lihat) { return pjLmRepoHtml(lm); }
   var k = lm.kuota || {}, ada = (lm.lampiran || []).length, st = (PJ.det || {}).status, h = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Lampiran')) + '</h2><span class="grow"></span>' +
     (lm.bisa_tambah ? pjIb('tautan', 'Tambah tautan', "pjLmBuka('TAUTAN')") + pjIb('impor', 'Unggah berkas', "pjLmBuka('BERKAS')", true) : '') + '</div>';
   if (lm.bisa_tambah || k.terpakai > 0) { h += '<div class="pj-kt' + (k.peringatan ? ' w' : '') + '"><i style="width:' + Math.min(100, +k.persen || 0) + '%"></i></div><p class="m">' + pjMb(k.terpakai) + ' / ' + pjMb(k.batas) + ' MB' + (k.peringatan ? ' · ' + esc(tt('Kuota hampir penuh.')) : '') + '</p>'; }

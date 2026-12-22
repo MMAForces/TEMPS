@@ -1,6 +1,6 @@
 /* TEMPS-Web | js/app/03-project.js | dipecah dari Index.html v860 (baris 3187-3439) | Web 861 | 7 Des 2026 */
 /* ---------- T4.8a: menu Project (daftar, buat, detail, tim) ---------- */
-var PJ = {saring: 'SEMUA', daftar: null, menunggu: null, id: '', det: null, ren: null, ketukan: '', opsi: null};
+var PJ = {saring: 'SEMUA', milik: 'SAYA', repo: null, daftar: null, menunggu: null, id: '', det: null, ren: null, ketukan: '', opsi: null};
 var PJ_STATUS = {NOT_STARTED: ['Belum mulai', 'pn-k0'], ON_PROGRESS: ['Berjalan', 'pn-k1'], READY_FOR_COMPLETION: ['Siap diselesaikan', 'pn-k2'], INACTIVE: ['Nonaktif', 'pn-k0'], COMPLETED: ['Selesai', 'pn-k2']};
 function pjChip(s) { var x = PJ_STATUS[s] || [s, 'pn-k0']; return '<span class="pn-chip ' + x[1] + '">' + esc(tt(x[0])) + '</span>'; }
 function pjTerbuka(p) { return p.status !== 'COMPLETED'; }
@@ -20,6 +20,9 @@ async function pjCocok(id) {   // pembacaan senyap di latar; gambar ulang hanya 
     if (PJ.id === id && el('pjWadah')) {
       var r = await ambil('proyek_detail', {project_id: id}, {langsung: true, senyap: true});
       if (r.kode_hasil === 'OK' && PJ.id === id && el('pjWadah') && JSON.stringify(r.data) !== JSON.stringify(PJ.det)) { PJ.det = r.data; barisDari_(PJ.daftar, r.data); pjDetailGambar(); }
+    } else if (!PJ.id && el('pjWadah') && pjRepoAktif()) {
+      var r3 = await ambil('proyek_repo_daftar', {}, {langsung: true, senyap: true});
+      if (r3.kode_hasil === 'OK' && !PJ.id && el('pjWadah') && JSON.stringify(r3.data.project) !== JSON.stringify(PJ.repo)) { PJ.repo = r3.data.project; pjDaftarGambar(); }
     } else if (!PJ.id && el('pjWadah')) {
       var r2 = await ambil('proyek_daftar', {}, {langsung: true, senyap: true});
       if (r2.kode_hasil === 'OK' && !PJ.id && el('pjWadah') && JSON.stringify(r2.data.project) !== JSON.stringify(PJ.daftar)) { PJ.daftar = r2.data.project; pjDaftarGambar(); }
@@ -35,12 +38,26 @@ function pjRangka() {
   for (i = 0; i < 4; i++) { k += skKartu('<div class="sk-hd" style="margin-bottom:8px">' + skB('52%', 18) + '<span class="sk-sp"></span>' + skB('78px', 24, ';border-radius:12px') + '</div>' + skB('70%', 12) + skB('44%', 12, ';margin:0')); }
   return a + '<div class="pj-g">' + k + '</div><span class="sr-only" role="status">' + esc(tt('Memuat…')) + '</span>';
 }
+/* Web 1132 (CH-230): Working Member dapat melihat Project rekan (hanya lihat). Daftarnya terpisah dari "Project saya". */
+function pjRepoBoleh() { return khWm() && !khStaff() && MODE !== 'ADMINISTRATOR'; }
+function pjRepoAktif() { return PJ.milik === 'LAIN' && pjRepoBoleh(); }
+function pjMilik(v) { PJ.milik = v; pjDaftarGambar(); if (v === 'LAIN') { pjRepoMuat(); } }
+async function pjRepoMuat() {
+  var c = CA[caKunci('proyek_repo_daftar', {})];
+  if (!PJ.repo && c && c.r && c.r.kode_hasil === 'OK') { PJ.repo = c.r.data.project; pjDaftarGambar(); }
+  var r = await ambil('proyek_repo_daftar', {});
+  if (!el('pjWadah') || PJ.id || !pjRepoAktif()) { return; }
+  if (r.kode_hasil !== 'OK') { if (!PJ.repo) { PJ.repoGalat = pesanHasil(r).teks; pjDaftarGambar(); } return; }
+  PJ.repoGalat = '';
+  if (JSON.stringify(r.data.project) !== JSON.stringify(PJ.repo) || el('pjWadah').querySelector('.sk')) { PJ.repo = r.data.project; pjDaftarGambar(); }
+}
 async function pjDaftarMuat() {
   var w = el('pjWadah'); if (!w) { return; }
+  if (pjRepoAktif()) { if (!PJ.repo) { w.innerHTML = pjRangka(); pjMasuk(); } else { pjDaftarGambar(); } pjRepoMuat(); return; }
   var c = CA[caKunci('proyek_daftar', {})];
   if (c && c.r && c.r.kode_hasil === 'OK' && !(c.wajib && PJ.daftar)) { PJ.daftar = c.r.data.project; pjDaftarGambar(); } else if (PJ.daftar) { pjDaftarGambar(); } else { w.innerHTML = pjRangka(); pjMasuk(); }
   var ps = khStaff() ? ambil('proyek_menunggu', {}) : null, r = await ambil('proyek_daftar', {}), m = ps ? await ps : null;
-  if (!el('pjWadah') || PJ.id) { return; }
+  if (!el('pjWadah') || PJ.id || pjRepoAktif()) { return; }
   if (r.kode_hasil !== 'OK') { if (!PJ.daftar) { el('pjWadah').innerHTML = '<div class="kartu"><p class="m">' + esc(pesanHasil(r).teks) + '</p></div>'; } return; }
   var tua = JSON.stringify([PJ.daftar, PJ.menunggu]); PJ.daftar = r.data.project; PJ.menunggu = m && m.kode_hasil === 'OK' ? m.data.menunggu : (PJ.menunggu || []);
   if (JSON.stringify([PJ.daftar, PJ.menunggu]) !== tua || el('pjWadah').querySelector('.sk')) { pjDaftarGambar(); }
@@ -91,8 +108,10 @@ function pjKartu(p) {
   sub.push(esc(tt('Leader')) + ': ' + (p.leader ? esc(p.leader.nama) : '<b>' + esc(tt('belum ada')) + '</b>'));
   sub.push(p.jumlah_anggota + ' ' + esc(tt('anggota')));
   var tanda = '';
-  if (p.butuh_leader) { tanda += '<span class="pn-chip pn-k1">' + esc(tt('Butuh Leader')) + '</span>'; }
-  if (p.menunggu) { tanda += '<span class="pn-chip pn-k1">' + p.menunggu + ' ' + esc(tt('menunggu persetujuan')) + '</span>'; }
+  var lain = p.hak === 'REPO';
+  if (lain) { tanda += '<span class="pn-chip pn-k0">' + esc(tt('Hanya lihat')) + '</span>'; }
+  if (p.butuh_leader && !lain) { tanda += '<span class="pn-chip pn-k1">' + esc(tt('Butuh Leader')) + '</span>'; }
+  if (p.menunggu && !lain) { tanda += '<span class="pn-chip pn-k1">' + p.menunggu + ' ' + esc(tt('menunggu persetujuan')) + '</span>'; }
   if (p.peran_saya) { tanda += '<span class="pn-chip pn-k0">' + esc(p.peran_saya === 'LEADER' ? 'Leader' : 'Member') + '</span>'; }
   return '<button type="button" class="kartu pj-k' + (p.status === 'INACTIVE' ? ' pj-nonaktif' : '') + '" data-pjt="' + esc(p.id) + '" onclick="pjBuka(\'' + esc(p.id) + '\')"><div class="pn-st"><h2>' + esc(p.nama) + '</h2><span class="grow"></span>' + pjChip(p.status) + '</div>' +
     '<p class="m pj-s">' + sub.join(' · ') + '</p>' + (p.tujuan ? '<p class="pj-t">' + esc(p.tujuan) + '</p>' : '') + (tanda ? '<div class="skp-ch" style="margin-top:8px">' + tanda + '</div>' : '') + pjKProg(p.progress) + pjKTim(p.tim_ringkas) + '</button>';
@@ -100,14 +119,19 @@ function pjKartu(p) {
 function pjDaftarGambar() {
   var w = el('pjWadah'); if (!w || PJ.id) { return; }
   var dariSk = !!w.querySelector('.sk');
-  var semua = PJ.daftar || [], ada = semua.filter(function (p) { return PJ.saring === 'SEMUA' ? true : PJ.saring === 'SELESAI' ? !pjTerbuka(p) : pjTerbuka(p); });
+  var repo = pjRepoAktif(), semua = (repo ? PJ.repo : PJ.daftar) || [], ada = semua.filter(function (p) { return PJ.saring === 'SEMUA' ? true : PJ.saring === 'SELESAI' ? !pjTerbuka(p) : pjTerbuka(p); });
   var kep = '<div class="kartu pj-lh pj-1b"><div class="pn-st"><h2>' + esc(tt('Project')) + '</h2><span class="grow"></span>' +
+    (pjRepoBoleh() ? ddHtml(tt('Daftar'), [['SAYA', tt('Project saya')], ['LAIN', tt('Project lain')]], PJ.milik, 'pjMilik') : '') +
     ddHtml(tt('Tampilkan'), [['TERBUKA', tt('Terbuka')], ['SELESAI', tt('Selesai')], ['SEMUA', tt('Semua')]], PJ.saring, 'pjSaring') +
     (khStaff() ? '<button type="button" class="s" onclick="pjMstBuka()">' + esc(tt('Kelola kategori')) + '</button><button type="button" onclick="pjBuatBuka()">+ ' + esc(tt('Buat Project')) + '</button>' : '') + '</div></div>';
   var menunggu = '';
   if (khStaff() && ((PJ.menunggu || []).length || (TND.project || 0) > 0)) {   // Index 665: keputusan persetujuan Project kini di menu Approval; di sini tinggal pintasan
     menunggu = '<div class="kartu perlu"><div class="pn-st"><h2>' + esc(tt('Menunggu persetujuan Anda')) + '</h2><span class="grow"></span><button type="button" onclick="apBuka(\'PRJ\')">' + esc(tt('Buka di Approval')) + '</button></div>' +
       '<p class="m">' + esc(tt('Persetujuan Project dikumpulkan di menu Approval.')) + '</p></div>';
+  }
+  if (repo) {
+    menunggu = '<div class="kartu"><p class="m">' + esc(tt('Project rekan sebagai referensi. Anda hanya dapat melihat; unduhan hanya untuk Laporan Akhir yang sudah disetujui.')) + '</p></div>';
+    if (!PJ.repo) { w.innerHTML = kep + menunggu + '<div class="kartu"><p class="m">' + esc(PJ.repoGalat || tt('Memuat…')) + '</p></div>'; pjMasuk(dariSk); return; }
   }
   w.innerHTML = kep + menunggu + (ada.length ? pjGrupHtml(ada) : '<div class="kartu"><p class="m">' + esc(semua.length ? tt('Tidak ada Project pada pilihan ini.') : tt('Belum ada Project.')) + '</p></div>');
   pjMasuk(dariSk); pjTandaTindakan(); if (typeof fotoMuat === 'function') { fotoMuat(); } dkLhUkur();
@@ -162,7 +186,7 @@ function pjDetailGambar() {
   var pr = d.progress || {}, bl = d.baseline || {}, baris = function (k, v) { return '<div class="pj-r"><span class="m">' + esc(k) + '</span><span>' + v + '</span></div>'; };
   var kep = '<div class="kartu pj-hd" data-pjt="' + esc(d.id || PJ.id) + '"><div class="pj-hr">' + pjIb('kembali', 'Daftar', 'pjKembali()') +
     '<div class="pj-hn"><h2>' + esc(d.nama) + '</h2>' + (d.tujuan ? '<p class="pj-t" title="' + esc(d.tujuan) + '">' + esc(d.tujuan) + '</p>' : '') + '</div>' +
-    '<div class="pj-ha">' + pjChip(d.status) + (d.butuh_leader ? '<span class="pn-chip pn-k1">' + esc(tt('Butuh Leader')) + '</span>' : '') + (d.bisa_ubah_info ? pjIb('ubah', 'Ubah judul dan tujuan', 'pjInfoBuka()') : '') +
+    '<div class="pj-ha">' + pjChip(d.status) + (d.hanya_lihat ? '<span class="pn-chip pn-k0">' + esc(tt('Hanya lihat')) + '</span>' : '') + (d.butuh_leader ? '<span class="pn-chip pn-k1">' + esc(tt('Butuh Leader')) + '</span>' : '') + (d.bisa_ubah_info ? pjIb('ubah', 'Ubah judul dan tujuan', 'pjInfoBuka()') : '') +
     (d.bisa_selesai ? pjIb('selesai', 'Selesaikan Project', 'pjSelesaiBuka()', true) : '') + (d.bisa_batal_selesai ? pjIb('batalSelesai', 'Batalkan penyelesaian', 'pjBatalSelesaiBuka()') : '') +
     ((d.aksi_status || []).indexOf('INACTIVE') >= 0 ? pjIb('jeda', 'Nonaktifkan Project', 'pjNonaktifBuka()') : '') + ((d.aksi_status || []).indexOf('AKTIF_KEMBALI') >= 0 ? pjIb('lanjut', 'Aktifkan kembali', 'pjAktifBuka()', true) : '') + '</div></div></div>' +
     (d.status === 'INACTIVE' && d.alasan_inactive ? '<div class="pj-bn"><b>' + esc(tt(d.alasan_inactive.jenis === 'POSTPONED' ? 'Ditunda' : 'Dibatalkan')) + '</b> · ' + esc(d.alasan_inactive.alasan) + '</div>' : '');
