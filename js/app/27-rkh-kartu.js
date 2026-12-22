@@ -320,7 +320,7 @@ async function rkgKopMuat() {   // nama perusahaan + logo (Profil penerbit dokum
   } catch (e) { /* tanpa nama Staff */ }
   return kop;
 }
-async function rkgGambar(d, kop) {   // satu gambar kartu: lebar 1080 px, tinggi menyesuaikan jumlah kegiatan, tanpa ruang kosong
+async function rkgKartuGambar(d, kop) {   // satu gambar kartu: lebar 1080 px, tinggi menyesuaikan jumlah kegiatan, tanpa ruang kosong
   try { await Promise.all([document.fonts.load('600 17px "DM Sans"'), document.fonts.load('400 15px "DM Sans"'), document.fonts.load('600 15px "DM Sans"'), document.fonts.load('47px "DM Serif Display"')]); } catch (e) { /* lanjut */ }
   var W = 1080, HD = 120, FT = 64, PX = 22, PY = 16, GAP = 10, LH = 19.2, grup = rkgSusun(d), n = grup.length;
   var F_J = '600 17px ' + RKG_SANS, F_S = '600 15px ' + RKG_SANS, F_I = '400 15px ' + RKG_SANS;
@@ -438,7 +438,7 @@ async function rkKirimGambar(S, jam) {
   try {
     var kop = await rkgKopMuat(); if (RK.kirim !== S || !el('waG')) { return; }
     if (kop.staff && el('waNm')) { el('waNm').textContent = 'Tim ' + kop.staff; }
-    var cv = await rkgGambar(S.d, kop), blob = await new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
+    var cv = await rkgKartuGambar(S.d, kop), blob = await new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
     if (RK.kirim !== S || !el('waG') || !blob) { if (RK.kirim === S && el('waG')) { throw new Error('kosong'); } return; }
     S.blob = blob; S.url = URL.createObjectURL(blob);
     el('waG').innerHTML = '<div class="wa-gi"><img alt="' + esc(tt('Kartu RKH')) + '" src="' + S.url + '" width="' + cv.width + '" height="' + cv.height + '"><div class="wa-gw">' + jam + ' ' + WA_TICK + '</div></div>';
