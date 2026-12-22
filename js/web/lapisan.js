@@ -32,9 +32,9 @@
   ];
   function dlgTingkat() { return (ada('dlg') && typeof DLG_TUMPUK !== 'undefined') ? DLG_TUMPUK.length : 0; }
   var RINCI = {   // tampilan rinci per menu (cermin AKAR_MENU); penutupnya: fungsi menuKeAkar(HAL)
-    project: function () { return PJ.id; }, task: function () { return TK.id; },
-    submission: function () { return SM.mode === 'form'; }, rkh: function () { return RK.mode === 'rincian'; }
-  };
+    project: function () { return PJ.id && !PJ.pindah; }, task: function () { return TK.id && !TK.pindah; },
+    submission: function () { return SM.mode === 'form' && !SM.pindah && !SM.pergi; }, rkh: function () { return RK.mode === 'rincian' && !RK.pindah; }
+  };   // Web 1155: saat animasi menutup rincian berjalan, rincian sudah dianggap tertutup; tidak ada entri riwayat baru tanpa sentuhan (Chrome Android dapat melompatinya lalu aplikasi keluar)
   var RINCI_LAPIS = {ada: function () { try { var f = RINCI[HAL]; return !!(f && f()); } catch (e) { return false; } }, kotor: '',
     tutup: function () { if (typeof menuKeAkar === 'function') { menuKeAkar(HAL); } }};
   function daftar() {

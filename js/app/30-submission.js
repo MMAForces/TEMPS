@@ -156,7 +156,7 @@ function smMasuk(halus) {
 function smBuka(t) { smPindah('maju', function () { SM.tgl = t; SM.mode = 'form'; SM.kotor = false; SM.d = SM.cache[t] || null; }); }
 function smKembali() {
   var pergi = function () { tutupDlg(); smPindah('mundur', function () { SM.mode = 'daftar'; SM.kotor = false; }); };
-  if (SM.kotor) { Promise.resolve(smSimpanOto()).then(function () { if (SM.kotor) { dlg('<h3>' + esc(tt('Kembali ke daftar?')) + '</h3><p class="m">Perubahan terakhir belum dapat disimpan. Bila kembali, isian itu hilang.</p><button onclick="SM.kotor=false;smKembali()">' + esc(tt('Kembali')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Tetap di sini')) + '</button>'); } else { pergi(); } }); return; }
+  if (SM.kotor) { SM.pergi = true; Promise.resolve(smSimpanOto()).finally(function () { SM.pergi = false; }).then(function () { if (SM.kotor) { dlg('<h3>' + esc(tt('Kembali ke daftar?')) + '</h3><p class="m">Perubahan terakhir belum dapat disimpan. Bila kembali, isian itu hilang.</p><button onclick="SM.kotor=false;smKembali()">' + esc(tt('Kembali')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Tetap di sini')) + '</button>'); } else { pergi(); } }); return; }
   pergi();
 }
 function smKepala() {   // header lengket seperti RKH: "Hari ini ▾"; di kanan: status, tombol Simpan draf dan Submit (bila boleh mengisi)
