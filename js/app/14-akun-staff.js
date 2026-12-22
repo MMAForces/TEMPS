@@ -397,9 +397,17 @@ function lkTandai() {   // header yang sedang menempel ditandai .lkn; hanya saat
     if (bar) { h.style.setProperty('--krb', Math.max(0, (parseFloat(getComputedStyle(h).borderTopLeftRadius) || 0) - h.clientTop) + 'px'); }
     h.style.setProperty('--bx', (1 - r.left - h.clientLeft) + 'px');
     h.style.setProperty('--bya', ((bar ? 10 : 1) - atas) + 'px');   // tutupan sudut: bar judul mulai 10px di atasnya, header kartu 1px
-    h.style.setProperty('--byb', (h.classList.contains('jrk') ? 11 - atas : 1 - atas - h.clientHeight) + 'px');   // tutupan celah: di atas header (.jrk) atau di bawah bar judul
+    h.style.setProperty('--byb', (1 - atas - h.clientHeight) + 'px');   // tutupan celah di bawah bar judul
   });
+  celahAtur();
   bdPotong();
+}
+function celahAtur() {   // Web 1162: penutup celah antara header halaman (atau baris tab) dan header kartu yang menempel
+  var j = document.querySelector('#isi .kartu>.lk1.jrk.lkn'), c = el('celah'), isi = el('isi');
+  if (!j || !isi) { if (c) { c.style.display = 'none'; } return; }
+  if (!c) { c = document.createElement('div'); c.id = 'celah'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c); }
+  var hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 68, atas = parseFloat(j.style.getPropertyValue('--atas')) || 0, st = parseFloat(getComputedStyle(j).top) || 0, r = isi.getBoundingClientRect();
+  c.style.cssText = 'display:block;left:' + (r.left - 2) + 'px;width:' + (r.width + 4) + 'px;top:' + (hh + atas) + 'px;height:' + Math.max(0, st - hh - atas + 1) + 'px';
 }
 function bdPotong() {   // Web 1149: Beranda lebar, batas atas guliran = garis header di bawah kartu angka; semua isi kolom hilang di garis itu (judul tidak harus diam)
   var h = document.querySelector('.bd-wm .bd-c .kartu>.lk1'), garis = h && window.innerWidth >= 900 && window.scrollY > 0 ? parseFloat(getComputedStyle(h).top) || 0 : 0;

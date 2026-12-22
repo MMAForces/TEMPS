@@ -750,6 +750,7 @@ function rapatKepala() {
   Array.prototype.forEach.call(ns, function (n) {
     var h = n.matches('.lk1,.ar-jd,.ina-hd,.dfHead,.rk-hd') ? n.parentElement : n;
     if (!h || !n.offsetParent || h.dataset.rp || h.dataset.rp2 || h.closest('.bd-w,[data-rp],[data-rp2]')) { return; }
+    if (n.matches('.kartu>.lk1') && !h.parentElement.closest('.kartu') && typeof stkTanpaJudul === 'function' && stkTanpaJudul()) { return; }   // Web 1162: kartu di halaman tanpa judul dibiarkan di posisi aslinya
     var cs = getComputedStyle(n); if (cs.position !== 'sticky') { return; }
     var st = parseFloat(cs.top); if (isNaN(st)) { return; }
     var sp = n.style.position, sj = n.style.top; n.style.position = 'relative'; n.style.top = 'auto';

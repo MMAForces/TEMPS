@@ -295,14 +295,22 @@ function stkJarak(t) { return parseFloat(getComputedStyle(t).marginBottom) || 10
 function stkPino(w, t) { var jr = stkJarak(t); w.style.setProperty('--pino', (t.offsetHeight + jr) + 'px'); w.style.setProperty('--jr', jr + 'px'); }
 /* Web 1160: halaman tanpa kartu judul di atas (Profil, Konfigurasi, Tim, Jadwal, Administrator, dll.): header kartu yang menempel diberi jarak dari header halaman atau baris tab yang lepas.
    Dikecualikan: Beranda (acuan pemilik), halaman berkartu judul (diatur --pino), dan tab yang memang menyambung dengan kartunya. */
+function stkTanpaJudul() {   // Web 1162: halaman yang tidak punya kartu judul di atas (dipakai juga oleh rapatKepala agar kartunya tidak ditarik)
+  return !document.querySelector('#isi .rk-top, #isi .sm-top, #isi .pj-hd, #isi .pj-lh, #isi .pn-lk, #isi .dfHead, #isi .bd-w, #isi .tb-wrap[data-tb="nilai"], #isi .tb-wrap[data-tb="apr"], #isi .tb-wrap[data-tb="perf"], #isi .tb-wrap[data-tb="lg"]');
+}
 function stkTanpaKartuAtas() {
-  var lain = document.querySelector('#isi .rk-top, #isi .sm-top, #isi .pj-hd, #isi .pj-lh, #isi .pn-lk, #isi .dfHead, #isi .bd-w, #isi .tb-wrap[data-tb="nilai"], #isi .tb-wrap[data-tb="apr"], #isi .tb-wrap[data-tb="perf"], #isi .tb-wrap[data-tb="lg"]');
+  var lain = !stkTanpaJudul();
   var bar = document.querySelector('#isi .tim-atas, #isi .tab-lengket'), t = bar && bar.offsetParent ? bar.offsetHeight : 0;
+  var daftar = [], puncak = Infinity, hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 68;
   Array.prototype.forEach.call(document.querySelectorAll('#isi .kartu > .lk1'), function (l) {
     var pakai = !lain && !l.parentNode.parentNode.closest('.kartu');
     l.classList.toggle('jrk', pakai);
-    if (pakai) { l.style.setProperty('--atas', t + 'px'); }
+    if (!pakai || !l.offsetParent) { return; }
+    daftar.push(l); puncak = Math.min(puncak, l.parentNode.getBoundingClientRect().top + window.scrollY + l.parentNode.clientTop);
   });
+  // Web 1162: posisi menempel = posisi awal kartu paling atas, jadi judul tidak bergeser saat digulir dan tidak pernah terdorong turun sebelum digulir
+  var jt = Math.max(-1, Math.min(40, puncak - hh - t));
+  daftar.forEach(function (l) { l.style.setProperty('--atas', t + 'px'); l.style.setProperty('--jt', (isFinite(jt) ? jt : 9) + 'px'); });
 }
 function stikiPindai() {
   Array.prototype.forEach.call(document.querySelectorAll('#tkWadah, #pjWadah'), function (w) { var hd = w.querySelector(':scope > .pj-hd'); if (hd) { stkPino(w, hd); } });
