@@ -2130,6 +2130,8 @@ label{margin-top:6px}
  .pj-ib svg{width:17px;height:17px}
  .dlg{padding:10px}
  .dlg>div{padding:14px;border-radius:20px}
+ .dlg>div{overflow-x:hidden}
+ .dlg>div>h3:first-of-type,.dlg>div>.dlg-x+h3,.dlg>div>.pj-in>h3:first-child,.dlg>div>.cr>h3:first-child{top:-14px;margin:-14px -14px 12px;padding:14px 58px 10px 14px;border-radius:20px 20px 0 0}
  .ikon-btn,.lonceng{width:36px;height:36px}
  .ikon-btn svg,.lonceng svg{width:19px;height:19px}
  .ikon-btn.bendera svg{width:24px;height:24px}

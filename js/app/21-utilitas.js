@@ -78,6 +78,27 @@ function dlgX_(d) {   // v280: tombol X di pojok kanan atas; tombol "Tutup" tung
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (el('sertPop') || el('isjSheet') || (el('perSheet') && el('perSheet').classList.contains('perDlg'))) { return; } var d = el('dlg'); if (d && !d.classList.contains('keluar') && d.querySelector('.dlg-x')) { e.preventDefault(); if (!d.querySelector('.dlg-x:disabled')) { tutupDlg(); } } } });
 function dlg(html) { var ada = el('dlg'); if (ada && ada.firstElementChild) { ada.firstElementChild.innerHTML = html; dlgX_(ada); return; }   // render ulang isi dialog yang sama tanpa mengulang animasi
   DLG_TUMPUK = []; var d = document.createElement('div'); d.id = 'dlg'; d.className = 'dlg'; d.innerHTML = '<div>' + html + '</div>'; document.body.appendChild(d); dlgX_(d); }
+/* WEB 1163: dialog tidak bisa digeser bila isinya muat. Geseran hanya diteruskan ke bagian yang memang bisa bergulir ke arah itu; selain itu ditahan agar dialog/halaman tidak ikut bergeser. */
+var DLG_SENTUH = null;
+document.addEventListener('touchstart', function (e) { var t = e.touches[0]; DLG_SENTUH = t ? {x: t.clientX, y: t.clientY} : null; }, {passive: true, capture: true});
+document.addEventListener('touchmove', function (e) {
+  if (!e.cancelable || e.touches.length !== 1 || !DLG_SENTUH || !e.target.closest) { return; }
+  var akar = e.target.closest('.dlg,#perSheet,#tlSheet'); if (!akar || e.target.closest('input[type=range],canvas')) { return; }
+  var dx = e.touches[0].clientX - DLG_SENTUH.x, dy = e.touches[0].clientY - DLG_SENTUH.y, tegak = Math.abs(dy) >= Math.abs(dx);
+  for (var n = e.target.nodeType === 1 ? e.target : e.target.parentElement; n; n = n.parentElement) {
+    var sisa = tegak ? n.scrollHeight - n.clientHeight : n.scrollWidth - n.clientWidth;
+    if (sisa > 1) {
+      var cs = getComputedStyle(n), o = tegak ? cs.overflowY : cs.overflowX;
+      if (o === 'auto' || o === 'scroll' || (n.tagName === 'TEXTAREA' && o !== 'hidden')) {
+        var pos = tegak ? n.scrollTop : n.scrollLeft, d = tegak ? dy : dx;
+        if (d > 0 ? pos > 0 : pos < sisa - 1) { return; }
+      }
+    }
+    if (n === akar) { break; }
+  }
+  e.preventDefault();
+}, {passive: false, capture: true});
+
 function bukaKonfirmasiKeluar() {}
 
 // Tulis dengan coba-ulang bila server sibuk; kode_ketukan SAMA dipakai pada semua percobaan.
