@@ -100,8 +100,7 @@ function gambarMenu() {
     mnPindah(true); mnSubPindah(true); setTimeout(function () { try { mnSubPindah(false); } catch (e) {} }, 520); return;   // Index 703: penyelaras akhir: bila layout bergeser sesudah klik (halaman baru memuat), penanda submenu dipastikan tepat di item terpilih
   }
   MN.sig = sig; MN.r = null;
-  m.innerHTML = '<div class="mn-jud"><i aria-hidden="true"></i><b>TEMPS</b><small>Team Management &amp; Performance System</small></div>' +   // WEB 1135: judul menu samping (desktop)
-    '<i id="mnInd" class="mn-ind" aria-hidden="true"></i>' + daftar.map(function (d) {
+  m.innerHTML = '<i id="mnInd" class="mn-ind" aria-hidden="true"></i>' + daftar.map(function (d) {
     if (GRUP[d[0]]) {
       var terbuka = tb[d[0]], anak = wsAnakAktif(d[0]);
       return '<button class="' + (AKT === d[0] ? 'on' : '') + '" data-k="' + d[0] + '" onclick="wsToggle(event,\'' + d[0] + '\')" aria-label="' + esc(d[1]) + '"' + (dsk ? ' aria-expanded="' + terbuka + '"' : '') + (AKT === d[0] ? ' aria-current="page"' : '') + '>' + ikon(d[0]) + '<span>' + esc(d[1]) + '</span>' + bdg('t_' + d[0]) + '<svg class="mn-chev' + (terbuka ? ' o' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
