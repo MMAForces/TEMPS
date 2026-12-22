@@ -320,7 +320,7 @@ async function rkgKopMuat() {   // nama perusahaan + logo (Profil penerbit dokum
   } catch (e) { /* tanpa nama Staff */ }
   return kop;
 }
-async function rkgKartuGambar(d, kop) {   // satu gambar kartu: lebar 1080 px, tinggi menyesuaikan jumlah kegiatan, tanpa ruang kosong
+async function rkgKartuGambar(d, kop) {   // satu gambar kartu HD: tata letak 1080 px, digambar 2x (2160 px; diperkecil bila sangat panjang), tinggi menyesuaikan jumlah kegiatan, tanpa ruang kosong
   try { await Promise.all([document.fonts.load('600 17px "DM Sans"'), document.fonts.load('400 15px "DM Sans"'), document.fonts.load('600 15px "DM Sans"'), document.fonts.load('47px "DM Serif Display"')]); } catch (e) { /* lanjut */ }
   var W = 1080, HD = 120, FT = 64, PX = 22, PY = 16, GAP = 10, LH = 19.2, grup = rkgSusun(d), n = grup.length;
   var F_J = '600 17px ' + RKG_SANS, F_S = '600 15px ' + RKG_SANS, F_I = '400 15px ' + RKG_SANS;
@@ -350,7 +350,8 @@ async function rkgKartuGambar(d, kop) {   // satu gambar kartu: lebar 1080 px, t
   var gLogo = await rkgMuatGbr(kop.logo), gTemps = await rkgMuatGbr('/img/ikon-192.png');
   var ikPil = await rkgIkan('ang', '#FFFFFF'), ikDaf = await rkgIkan('daftar', '#FFFFFF');
   var ikW = {}; for (var gi = 0; gi < n; gi++) { var w2 = RKG_PAL[gi % 10][2]; if (!ikW[w2]) { ikW[w2] = {}; for (var nm in {pin: 1, jam: 1, pic: 1, ang: 1}) { ikW[w2][nm] = await rkgIkan(nm, w2); } } }
-  cv.width = W; cv.height = Math.ceil(H); c = cv.getContext('2d'); c.textBaseline = 'middle';
+  var SK = Math.max(1, Math.min(2, 4096 / H));   // HD: sisi terpanjang maks. 4096 px
+  cv.width = Math.round(W * SK); cv.height = Math.ceil(H * SK); c = cv.getContext('2d'); c.setTransform(SK, 0, 0, SK, 0, 0); c.textBaseline = 'middle';
   var sp = function (px) { try { c.letterSpacing = px + 'px'; } catch (e) { /* tanpa jarak huruf */ } };
   // latar badan
   var lg = c.createLinearGradient(0, HD, 0, H - FT); lg.addColorStop(0, '#EEF7F5'); lg.addColorStop(1, '#FFFFFF'); c.fillStyle = lg; c.fillRect(0, 0, W, H);
@@ -367,14 +368,14 @@ async function rkgKartuGambar(d, kop) {   // satu gambar kartu: lebar 1080 px, t
   };
   if (kop.staff) { pil(ikPil, 'Tim ' + kop.staff + (kop.jabatan ? ' · ' + kop.jabatan : '')); }
   pil(ikDaf, n + ' ' + tt('kegiatan'));
-  c.textAlign = 'right'; c.fillStyle = '#FFFFFF'; c.font = '47px ' + RKG_SERIF; c.fillText((d.generator && d.generator.judul) || 'Rencana Kerja Harian', W - 28, 40);
+  c.textAlign = 'right'; c.fillStyle = '#FFFFFF'; c.font = '47px ' + RKG_SERIF; c.fillText(String((d.generator && d.generator.judul) || 'Rencana Kerja Harian').replace(/\*/g, '').trim(), W - 28, 40);
   c.font = '400 23px ' + RKG_SANS; c.fillStyle = 'rgba(255,255,255,.88)'; c.fillText(rkgTgl(d.tanggal), W - 28, 82);
   // kartu
   kol.forEach(function (l, ci) {
     var x = PX + ci * (CW + 16), cw = n === 1 ? W - 2 * PX : CW, y = HD + PY, tamb = (KH - tinggiKol(l)) / l.length;
     l.forEach(function (u, ui) {
       var gi2 = ks[ci][ui], g = grup[gi2], p = RKG_PAL[gi2 % 10], h = u.h + tamb, oy = y + tamb / 2;
-      c.save(); c.shadowColor = 'rgba(18,49,45,.20)'; c.shadowBlur = 14; c.shadowOffsetY = 8; c.fillStyle = p[0]; rkgRR(c, x, y, cw, h, 18); c.fill(); c.restore();
+      c.save(); c.shadowColor = 'rgba(18,49,45,.20)'; c.shadowBlur = 14 * SK; c.shadowOffsetY = 8 * SK; c.fillStyle = p[0]; rkgRR(c, x, y, cw, h, 18); c.fill(); c.restore();
       var dx = Math.sin(155 * Math.PI / 180), dy = -Math.cos(155 * Math.PI / 180), L = Math.abs(cw * dx) + Math.abs(h * dy), cx = x + cw / 2, cy = y + h / 2;
       var gr = c.createLinearGradient(cx - dx * L / 2, cy - dy * L / 2, cx + dx * L / 2, cy + dy * L / 2); gr.addColorStop(0, rkgCampur('#FFFFFF', p[0], 0.125)); gr.addColorStop(0.7, p[0]); gr.addColorStop(1, p[0]);
       c.save(); rkgRR(c, x, y, cw, h, 18); c.fillStyle = gr; c.fill(); c.clip(); c.fillStyle = p[2]; c.fillRect(x, y, 6, h); c.restore();
@@ -398,7 +399,7 @@ async function rkgKartuGambar(d, kop) {   // satu gambar kartu: lebar 1080 px, t
     });
   });
   // footer
-  c.save(); c.shadowColor = 'rgba(11,79,77,.35)'; c.shadowBlur = 14; c.shadowOffsetY = -6; c.fillStyle = '#D3EAE5'; c.fillRect(0, H - FT, W, FT); c.restore();
+  c.save(); c.shadowColor = 'rgba(11,79,77,.35)'; c.shadowBlur = 14 * SK; c.shadowOffsetY = -6 * SK; c.fillStyle = '#D3EAE5'; c.fillRect(0, H - FT, W, FT); c.restore();
   c.fillStyle = '#D3EAE5'; c.fillRect(0, H - FT, W, FT); c.fillStyle = '#0E7C7B'; c.fillRect(0, H - FT, W, 4);
   c.textAlign = 'left'; c.fillStyle = '#12312D'; c.font = '600 17px ' + RKG_SANS; c.fillText('Total Tim = ' + (d.total_tim || 0) + ' Orang', 28, H - FT + 4 + 20);
   c.fillStyle = '#4F6B67'; c.font = '400 14px ' + RKG_SANS; c.fillText('Danton Harian : ' + ((d.danton && d.danton.nama) || '-'), 28, H - FT + 4 + 40);
