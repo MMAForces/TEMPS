@@ -385,20 +385,20 @@ function profIsi() {
   var p = PROF_C, nl = (p && p.nilai && p.nilai.nama_lengkap) || SAYA.nama || '', np = (p && p.nilai && p.nilai.nama_panggilan) || '';
   var stu = (SAYA.roles || []).indexOf('WM_STUDENT') >= 0;   // T1.41: pendidikan terakhir Employee tidak dicantumkan; institusi hanya untuk Student
   var inst = p ? [stu ? (p.nilai && p.nilai.institusi) : '', p.unit].filter(function (x) { return x; }) : [];
-  var ring = '<div class="pk-id">' + profAvt(p) + '<div><div class="pk-ln">' + esc(np && np !== nl ? np + ' | ' + nl : nl) + '</div><div>' + esc(profJabatan(p)) + '</div>' + (inst.length ? '<div class="m">' + esc(inst.join(' · ')) + '</div>' : '') + '</div></div>';
+  var ring = '<div class="pk-idw"><button type="button" class="pk-id" onclick="profDetail()" aria-label="' + esc(tt('Detail profil')) + '">' + profAvt(p) + '<span class="pk-idt"><span class="pk-ln">' + esc(np && np !== nl ? np + ' | ' + nl : nl) + '</span><span>' + esc(profJabatan(p)) + '</span>' + (inst.length ? '<span class="m">' + esc(inst.join(' · ')) + '</span>' : '') + '</span></button><span class="pk-pisah" aria-hidden="true"></span>' +
+    '<button type="button" class="pk-out" onclick="keluar()" aria-label="' + esc(tt('Keluar')) + '" title="' + esc(tt('Keluar')) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/></svg></button></div>';   // WEB 1150: baris profil membuka Detail profil; tombol Keluar di kanannya
   var gel = temaEfektifGelap(), mob = !!(el('hV') && el('hV').offsetParent);   // HP: tombol tema sudah di header (kiri lonceng)
   var set = '<div class="pk-set"><h3>' + esc(tt('Pengaturan')) + '</h3>' + (mob ? '' :
     '<button type="button" class="pk-r" id="pkTema" onclick="ubahTema()"><span class="pk-i">' + (gel ? SVG_BULAN : SVG_MATAHARI) + '</span><span class="pk-l">' + esc(tt('Tampilan')) + '</span><span class="pk-v">' + esc(tt(gel ? 'Gelap' : 'Terang')) + '</span></button>') +
     '<button type="button" class="pk-r" id="pkBhs" onclick="ubahBahasa()"><span class="pk-i bendera">' + SVG_BENDERA[BAHASA].replace(/cp(Id|En)/g, '$&Pk') + '</span><span class="pk-l">' + esc(tt('Bahasa')) + '</span><span class="pk-v">' + (BAHASA === 'id' ? 'Indonesia' : 'English') + '</span></button>' +
     '<button type="button" class="pk-r' + ((SYNC && SYNC.n > 0) ? ' sync-on' : '') + '" id="pkSync" onclick="sinkronManual()"><span class="pk-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3"/><path d="M4 4.5V8.5H8"/><path d="M4 13a8 8 0 0 0 14.9 3"/><path d="M20 19.5V15.5H16"/></svg></span><span class="pk-l">' + esc(tt('Sinkronkan data')) + '</span><span class="pk-v" id="pkSyncT"></span></button></div><div class="pk-sep pk-set"></div>';
-  var det = '<button class="s pk-b" onclick="profDetail()">Detail profil</button>';
   if ((SAYA.mode_boleh || []).length > 1) {
     var inf = {STAFF: ['Mode Staff', 'Rencana kerja, tugas, dan tim'], ADMINISTRATOR: ['Mode Administrator', 'Antrian administratif dan status sistem.']};
     k.innerHTML = '<div class="pk-pm"><h3>Pilih mode</h3>' + SAYA.mode_boleh.map(function (m) {
       return '<button type="button" class="pk-mode' + (m === MODE ? ' on' : '') + '" onclick="profMode(\'' + m + '\')"><span><b>' + inf[m][0] + '</b><small>' + inf[m][1] + '</small></span>' + (m === MODE ? '<span class="pk-c" aria-hidden="true">&#10003;</span>' : '') + '</button>';
-    }).join('') + '</div><div class="pk-sep"></div>' + ring + det;
+    }).join('') + '</div><div class="pk-sep"></div>' + ring;
     k.innerHTML = set + k.innerHTML;
-  } else { k.innerHTML = set + ring + det; }
+  } else { k.innerHTML = set + ring; }
 }
 function profPos() {
   var k = el('profKartu'), b = (el('hV') && el('hV').offsetParent) ? el('hV') : el('hKartu'); if (!k || !b) { return; }

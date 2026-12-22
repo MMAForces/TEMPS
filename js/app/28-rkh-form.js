@@ -304,8 +304,9 @@ async function rkForm(id, snap) {
     (!RK.banyak && d.hak.staff_pasca ? '<div class="pita">RKH sudah disubmit Danton. Perubahan Anda tersimpan langsung, Submit Danton tetap berlaku, dan Danton diberi tahu. RKH harus tetap lengkap.</div>' : '') +
     '<label>Tanggal kerja</label>' + tglBox + (RK.banyak ? '' : rkTglTolakHtml() + rkCatTerkunci(d.tanggal)) +
     '<label>Main activity</label>' + rkCb('rkMain', 'Pilih Main activity', mainOpsi, mainPilih, 'rkMainGanti()', false) +
+    '<div id="rkUsulMainBaruW" style="display:none"><label for="rkUsulMainBaru">Nama Main baru</label><input id="rkUsulMainBaru" maxlength="100" value="' + esc(usulMain) + '"></div>' +
     '<label>Sub activity <span class="m">· boleh lebih dari satu</span></label><div id="rkSubBox">' + rkSubHtml(mainPilih) + '</div>' +
-    '<div id="rkUsul" style="display:none"><div id="rkUsulMainBaruW" style="display:none"><label for="rkUsulMainBaru">Nama Main baru</label><input id="rkUsulMainBaru" maxlength="100" value="' + esc(usulMain) + '"></div>' +
+    '<div id="rkUsul" style="display:none">' +
     (d.hak.staff ? '<div id="rkUsulCatW" style="display:none">' + usulCatHtml('rkUsulCat', 'rkUsulCatBaru', usulCat, usulCatBaru) +
       '<p class="m">Anda Staff, jadi usulan ini langsung disetujui dan masuk katalog Anda; tidak perlu review. Category berlaku untuk semua Sub baru pada rencana ini. Bila nama sudah ada di katalog, Anda diminta memilihnya dari daftar.</p></div></div>'
     : '<p class="m">Usulan ini direview oleh Staff. Sampai diputuskan, rencana tetap dihitung terplot dan RKH tetap dapat disubmit; usulan hanya dapat dipakai pada rencana Anda sendiri. Bila nama sudah ada di katalog, Anda diminta memilihnya dari daftar.</p></div>') +

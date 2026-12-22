@@ -758,8 +758,9 @@ async function smTambahDlg() {
   var agg = (d.pilihan.anggota || []).map(function (a) { return '<label style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" style="width:auto" class="smTAgg" value="' + esc(a.id) + '"> ' + esc(a.nama) + '</label>'; }).join('');
   dlg('<h3>Aktivitas tambahan</h3><p class="m">Pekerjaan di luar RKH. Pilih Main dan Sub dari katalog, atau usulkan yang baru ' + (smStaffIsi() ? '(Anda Staff, jadi usulan langsung disetujui dan masuk katalog Anda; pilih Category-nya).' : 'untuk direview Staff (Submit tetap boleh; Staff memutuskan usulan sebelum Approve).') + '</p>' +
     '<label for="smTMain">Main activity</label><select id="smTMain" onchange="smTMainGanti()">' + mainOpsi + '</select>' +
+    '<div id="smTMainBW" style="display:none"><label for="smTMainBaru">Nama Main baru</label><input id="smTMainBaru" maxlength="100"></div>' +
     '<div id="smTSubBox"><label for="smTSubIn">Sub activity</label><div id="smTSubSel">' + smTSubHtml('') + '</div></div>' +
-    '<div id="smTU" style="display:none"><div id="smTMainBW" style="display:none"><label for="smTMainBaru">Nama Main baru</label><input id="smTMainBaru" maxlength="100"></div><div id="smTCatW">' + (smStaffIsi() ? usulCatHtml('smTCat', 'smTCatBaru', '', '') : '') + '</div></div>' +
+    '<div id="smTU" style="display:none"><div id="smTCatW">' + (smStaffIsi() ? usulCatHtml('smTCat', 'smTCatBaru', '', '') : '') + '</div></div>' +
     '<label>' + esc(tt('Waktu realisasi')) + ' <span class="m">(' + esc(tt('opsional')) + ')</span></label><div id="smJamW"></div>' +
     '<label for="smTPic">PIC <span class="m">(' + esc(tt('opsional')) + ')</span></label><select id="smTPic">' + pic + '</select>' +
     '<details style="margin-top:8px"><summary class="m" style="cursor:pointer">' + esc(tt('Anggota')) + ' (' + esc(tt('opsional')) + ')</summary>' + agg + '</details>' +

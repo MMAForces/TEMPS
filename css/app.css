@@ -1296,6 +1296,7 @@ body.ul-aktif .cap-ul::after,body.ul-aktif .cap-ul .cap-t,body.ul-aktif .cap-ul 
 .gt-ax{position:relative;height:14px;font-size:9.5px;letter-spacing:-.2px;color:var(--m);margin:6px 0 2px}.gt-ax span{position:absolute;transform:translateX(-50%)}.gt-ax span:first-child{transform:none}.gt-ax span:last-child{transform:translateX(-100%)}
 .rf-axr{display:grid;grid-template-columns:minmax(110px,36%) 1fr;column-gap:12px;padding:0 10px}.rf-axr .gt-ax{margin-right:38px}
 .gt-lg{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:12px;color:var(--m);margin:8px 0 4px}.gt-lg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-2px}.gt-lg .nm{padding:1px 10px;font-size:12px}
+.gt-lg.gt-lg1{flex-wrap:nowrap;gap:clamp(6px,2.4vw,14px);font-size:clamp(9.5px,2.7vw,12px);white-space:nowrap}.gt-lg.gt-lg1 i{width:.8em;height:.8em;border-radius:3px;margin-right:4px;vertical-align:-.05em}.gt-lg.gt-orang{gap:6px;margin:8px 0 0}.gt-lg.gt-orang .nm{padding:0 8px;font-size:10.5px}
 .rjs{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;background:rgba(8,28,26,.5);border-radius:inherit;animation:dlgLatar .2s ease both}
 .rj-c{width:100%;max-height:100%;overflow-y:auto;background:var(--solid);border-radius:22px 22px 0 0;animation:rjNaik .34s cubic-bezier(.22,1,.36,1) both}
 @keyframes rjNaik{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -2904,6 +2905,7 @@ body:has(#profPop.on) #hV{border-color:var(--dot2,#0E7C7B)}
 .wa-f{flex:none;height:54px;background:#F0F2F5;display:flex;align-items:center;gap:14px;padding:0 14px;color:#54656F}
 .wa-in{flex:1;background:#fff;border-radius:8px;height:36px;display:flex;align-items:center;padding:0 12px;font-size:14.5px;color:#667781}
 .rk-wbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.rk-wb{display:inline-flex;align-items:center;gap:8px}.rk-wb svg{width:17px;height:17px;flex:none}
+.rk-waweb{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;color:inherit}.rk-waweb:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.wa-gs{animation:none}}
 /* Web 1137: tombol konteks Task dan sorotan sementara di Project */
 button.tk-kx{display:inline-flex;align-items:center;gap:6px;width:auto;max-width:100%;min-height:0;height:22px;box-shadow:none;margin:-2px 0;padding:0 10px;border:0;border-radius:999px;background:rgba(15,124,124,.12);color:inherit;font:inherit;line-height:22px;text-align:right;cursor:pointer;vertical-align:middle}
@@ -2917,4 +2919,13 @@ button.tk-kx{display:inline-flex;align-items:center;gap:6px;width:auto;max-width
 @keyframes pjSorot{50%{opacity:.14}}
 @keyframes pjSorotK{50%{box-shadow:inset 0 0 0 100vmax rgba(255,190,11,.08),0 0 8px 1px rgba(255,190,11,.25)}}
 @media (prefers-reduced-motion:reduce){.pj-gx tr.pj-sorot td::before,.kartu.pj-sorot{animation:none}}
-
+/* WEB 1150: pop up Pengaturan: isi tidak lebih besar dari judulnya; baris profil bisa diklik, tombol Keluar di kanan */
+#profKartu h3{font-size:18px}
+#profKartu .pk-r{font-size:13px}#profKartu .pk-mode b{font-size:13px}#profKartu .pk-mode small{font-size:11.5px}
+#profKartu .pk-idw{display:flex;align-items:center;gap:8px;margin:0}
+#profKartu button.pk-id{flex:1;min-width:0;margin:0;padding:4px;border:0;border-radius:16px;background:transparent;color:var(--t);box-shadow:none;text-align:left;font:inherit;font-size:12px;line-height:1.35;min-height:0;cursor:pointer}
+#profKartu button.pk-id:hover,#profKartu button.pk-id:focus-visible,#profKartu .pk-out:hover,#profKartu .pk-out:focus-visible{background:rgba(14,124,123,.1)}
+#profKartu .pk-id .hk-f{width:44px;height:44px;font-size:14px;flex:none}#profKartu .pk-idt{display:block;min-width:0}#profKartu .pk-idt>span{display:block}#profKartu .pk-ln{font-size:13px}#profKartu .pk-idt .m{font-size:11.5px}
+#profKartu button.pk-out{flex:none;width:44px;height:44px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--t);box-shadow:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#profKartu .pk-pisah{flex:none;width:1px;height:38px;background:color-mix(in srgb,var(--t) 22%,transparent)}
+#profKartu .pk-out svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
