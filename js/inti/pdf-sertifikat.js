@@ -92,10 +92,14 @@ function sertHeaderPerusahaan(d, xPx, yPx, tinggiPx, lebarNamaPx) {   // logo + 
   sertT(d, sertJudul(SRT_PEN.departemen), xTeks + 8, yPx + 26, 22, SRT_SERIF_B, SRT_TINTA);
   sertT(d, String(SRT_PEN.nama_perusahaan || '').toUpperCase(), xTeks + 8, yPx + 48, 12, SRT_SANS_B, SRT_EMAS_T, null, 2);
 }
-function sertQr(d, x, y, ukuran, kode) {
-  var q = window.qrcode(0, 'M'); q.addData(sertUrlVerifikasi(kode)); q.make();
+function sertQr(d, x, y, ukuran, kode) {   // x, y, ukuran dalam satuan PDF (pt)
+  var q = window.qrcode(0, SRT_LOGO_DATA ? 'H' : 'M'); q.addData(sertUrlVerifikasi(kode)); q.make();
   var n = q.getModuleCount(), s = ukuran / n; d.setFillColor(0, 0, 0);
   for (var r = 0; r < n; r++) { for (var c = 0; c < n; c++) { if (q.isDark(r, c)) { d.rect(x + c * s, y + r * s, s + 0.2, s + 0.2, 'F'); } } }
+  if (!SRT_LOGO_DATA) { return; }
+  var k = ukuran * 0.27, cx = x + ukuran / 2, cy = y + ukuran / 2;   // logo penerbit di tengah, koreksi kesalahan H
+  d.setFillColor(255, 255, 255); d.roundedRect(cx - k / 2, cy - k / 2, k, k, k * 0.16, k * 0.16, 'F');
+  sertGambarFit(d, SRT_LOGO_DATA, (cx - k * 0.42) / sertP(1), (cy - k * 0.42) / sertP(1), k * 0.84 / sertP(1), k * 0.84 / sertP(1));
 }
 function sertWatermark(d) {
   d.saveGraphicsState(); d.setGState(new d.GState({opacity: 0.1})); d.setTextColor(90); d.setFont('helvetica', 'bold'); d.setFontSize(96); d.text('PRATINJAU', SRT_W / 2, SRT_H / 2 + 30, {align: 'center', angle: 28}); d.restoreGraphicsState();
