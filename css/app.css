@@ -2830,9 +2830,10 @@ a.bg-s{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-ra
 .rk-hd .rk-ha .rk-et svg{width:16px;height:16px}
 .iz-s{display:none}
 #rkFab{display:none}
+.pj-milik{margin:14px 4px 0;font-size:15px;font-weight:700;color:var(--t)}
 @media (max-width:600px){
   .iz-p{display:none}.iz-s{display:inline}
-  .pn-st .rk-tm,#rkBanyakBtn{display:none!important}
+  .pn-st .rk-tm,#rkBanyakBtn,.pj-lh .pn-st>.pj-tm{display:none!important}
   #rkFab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:13;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
   #rkFab button{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;margin:0;padding:0 15px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 5px 14px rgba(0,0,0,.18)}
   #rkFab button.fb-e{background:var(--solid);color:var(--t);border:1px solid var(--fline)}

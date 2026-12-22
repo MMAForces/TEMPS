@@ -531,18 +531,35 @@ function isiSnap() {
 function isiPulih(snap) {
   Object.keys(snap || {}).forEach(function (id) { var n = el(id); if (n && !n.children.length && !n.innerHTML.trim() && (el('isi') || document.body).contains(n)) { n.innerHTML = snap[id]; } });
 }
+/* WEB 1154: gambar ulang tanpa kedip: browser menahan gambar layar lama (View Transition, tanpa animasi) sampai halaman baru siap; browser lama memakai cara lama */
+async function gambarUlang(f, hal, y, buka) {
+  var pr = null, snap = isiSnap();
+  var kerja = async function () {
+    try {
+      pr = f(); isiPulih(snap);
+      await Promise.race([pr, tunda(2500)]); await tunda(80); isiPulih(snap);
+      var gbr = Array.prototype.map.call(el('isi').querySelectorAll('img'), function (g) { return g.decode ? g.decode().catch(function () {}) : null; });
+      await Promise.race([Promise.all(gbr), tunda(600)]);
+    } catch (e) {}
+    if (HAL !== hal) { return; }
+    if (buka) { Array.prototype.forEach.call(el('isi').querySelectorAll('details'), function (d, ix) { if (buka[ix] !== undefined) { d.open = buka[ix]; } }); }
+    window.scrollTo(0, y);
+  };
+  if (document.startViewTransition && !document.hidden) {
+    try { var vt = document.startViewTransition(kerja); vt.ready.catch(function () {}); await vt.updateCallbackDone; } catch (e) { if (!pr) { await kerja(); } }
+  } else { await kerja(); }
+  try { await pr; } catch (e) {}
+  if (HAL === hal) { isiPulih(snap); }
+  return snap;
+}
 async function segarTampilan() {   // render ulang halaman menu aktif dari cache terbaru, tanpa kerangka/loading, mempertahankan gulir dan panel yang terbuka
   var i = el('isi'); if (SEGAR_JALAN || !i || i.dataset.akar !== '1' || !i.offsetParent || !(SAYA && TOKEN)) { return; }
   var a = document.activeElement;
   if (el('dlg') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && i.contains(a))) { return; }   // jangan mengganggu dialog atau isian yang sedang diketik
   var f = petaHalaman(HAL), hal = HAL; if (!f || HAL === 'audit' || HAL === 'lainnya') { return; }
-  var y = window.pageYOffset, buka = Array.prototype.map.call(i.querySelectorAll('details'), function (d) { return d.open; }), snap = isiSnap();
+  var y = window.pageYOffset, buka = Array.prototype.map.call(i.querySelectorAll('details'), function (d) { return d.open; });
   SEGAR_JALAN = true;
-  try { var pr = f(); isiPulih(snap); await pr; } catch (e) {}   // Index 697: isi lama dipulihkan seketika (sebelum frame digambar), jadi tidak ada frame kosong
-  await tunda(80); isiPulih(snap); SEGAR_JALAN = false;
-  if (HAL !== hal) { return; }
-  Array.prototype.forEach.call(el('isi').querySelectorAll('details'), function (d, ix) { if (buka[ix] !== undefined) { d.open = buka[ix]; } });
-  window.scrollTo(0, y);
+  try { await gambarUlang(f, hal, y, buka); } finally { SEGAR_JALAN = false; }
 }
 async function sinkronManual() {
   if (SYNC.n > 0) { return; }
@@ -553,8 +570,8 @@ async function sinkronManual() {
   try { if (typeof praMuatProfil === 'function') { praMuatProfil(); } if (typeof notifPraMuat === 'function') { notifPraMuat(); } } catch (e) {}
   var i = el('isi');
   if (i && i.dataset.akar === '1' && petaHalaman(HAL) && HAL !== 'audit' && HAL !== 'lainnya') {
-    var f = petaHalaman(HAL), hal = HAL, y = window.pageYOffset, snap = isiSnap();
-    SEGAR_JALAN = true; try { var pr = f(); isiPulih(snap); await pr; } catch (e) {} await tunda(80); isiPulih(snap); SEGAR_JALAN = false; if (HAL === hal) { window.scrollTo(0, y); }
+    var f = petaHalaman(HAL), hal = HAL, y = window.pageYOffset, snap = null;
+    SEGAR_JALAN = true; try { snap = await gambarUlang(f, hal, y); } finally { SEGAR_JALAN = false; }
     try { await Promise.race([pra, tunda(20000)]); } catch (e) {}
     if (HAL === hal) { isiPulih(snap); }
   } else {

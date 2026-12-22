@@ -239,11 +239,18 @@ function smItemHtml(x, j, d, edit, no) {
     (j === 'T' && edit ? pjIb('hapus', 'Hapus aktivitas tambahan', 'smHapusTambahan(this)') : '') + '</div>';   // Index 566: judul Sub menempel (sticky); tombol hapus ikon di ujung kanan judul
   h += '<div class="ak-h">' + (j === 'T' ? '' : '<div class="grow"><div class="m">' + esc(x.category || x.main || '') + '</div></div>') + '<div class="smPk">' + '<span class="pill p-ok smNilai" style="position:static" hidden></span>' +
     (x.usul_terkirim && j === 'T' ? smPill('Usulan menunggu review Staff') : '') + (x.tanda ? smPill(x.tanda + ' · ' + x.tanda_label) : '') + (run && x.menit_terlambat > 0 ? smPill('Terlambat ' + durTeks(x.menit_terlambat), 'p-off') : '') +
-    (!run ? smPill(tt('Tidak terlaksana'), 'p-off') : '') + (x.dl_dasar !== '' && x.dl_dasar !== undefined ? '<span class="pill sm-dl smDlB" style="position:static;margin:0' + (run ? '' : ';display:none') + '">Deadline report <b class="smDl">' + esc(x.tenggat || '') + '</b> WIB</span>' : '') + '</div></div>';
+    (!run ? smPill(tt('Tidak terlaksana'), 'p-off') : '') + (!edit ? (run ? '<span class="pill sm-dl" style="position:static;margin:0">Waktu kirim report <b>' + esc(x.waktu_kirim || '—') + '</b>' + (x.waktu_kirim ? ' WIB' : '') + '</span>' : '')   // WEB 1154: saat melihat, waktu kirim yang ditonjolkan
+      : (x.dl_dasar !== '' && x.dl_dasar !== undefined ? '<span class="pill sm-dl smDlB" style="position:static;margin:0' + (run ? '' : ';display:none') + '">Deadline report <b class="smDl">' + esc(x.tenggat || '') + '</b> WIB</span>' : '')) + '</div></div>';
   if (!edit) {
     h += '<div class="m">PIC: ' + esc(x.pic_nama || '—') + (x.anggota_nama.length ? ' · Anggota: ' + esc(x.anggota_nama.join(', ')) : '') + '</div>';
     if (!run) { h += '<div class="m">' + esc(tt('Alasan tidak terlaksana')) + ': ' + esc(x.alasan_not_run || '—') + '</div>'; }
-    else { h += '<div class="m">Waktu kirim: ' + esc(x.waktu_kirim || '—') + (x.menit_lembur ? ' · Lembur ' + x.menit_lembur + ' mnt' : '') + (adaD && !x.tanda && !t3 ? ' · Ceklis: ' + (x.ceklis ? 'ya' : 'belum') : '') + '</div>'; }
+    else {
+      var kaki = [];
+      if (x.dl_dasar !== '' && x.dl_dasar !== undefined) { kaki.push('Deadline report: ' + esc(x.tenggat || '—') + ' WIB'); }
+      if (x.menit_lembur) { kaki.push('Lembur ' + x.menit_lembur + ' mnt'); }
+      if (adaD && !x.tanda && !t3) { kaki.push('Ceklis: ' + (x.ceklis ? 'ya' : 'belum')); }
+      if (kaki.length) { h += '<div class="m">' + kaki.join(' · ') + '</div>'; }
+    }
     if (x.tanda_alasan) { h += '<div class="m">Alasan tanda: ' + esc(x.tanda_alasan) + '</div>'; }
     return h + '</div>';
   }
@@ -298,7 +305,7 @@ function stikiPindai() {
     if (STK_RO && STK_ADA && !STK_ADA.has(g)) { STK_ADA.add(g); k.forEach(function (c) { STK_RO.observe(c); }); }
     var baris = [];   // kelompokkan kolom yang berada pada baris yang sama
     k.forEach(function (c) { var r = c.getBoundingClientRect(); if (r.width < 10) { return; } var b = baris.filter(function (x) { return Math.abs(x.t - r.top) <= 6; })[0]; if (!b) { b = {t: r.top, l: []}; baris.push(b); } b.l.push(c); });
-    var hh = parseFloat(getComputedStyle(g).getPropertyValue('--hh')) || 68, dasar = hh + (g.classList.contains('sm-gr') ? 92 : (g.classList.contains('rk-gr') ? 96 : (g.classList.contains('bd-g') ? (parseFloat(getComputedStyle(g).getPropertyValue('--angh')) || 0) + 14 : 12)));   // Index 678: kolom Beranda menempel di bawah kartu angka
+    var hh = parseFloat(getComputedStyle(g).getPropertyValue('--hh')) || 68, dasar = hh + (g.classList.contains('sm-gr') ? 92 : (g.classList.contains('rk-gr') ? 96 : (g.classList.contains('bd-g') ? (parseFloat(getComputedStyle(g).getPropertyValue('--angh')) || 0) + (g.parentNode.classList.contains('bd-wm') ? 11 : 14) : 12)));   // Index 678: kolom Beranda menempel di bawah kartu angka
     baris.forEach(function (b) {
       if (b.l.length < 2) { return; }
       var maks = Math.max.apply(null, b.l.map(function (c) { return c.offsetHeight; }));
@@ -409,7 +416,7 @@ function smGambar() {
   var kanan = '', kanDr = '';
   if (d.daily_report.ada_danton) {
     kanDr += '<div class="kartu"><h3 class="sm-h lk1">Daily Report</h3><div class="sm-dp">' + smAv(d.danton) + '<span class="m">Danton</span></div>' + (edit && !d.tanda_daily_report.aktif ? '<div><label for="smDr">Waktu kirim Daily Report</label><input type="text" readonly class="jm-in" id="smDr" data-judul="Waktu kirim Daily Report" placeholder="--:--" onclick="jmBuka(this)" value="' + esc(d.daily_report.waktu_kirim) + '" oninput="SM.kotor=true"></div>' :
-      '<p class="m">Waktu kirim: ' + esc(d.daily_report.waktu_kirim || '—') + '</p>') + '<div class="sm-dd"><span class="pill sm-dl" style="position:static;margin:0">Deadline daily report <b id="smDrDl">' + esc(d.daily_report.tenggat) + '</b> WIB</span> <span class="pill p-ok" id="smDrNilai" style="position:static" hidden></span></div></div>';
+      '<p class="m">Deadline daily report: <b id="smDrDl" style="font-weight:inherit">' + esc(d.daily_report.tenggat) + '</b> WIB</p>') + '<div class="sm-dd">' + (edit && !d.tanda_daily_report.aktif ? '<span class="pill sm-dl" style="position:static;margin:0">Deadline daily report <b id="smDrDl">' + esc(d.daily_report.tenggat) + '</b> WIB</span>' : '<span class="pill sm-dl" style="position:static;margin:0">Waktu kirim <b>' + esc(d.daily_report.waktu_kirim || '—') + '</b>' + (d.daily_report.waktu_kirim ? ' WIB' : '') + '</span>') + ' <span class="pill p-ok" id="smDrNilai" style="position:static" hidden></span></div></div>';
   }
   if (edit || d.tambahan.length) {
     kanan = '<div class="kartu sm-tb' + (d.tambahan.length ? '' : ' sm-tb0') + '" id="smTamb"><h3 class="sm-h sm-hb lk1"><span>Aktivitas tambahan (' + d.tambahan.length + ')</span>' +

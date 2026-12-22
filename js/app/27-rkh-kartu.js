@@ -629,12 +629,13 @@ function rkGambar() {
   if (RK.mode !== 'rincian') { rkDaftarGambar(); return; }
   var d = RK.d, w = el('rkWadah'); if (!w || !d) { return; }
   w.className = '';
-  if (!d.hari_kerja) { w.innerHTML = '<div class="rk-w"><div class="kartu rk-k1 rk-top">' + rkHeader(rkBisaTambah()) + '</div><div class="kartu rk-sk"><p class="m" style="margin:0">' + esc(khTgl(d.tanggal)) + ' hari libur, jadi RKH tidak dibuat.</p></div></div>'; rkRiwayatGambar(); return; }
+  var dariSk = !!w.querySelector('.rk-w.sk');   // WEB 1152: rincian masuk beranimasi (dari daftar, atau dari kerangka)
+  if (!d.hari_kerja) { w.innerHTML = '<div class="rk-w"><div class="kartu rk-k1 rk-top">' + rkHeader(rkBisaTambah()) + '</div><div class="kartu rk-sk"><p class="m" style="margin:0">' + esc(khTgl(d.tanggal)) + ' hari libur, jadi RKH tidak dibuat.</p></div></div>'; rkMasuk(dariSk); rkRiwayatGambar(); return; }
   var pt = (d.submit_gugur && !d.final ? '<div class="pita">Submit sebelumnya gugur karena ada perubahan. Pemegang RKH perlu Submit ulang setelah RKH lengkap; waktu kirim menjadi waktu Submit ulang dan memengaruhi nilai Submission.</div>' : '') + rkSekDeadline(d);
   var h = '<div class="rk-w"><div class="kartu rk-k1 rk-top">' + rkHeader(rkBisaTambah()) + '</div>' + rkInfoKartu(d) +
     (pt ? '<div class="sm-ph rk-ph">' + pt + '</div>' : '') + rkKartuSek(rkSekSubmit(d)) +
     '<div class="rk-gr">' + rkKartuSek(rkSekAktivitas(d)) + '<div class="rk-kn sm-kanan">' + rkKartuSek(rkSekBelumTerplot(d)) + rkKartuSek(rkSekTidakHadir(d)) + '</div></div>' + rkRwKartu(d) + '</div>';
-  w.innerHTML = h; rkRiwayatGambar(); rkDlMulai(); fotoMuat(); rkTandai(); rkRwSegar();
+  w.innerHTML = h; rkMasuk(dariSk); rkRiwayatGambar(); rkDlMulai(); fotoMuat(); rkTandai(); rkRwSegar();
 }
 /* CH-119: kartu RKH bertanda 'perlu tindakan' (bingkai merah) bila tanggal yang dilihat adalah RKH besok yang harus saya (Danton) submit dan belum disubmit; sumber sama dengan badge menu RKH */
 function rkTandai() {

@@ -1,6 +1,6 @@
 /* TEMPS-Web | js/app/03-project.js | dipecah dari Index.html v860 (baris 3187-3439) | Web 861 | 7 Des 2026 */
 /* ---------- T4.8a: menu Project (daftar, buat, detail, tim) ---------- */
-var PJ = {saring: 'SEMUA', milik: 'SAYA', repo: null, daftar: null, menunggu: null, id: '', det: null, ren: null, ketukan: '', opsi: null};
+var PJ = {saring: 'SEMUA', milik: 'SEMUA', repo: null, daftar: null, menunggu: null, id: '', det: null, ren: null, ketukan: '', opsi: null};
 var PJ_STATUS = {NOT_STARTED: ['Belum mulai', 'pn-k0'], ON_PROGRESS: ['Berjalan', 'pn-k1'], READY_FOR_COMPLETION: ['Siap diselesaikan', 'pn-k2'], INACTIVE: ['Nonaktif', 'pn-k0'], COMPLETED: ['Selesai', 'pn-k2']};
 function pjChip(s) { var x = PJ_STATUS[s] || [s, 'pn-k0']; return '<span class="pn-chip ' + x[1] + '">' + esc(tt(x[0])) + '</span>'; }
 function pjTerbuka(p) { return p.status !== 'COMPLETED'; }
@@ -20,10 +20,11 @@ async function pjCocok(id) {   // pembacaan senyap di latar; gambar ulang hanya 
     if (PJ.id === id && el('pjWadah')) {
       var r = await ambil('proyek_detail', {project_id: id}, {langsung: true, senyap: true});
       if (r.kode_hasil === 'OK' && PJ.id === id && el('pjWadah') && JSON.stringify(r.data) !== JSON.stringify(PJ.det)) { PJ.det = r.data; barisDari_(PJ.daftar, r.data); pjDetailGambar(); }
-    } else if (!PJ.id && el('pjWadah') && pjRepoAktif()) {
+    } else if (!PJ.id && el('pjWadah') && pjRepoPakai()) {
       var r3 = await ambil('proyek_repo_daftar', {}, {langsung: true, senyap: true});
       if (r3.kode_hasil === 'OK' && !PJ.id && el('pjWadah') && JSON.stringify(r3.data.project) !== JSON.stringify(PJ.repo)) { PJ.repo = r3.data.project; pjDaftarGambar(); }
-    } else if (!PJ.id && el('pjWadah')) {
+    }
+    if (!PJ.id && el('pjWadah') && !pjRepoAktif()) {
       var r2 = await ambil('proyek_daftar', {}, {langsung: true, senyap: true});
       if (r2.kode_hasil === 'OK' && !PJ.id && el('pjWadah') && JSON.stringify(r2.data.project) !== JSON.stringify(PJ.daftar)) { PJ.daftar = r2.data.project; pjDaftarGambar(); }
     }
@@ -39,14 +40,16 @@ function pjRangka() {
   return a + '<div class="pj-g">' + k + '</div><span class="sr-only" role="status">' + esc(tt('Memuat…')) + '</span>';
 }
 /* Web 1132 (CH-230): Working Member dapat melihat Project rekan (hanya lihat). Daftarnya terpisah dari "Project saya". */
-function pjRepoBoleh() { return khWm() && !khStaff() && MODE !== 'ADMINISTRATOR'; }
-function pjRepoAktif() { return PJ.milik === 'LAIN' && pjRepoBoleh(); }
-function pjMilik(v) { PJ.milik = v; pjDaftarGambar(); if (v === 'LAIN') { pjRepoMuat(); } }
+function pjRepoBoleh() { return (khStaff() || khWm()) && MODE !== 'ADMINISTRATOR'; }   // WEB 1154 (CH-232): Staff juga
+function pjDaftarPilih() { return pjRepoBoleh() ? (PJ.milik || 'SEMUA') : 'SAYA'; }   // WEB 1153: bawaan WM = Semua project (milik sendiri + rekan)
+function pjRepoAktif() { return pjDaftarPilih() === 'LAIN'; }
+function pjRepoPakai() { return pjDaftarPilih() !== 'SAYA'; }
+function pjMilik(v) { PJ.milik = v; pjDaftarGambar(); if (v !== 'SAYA') { pjRepoMuat(); } }
 async function pjRepoMuat() {
   var c = CA[caKunci('proyek_repo_daftar', {})];
   if (!PJ.repo && c && c.r && c.r.kode_hasil === 'OK') { PJ.repo = c.r.data.project; pjDaftarGambar(); }
   var r = await ambil('proyek_repo_daftar', {});
-  if (!el('pjWadah') || PJ.id || !pjRepoAktif()) { return; }
+  if (!el('pjWadah') || PJ.id || !pjRepoPakai()) { return; }
   if (r.kode_hasil !== 'OK') { if (!PJ.repo) { PJ.repoGalat = pesanHasil(r).teks; pjDaftarGambar(); } return; }
   PJ.repoGalat = '';
   if (JSON.stringify(r.data.project) !== JSON.stringify(PJ.repo) || el('pjWadah').querySelector('.sk')) { PJ.repo = r.data.project; pjDaftarGambar(); }
@@ -55,6 +58,7 @@ async function pjDaftarMuat() {
   var w = el('pjWadah'); if (!w) { return; }
   if (pjRepoAktif()) { if (!PJ.repo) { w.innerHTML = pjRangka(); pjMasuk(); } else { pjDaftarGambar(); } pjRepoMuat(); return; }
   var c = CA[caKunci('proyek_daftar', {})];
+  if (pjRepoPakai()) { pjRepoMuat(); }
   if (c && c.r && c.r.kode_hasil === 'OK' && !(c.wajib && PJ.daftar)) { PJ.daftar = c.r.data.project; pjDaftarGambar(); } else if (PJ.daftar) { pjDaftarGambar(); } else { w.innerHTML = pjRangka(); pjMasuk(); }
   var ps = khStaff() ? ambil('proyek_menunggu', {}) : null, r = await ambil('proyek_daftar', {}), m = ps ? await ps : null;
   if (!el('pjWadah') || PJ.id || pjRepoAktif()) { return; }
@@ -119,11 +123,15 @@ function pjKartu(p) {
 function pjDaftarGambar() {
   var w = el('pjWadah'); if (!w || PJ.id) { return; }
   var dariSk = !!w.querySelector('.sk');
-  var repo = pjRepoAktif(), semua = (repo ? PJ.repo : PJ.daftar) || [], ada = semua.filter(function (p) { return PJ.saring === 'SEMUA' ? true : PJ.saring === 'SELESAI' ? !pjTerbuka(p) : pjTerbuka(p); });
+  var repo = pjRepoAktif(), pilih = pjDaftarPilih();
+  if (pilih === 'SEMUA' && !PJ.daftar) { return; }   // kerangka tetap tampil sampai Project saya termuat
+  var semua = (repo ? PJ.repo : PJ.daftar) || [];
+  if (pilih === 'SEMUA') { var punya = {}; semua.forEach(function (p) { punya[p.id] = 1; }); semua = semua.concat((PJ.repo || []).filter(function (p) { return !punya[p.id]; })); }
+  var ada = semua.filter(function (p) { return PJ.saring === 'SEMUA' ? true : PJ.saring === 'SELESAI' ? !pjTerbuka(p) : pjTerbuka(p); });
   var kep = '<div class="kartu pj-lh pj-1b"><div class="pn-st"><h2>' + esc(tt('Project')) + '</h2><span class="grow"></span>' +
-    (pjRepoBoleh() ? ddHtml(tt('Daftar'), [['SAYA', tt('Project saya')], ['LAIN', tt('Project lain')]], PJ.milik, 'pjMilik') : '') +
+    (pjRepoBoleh() ? ddHtml(tt('Daftar'), [['SEMUA', tt('Semua project')], ['SAYA', tt('Project saya')], ['LAIN', tt('Project lain')]], pilih, 'pjMilik') : '') +
     ddHtml(tt('Tampilkan'), [['TERBUKA', tt('Terbuka')], ['SELESAI', tt('Selesai')], ['SEMUA', tt('Semua')]], PJ.saring, 'pjSaring') +
-    (khStaff() ? '<button type="button" class="s" onclick="pjMstBuka()">' + esc(tt('Kelola kategori')) + '</button><button type="button" onclick="pjBuatBuka()">+ ' + esc(tt('Buat Project')) + '</button>' : '') + '</div></div>';
+    (khStaff() ? '<button type="button" class="pj-tm" onclick="pjBuatBuka()">+ ' + esc(tt('Buat Project')) + '</button>' : '') + '</div></div>';
   var menunggu = '';
   if (khStaff() && ((PJ.menunggu || []).length || (TND.project || 0) > 0)) {   // Index 665: keputusan persetujuan Project kini di menu Approval; di sini tinggal pintasan
     menunggu = '<div class="kartu perlu"><div class="pn-st"><h2>' + esc(tt('Menunggu persetujuan Anda')) + '</h2><span class="grow"></span><button type="button" onclick="apBuka(\'PRJ\')">' + esc(tt('Buka di Approval')) + '</button></div>' +
@@ -133,7 +141,11 @@ function pjDaftarGambar() {
     menunggu = '<div class="kartu"><p class="m">' + esc(tt('Project rekan sebagai referensi. Anda hanya dapat melihat; unduhan hanya untuk Laporan Akhir yang sudah disetujui.')) + '</p></div>';
     if (!PJ.repo) { w.innerHTML = kep + menunggu + '<div class="kartu"><p class="m">' + esc(PJ.repoGalat || tt('Memuat…')) + '</p></div>'; pjMasuk(dariSk); return; }
   }
-  w.innerHTML = kep + menunggu + (ada.length ? pjGrupHtml(ada) : '<div class="kartu"><p class="m">' + esc(semua.length ? tt('Tidak ada Project pada pilihan ini.') : tt('Belum ada Project.')) + '</p></div>');
+  // WEB 1154: di "Semua project", Project sendiri selalu di atas, lalu Project lain (masing-masing tetap dikelompokkan per status)
+  var punyaku = ada.filter(function (p) { return p.hak !== 'REPO'; }), lain = ada.filter(function (p) { return p.hak === 'REPO'; });
+  var judulMilik = function (t) { return '<div class="pj-milik">' + esc(tt(t)) + '</div>'; };
+  var isiDaftar = pilih === 'SEMUA' && punyaku.length && lain.length ? judulMilik('Project saya') + pjGrupHtml(punyaku) + judulMilik('Project lain') + pjGrupHtml(lain) : pjGrupHtml(ada);
+  w.innerHTML = kep + menunggu + (ada.length ? isiDaftar : '<div class="kartu"><p class="m">' + esc(semua.length ? tt('Tidak ada Project pada pilihan ini.') : tt('Belum ada Project.')) + '</p></div>');
   pjMasuk(dariSk); pjTandaTindakan(); if (typeof fotoMuat === 'function') { fotoMuat(); } dkLhUkur();
 }
 /* peralihan daftar ↔ detail: halaman lama bergeser keluar dan memudar, halaman baru masuk dari sisi yang berlawanan, kartunya muncul bergantian */

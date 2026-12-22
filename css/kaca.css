@@ -188,3 +188,30 @@ html body #isi:has(>.sapa-m) :is(.kartu,.mc,.stat){
 .rb-bc.ist.on .ist-ik{background:#fff4d6}
 .rb-bc.ist .rb-tm{color:inherit}
 .rb-bc.ist.lalu{opacity:.65}
+
+/* --- WEB 1154: KACA BERTINGKAT (pemilik, 22 Des 18.36) ---
+   Penuh  : dialog (tombol melayang dan menu sudah penuh di atas).
+   Ringan : kartu di semua menu (Beranda sudah sejak Web 1140).
+   Solid  : kartu berisi daftar, tabel, form; kalender dan pemilih waktu tetap solid seperti semula. */
+html body #isi:not(:has(>.sapa-m)) :is(.kartu,.mc,.stat){
+  background-image:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 42%);
+  box-shadow:inset 0 1.5px 0 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.4),inset 0 -2px 5px 0 rgba(0,70,70,.08),0 10px 30px var(--gl-sh);
+}
+:root[data-tema="gelap"] body #isi:not(:has(>.sapa-m)) :is(.kartu,.mc,.stat){
+  background-image:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,0) 42%);
+  box-shadow:inset 0 1.5px 0 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.07),inset 0 -2px 5px 0 rgba(0,0,0,.22),0 10px 30px var(--gl-sh);
+}
+html body #isi#isi:not(:has(>.sapa-m)) .kartu:not(.sk):has(table,textarea,select,input:not([type=checkbox]):not([type=radio]),.baris~.baris){
+  --lkc:var(--solid);background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 10px 30px var(--gl-sh);
+}
+html body .dlg>div{
+  background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,0) 40%),color-mix(in srgb,var(--solid) 82%,transparent);
+  -webkit-backdrop-filter:blur(24px) saturate(1.6) brightness(1.04);backdrop-filter:blur(24px) saturate(1.6) brightness(1.04);
+  box-shadow:inset 0 1.5px 0 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(255,255,255,.4),inset 0 -2px 5px 0 rgba(0,70,70,.1),0 24px 54px -8px var(--shadow2);
+}
+:root[data-tema="gelap"] body .dlg>div{
+  background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,0) 40%),color-mix(in srgb,var(--solid) 76%,transparent);
+  box-shadow:inset 0 1.5px 0 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.08),0 24px 54px -8px var(--shadow2);
+}
+@media(prefers-reduced-transparency:reduce){html body .dlg>div{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--solid)}}
+html body .dlg>div>h3:first-of-type,html body .dlg>div>.dlg-x+h3{background:color-mix(in srgb,var(--solid) 86%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}

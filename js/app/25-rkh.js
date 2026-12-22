@@ -123,7 +123,7 @@ async function rkMuat() {
     rkAmbil(bt, true).then(function () { if (RK.balik && RK.balik.tgl === bt && el('rkWadah')) { rkGambarAman(); } });
   }
   var tgl = RK.tgl, lama = RK.cache[tgl], tua = lama ? JSON.stringify(lama) : '';
-  if (lama) { RK.d = lama; if (!RK.balik) { rkGambar(); } } else if (!RK.balik) { w.innerHTML = rkRincianRangka(); }
+  if (lama) { RK.d = lama; if (!RK.balik) { rkGambar(); } } else if (!RK.balik) { w.innerHTML = rkRincianRangka(); rkMasuk(); }
   var r = await rkAmbil(tgl, true);
   if (!el('rkWadah') || tgl !== RK.tgl) { return; }
   if (r.kode_hasil !== 'OK') {
@@ -381,7 +381,7 @@ async function rkPraMuat(paksa, tahap) {   // saat TEMPS dibuka, isi menu RKH di
 }
 var RIWAYAT_PRA = 7;
 
-/* ===== Web 1093: tombol melayang (layar <= 600 px) untuk "+ Tambah RKH" (daftar RKH) dan "Edit RKH" (rincian RKH). Tombol asli disembunyikan lewat CSS; tombol melayang meneruskan klik ke tombol asli, jadi seluruh logika tetap satu. ===== */
+/* ===== Web 1093: tombol melayang (layar <= 600 px) untuk "+ Tambah RKH" (daftar RKH), "Edit RKH" (rincian RKH), dan "+ Buat Project" (daftar Project). Tombol asli disembunyikan lewat CSS; tombol melayang meneruskan klik ke tombol asli, jadi seluruh logika tetap satu. ===== */
 var RK_FAB = {t: 0, mo: null};
 function rkFabSinkron() {
   RK_FAB.t = 0;
@@ -390,6 +390,8 @@ function rkFabSinkron() {
     var t = isi.querySelector('.pn-st .rk-tm'), e = el('rkBanyakBtn');
     if (t) { daftar.push({k: 't', b: t, teks: '+ ' + tt('Tambah RKH'), ik: ''}); }
     if (e) { var sv = e.querySelector('svg'); daftar.push({k: 'e', b: e, teks: 'Edit RKH', ik: sv ? sv.outerHTML : ''}); }
+    var pj = isi.querySelector('.pj-lh .pj-tm');   // WEB 1154: "+ Buat Project" (Staff) ikut melayang
+    if (pj) { daftar.push({k: 'p', b: pj, teks: '+ ' + tt('Buat Project'), ik: ''}); }
   }
   var w = el('rkFab');
   if (!daftar.length) { if (w) { w.remove(); } return; }
