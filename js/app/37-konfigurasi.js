@@ -409,15 +409,10 @@ async function tampilLogo() {
 }
 function gambarLogo(gb) {
   var d = LGO.data || {}, ada = !!d.ada;
-  var h = '<div class="pita">Logo tampil di samping tulisan TEMPS (menu, layar masuk, panel kiri) dan menjadi ikon tab browser. Logo otomatis ditaruh di kotak bersudut melingkar berwarna tema dan dikecilkan; PNG berlatar transparan paling baik. Logo terlihat oleh siapa pun yang membuka TEMPS sebelum masuk.</div>' +
+  var h = '<div class="pita">Logo tampil di samping tulisan TEMPS (menu, layar masuk, panel kiri) dan menjadi ikon tab browser serta ikon aplikasi di layar utama HP (di HP yang sudah memasang, pergantian bisa terlambat). Logo otomatis ditaruh di kotak bersudut melingkar berwarna tema dan dikecilkan; PNG berlatar transparan paling baik. Logo terlihat oleh siapa pun yang membuka TEMPS sebelum masuk.</div>' +
     '<div class="kartu"><h3>Logo aplikasi</h3><div class="lg-prev">' + (gb ? '<img alt="" src="' + esc(gb) + '">' : '<div class="lg-kos">' + (ada ? 'Memuat…' : 'Belum ada logo') + '</div>') + '<span class="lg-t">TEMPS</span></div>' +
     '<input type="file" id="lgIn" accept="image/jpeg,image/png" hidden onchange="lgPilih(this)">' +
     '<div class="sp-aksi"><button type="button" onclick="el(\'lgIn\').value=\'\'; el(\'lgIn\').click()">' + (ada ? 'Ganti logo' : 'Unggah logo') + '</button>' + (ada ? '<button type="button" class="s sp-hapus" onclick="lgHapus()">Hapus logo</button>' : '') + '</div></div>';
-  if (ada) {
-    h += '<div class="kartu"><h3>Ikon tab browser</h3><p class="m">Ikon tab dipasang di Proyek B (Aplikasi), jadi perlu satu langkah manual setiap kali logo diganti:</p>' +
-      '<ol class="m"><li>Salin ID ikon tab di bawah.</li><li>Buka Proyek B, berkas B_01_Token, fungsi pasangIkonTab. Ganti tulisan GANTI_DENGAN_ID_IKON_TAB dengan ID tadi, lalu jalankan.</li><li>Buat versi baru deployment Proyek B, lalu muat ulang halaman (Ctrl+F5).</li></ol>' +
-      '<label for="lgId">ID ikon tab</label><input id="lgId" class="lg-id" readonly value="' + esc(d.id || '') + '" onclick="this.select()"></div>';
-  }
   el('konf').innerHTML = h + '<div id="adkLogo"></div>'; adkLogoMuat();
 }
 function lgPilih(inp) {
@@ -438,7 +433,7 @@ async function lgKirim() {
   else { el('lgGalat').textContent = m.teks; el('lgKirim').disabled = false; }
 }
 function lgHapus() {
-  dlg('<h3>Hapus logo?</h3><p>Tulisan TEMPS tampil tanpa logo dan ikon tab kembali ke bawaan setelah langkah di Proyek B. Berkas logo masuk Tempat Sampah Drive.</p><div class="galat" id="fGalat"></div><button id="fKirim" onclick="lgHapusKirim()">Hapus</button> <button class="s" onclick="tutupDlg()">Batal</button>');
+  dlg('<h3>Hapus logo?</h3><p>Tulisan TEMPS tampil tanpa logo dan ikon kembali ke bawaan. Berkas logo masuk Tempat Sampah Drive.</p><div class="galat" id="fGalat"></div><button id="fKirim" onclick="lgHapusKirim()">Hapus</button> <button class="s" onclick="tutupDlg()">Batal</button>');
 }
 async function lgHapusKirim() {
   el('fKirim').disabled = true; el('fGalat').textContent = '';

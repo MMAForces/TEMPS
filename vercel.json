@@ -1,5 +1,10 @@
 {
   "cleanUrls": true,
+  "functions": {
+    "api/{manifest,ikon}.js": {
+      "includeFiles": "js/config.js"
+    }
+  },
   "redirects": [
     {
       "source": "/kebijakan-privasi",
@@ -18,6 +23,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/manifest.webmanifest",
+      "destination": "/api/manifest"
+    },
     {
       "source": "/login",
       "destination": "/"
