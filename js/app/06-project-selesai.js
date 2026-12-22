@@ -207,7 +207,7 @@ function pjLpHtml(lp) {
     (r.review || []).forEach(function (v) {
       var aks = '';   // tombol keputusan sejajar dengan baris reviewer yang menunggu keputusan (rapi: nama, status, tombol)
       if (v.saya && v.keputusan === 'MENUNGGU' && a.putuskan) { aks = pjIb('revisi', 'Kembalikan laporan', 'pjLpKembaliBuka()') + ((d.aksi_status || []).indexOf('KEMBALI_ON_PROGRESS') >= 0 ? pjIb('batalSelesai', 'Kembalikan ke Berjalan', 'pjKembaliJalanBuka()') : '') + pjIb('selesai', 'Setujui', 'pjLpSetujuBuka()', true); sdhBaris = true; }
-      sx += '<div class="pj-rv"><span>' + esc(v.nama) + '</span>' + pjChipX(PJ_KEP, v.keputusan) + (aks ? '<span class="pj-a pj-rva">' + aks + '</span>' : '') + (v.catatan ? '<div class="m pj-ww">' + esc(v.catatan) + '</div>' : '') + '</div>';
+      sx += '<div class="pj-rv"><span>' + esc(v.nama) + '</span>' + pjChipX(PJ_KEP, v.keputusan) + (aks ? '<span class="pj-a pj-rva">' + aks + '</span>' : '') + (v.catatan ? '<div class="m pj-ww">' + esc(tt('Catatan')) + ' : ' + esc(v.catatan) + '</div>' : '') + '</div>';
     });
     ent.push({w: String(r.tanggal_diajukan || ''), n: +r.putaran || 0, k: 'lsb', perlu: false, html: sx + '</div>'});
   });
@@ -215,10 +215,11 @@ function pjLpHtml(lp) {
     var tunggu = x.status === 'DIAJUKAN' && a.perbarui_putuskan, pengaju = x.diajukan_oleh_nama + ' (' + (x.peran === 'STAFF' ? 'Staff' : 'Leader') + ')';
     var sx = '<div class="pj-rd"><div class="pj-mq"><div class="pj-mt"><b>' + esc(BAHASA === 'en' ? 'Update #' + x.nomor : 'Pembaruan ke-' + x.nomor) + '</b> ' + pjChipX(PJ_PB_ST, x.status) + '<!--baru-->' + (tunggu ? ' <span class="pn-chip pn-k1">' + esc(tt('Perlu tindakan')) + '</span>' : '') +
       pjSub([esc(x.nama_berkas)], esc(pjUk(x.ukuran) + ' · ' + pengaju + ' · ' + pjTgl(x.tanggal_diajukan)), x.nama_berkas) + '<div class="m pj-ww">' + esc(x.alasan) + '</div>' +
-      (x.catatan_putusan ? '<div class="m pj-ww">' + esc(tt(x.status === 'DITOLAK' ? 'Ditolak oleh' : 'Disetujui oleh')) + ' ' + esc(x.pemutus_nama || '–') + ': ' + esc(x.catatan_putusan) + '</div>' : '') + '</div><div class="pj-mr">' +
+      '</div><div class="pj-mr">' +
       (x.aktif ? '<span class="pn-chip pn-k2">' + esc(tt('Versi aktif')) + '</span>' : '') + '<div class="pj-a">' +
       pjIb('lihat', 'Lihat', 'pjPbLihat(' + (+x.nomor) + ',this)') + pjIb('simpan', 'Unduh Laporan Akhir', 'pjPbUnduh(' + (+x.nomor) + ',this)') +
-      (tunggu ? pjIb('keluarkan', 'Tolak', "pjPbPutuskanBuka('TOLAK')") + pjIb('selesai', 'Setujui', "pjPbPutuskanBuka('SETUJU')", true) : '') + '</div></div></div></div>';
+      (tunggu ? pjIb('keluarkan', 'Tolak', "pjPbPutuskanBuka('TOLAK')") + pjIb('selesai', 'Setujui', "pjPbPutuskanBuka('SETUJU')", true) : '') + '</div></div></div>' +
+      (x.catatan_putusan ? '<div class="pj-rv"><span>' + esc(x.pemutus_nama || '–') + '</span><span class="pn-chip ' + (x.status === 'DITOLAK' ? 'pn-k1' : 'pn-k2') + '">' + esc(tt(x.status === 'DITOLAK' ? 'Ditolak' : 'Setuju')) + '</span><div class="m pj-ww">' + esc(tt('Catatan')) + ' : ' + esc(x.catatan_putusan) + '</div></div>' : '') + '</div>';
     ent.push({w: String(x.tanggal_diajukan || ''), n: +x.nomor || 0, k: 'pb', perlu: tunggu, html: sx});
   });
   ent.sort(function (p, q) { return q.w.localeCompare(p.w) || (q.k === 'pb' ? 1 : 0) - (p.k === 'pb' ? 1 : 0) || q.n - p.n; });

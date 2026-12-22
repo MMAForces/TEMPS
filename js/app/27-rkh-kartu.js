@@ -219,8 +219,9 @@ var RKG_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 function rkgTgl(t) { var p = t.split('-'), dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); return RKG_HARI[dt.getUTCDay()] + ', ' + (+p[2]) + ' ' + KR_BLN.id[+p[1] - 1] + ' ' + p[0]; }
 function rkgRg(a, b) { return String(a).replace(':', '.') + ' - ' + String(b).replace(':', '.'); }
 function rkgBaris(t) { return String(t || '').replace(/\r/g, '').split('\n').map(function (x) { return x.trim(); }).filter(function (x) { return x; }); }
-function rkgFooter(teks) {   // baris pertama yang berakhiran ":" (mis. "Note :") menjadi judul tanpa tanda "-"; baris lainnya diberi "- "
-  return rkgBaris(teks).map(function (x, i) { return (i === 0 && /:\s*$/.test(x)) ? x : '- ' + x.replace(/^[-•*]\s*/, ''); });
+function rkgFooter(teks) {   // Web 1159: footer ditampilkan apa adanya (tanpa tanda "-" otomatis); hanya baris kosong di awal/akhir yang dibuang
+  var t = String(teks || '').replace(/\r/g, '').replace(/^(\s*\n)+/, '').replace(/\s+$/, '');
+  return t ? t.split('\n') : [];
 }
 function rkgTeks(d) {   // teks RKH untuk ditempel (huruf tebal gaya WhatsApp: *teks*)
   var g = d.generator || {}, L = [], nU = function (v) { return v === undefined || v === null ? 9999 : v; };

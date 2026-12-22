@@ -80,7 +80,11 @@ function sertForm(i) {
     '<div class="srt-b"><button type="button" class="s" id="sfBPrev" onclick="sertPratinjau(' + i + ')">' + esc(tt('Pratinjau PDF')) + '</button>' +
     '<button type="button" id="sfBTerbit" onclick="sertKonfirmasi(' + i + ')">' + esc(tt(b.terbit_beda ? 'Terbitkan ulang' : 'Terbitkan')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button></div><div id="sfPrev"></div>';
   dlg(h);
+  ['sfMulai', 'sfSelesai'].forEach(function (id) { var e = el(id); if (e) { e.readOnly = true; e.tabIndex = -1; e.style.opacity = '.65'; e.style.pointerEvents = 'none'; } });   // Web 1159: tanggal terkunci mengikuti data akun
+  var sel = el('sfSelesai'), grid = sel && sel.closest('.srt-f');
+  if (grid) { grid.insertAdjacentHTML('afterend', '<p class="m">' + esc(tt(st ? 'Tanggal mulai dan selesai mengikuti data akun. Bila salah, perbaiki lewat Perubahan periode.' : 'Tanggal mulai dan selesai mengikuti data akun.')) + '</p>'); }
 }
+Object.assign(KAMUS, {'Tanggal mulai dan selesai mengikuti data akun. Bila salah, perbaiki lewat Perubahan periode.': 'Start and end dates follow the account data. If wrong, fix them through a Period change request.', 'Tanggal mulai dan selesai mengikuti data akun.': 'Start and end dates follow the account data.'});
 function sertBaca(i) {   // isi dari layar -> {isi, meta} atau null bila belum lengkap
   var b = SRT.d.baris[i], st = b.jenis === 'STUDENT', v = function (id) { var e = el(id); return e ? String(e.value || '').trim() : ''; };
   var isi = JSON.parse(JSON.stringify(b.isi));

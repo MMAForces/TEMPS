@@ -1201,7 +1201,7 @@ function pjTbKet(agr) {   // penjelasan ringkas (satu baris tiap jenis) + contoh
   var cu = agr === 'CUMULATIVE', mg = esc(tt('Minggu')), baris = function (on, nama, ket, a, b, c, t, tk) { return '<tr class="' + (on ? 'on' : '') + '"><th>' + nama + ' <span>' + esc(tt(ket)) + '</span></th><td>' + a + '</td><td>' + b + '</td><td>' + c + '</td><td class="tot">' + t + ' <span>(' + esc(tt(tk)) + ')</span></td></tr>'; };
   k.innerHTML = '<p class="pj-tj"><b>' + esc(tt('Mingguan: dijumlahkan')) + '</b> · ' + esc(tt('isi yang dikerjakan minggu itu saja (mis. sampel yang diambil).')) + '<br><b>' + esc(tt('Kumulatif: nilai berjalan')) + '</b> · ' + esc(tt('isi total sampai minggu itu, tidak boleh turun (mis. % penyusunan laporan).')) + '</p>' +
     '<div class="pj-tw"><table class="pj-tb2"><thead><tr><th>' + esc(tt('Contoh Actual')) + '</th><th>' + mg + ' 1</th><th>' + mg + ' 2</th><th>' + mg + ' 3</th><th>' + esc(tt('Total Actual')) + '</th></tr></thead><tbody>' +
-    baris(!cu, tt('Mingguan'), 'isi per minggu', 20, 30, 25, 75, 'dijumlah') + baris(cu, tt('Kumulatif'), 'isi nilai berjalan', 20, 50, 75, 75, 'nilai terakhir') + '</tbody></table></div>';
+    baris(!cu, tt('Mingguan'), 'isi per minggu', 20, 30, 25, 75, 'dijumlah') + baris(cu, tt('Kumulatif'), 'isi nilai berjalan', '20%', '50%', '75%', '75%', 'nilai terakhir') + '</tbody></table></div>';
 }
 /* dialog Plan dan Actual mingguan */
 /* kelola kategori (Staff): Project Category dan Category Project Activity */

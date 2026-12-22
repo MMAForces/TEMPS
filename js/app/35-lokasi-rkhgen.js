@@ -70,7 +70,7 @@ function rkgGambar() {
   var w = el('rkgWadah'), g = RKG.d; if (!w || !g) { return; }
   w.innerHTML = '<div class="kartu"><h3 class="lk1">RKH generator</h3><p class="m">Mengatur teks pada tombol Salin di halaman RKH tim Anda. Isi tengahnya (kegiatan, lokasi, waktu, PIC, anggota, Total Tim, Danton Harian) dibuat otomatis dari RKH.</p>' +
     '<label for="rkgJ">Judul (bagian atas)</label><input id="rkgJ" maxlength="100" value="' + esc(g.judul) + '" oninput="rkgPratinjau()">' +
-    '<label for="rkgF">Poin footer <span class="m">· satu poin per baris, tampil dengan tanda "-". Baris pertama yang berakhiran ":" (mis. "Note :") menjadi judul tanpa tanda "-"</span></label><textarea class="ta" id="rkgF" maxlength="1500" oninput="rkgPratinjau()">' + esc(g.footer) + '</textarea>' +
+    '<label for="rkgF">Footer</label><textarea class="ta" id="rkgF" maxlength="1500" oninput="rkgPratinjau()">' + esc(g.footer) + '</textarea>' +
     '<label for="rkgP">Kalimat penutup</label><textarea class="ta" id="rkgP" maxlength="300" oninput="rkgPratinjau()">' + esc(g.penutup) + '</textarea>' +
     '<div class="m" style="margin-top:10px">Pratinjau bagian atas dan bawah</div><pre class="rkg-pr" id="rkgPr"></pre><div class="galat" id="rkgG" role="alert"></div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button id="rkgK" onclick="rkgSimpan()">Simpan</button><button class="s" onclick="rkgPulih()">Pulihkan bawaan</button></div></div>';

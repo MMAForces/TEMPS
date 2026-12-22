@@ -276,6 +276,12 @@ function rkBulanPilih(v) {   // pilih bulan Riwayat: data bulan yang sudah perna
   RK.kalP = null; rkMuatKal();
 }
 function rkGrupHtml(judul, arr) { return '<div class="dk-sec"><div class="dk-gh">' + esc(judul) + ' <span class="dk-gn">' + arr.length + '</span></div><div class="pj-g">' + arr.map(rkKartuHtml).join('') + '</div></div>'; }
+function rkHariIniUsai() {   // Web 1159: jam kerja hari ini sudah lewat? Bila jam kerja belum diketahui, dianggap belum
+  var h = rkIsoHariIni(), a = RK.jkHari && RK.jkHari[new Date(h + 'T00:00:00Z').getUTCDay()], akhir = a && a.length ? a[a.length - 1][1] : '';
+  if (!akhir) { var c = RB.cache && RB.cache.HARI_INI; akhir = (c && c.tanggal === h && c.akhir_kerja) || ''; }
+  return !!akhir && !(RK.libur && RK.libur[h]) && rbMenitSkrg() >= rkMenit(akhir);
+}
+setInterval(function () { if (RK.mode === 'daftar' && RK.kartu && el('rkWadah') && !el('dlg') && rkHariIniUsai() !== RK.usaiGambar) { rkDaftarGambar(); } }, 30000);
 function rkDaftarRangka() { return smDaftarRangka(); }
 function rkDaftarMuat() {
   var w = el('rkWadah'); if (!w) { return; }
@@ -290,13 +296,15 @@ function rkDaftarGambar() {
   var dariSk = !!w.querySelector('.sk'); w.className = 'pj-w';
   var h0 = rkIsoHariIni(), l = RK.kartu, perluT = (TND_X && TND_X.rkh_tgl && (TND.rkh || 0) > 0) ? TND_X.rkh_tgl : '';
   var tind = l.filter(function (x) { return x.t === perluT && !x.submit; });
-  var depan = l.filter(function (x) { return x.t >= h0 && tind.indexOf(x) < 0; }).sort(function (a, b) { return a.t < b.t ? -1 : 1; });
-  var riw = l.filter(function (x) { return x.t < h0; }).sort(function (a, b) { return a.t < b.t ? 1 : -1; });
+  var usai = RK.usaiGambar = rkHariIniUsai(), lalu = function (x) { return x.t < h0 || (usai && x.t === h0); };   // Web 1159: setelah jam kerja selesai, RKH hari ini turun ke Riwayat
+  var depan = l.filter(function (x) { return !lalu(x) && tind.indexOf(x) < 0; }).sort(function (a, b) { return a.t < b.t ? -1 : 1; });
+  var blnIni = !RK.bulan || RK.bulan === h0.slice(0, 7);
+  var riw = l.filter(function (x) { return lalu(x) && tind.indexOf(x) < 0 && (x.t !== h0 || blnIni); }).sort(function (a, b) { return a.t < b.t ? 1 : -1; });
   var tambah = (khWm() || khStaff()) ? '<button type="button" class="rk-tb rk-tm" onclick="rkTambahMulai()"><span class="tb-p">+ ' + esc(tt('Tambah rencana kerja')) + '</span><span class="tb-s">+ ' + esc(tt('Tambah RKH')) + '</span></button>' : '';
   var bd = (riw.length || RK.riwMuat || (RK.bulanAda && RK.bulanAda.length) || RK.bulan) ? ddHtml(tt('Bulan'), rkBulanDaftar(), RK.bulan || RK.bulanIni || rkIsoHariIni().slice(0, 7), 'rkBulanPilih') : '';   // Index 650: pemilih bulan sejajar di kartu header
   var kep = '<div class="kartu pj-lh pj-1b"><div class="pn-st"><h2>' + esc(tt('Daftar RKH')) + '</h2><span class="grow"></span>' + bd + tambah + '</div></div>', isi = '';
   if (tind.length) { isi += rkGrupHtml(tt('Perlu tindakan Anda'), tind); }
-  if (depan.length) { isi += rkGrupHtml(tt('Hari ini dan akan datang'), depan); }   // Index 647: hari ini ikut kelompok ini, judul menyatakannya
+  if (depan.length) { isi += rkGrupHtml(tt(usai ? 'Akan datang' : 'Hari ini dan akan datang'), depan); }   // Index 647: hari ini ikut kelompok ini, judul menyatakannya
   if (riw.length || RK.riwMuat || (RK.bulanAda && RK.bulanAda.length) || RK.bulan) { isi += rkRiwayatHtml(riw); }   // Index 648: Riwayat per bulan (pemilih bulan seperti Performance Bulanan)
   if (!isi) { isi = '<div class="kartu"><p class="m">' + esc(tt('Belum ada draft RKH. Tekan "Tambah rencana kerja" untuk menyusun rencana.')) + '</p></div>'; }
   w.innerHTML = kep + isi;
@@ -416,3 +424,4 @@ function rkFabJadwal() { if (RK_FAB.t) { return; } RK_FAB.t = requestAnimationFr
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', pasang); } else { pasang(); }
 })();
+Object.assign(KAMUS, {'Akan datang': 'Upcoming'});

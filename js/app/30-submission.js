@@ -364,7 +364,14 @@ function smHitung() {
     if (kt) { kt.hidden = !tampil; if (tampil) { kt.textContent = tt('Nilai turun ke minimum karena ada Activity Report yang sudah dikirim tetapi belum dicentang direkap di Daily Report') + ': ' + t2n.join(', ') + '.'; } }
   }
   var an = el('smAdmNilai'), wd = d.waktu && d.waktu.waktu_dinilai;
-  if (an) { if (wd && d.admin_harian.id) { var mm = smMnt(String(wd).substring(11, 16)) + (String(wd).substring(0, 10) > d.tanggal ? 1440 : 0); an.textContent = 'Nilai Submit : ' + ciNilai(smNilaiTelat(mm - adm, pn)) + ' ➔ ' + (d.admin_harian.nama || 'Admin Harian') + ' (pratinjau; nilai resmi dihitung saat Approve)'; an.hidden = false; } else { an.hidden = true; } }
+  if (an) {   // Web 1159: setelah Approved tidak lagi tertulis "pratinjau"; yang menerima nilai resmi memakai nilai resmi
+    var ok = d.status === 'APPROVED', res = ok && d.nilai && d.nilai.admin, teks = smAdmTeks(d, pn, adm, wd, ok, res);
+    an.textContent = teks; an.hidden = !teks; }
+}
+function smAdmTeks(d, pn, adm, wd, ok, res) {
+  if (!wd || !d.admin_harian.id || (ok && !res && d.hangus)) { return ''; }
+  var mm = smMnt(String(wd).substring(11, 16)) + (String(wd).substring(0, 10) > d.tanggal ? 1440 : 0);
+  return 'Nilai Submit : ' + ciNilai(res ? res.nilai : smNilaiTelat(mm - adm, pn)) + ' ➔ ' + (d.admin_harian.nama || 'Admin Harian') + (res ? '' : ' (' + tt(ok ? 'perkiraan dari waktu kirim' : 'pratinjau; nilai resmi dihitung saat Approve') + ')');
 }
 function smStatus(s) {
   var c = s.closest('.smItem'), run = s.value === 'RUNNING';
