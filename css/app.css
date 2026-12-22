@@ -1925,6 +1925,7 @@ button.pj-k3{display:inline-grid;place-items:center;width:34px;height:34px;min-w
 .dlg>div>.dlg-x{position:sticky;top:0;float:right;margin:-8px -8px -24px 8px;z-index:61}
 .dlg>div>h3:first-of-type,.dlg>div>.dlg-x+h3,.dlg>div>.pj-kkh,.dlg>div>.pj-in>h3:first-child,.dlg>div>.cr>h3:first-child,.dlg>div>.lc-pp>.pn-st:first-child{position:sticky;top:-20px;z-index:60;background:var(--solid);box-shadow:0 1px 0 var(--line);margin:-20px -20px 12px;padding:20px 58px 10px 20px;border-radius:26px 26px 0 0}
 .dlg.pj-kk>div{overflow:hidden}
+.dlg>div p,.dlg>div h3,.dlg>div label{overflow-wrap:anywhere}
 .dlg.pj-kk>div>.pj-kkh{position:static;margin:0 0 8px;padding:0 38px 0 0;background:none;box-shadow:none;border-radius:0}
 .dlg .pj-gww,.dlg .pj-gw,.dlg .pj-ctw{isolation:isolate}
 .dlg.pj-kk>div>.dlg-x{position:absolute;float:none;top:12px;right:12px;margin:0}
@@ -2130,8 +2131,7 @@ label{margin-top:6px}
  .pj-ib svg{width:17px;height:17px}
  .dlg{padding:10px}
  .dlg>div{padding:14px;border-radius:20px}
- .dlg>div{overflow-x:hidden}
- .dlg>div>h3:first-of-type,.dlg>div>.dlg-x+h3,.dlg>div>.pj-in>h3:first-child,.dlg>div>.cr>h3:first-child{top:-14px;margin:-14px -14px 12px;padding:14px 58px 10px 14px;border-radius:20px 20px 0 0}
+ .dlg>div>h3:first-of-type,.dlg>div>.dlg-x+h3,.dlg>div>.pj-kkh,.dlg>div>.pj-in>h3:first-child,.dlg>div>.cr>h3:first-child{top:-14px;margin:-14px -14px 12px;padding:14px 58px 10px 14px;border-radius:20px 20px 0 0}
  .ikon-btn,.lonceng{width:36px;height:36px}
  .ikon-btn svg,.lonceng svg{width:19px;height:19px}
  .ikon-btn.bendera svg{width:24px;height:24px}

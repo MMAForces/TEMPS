@@ -83,7 +83,7 @@ var DLG_SENTUH = null;
 document.addEventListener('touchstart', function (e) { var t = e.touches[0]; DLG_SENTUH = t ? {x: t.clientX, y: t.clientY} : null; }, {passive: true, capture: true});
 document.addEventListener('touchmove', function (e) {
   if (!e.cancelable || e.touches.length !== 1 || !DLG_SENTUH || !e.target.closest) { return; }
-  var akar = e.target.closest('.dlg,#perSheet,#tlSheet'); if (!akar || e.target.closest('input[type=range],canvas')) { return; }
+  var akar = e.target.closest('.dlg,#perSheet,#tlSheet,#jmSheet,#mnSemua,#notifPop,#profPop,#sertPop,#smJamPop,.rjs,#rkPanel'); if (!akar || e.target.closest('input[type=range],canvas')) { return; }
   var dx = e.touches[0].clientX - DLG_SENTUH.x, dy = e.touches[0].clientY - DLG_SENTUH.y, tegak = Math.abs(dy) >= Math.abs(dx);
   for (var n = e.target.nodeType === 1 ? e.target : e.target.parentElement; n; n = n.parentElement) {
     var sisa = tegak ? n.scrollHeight - n.clientHeight : n.scrollWidth - n.clientWidth;
