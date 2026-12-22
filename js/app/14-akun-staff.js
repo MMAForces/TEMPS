@@ -389,7 +389,13 @@ function angHitung() {
 function lkTandai() {   // header yang sedang menempel dibuat rata (tanpa sudut bulat) agar isi card tidak terlihat di sudutnya
   document.querySelectorAll('.kartu>.lk1,.kartu>.rk-hd').forEach(function (h) {
     var t = parseFloat(getComputedStyle(h).top) || 0;
-    h.classList.toggle('lkn', window.scrollY > 0 && h.getBoundingClientRect().top <= t + 1.5);
+    var nempel = window.scrollY > 0 && h.getBoundingClientRect().top <= t + 1.5;
+    h.classList.toggle('lkn', nempel);
+    var k = h.parentElement;
+    if (h.matches('.bd-wm .bd-c .kartu>.lk1')) {   // Web 1146: Beranda lebar, kartu dipotong di garis header dengan sudut lengkung
+      var off = nempel && window.innerWidth >= 900 ? h.getBoundingClientRect().top - k.getBoundingClientRect().top : 0;
+      k.style.clipPath = off > 0.5 ? 'inset(' + off.toFixed(1) + 'px 0 0 0 round 26px 26px 0 0)' : '';
+    }
   });
 }
 /* ATURAN (pemilik 19 Nov 2026): semua card yang punya header (judul) memakai header lengket seperti card Gantt (kelas lk1). Card yang headernya belum ber-lk1 ditandai otomatis di sini; dikecualikan: pop up, kerangka muat, Beranda lebar, dan card di dalam wadah yang bergulir sendiri (sticky tidak berlaku di sana). */
