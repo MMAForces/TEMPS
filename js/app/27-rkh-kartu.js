@@ -418,6 +418,7 @@ var WA_IK = {
   mik: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',
   orang: '<svg viewBox="0 0 24 24" width="26" height="26" fill="#FFFFFF"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2z"/></svg>'
 };
+function rkKirimKet(teks) { var e = el('rkWaKet'); if (e) { e.textContent = teks; e.hidden = false; e.scrollIntoView({block: 'nearest'}); } else { toastKh(teks); } }   // petunjuk tampil di dalam dialog Kirim RKH
 function rkKirimBuka() {   // WEB 1131: dialog Kirim RKH: pratinjau ruang obrolan WhatsApp (gambar kartu + teks, dapat digulir), Bagikan ke grup, Salin teks, Simpan gambar
   var d = RK.d; if (!d || !d.rencana || !d.rencana.length) { return; }
   var t = rkgTeks(d), pv = esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>'), jam = rkgJam();
@@ -429,7 +430,8 @@ function rkKirimBuka() {   // WEB 1131: dialog Kirim RKH: pratinjau ruang obrola
     '<div class="wa-m wa-g" id="waG"><div class="wa-gs" id="waGs"></div></div>' +
     '<div class="wa-m wa-t"><div class="wa-tx">' + pv + '</div><div class="wa-w">' + jam + ' ' + WA_TICK + '</div></div></div>' +
     '<div class="wa-f">' + WA_IK.plus + WA_IK.emoji + '<div class="wa-in">' + esc(tt('Ketik pesan')) + '</div>' + WA_IK.mik + '</div></div>' +
-    '<div class="rk-wbs dlg-bisa-x"><button type="button" class="rk-wb" id="rkBagiBtn" onclick="rkBagikan()" disabled>' + IK_KIRIM + esc(tt('Bagikan ke grup')) + '</button>' +
+    '<p class="m" id="rkWaKet" role="status" hidden></p><div class="rk-wbs dlg-bisa-x">' + (rkHp() || (navigator.share && navigator.canShare) ? '<button type="button" class="rk-wb" id="rkBagiBtn" onclick="rkBagikan()" disabled>' + IK_KIRIM + esc(tt(rkHp() ? 'Bagikan ke grup' : 'Aplikasi WhatsApp')) + '</button>' : '') +
+    (rkHp() ? '' : '<button type="button" class="rk-wb" id="rkWebBtn" onclick="rkKirimWeb()" disabled>' + IK_KIRIM + 'WhatsApp Web</button>') +
     '<button type="button" class="s rk-wb" id="rkSalinTks" onclick="rkSalin()">' + IK_SALIN + '<span>' + esc(tt('Salin teks')) + '</span></button>' +
     '<button type="button" class="s rk-wb" id="rkUnduhBtn" onclick="rkUnduhGambar()" disabled>' + IK_UNDUH + esc(tt('Simpan gambar')) + '</button></div>');
   rkKirimGambar(RK.kirim, jam);
@@ -444,32 +446,37 @@ async function rkKirimGambar(S, jam) {
     el('waG').innerHTML = '<div class="wa-gi"><img alt="' + esc(tt('Kartu RKH')) + '" src="' + S.url + '" width="' + cv.width + '" height="' + cv.height + '"><div class="wa-gw">' + jam + ' ' + WA_TICK + '</div></div>';
   } catch (e) {
     if (RK.kirim !== S || !el('waG')) { return; }
-    var g = el('waG'); if (g) { g.remove(); } toastKh(tt('Gambar kartu tidak dapat dibuat. Pesan teks tetap bisa dikirim.'));
+    var g = el('waG'); if (g) { g.remove(); } rkKirimKet(tt('Gambar kartu tidak dapat dibuat. Pesan teks tetap bisa dikirim.'));
   }
-  if (RK.kirim === S) { var b = el('rkBagiBtn'), u = el('rkUnduhBtn'); if (b) { b.disabled = false; } if (u && S.blob) { u.disabled = false; } }
+  if (RK.kirim === S) { var b = el('rkBagiBtn'), u = el('rkUnduhBtn'), wb = el('rkWebBtn'); if (b) { b.disabled = false; } if (wb) { wb.disabled = false; } if (u && S.blob) { u.disabled = false; } }
 }
 function rkUnduhGambar() {
   var S = RK.kirim; if (!S || !S.url) { return; }
   var a = document.createElement('a'); a.href = S.url; a.download = 'RKH ' + (S.d.tanggal || '') + '.png'; document.body.appendChild(a); a.click(); a.remove();
-  toastKh(tt('Gambar kartu RKH disimpan.'));
+  rkKirimKet(tt('Gambar kartu RKH disimpan.'));
 }
-async function rkBagikan() {   // WEB 1149: gambar kartu + teks RKH sebagai keterangan lewat lembar bagikan perangkat (HP dan komputer yang mendukung); selain itu gambar disalin lalu WhatsApp dibuka dengan teksnya
+function rkHp() { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || ''); }
+async function rkBagikan() {   // WEB 1149: aplikasi WhatsApp lewat lembar bagikan perangkat: gambar kartu + teks RKH sebagai keterangan
   var d = RK.d, S = RK.kirim || {}; if (!d || !d.rencana || !d.rencana.length) { return; }
-  var t = rkgTeks(d), hp = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || ''), data = null;
+  var t = rkgTeks(d), hp = rkHp(), data = null;
   if (navigator.share) {
     if (S.blob) { try { var f = new File([S.blob], 'RKH ' + d.tanggal + '.png', {type: 'image/png'}); if (navigator.canShare && navigator.canShare({files: [f]})) { data = {files: [f], text: t}; } } catch (e) { data = null; } }
     if (!data && hp) { data = {text: t}; }
   }
-  if (data) {
-    if (!hp && navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).catch(function () {}); toastKh(tt('Teks RKH juga disalin. Bila keterangan gambar kosong di WhatsApp, tempel dengan Ctrl+V.')); }
-    navigator.share(data).then(function () { tutupDlg(); }, function () {}); return;
-  }
-  var gbr = false;
-  if (S.blob && navigator.clipboard && window.ClipboardItem) { try { await navigator.clipboard.write([new ClipboardItem({'image/png': S.blob})]); gbr = true; } catch (e) { gbr = false; } }
-  var w = window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
-  if (w) { if (gbr) { toastKh(tt('Gambar kartu disalin. Di grup WhatsApp, tempel gambar dengan Ctrl+V.')); } tutupDlg(); } else { toastKh(tt('Peramban menahan jendela baru. Izinkan pop-up, atau pakai tombol Salin teks.')); }
+  if (!data) { return rkKirimWeb(); }
+  if (!hp && navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).catch(function () {}); rkKirimKet(tt('Teks RKH juga disalin. Bila keterangan gambar kosong di WhatsApp, tempel dengan Ctrl+V.')); }
+  navigator.share(data).then(function () { tutupDlg(); }, function () {});
 }
-Object.assign(KAMUS, {'Teks RKH juga disalin. Bila keterangan gambar kosong di WhatsApp, tempel dengan Ctrl+V.': 'The work plan text is also copied. If the image caption is empty in WhatsApp, paste it with Ctrl+V.', 'Simpan gambar': 'Save image', 'Pratinjau pesan di grup WhatsApp. Pilih grup tujuan pada langkah berikutnya.': 'Message preview in the WhatsApp group. Choose the target group in the next step.', 'Grup WhatsApp': 'WhatsApp group', 'Pratinjau pesan': 'Message preview', 'HARI INI': 'TODAY', 'Ketik pesan': 'Type a message', 'Kartu RKH': 'RKH card', 'Lainnya': 'Others', 'kegiatan': 'activities', 'Gambar kartu tidak dapat dibuat. Pesan teks tetap bisa dikirim.': 'The card image could not be created. The text message can still be sent.', 'Gambar kartu RKH disimpan.': 'RKH card image saved.', 'Gambar kartu disalin. Di grup WhatsApp, tempel gambar dengan Ctrl+V.': 'Card image copied. In the WhatsApp group, paste the image with Ctrl+V.'});
+async function rkKirimWeb() {   // WEB 1149: WhatsApp Web: gambar disalin, WhatsApp Web dibuka dengan teksnya; dialog tetap terbuka agar "Salin teks" bisa dipakai
+  var d = RK.d, S = RK.kirim || {}; if (!d || !d.rencana || !d.rencana.length) { return; }
+  var t = rkgTeks(d), gbr = false;
+  if (S.blob && navigator.clipboard && window.ClipboardItem) { try { await navigator.clipboard.write([new ClipboardItem({'image/png': S.blob})]); gbr = true; } catch (e) { gbr = false; } }
+  var w = window.open((rkHp() ? 'https://wa.me/?text=' : 'https://web.whatsapp.com/send?text=') + encodeURIComponent(t), '_blank');
+  if (!w) { rkKirimKet(tt('Peramban menahan jendela baru. Izinkan pop-up, atau pakai tombol Salin teks.')); return; }
+  try { w.opener = null; } catch (e) { /* abaikan */ }
+  if (gbr) { rkKirimKet(tt('Gambar kartu disalin. Di WhatsApp Web pilih grup, tekan Ctrl+V, lalu kirim.')); } else { rkKirimKet(tt('Gambar tidak dapat disalin. Pakai tombol Simpan gambar, lalu lampirkan di grup.')); }
+}
+Object.assign(KAMUS, {'Aplikasi WhatsApp': 'WhatsApp app', 'Gambar kartu disalin. Di WhatsApp Web pilih grup, tekan Ctrl+V, lalu kirim.': 'Card image copied. In WhatsApp Web pick the group, press Ctrl+V, then send.', 'Gambar tidak dapat disalin. Pakai tombol Simpan gambar, lalu lampirkan di grup.': 'The image could not be copied. Use Save image, then attach it in the group.', 'Teks RKH juga disalin. Bila keterangan gambar kosong di WhatsApp, tempel dengan Ctrl+V.': 'The work plan text is also copied. If the image caption is empty in WhatsApp, paste it with Ctrl+V.', 'Simpan gambar': 'Save image', 'Pratinjau pesan di grup WhatsApp. Pilih grup tujuan pada langkah berikutnya.': 'Message preview in the WhatsApp group. Choose the target group in the next step.', 'Grup WhatsApp': 'WhatsApp group', 'Pratinjau pesan': 'Message preview', 'HARI INI': 'TODAY', 'Ketik pesan': 'Type a message', 'Kartu RKH': 'RKH card', 'Lainnya': 'Others', 'kegiatan': 'activities', 'Gambar kartu tidak dapat dibuat. Pesan teks tetap bisa dikirim.': 'The card image could not be created. The text message can still be sent.', 'Gambar kartu RKH disimpan.': 'RKH card image saved.', 'Gambar kartu disalin. Di grup WhatsApp, tempel gambar dengan Ctrl+V.': 'Card image copied. In the WhatsApp group, paste the image with Ctrl+V.'});
 /* ---- lokasi pada formulir rencana ---- */
 function rkLokOpsi() {   // katalog lokasi tim + lokasi lama yang sudah nonaktif tetapi masih melekat pada rencana ini
   var f = RK.form || {}, kat = (RK.d.lokasi_katalog || []).slice();
