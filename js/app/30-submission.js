@@ -293,8 +293,20 @@ function stikiTunda() { if (STK_PINDAI) { return; } STK_PINDAI = setTimeout(func
 /* Web 1160: header yang menempel diberi jarak dari kartu atas, sebesar jarak sebelum digulir */
 function stkJarak(t) { return parseFloat(getComputedStyle(t).marginBottom) || 10; }
 function stkPino(w, t) { var jr = stkJarak(t); w.style.setProperty('--pino', (t.offsetHeight + jr) + 'px'); w.style.setProperty('--jr', jr + 'px'); }
+/* Web 1160: halaman tanpa kartu judul di atas (Profil, Konfigurasi, Tim, Jadwal, Administrator, dll.): header kartu yang menempel diberi jarak dari header halaman atau baris tab yang lepas.
+   Dikecualikan: Beranda (acuan pemilik), halaman berkartu judul (diatur --pino), dan tab yang memang menyambung dengan kartunya. */
+function stkTanpaKartuAtas() {
+  var lain = document.querySelector('#isi .rk-top, #isi .sm-top, #isi .pj-hd, #isi .pj-lh, #isi .pn-lk, #isi .dfHead, #isi .bd-w, #isi .tb-wrap[data-tb="nilai"], #isi .tb-wrap[data-tb="apr"], #isi .tb-wrap[data-tb="perf"], #isi .tb-wrap[data-tb="lg"]');
+  var bar = document.querySelector('#isi .tim-atas, #isi .tab-lengket'), t = bar && bar.offsetParent ? bar.offsetHeight : 0;
+  Array.prototype.forEach.call(document.querySelectorAll('#isi .kartu > .lk1'), function (l) {
+    var pakai = !lain && !l.parentNode.parentNode.closest('.kartu');
+    l.classList.toggle('jrk', pakai);
+    if (pakai) { l.style.setProperty('--atas', t + 'px'); }
+  });
+}
 function stikiPindai() {
   Array.prototype.forEach.call(document.querySelectorAll('#tkWadah, #pjWadah'), function (w) { var hd = w.querySelector(':scope > .pj-hd'); if (hd) { stkPino(w, hd); } });
+  stkTanpaKartuAtas();
   Array.prototype.forEach.call(document.querySelectorAll('#isi .kartu > .lk1'), function (l) { l.style.setProperty('--kr', getComputedStyle(l.parentNode).borderTopLeftRadius); });   // sudut header menempel mengikuti sudut kartunya (beda di layar kecil)
   Array.prototype.forEach.call(document.querySelectorAll('.sm-w, .rk-w'), function (w) { var t = w.querySelector(':scope > .sm-top, :scope > .rk-top'); if (t) { stkPino(w, t); } var l = w.querySelector('.kartu > .lk1'); if (l) { w.style.setProperty('--lhh', l.offsetHeight + 'px'); } var gh = w.querySelector('.ak-gh'); if (gh) { w.style.setProperty('--ghh', gh.offsetHeight + 'px'); }
     // Index 639: tinggi judul kartu dan judul Main diukur PER kartu dan PER kelompok (judul yang melipat jadi 2 baris tidak lagi menutupi Sub yang menempel di bawahnya)
