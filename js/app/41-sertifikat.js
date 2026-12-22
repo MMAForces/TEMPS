@@ -288,12 +288,12 @@ async function sertTarik(i, j) {
 /* ---------- WM: dokumen saya (lihat dan unduh sendiri; hanya milik sendiri, dijaga server: sertifikat_saya) ---------- */
 var SRS = {d: null, r: null};   // r = raport bulanan saya (raport_bulanan_saya)
 function sertSayaRangka() { return skKartu('<div class="sk-hd" style="margin-bottom:8px">' + skB('38%', 18) + '<span class="sk-sp"></span>' + skB('86px', 24, ';border-radius:12px') + '</div>' + skB('56%', 12, ';margin:6px 0') + skB('120px', 44, ';border-radius:14px;margin:8px 0 0')); }
-async function sertSayaMuat() {   // Web 986: tab Sertifikat WM = tampilan Staff (Raport Bulanan + Daftar Sertifikat), isi hanya dokumen sendiri (sertifikat_saya_daftar, disaring di server)
+async function sertSayaMuat() {   // Web 1157: tab Sertifikat & Raport WM aktif = kartu yang sama dengan akun Inactive (keputusan pemilik 22 Des 2026)
   var w = el('skpWadah'); if (!w) { return; }
   SRT.sub = 'BULANAN';
-  w.innerHTML = '<div id="srdWadah"></div>';
-  sertRaportMuat();
-  sertDaftarMuat();
+  w.innerHTML = '<div id="inaDok"></div>';
+  if (!Object.keys(INA_PV).length) { try { await inaPvMuat(); } catch (e) { } if (!el('inaDok') || SKP.jenis !== 'SERTIFIKAT') { return; } }
+  inaDokMuat();
 }
 function sertSayaGambar() { if (SRD.d && el('srdWadah')) { sertDaftarGambar(); } }   // Web 987: Raport Bulanan jadi baris tabel; data raport tiba -> gambar ulang tabel
 function sertSubHtml() {   // pemilih dua bagian: Sertifikat Bulanan | Sertifikat Penyelesaian (bukan kartu, jadi tidak ikut melekat di atas)

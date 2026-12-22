@@ -592,7 +592,7 @@ async function inaDokMuat() {
   if (c2 && c2.r && c2.r.kode_hasil === 'OK') { SRS.r = c2.r.data; }
   if (SRD.d || SRS.r) { inaDokGambar(); } else { w.innerHTML = inaDokRangka(); }
   var rs = await Promise.all([ambil('sertifikat_saya_daftar', {}), ambil('raport_bulanan_saya', {})]);
-  if (HAL !== 'sert_raport' || !el('inaDok')) { return; }
+  if (!el('inaDok') || (HAL !== 'sert_raport' && SKP.jenis !== 'SERTIFIKAT')) { return; }
   if (rs[0].kode_hasil !== 'OK' && rs[1].kode_hasil !== 'OK') { if (!SRD.d && !SRS.r) { el('inaDok').innerHTML = galatBox(rs[0]); } return; }
   var tua = JSON.stringify([SRD.d, SRS.r]);
   if (rs[0].kode_hasil === 'OK') { SRD.d = rs[0].data; } if (rs[1].kode_hasil === 'OK') { SRS.r = rs[1].data; }
@@ -682,13 +682,13 @@ async function inaPvJalan() {   // satu per satu (ringan untuk HP); berhenti bil
   try {
     var i, x, k, u;
     for (i = 0; i < SRD.tampil.length; i++) {
-      if (!SAYA || !TOKEN) { break; }
+      if (!SAYA || !TOKEN || (SAYA.status !== 'INACTIVE' && !el('inaDok'))) { break; }   // akun aktif: berhenti bila tab ditinggalkan
       x = SRD.tampil[i]; k = x.id; if (!k) { continue; }
       if (INA_PV[k] === undefined) { u = ''; try { u = await inaPvBuat(x); } catch (e) { u = ''; } INA_PV[k] = u; inaPvSimpanTunda(); }
       inaPvPasang(i, INA_PV[k]);
     }
     for (i = 0; i < SRD.tampil.length; i++) {
-      if (!SAYA || !TOKEN) { break; }
+      if (!SAYA || !TOKEN || (SAYA.status !== 'INACTIVE' && !el('inaDok'))) { break; }
       x = SRD.tampil[i]; k = x.id; if (!k || INA_DOC[k] || !INA_PV[k]) { continue; }
       try { await inaPvBuat(x, true); } catch (e2) {}
     }
