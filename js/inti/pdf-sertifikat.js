@@ -115,8 +115,7 @@ function sertBlokQrDesain(d, o, xPx, yPx) {   // kotak QR 88 px + teks verifikas
   sertT(d, 'Verifikasi dokumen', x, yPx + 12, 11.5, SRT_SANS_B, SRT_TINTA);
   sertT(d, 'No : ' + (o.nomor ? o.nomor + (o.perkiraan ? ' (perkiraan)' : '') : '(belum terbit)'), x, yPx + 28, 10.5, SRT_SANS, SRT_BADAN);
   sertT(d, 'Terbit : ' + sertTgl(o.tanggal_terbit), x, yPx + 44, 10.5, SRT_SANS, SRT_BADAN);
-  if (o.isi && o.isi.versi && o.isi.versi.no > 1) { sertT(d, 'Versi final ke-' + o.isi.versi.no + ' · ' + sertTgl(o.isi.versi.tanggal), x, yPx + 60, 10.5, SRT_SANS, SRT_BADAN); }
-  sertT(d, 'Kode : ' + (o.kode || '—'), x, yPx + (o.isi && o.isi.versi && o.isi.versi.no > 1 ? 76 : 60), 10.5, SRT_SANS, SRT_BADAN);
+  sertT(d, 'Kode : ' + (o.kode || '—'), x, yPx + 60, 10.5, SRT_SANS, SRT_BADAN);
 }
 function sertBlokTtdDesain(d, o) {   // kota + tanggal, ruang tanda tangan, garis, nama, jabatan (pusat x 650 px)
   var p = (o.penanda && o.penanda[0]) || {}, tengah = 650;
