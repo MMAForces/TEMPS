@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
     if (!m) { return bawaan(); }
     const s = u === 'apple' ? 180 : Number(u);
     let im = sharp(Buffer.from(m[1], 'base64')).resize(s, s, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } });
-    if (u === 'apple') { im = im.flatten({ background: '#e2f3f0' }); }   // iPhone tidak mendukung latar transparan
+    if (u === 'apple') { im = im.flatten({ background: '#ffffff' }); }   // iPhone tidak mendukung latar transparan
     const png = await im.png().toBuffer();
     res.setHeader('Content-Type', 'image/png');
     res.setHeader('Cache-Control', q.get('v') && q.get('v') === l.id ? 'public, max-age=31536000, immutable' : 'public, max-age=0, s-maxage=300');

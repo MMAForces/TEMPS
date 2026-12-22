@@ -374,21 +374,8 @@ function logoTerap(g) {
   try {
     logoTab(g);
     var r = document.documentElement;
-    if (g) { r.style.setProperty('--logo-url', 'url("' + g + '")'); r.classList.add('pakai-logo'); logoBingkai(g, function (b) { if (r.classList.contains('pakai-logo') && LOGO.gambar === g) { r.style.setProperty('--logo-url', 'url("' + b + '")'); logoTab(b); } }); } else { r.style.removeProperty('--logo-url'); r.classList.remove('pakai-logo'); }
+    if (g) { r.style.setProperty('--logo-url', 'url("' + g + '")'); r.classList.add('pakai-logo'); } else { r.style.removeProperty('--logo-url'); r.classList.remove('pakai-logo'); }
   } catch (e) {}
-}
-var LOGO_B = {};
-function logoBingkai(g, cb) {   // v262: garis tepi hijau tua pada kotak logo agar batasnya jelas di atas latar putih/terang
-  if (LOGO_B[g]) { cb(LOGO_B[g]); return; }
-  var im = new Image();
-  im.onload = function () {
-    try {
-      var c = document.createElement('canvas'), x, T = 256, m = 5, r = 54; c.width = T; c.height = T; x = c.getContext('2d'); x.drawImage(im, 0, 0, T, T);
-      x.lineWidth = 7; x.strokeStyle = 'rgba(12,92,88,.32)'; x.beginPath(); x.moveTo(m + r, m); x.arcTo(T - m, m, T - m, T - m, r); x.arcTo(T - m, T - m, m, T - m, r); x.arcTo(m, T - m, m, m, r); x.arcTo(m, m, T - m, m, r); x.closePath(); x.stroke();
-      LOGO_B[g] = c.toDataURL('image/png'); cb(LOGO_B[g]);
-    } catch (e) {}
-  };
-  im.src = g;
 }
 (function () { try { var s = JSON.parse(bacaLokal('temps_logo') || 'null'); if (s && s.gambar) { LOGO = s; logoTerap(s.gambar); } } catch (e) {} })();
 async function logoSegarkan() {

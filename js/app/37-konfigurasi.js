@@ -386,11 +386,10 @@ function kecilkanLogo(f, sukses, gagal) {
   rd.onload = function () {
     var im = new Image();
     im.onload = function () {
-      var T = 256, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = T; c.height = T;   // v254: logo ditaruh di kotak putih sudut melingkar (seperti ikon aplikasi), proporsi asli tetap
-      var r = 58; x.fillStyle = '#e2f3f0'; x.beginPath(); x.moveTo(r, 0); x.arcTo(T, 0, T, T, r); x.arcTo(T, T, 0, T, r); x.arcTo(0, T, 0, 0, r); x.arcTo(0, 0, T, 0, r); x.closePath(); x.fill();
-      var m = T * 0.84, k = Math.min(m / im.width, m / im.height), w = im.width * k, h = im.height * k;
-      x.imageSmoothingQuality = 'high'; x.drawImage(im, (T - w) / 2, (T - h) / 2, w, h);
-      var u = c.toDataURL('image/png');
+      // WEB 1134: tanpa bingkai atau latar tambahan; gambar dipakai apa adanya di kanvas persegi transparan
+      var buat = function (T) { var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = T; c.height = T; var k = Math.min(T / im.width, T / im.height), w = im.width * k, h = im.height * k; x.imageSmoothingQuality = 'high'; x.drawImage(im, (T - w) / 2, (T - h) / 2, w, h); return c.toDataURL('image/png'); };
+      var u = buat(512);
+      if (u.length > 440000) { u = buat(256); }
       if (u.length > 440000) { gagal('Logo terlalu besar; pilih gambar lain'); return; }
       sukses(u);
     };
@@ -409,7 +408,7 @@ async function tampilLogo() {
 }
 function gambarLogo(gb) {
   var d = LGO.data || {}, ada = !!d.ada;
-  var h = '<div class="pita">Logo tampil di samping tulisan TEMPS (menu, layar masuk, panel kiri) dan menjadi ikon tab browser serta ikon aplikasi di layar utama HP (di HP yang sudah memasang, pergantian bisa terlambat). Logo otomatis ditaruh di kotak bersudut melingkar berwarna tema dan dikecilkan; PNG berlatar transparan paling baik. Logo terlihat oleh siapa pun yang membuka TEMPS sebelum masuk.</div>' +
+  var h = '<div class="pita">Logo tampil di samping tulisan TEMPS (menu, layar masuk, panel kiri) dan menjadi ikon tab browser serta ikon aplikasi di layar utama HP (di HP yang sudah memasang, pergantian bisa terlambat). Gambar dipakai apa adanya, tanpa bingkai tambahan; paling baik PNG persegi (512 x 512) berlatar transparan. Logo terlihat oleh siapa pun yang membuka TEMPS sebelum masuk.</div>' +
     '<div class="kartu"><h3>Logo aplikasi</h3><div class="lg-prev">' + (gb ? '<img alt="" src="' + esc(gb) + '">' : '<div class="lg-kos">' + (ada ? 'Memuat…' : 'Belum ada logo') + '</div>') + '<span class="lg-t">TEMPS</span></div>' +
     '<input type="file" id="lgIn" accept="image/jpeg,image/png" hidden onchange="lgPilih(this)">' +
     '<div class="sp-aksi"><button type="button" onclick="el(\'lgIn\').value=\'\'; el(\'lgIn\').click()">' + (ada ? 'Ganti logo' : 'Unggah logo') + '</button>' + (ada ? '<button type="button" class="s sp-hapus" onclick="lgHapus()">Hapus logo</button>' : '') + '</div></div>';
