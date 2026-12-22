@@ -273,7 +273,7 @@ function rbTlIstirahat(jk, sl) {
   var iv = (jk || []).map(function (z) { return [rkMenit(z[0]), rkMenit(z[1])]; }), out = [];
   for (var i = 0; i + 1 < iv.length; i++) {
     var a = iv[i][1], b = iv[i + 1][0];
-    if (b > a && !sl.some(function (x) { return x.m < b && a < x.s; })) { out.push({br: true, m: a, s: b}); }
+    if (b > a) { out.push({br: true, m: a, s: b}); }
   }
   return out;
 }
@@ -296,11 +296,40 @@ function rbTlTitik() {   // Index 595: titik "sekarang" bergerak di sepanjang ka
   var mulai = function () { try { new MutationObserver(function (ml) { for (var i = 0; i < ml.length; i++) { if (ml[i].addedNodes.length) { jalan(); return; } } }).observe(document.body, {childList: true, subtree: true}); } catch (x) { } window.addEventListener('resize', jalan); if (document.fonts && document.fonts.ready) { document.fonts.ready.then(jalan); } };
   if (document.body) { mulai(); } else { document.addEventListener('DOMContentLoaded', mulai); }
 })();
+function rbTlBlok(sl, ist, hariIni, n) {   // blok waktu dipisah per bagian hari; kegiatan yang melewati istirahat berpindah mengikuti jam: blok sebelum istirahat, lalu di dalam kartu Istirahat, lalu blok sesudahnya
+  var bag = [], i;
+  for (i = 0; i <= ist.length; i++) { bag.push([]); }
+  ist.forEach(function (b) { b.l = []; });
+  sl.forEach(function (x) {
+    var k = 0, y = x, di = null;
+    ist.forEach(function (b) { if (x.m >= b.m) { k++; } });
+    for (var j = k; hariIni && j < ist.length; j++) {
+      var b = ist[j]; if (!(x.m < b.m && x.s > b.s) || n < b.m) { break; }
+      if (n < b.s) { di = b; break; }
+      k = j + 1; y = {m: b.s, s: x.s, r: x.r, asli: x};
+    }
+    if (di) { di.l.push(x); } else { bag[k].push(y); }
+  });
+  var out = [];
+  bag.forEach(function (l, k) {
+    var batas = ist[k] ? ist[k].m : Infinity;
+    rbTlGrup(l).forEach(function (g) { if (g.s > batas && g.m < batas) { g.s = batas; } out.push(g); });
+  });
+  return out;
+}
 function rbTlHtml(sl, orangFn, picFn, hariIni, n, pm, namaD, jk, ex) {
-  var bk = rbTlGrup(sl), ist = rbTlIstirahat(jk, sl), cel = [];   // cel: celah jam kerja tanpa kegiatan (bukan istirahat); hanya dibuat bila jam sekarang jatuh di celah, agar titik "sekarang" punya tempat (Index 593)
+  var ist = rbTlIstirahat(jk, sl), bk = rbTlBlok(sl, ist, hariIni, n), cel = [];   // cel: celah jam kerja tanpa kegiatan (bukan istirahat); hanya dibuat bila jam sekarang jatuh di celah, agar titik "sekarang" punya tempat (Index 593)
   if (hariIni) { for (var q = 0; q + 1 < bk.length; q++) { var ca = bk[q].s, cb = bk[q + 1].m; if (cb > ca && n >= ca && n < cb && !ist.some(function (x) { return n >= x.m && n < x.s; })) { cel.push({br: true, gap: true, m: ca, s: cb}); } } }
   var butir = bk.concat(ist).concat(cel).concat(rbTlEkstra(ex, hariIni, n)).sort(function (a, b) { return a.m - b.m || a.s - b.s || (a.o || 0) - (b.o || 0); });
   var pk = '', en = BAHASA === 'en';   // pk: jam di ujung butir sebelumnya; butir yang jamnya sama tidak mengulang titik dan jam (Index 591/592)
+  function kartu(x, on) {
+        var pc = x.r.pic || {}, ot = orangFn(x).filter(function (id) { return id !== pc.id; }), an = on && n >= x.m && n < x.s, al = hariIni && !an && n >= x.s;
+        var nmO = function (id) { return namaD[id] || (pm[id] && pm[id].nama) || ''; }, pn = pc.nama || nmO(pc.id) || '—';   // Index 595: PIC dan anggota sama-sama berfoto kecil, tooltip memuat nama lengkap
+        return '<div class="rb-bc' + (an ? ' on' : (al ? ' lalu' : '')) + '" data-m="' + x.m + '" data-s="' + x.s + '"><div class="rb-th"><b>' + esc(x.r.sub) + '</b><span class="rb-tm">' + esc(rkJamTeks(x.m) + ' - ' + rkJamTeks(x.s) + ' WIB') + '</span></div>' +
+          '<div class="rb-td">' + esc(x.r.main || x.r.category || '') + '</div>' +
+          '<div class="rb-tp"><span class="rb-pic dk-tip" data-tip="' + esc(pn + ' · PIC') + '">' + (pc.id ? rkAv(pm, pc.id, pn) : '') + '<span>' + esc(picFn(x.r)) + '</span></span>' +
+          (ot.length ? '<span class="rb-ang dk-tip" data-tip="' + esc(tt('Anggota') + ' (' + ot.length + '): ' + ot.map(nmO).filter(function (z) { return z; }).join(', ')) + '">' + rkAvTumpuk(pm, ot, namaD, 3) + '</span>' : '') + '</div></div>';
+  }
   return '<div class="rb-tl">' + butir.map(function (g) {
     var kl = pk; pk = '';
     if (g.fin || g.wait || g.ok) {   // CH-106: kegiatan selesai, menunggu laporan, semua laporan selesai
@@ -312,21 +341,14 @@ function rbTlHtml(sl, orangFn, picFn, hariIni, n, pm, namaD, jk, ex) {
     }
     if (g.br) {   // istirahat: tanpa titik dan jam sendiri (sudah ada di ujung blok), kecuali bila sekarang sedang istirahat
       var bon = hariIni && n >= g.m && n < g.s, bl = hariIni && !bon && n >= g.s;
-      return '<div class="rb-ti brk rb-ist' + (bon ? ' bon' : (bl ? ' lalu' : '')) + '"' + (bon ? ' data-m="' + g.m + '" data-s="' + g.s + '" data-n="' + n + '"' : '') + '>' + (bon ? '<span class="rb-tt">' + esc(rkJamTeks(n)) + '</span>' : '') + '<div class="rb-tc"><div class="rb-th"><span class="rb-bn">' + esc(g.gap ? (en ? 'No activity' : 'Tidak ada kegiatan') : (en ? 'Break' : 'Istirahat')) + '</span><span class="rb-tm">' + esc(rkJamTeks(g.m) + ' - ' + rkJamTeks(g.s) + ' WIB') + '</span></div></div></div>';
+      return '<div class="rb-ti brk rb-ist' + (bon ? ' bon' : (bl ? ' lalu' : '')) + '"' + (bon ? ' data-m="' + g.m + '" data-s="' + g.s + '" data-n="' + n + '"' : '') + '>' + (bon ? '<span class="rb-tt">' + esc(rkJamTeks(n)) + '</span>' : '') + '<div class="rb-tc"><div class="rb-th"><span class="rb-bn">' + esc(g.gap ? (en ? 'No activity' : 'Tidak ada kegiatan') : (en ? 'Break' : 'Istirahat')) + '</span><span class="rb-tm">' + esc(rkJamTeks(g.m) + ' - ' + rkJamTeks(g.s) + ' WIB') + '</span></div>' + (g.l && g.l.length ? '<div class="rb-isi-ist">' + rbTlUrut(g.l, false, n).map(function (x) { return kartu(x, true); }).join('') + '</div>' : '') + '</div></div>';
     }
     // blok waktu: titik awal dan akhir tetap; titik "sekarang" bergerak di dalam blok sesuai jam
     var on = hariIni && n >= g.m && n < g.s, lalu = hariIni && !on && n >= g.s, ja = rkJamTeks(g.m), sm2 = ja === kl; pk = rkJamTeks(g.s);
     var p = on ? Math.round((n - g.m) / (g.s - g.m) * 100) : 0;
     return '<div class="rb-ti rb-bl' + (on ? ' bon' : (lalu ? ' blalu' : '')) + (sm2 ? ' rb-sm' : '') + '">' + (sm2 ? '' : '<span class="rb-tt">' + esc(ja) + '</span>') +
       '<span class="rb-tt rb-te">' + esc(pk) + '</span><i class="rb-de"></i>' + (on ? '<span class="rb-nw" data-m="' + g.m + '" data-s="' + g.s + '" data-n="' + n + '" style="--p:' + p + '%"><b>' + esc(rkJamTeks(n)) + '</b></span>' : '') +
-      '<div class="rb-bk">' + rbTlUrut(g.l, hariIni, n, ex && ex.lewat).map(function (x) {
-        var pc = x.r.pic || {}, ot = orangFn(x).filter(function (id) { return id !== pc.id; }), an = hariIni && n >= x.m && n < x.s, al = hariIni && !an && n >= x.s;
-        var nmO = function (id) { return namaD[id] || (pm[id] && pm[id].nama) || ''; }, pn = pc.nama || nmO(pc.id) || '—';   // Index 595: PIC dan anggota sama-sama berfoto kecil, tooltip memuat nama lengkap
-        return '<div class="rb-bc' + (an ? ' on' : (al ? ' lalu' : '')) + '" data-m="' + x.m + '" data-s="' + x.s + '"><div class="rb-th"><b>' + esc(x.r.sub) + '</b><span class="rb-tm">' + esc(rkJamTeks(x.m) + ' - ' + rkJamTeks(x.s) + ' WIB') + '</span></div>' +
-          '<div class="rb-td">' + esc(x.r.main || x.r.category || '') + '</div>' +
-          '<div class="rb-tp"><span class="rb-pic dk-tip" data-tip="' + esc(pn + ' · PIC') + '">' + (pc.id ? rkAv(pm, pc.id, pn) : '') + '<span>' + esc(picFn(x.r)) + '</span></span>' +
-          (ot.length ? '<span class="rb-ang dk-tip" data-tip="' + esc(tt('Anggota') + ' (' + ot.length + '): ' + ot.map(nmO).filter(function (z) { return z; }).join(', ')) + '">' + rkAvTumpuk(pm, ot, namaD, 3) + '</span>' : '') + '</div></div>';
-      }).join('') + '</div></div>';
+      '<div class="rb-bk">' + rbTlUrut(g.l, hariIni, n, ex && ex.lewat).map(function (x) { return kartu(x.asli || x, on); }).join('') + '</div></div>';
   }).join('') + '</div>';
 }
 function rbLihatHtml(d, opsi) {   // Staff/Executive: isi seperti kartu RKH (Activity direncanakan + Plot jam kerja), hanya lihat; Tidak Hadir ada di kartu Kehadiran (Staff)
@@ -507,8 +529,12 @@ function rbGambar() {
   w.innerHTML = d ? rbIsiHtml(d) : rbSkTimeline();
   RB.sig = rbSigSekarang(); try { fotoMuat(); } catch (e) {} bsPingSegar(); rbTandai(); rbSkMulai();
 }
+function rbIstSig() {   // Web 1145: gambar ulang tepat saat jam istirahat mulai / selesai (kartu kegiatan berpindah)
+  var d = rbSatuHari() ? RB.cache[RB.tab] : (RB.lihat && RB.lihat[rbKunci(RB.tim, 'HARI_INI')]), n = rbMenitSkrg();
+  return 'i' + rbTlIstirahat(d && d.jam_kerja, []).map(function (b) { return n >= b.s ? 2 : (n >= b.m ? 1 : 0); }).join('');
+}
 function rbSigSekarang() {
-  var ak = rbAkhirTimSkrg(), k = '#' + (rbKerjaSelesai() ? 1 : 0) + (!isNaN(ak) && rbMenitSkrg() >= ak ? 'e' : '') + rbAlurSig();
+  var ak = rbAkhirTimSkrg(), k = '#' + (rbKerjaSelesai() ? 1 : 0) + (!isNaN(ak) && rbMenitSkrg() >= ak ? 'e' : '') + rbIstSig() + rbAlurSig();
   if (!rbSatuHari()) { var dl = RB.tab === 'HARI_INI' && RB.lihat && RB.lihat[rbKunci(RB.tim, 'HARI_INI')], nn = rbMenitSkrg(); var gg = dl ? rbSlotTim(dl).map(function (x) { return nn >= x.s ? 'L' : (nn >= x.m ? 'B' : 'N'); }).join('') : ''; return k + gg + (gg.indexOf('B') >= 0 ? ':' + nn : ''); } var d = RB.cache[RB.tab]; if (!d || !d.tim) { return k; } return d.tim.map(function (t) { return t.rencana && t.rencana.length ? rbWmSig(t, d) : ''; }).join('|') + k; }
 function rbDetak() { if (!el('rbKartu')) { if (RB.ti) { clearInterval(RB.ti); RB.ti = null; } return; } if (RB.sig !== rbSigSekarang()) { rbGambar(); } rbAlurDetak(); rbAutoBesok(); }
 async function rbMuat() {

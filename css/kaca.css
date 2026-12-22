@@ -161,3 +161,14 @@ html body #isi:has(>.sapa-m) :is(.kartu,.mc,.stat){
   box-shadow:inset 0 1.5px 0 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.07),inset 0 -2px 5px 0 rgba(0,0,0,.22),0 10px 30px var(--gl-sh);
 }
 @media(prefers-reduced-transparency:reduce){html body #isi:has(>.sapa-m) :is(.kartu,.mc,.stat){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--solid)}}
+
+/* Web 1145: kegiatan di dalam kartu Istirahat, garis putus-putus Istirahat, dan jarak header menempel di Beranda */
+.rb-ist .rb-isi-ist{display:flex;flex-direction:column;gap:8px;margin:8px -6px 2px}
+.rb-ti.brk.rb-ist:has(.rb-isi-ist) .rb-tc{border-radius:20px;padding:10px 14px 8px;opacity:1;background:color-mix(in srgb,var(--b) 7%,transparent)}
+@media (min-width:900px){
+.bd-wm .bd-c .kartu>.lk1{top:calc(var(--hh,68px) + var(--angh,0px) + var(--pino,0px) + 11px)}
+.bd-wm .bd-c .kartu>.lk1.lkn{border-radius:14px 14px 0 0!important}
+.bd-wm .bd-c .kartu>.lk1.lkn::before{content:"";position:absolute;left:-6px;right:-6px;bottom:100%;height:13px;background:var(--bg1)}
+}
+.rb-ti.brk.rb-ist .rb-tc{border:1.5px dashed color-mix(in srgb,var(--b) 55%,transparent);border-radius:20px;opacity:1}
+.rb-ti.brk.rb-ist.lalu .rb-tc{opacity:.55}
