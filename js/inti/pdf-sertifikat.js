@@ -387,6 +387,16 @@ function sertHalRaport(d, o) {
 
 /* ---------- Sertifikat bulanan (peringkat #1-#3): label Squad of the Month / Runner-up / Third Place, nomor peringkat selalu tampil ---------- */
 var SRT_LABEL_BUL = {1: 'SQUAD OF THE MONTH', 2: 'RUNNER-UP', 3: 'THIRD PLACE'};
+var SRT_MEDALI = {};   // gambar lencana peringkat (img/medali-1..3.png), sama dengan desain preview
+function sertSiapMedali(nomor) {
+  if (!(nomor >= 1 && nomor <= 3) || SRT_MEDALI[nomor]) { return Promise.resolve(); }
+  return new Promise(function (ok) {
+    var im = new Image();
+    im.onload = function () { try { var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); SRT_MEDALI[nomor] = c.toDataURL('image/png'); } catch (e) { } ok(); };
+    im.onerror = function () { ok(); };
+    im.src = '/img/medali-' + nomor + '.png';
+  });
+}
 function sertMedali(d, cx, cy, r, nomor) {   // medali emas: cincin, wajah, bintang kecil, angka peringkat
   var P = sertP;
   d.setFillColor(150, 108, 28); d.circle(P(cx), P(cy + 3), P(r + 3), 'F');            // bayangan
@@ -405,7 +415,8 @@ function sertHalBulanan(d, o) {
   sertT(d, 'CERTIFICATE', 130, 231, 74, SRT_SERIF, SRT_TINTA);
   sertT(d, 'OF ACHIEVEMENT', 130, 277, 24, SRT_SANS_B, SRT_EMAS, null, 14);
   sertKotak(d, 130, 299, 96, 3, SRT_EMAS_GARIS);
-  sertMedali(d, 700, 196, 50, nom);
+  if (SRT_MEDALI[nom]) { d.addImage(SRT_MEDALI[nom], 'PNG', sertP(688), sertP(146), sertP(128), sertP(150), 'medali' + nom, 'FAST'); }
+  else { sertMedali(d, 752, 208, 50, nom); }
   sertT(d, 'This certificate is proudly presented to', 130, 333, 15, SRT_SANS, SRT_MUTED, null, 1);
   sertNamaBesar(d, x.nama || '');
   sertT(d, (SRT_LABEL_BUL[nom] || x.label || '') + '  ·  PERINGKAT #' + nom, 130, 424, 17, SRT_SANS_B, SRT_EMAS_T, null, 1);
@@ -427,6 +438,7 @@ async function sertPdf(o) {
   SRT_LOGO_DATA = pe.logo || '';
   SRT_PEN = {nama_perusahaan: pe.nama_perusahaan || 'BUMITAMA GUNAJAYA AGRO GROUP', departemen: pe.departemen || 'CORPORATE DEVELOPMENT'};
   o = Object.assign({}, o, {penanda: (o.penanda || []).map(function (x) { return Object.assign({ttd_data: x.ttd || ''}, x); })});   // ttd (dari server) atau ttd_data (dari layar)
+  if (o.jenis === 'BULANAN' && o.isi) { await sertSiapMedali(Number(o.isi.peringkat) || 0); }
   if ((o.jenis === 'STUDENT' || o.jenis === 'BULANAN' || o.jenis === 'RAPORT') && o.isi) { try { await sertSiapLencana(o.isi); } catch (e) { } }
   var d = new window.jspdf.jsPDF({orientation: 'landscape', unit: 'pt', format: 'a4'});
   if (o.jenis === 'STUDENT') { sertHalStudent(d, o); if (!(o.isi && o.isi.ringkas)) { d.addPage(); sertHalRaport(d, o); } } else if (o.jenis === 'BULANAN') { sertHalBulanan(d, o); d.addPage(); sertHalRaport(d, o); } else if (o.jenis === 'RAPORT') { sertHalRaport(d, o); } else { sertHalPaklaring(d, o); }
