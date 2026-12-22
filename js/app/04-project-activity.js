@@ -79,7 +79,7 @@ function pjContohBuka() {
   var no = 0, baris = PJ_CONTOH.map(function (k, ki) { return k[1].map(function (r, i) { no++; return '<tr style="--h:' + PJ_HUE[ki % PJ_HUE.length] + '">' + (i === 0 ? '<td class="k" rowspan="' + k[1].length + '">' + esc(k[0]) + '</td>' : '') + '<td class="n">' + no + '</td><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join(''); }).join('');
   dlg('<h3>' + esc(tt('Contoh Gantt')) + '</h3><p class="m" style="margin:0 0 8px">' + esc(tt('Contoh susunan Activity untuk Project penelitian, sebagai acuan. Kelompokkan Activity per Kategori sesuai alur kerja, tulis Satuan yang jelas, lalu isi Target, Plan, dan Act. per minggu lewat Update Progress.')) + '</p>' +
     '<div class="pj-ctw"><table class="pj-ct"><thead><tr><th>' + esc(tt('Kategori')) + '</th><th>No</th><th>' + esc(tt('Detail kegiatan')) + '</th><th>' + esc(tt('Satuan')) + '</th></tr></thead><tbody>' + baris + '</tbody></table></div>' +
-    '<p class="m" style="margin:10px 0 4px"><b>' + esc(tt('Cara membaca Gantt')) + '</b></p><p class="m" style="margin:0 0 12px">' + esc(tt('Timeline Project = rentang waktu rencana Project. Plan = target per minggu. Act. = capaian nyata per minggu. Progress = Act. ÷ Plan × 100.')) + '</p><p class="m" style="margin:0 0 12px">' + esc(tt('Baris Overall: Plan dan Act. per minggu berupa persen kumulatif seluruh Project, yaitu rata-rata progres semua Activity terhadap total Plan-nya (tiap Activity maksimal 100%). Bandingkan Plan dengan Act. untuk melihat sejak minggu ke berapa Project tertinggal.')) + '</p><p class="m" style="margin:0 0 12px">' + esc(tt('Sel mingguan Overall hanya menampilkan angka persen kumulatif tanpa warna. Dua sel gabungan Overall di sisi kanan berwarna menurut aturan persen Progress: merah 50% atau kurang, kuning di atas 50% sampai kurang dari 80%, hijau 80% sampai 100%, biru di atas 100%.')) + '</p><p class="m" style="margin:0 0 12px">' + esc(tt('Warna minggu pada tiap Activity: kuning = Rencana (minggu mendatang atau belum ada Actual). Merah = Dikerjakan, belum tercapai (Actual sudah diisi tetapi belum memenuhi Plan). Hijau = Tercapai (Actual kumulatif sudah memenuhi Plan kumulatif minggu itu, termasuk lewat pengejaran di minggu berikutnya).')) + '</p>' +
+    '<p class="m" style="margin:10px 0 4px"><b>' + esc(tt('Cara membaca Gantt')) + '</b></p><p class="m" style="margin:0 0 12px">' + esc(tt('Timeline Project = rentang waktu rencana Project. Plan = target per minggu. Act. = capaian nyata per minggu. Progress = Act. ÷ Plan × 100.')) + '</p><p class="m" style="margin:0 0 12px">' + esc(tt('Baris Overall: Plan dan Act. per minggu berupa persen kumulatif seluruh Project, yaitu rata-rata progres semua Activity terhadap total Plan-nya (boleh lebih dari 100%). Bandingkan Plan dengan Act. untuk melihat sejak minggu ke berapa Project tertinggal.')) + '</p><p class="m" style="margin:0 0 12px">' + esc(tt('Sel mingguan Overall hanya menampilkan angka persen kumulatif tanpa warna. Dua sel gabungan Overall di sisi kanan berwarna menurut aturan persen Progress: merah 50% atau kurang, kuning di atas 50% sampai kurang dari 80%, hijau 80% sampai 100%, biru di atas 100%.')) + '</p><p class="m" style="margin:0 0 12px">' + esc(tt('Warna minggu pada tiap Activity: kuning = Rencana (minggu mendatang atau belum ada Actual). Merah = Dikerjakan, belum tercapai (Actual sudah diisi tetapi belum memenuhi Plan). Hijau = Tercapai (Actual kumulatif sudah memenuhi Plan kumulatif minggu itu, termasuk lewat pengejaran di minggu berikutnya).')) + '</p>' +
     ((PJ.ren && PJ.ren.bisa_impor) ? '<button onclick="pjContohPakai()">' + esc(tt('Gunakan contoh ini')) + '</button> ' : '') + '<button class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button>'); pjGridLebar();
 }
 var PJ_HUE = [158, 212, 28, 276, 340, 48, 190, 100];
@@ -143,10 +143,10 @@ function pjBlnSimpan(fn) {
 function pjBlnTog(k) { pjBlnSimpan(function (x) { return x.k === k ? !x.buka : x.buka; }); }
 function pjBlnSemua() { pjBlnSimpan(function (x, g) { return !g.every(function (y) { return y.buka; }); }); }
 /* hitungan kolom Capaian bulan: dipakai tampilan, PNG, PDF, dan Excel agar angkanya sama */
-function pjCapAct(a, st, g, mg, now, Ater) {
+function pjCapAct(a, st, g, mg, now) {
   var la = g.i0 + g.n - 1, s = '', q; for (q = g.i0; q <= la; q++) { if (st[q] === 'sm') { s = 'sm'; break; } if (st[q] === 'sy') { s = 'sy'; } else if (st[q] === 'sg' && !s) { s = 'sg'; } }
-  var mulai = !!now && mg[g.i0] <= now, P = pjKumAgr(a, 'plan', mg[la]);
-  return {s: s, mulai: mulai, P: P, pct: (s && mulai && P > 0) ? Ater / P * 100 : null};
+  var mulai = !!now && mg[g.i0] <= now, P = pjKumAgr(a, 'plan', mg[la]), lewat = !!now && mg[la] < now, A = now ? pjKumAgr(a, 'actual', lewat ? mg[la] : now) : 0;   // bulan lalu: Act. s.d. akhir bulan itu; bulan berjalan: s.d. minggu ini
+  return {s: s, mulai: mulai, P: P, A: A, lewat: lewat, pct: (s && mulai && P > 0) ? A / P * 100 : null};
 }
 function pjCapOv(kv, g) {
   var la = g.i0 + g.n - 1, j = -1, jp = -1, q; for (q = g.i0; q <= la; q++) { if (kv.ac[q] !== null) { j = q; } if (kv.pl[q] !== null) { jp = q; } }
@@ -195,7 +195,7 @@ function pjGanttHtml(n) {
   };
   var h2 = '<tr>' + grp.map(function (g) {
     var c = ''; if (g.buka) { for (var i = g.i0; i < g.i0 + g.n; i++) { c += wkTh(i); } }
-    return c + '<th rowspan="2" class="mg ms be' + bz(g) + (now && now.slice(0, 7) === g.k ? ' now' : '') + '" title="' + esc(tt('Act. kumulatif s.d. minggu ini dibanding Plan kumulatif akhir bulan')) + '">' + esc(tt('Capaian')) + '</th>';
+    return c + '<th rowspan="2" class="mg ms be' + bz(g) + (now && now.slice(0, 7) === g.k ? ' now' : '') + '" title="' + esc(tt('Act. kumulatif dibanding Plan kumulatif akhir bulan (bulan berjalan: s.d. minggu ini)')) + '">' + esc(tt('Capaian')) + '</th>';
   }).join('') + '<th colspan="3" class="pg sr rg1">' + esc(tt('s.d. Minggu Ini')) + '</th><th colspan="3" class="pg sr rg0">Overall</th></tr>';
   var h3 = '<tr>' + grp.map(function (g) {
     var c = ''; if (g.buka) { for (var i = g.i0; i < g.i0 + g.n; i++) { c += '<th class="pa' + (mg[i] === now ? ' now' : '') + '">Plan</th><th class="pa ' + MC[i] + '">Act.</th>'; } }
@@ -216,7 +216,7 @@ function pjGanttHtml(n) {
     var p = pjPetaCatatan(a), u = a.satuan ? esc(a.satuan) : '–', h = hue[a.category_id], st = pjStatusMinggu(a, mg, now), pc = a.satuan === '%' ? '%' : '', sf = function (x) { return x !== null && x !== undefined ? pc : ''; };
     var Ater = now ? pjKumAgr(a, 'actual', now) : 0;
     var sumA = function (g) {
-      var c = pjCapAct(a, st, g, mg, now, Ater), tip = c.s && c.mulai ? tt('Plan s.d. akhir bulan') + ': ' + pjAng(c.P) + pc + ' · ' + tt('Act. s.d. minggu ini') + ': ' + pjAng(Ater) + pc : '';
+      var c = pjCapAct(a, st, g, mg, now), tip = c.s && c.mulai ? tt('Plan s.d. akhir bulan') + ': ' + pjAng(c.P) + pc + ' · ' + tt(c.lewat ? 'Act. s.d. akhir bulan' : 'Act. s.d. minggu ini') + ': ' + pjAng(c.A) + pc : '';
       return '<td class="gc ms be' + bz(g) + (c.s ? ' ' + c.s : '') + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + (c.pct === null ? '' : Math.round(c.pct) + '%') + '</td>';
     };
     return '<tr style="--h:' + h + '"><td class="s0 ak an">' + (i + 1) + '</td><td class="s1 ak1" title="' + esc(a.nama + ' · ' + (a.category || '') + ' · ' + tt(PJ_AGR[a.agregasi] || a.agregasi) + '\n' + pjJenisTip(a.agregasi)) + '"><span>' + esc(a.nama) + '</span></td><td class="s2 an"' + (a.satuan ? ' data-u="' + esc(a.satuan) + '"' : '') + '>' + esc(pjAng(a.plan)) + '</td><td class="s3">' + u + '</td>' +
@@ -341,7 +341,7 @@ function pjEkLayout() {
         cell(r, c, 1, 1, vp ? pjAng(cc.plan) + pc : '', {f: S ? S[0] : (vp ? pjEkHsl(h, 62, 48, 0.28) : C.BG), c: S ? S[1] : C.T, sz: 11, now: m === now});
         cell(r, c + 1, 1, 1, va ? pjAng(cc.actual) + pc : '', {f: S ? S[0] : (va ? pjEkHsl(h, 62, 38, 0.82) : C.BG), c: S ? S[1] : (va ? '#FFFFFF' : C.T), sz: 11, b: va, br: [C.WK, 1]});
       } }
-      var cp = pjCapAct(a, st, g, mg, now, Ater), S2 = cp.s ? C.ST[cp.s] : null;
+      var cp = pjCapAct(a, st, g, mg, now), S2 = cp.s ? C.ST[cp.s] : null;
       cell(r, G.cap, 1, 1, cp.pct === null ? '' : Math.round(cp.pct) + '%', {f: S2 ? S2[0] : C.BG, c: S2 ? S2[1] : C.T, sz: 11, b: true, br: [C.MO, 2]});
     });
     [a.plan_sampai, a.actual_sampai, null, a.plan, a.actual, null].forEach(function (x, k) {
@@ -585,9 +585,9 @@ function pjXlBuat(n, d, o) {
       cell(r, HB4 + i, sB, 'f', st[i] ? st[i].charAt(1) : '', 'IF(OR(SUMPRODUCT(' + tagPA + '*(' + T6 + '<=' + w + ')*ISNUMBER(' + RW(r) + '))=0,SUMPRODUCT(' + tagPA + '*(' + T6 + '>=' + w + ')*ISNUMBER(' + RW(r) + '))=0),"",IF(' + w + '>' + NOW + ',"y",IF(AND($' + L(HAT) + r + '>=' + L(HB1 + i) + r + '-0.000000001,OR(' + L(HB1 + i) + r + '>0,ISNUMBER(' + L(ac[i]) + r + '))),"g",IF(ISNUMBER(' + L(ac[i]) + r + '),"m","y"))))');
     }
     grp.forEach(function (gr, gi) {
-      var cp = pjCapAct(a, st, gr, mg, now, Ater), rg = '$' + L(HB4 + gr.i0) + r + ':$' + L(HB4 + gr.i0 + gr.n - 1) + r, hs5 = '$' + L(HB5 + gi) + r;
+      var cp = pjCapAct(a, st, gr, mg, now), wa = '$' + L(pc[gr.i0 + gr.n - 1]) + '$7', rg = '$' + L(HB4 + gr.i0) + r + ':$' + L(HB4 + gr.i0 + gr.n - 1) + r, hs5 = '$' + L(HB5 + gi) + r;
       cell(r, HB5 + gi, sB, 'f', cp.s ? cp.s.charAt(1) : '', 'IF(COUNTIF(' + rg + ',"m")>0,"m",IF(COUNTIF(' + rg + ',"y")>0,"y",IF(COUNTIF(' + rg + ',"g")>0,"g","")))');
-      cell(r, cap[gi], ST.s({b: 1, al: 'center', fmt: sRp, bR: MO}), 'f', cp.pct === null ? '' : cp.pct, 'IF(AND(' + hs5 + '<>"",' + L(cap[gi]) + '$7<=' + NOW + ',' + L(HB1 + gr.i0 + gr.n - 1) + r + '>0),$' + L(HAT) + r + '/' + L(HB1 + gr.i0 + gr.n - 1) + r + '*100,"")');
+      cell(r, cap[gi], ST.s({b: 1, al: 'center', fmt: sRp, bR: MO}), 'f', cp.pct === null ? '' : cp.pct, 'IF(AND(' + hs5 + '<>"",' + L(cap[gi]) + '$7<=' + NOW + ',' + L(HB1 + gr.i0 + gr.n - 1) + r + '>0),IF(' + wa + '<' + NOW + ',' + cumExpr(r, 'A', wa) + ',$' + L(HAT) + r + ')/' + L(HB1 + gr.i0 + gr.n - 1) + r + '*100,"")');
     });
   });
   /* baris Overall */
