@@ -265,6 +265,10 @@ function rbTlGrup(sl) {   // Index 592: kegiatan yang jamnya bertumpang tindih d
   });
   return gs;
 }
+function rbTlUrut(l, hariIni, n, lewat) {   // WEB 1133: di dalam satu blok: yang sudah selesai naik ke atas (selesai paling awal dulu); sisanya urut jam mulai, lalu judul
+  var sls = function (x) { return !!lewat || (hariIni && n >= x.s); };
+  return l.slice().sort(function (a, b) { var sa = sls(a), sb = sls(b); if (sa !== sb) { return sa ? -1 : 1; } return (sa ? (a.s - b.s || a.m - b.m) : a.m - b.m) || String(a.r.sub || '').localeCompare(String(b.r.sub || '')); });
+}
 function rbTlIstirahat(jk, sl) {
   var iv = (jk || []).map(function (z) { return [rkMenit(z[0]), rkMenit(z[1])]; }), out = [];
   for (var i = 0; i + 1 < iv.length; i++) {
@@ -315,7 +319,7 @@ function rbTlHtml(sl, orangFn, picFn, hariIni, n, pm, namaD, jk, ex) {
     var p = on ? Math.round((n - g.m) / (g.s - g.m) * 100) : 0;
     return '<div class="rb-ti rb-bl' + (on ? ' bon' : (lalu ? ' blalu' : '')) + (sm2 ? ' rb-sm' : '') + '">' + (sm2 ? '' : '<span class="rb-tt">' + esc(ja) + '</span>') +
       '<span class="rb-tt rb-te">' + esc(pk) + '</span><i class="rb-de"></i>' + (on ? '<span class="rb-nw" data-m="' + g.m + '" data-s="' + g.s + '" data-n="' + n + '" style="--p:' + p + '%"><b>' + esc(rkJamTeks(n)) + '</b></span>' : '') +
-      '<div class="rb-bk">' + g.l.map(function (x) {
+      '<div class="rb-bk">' + rbTlUrut(g.l, hariIni, n, ex && ex.lewat).map(function (x) {
         var pc = x.r.pic || {}, ot = orangFn(x).filter(function (id) { return id !== pc.id; }), an = hariIni && n >= x.m && n < x.s, al = hariIni && !an && n >= x.s;
         var nmO = function (id) { return namaD[id] || (pm[id] && pm[id].nama) || ''; }, pn = pc.nama || nmO(pc.id) || '—';   // Index 595: PIC dan anggota sama-sama berfoto kecil, tooltip memuat nama lengkap
         return '<div class="rb-bc' + (an ? ' on' : (al ? ' lalu' : '')) + '" data-m="' + x.m + '" data-s="' + x.s + '"><div class="rb-th"><b>' + esc(x.r.sub) + '</b><span class="rb-tm">' + esc(rkJamTeks(x.m) + ' - ' + rkJamTeks(x.s) + ' WIB') + '</span></div>' +
