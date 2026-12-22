@@ -2916,7 +2916,7 @@ body:has(#profPop.on) #hV{border-color:var(--dot2,#0E7C7B)}
 button.tk-kx{display:inline-flex;align-items:center;gap:6px;width:auto;max-width:100%;min-height:0;height:22px;box-shadow:none;margin:-2px 0;padding:0 10px;border:0;border-radius:999px;background:rgba(15,124,124,.12);color:inherit;font:inherit;line-height:22px;text-align:right;cursor:pointer;vertical-align:middle}
 .tk-kx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.tk-kx b{font-size:16px;line-height:1}
 .tk-kx:hover,.tk-kx:focus-visible{background:rgba(15,124,124,.24)}
-.pj-r>span:last-child{min-width:0;overflow-wrap:anywhere}.pj-r>.m{flex:none}   /* WEB 1165: tombol konteks Task tidak keluar kartu; satu baris, nama panjang dipotong "…" */
+.pj-r>span:last-child{min-width:0;overflow-wrap:anywhere}.pj-r>.m{flex:none}.pj-r:has(.tk-kx){gap:32px}   /* WEB 1165: tombol konteks Task tidak keluar kartu; satu baris, nama panjang dipotong "…" */
 /* sorotan: seluruh baris/kartu diberi warna kuning berdenyut (warna status sel tetap terlihat) */
 /* Web 1144: sorotan baris memakai lapisan sendiri (::before), tidak menyentuh box-shadow sel yang dipakai garis pembatas */
 :where(.pj-gx tr.pj-sorot) td{position:relative}.pj-gx tr.pj-sorot td{isolation:isolate}
