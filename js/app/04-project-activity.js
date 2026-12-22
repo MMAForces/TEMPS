@@ -45,6 +45,7 @@ function pjRenGambar() {
   pjMenuTutup(); var dariSk = !!w.querySelector('.sk'), gs = w.querySelector('.pj-gw'), sx = gs ? gs.scrollLeft : 0, sy = gs ? gs.scrollTop : 0, ada = !!gs;
   w.innerHTML = pjRenIsi(); pjBawahGambar(); var bw = el('pjBnW'); if (bw) { bw.innerHTML = pjBanHtml(PJ.ren); }
   var g2 = w.querySelector('.pj-gw'); if (g2) { pjGwUkur(); if (ada) { g2.scrollLeft = sx; g2.scrollTop = sy; } else { var ini = g2.querySelector('th.mg.now'); if (ini) { g2.scrollLeft = Math.max(0, ini.offsetLeft - (window.innerWidth <= 700 ? 140 : 480)); } } }
+  pjSorot();
   if (dariSk && w.animate && !pjKurang()) { Array.prototype.forEach.call(w.children, function (c, i) { c.animate([{opacity: 0, transform: 'translateY(12px)'}, {opacity: 1, transform: 'none'}], {duration: 420, delay: Math.min(i, 5) * 60, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards'}); }); }
 }
 /* Gantt: batang Timeline Project, Planned, Actual keseluruhan lalu per Activity; garis tegak = hari ini; Activity dibatalkan tercatat di bawah */
@@ -219,7 +220,7 @@ function pjGanttHtml(n) {
       var c = pjCapAct(a, st, g, mg, now), tip = c.s && c.mulai ? tt('Plan s.d. akhir bulan') + ': ' + pjAng(c.P) + pc + ' · ' + tt(c.lewat ? 'Act. s.d. akhir bulan' : 'Act. s.d. minggu ini') + ': ' + pjAng(c.A) + pc : '';
       return '<td class="gc ms be' + bz(g) + (c.s ? ' ' + c.s : '') + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + (c.pct === null ? '' : Math.round(c.pct) + '%') + '</td>';
     };
-    return '<tr style="--h:' + h + '"><td class="s0 ak an">' + (i + 1) + '</td><td class="s1 ak1" title="' + esc(a.nama + ' · ' + (a.category || '') + ' · ' + tt(PJ_AGR[a.agregasi] || a.agregasi) + '\n' + pjJenisTip(a.agregasi)) + '"><span>' + esc(a.nama) + '</span></td><td class="s2 an"' + (a.satuan ? ' data-u="' + esc(a.satuan) + '"' : '') + '>' + esc(pjAng(a.plan)) + '</td><td class="s3">' + u + '</td>' +
+    return '<tr style="--h:' + h + '" data-akt="' + esc(a.id) + '"><td class="s0 ak an">' + (i + 1) + '</td><td class="s1 ak1" title="' + esc(a.nama + ' · ' + (a.category || '') + ' · ' + tt(PJ_AGR[a.agregasi] || a.agregasi) + '\n' + pjJenisTip(a.agregasi)) + '"><span>' + esc(a.nama) + '</span></td><td class="s2 an"' + (a.satuan ? ' data-u="' + esc(a.satuan) + '"' : '') + '>' + esc(pjAng(a.plan)) + '</td><td class="s3">' + u + '</td>' +
       grp.map(function (g) {
         var c = ''; if (g.buka) { for (var ci = g.i0; ci < g.i0 + g.n; ci++) { var m = mg[ci], cc = p[m] || {}, vp = cc.plan !== null && cc.plan !== undefined, va = cc.actual !== null && cc.actual !== undefined, sc = st[ci] ? ' ' + st[ci] : ''; c += '<td class="gc pp' + (vp ? ' v' : '') + sc + (m === now ? ' now' : '') + '">' + (vp ? esc(pjAng(cc.plan)) + pc : '') + '</td><td class="gc aa ' + MC[ci] + (va ? ' v' : '') + sc + '">' + (va ? esc(pjAng(cc.actual)) + pc : '') + '</td>'; } }
         return c + sumA(g);

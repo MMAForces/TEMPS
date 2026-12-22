@@ -28,7 +28,7 @@ var TK_PATCH = {   // aturan per aksi: apa yang pasti berubah di layar dari data
     if (x.deskripsi !== undefined) { d.deskripsi = x.deskripsi; }
     if (x.konteks_id !== undefined) {
       var ks = ((TK.opsi && TK.opsi.konteks) || []).filter(function (k) { return k.jenis === x.konteks_jenis && k.id === x.konteks_id; })[0];
-      d.konteks = x.konteks_id && ks ? {jenis: ks.jenis, id: ks.id, nama: ks.nama} : (x.konteks_id ? d.konteks : null);
+      d.konteks = x.konteks_id && ks ? {jenis: ks.jenis, id: ks.id, nama: ks.nama, project_id: ks.project_id} : (x.konteks_id ? d.konteks : null);
     }
   },
   task_progress: function (d, x) {
@@ -77,7 +77,7 @@ function tkBaruLangsung(id, x, bt, ids) {   // Task baru: detail dan baris dafta
   var ks = (o.konteks || []).filter(function (k) { return k.jenis === x.konteks_jenis && k.id === x.konteks_id; })[0];
   var d = {id: id, judul: x.judul, jenis: bt, mode: x.mode, status: 'NOT_STARTED', progress: 0, deadline: x.deadline || '', terlambat: false, selesai_terlambat: false, tanggal_selesai: '', dibuat: hari,
     creator: {id: sid, nama: sn, posisi: (SAYA && SAYA.posisi) || ''}, assignee: asg.map(function (e) { return {id: e.id, nama: e.nama}; }), peran_saya: ['PEMBUAT'].concat(ids.indexOf(sid) >= 0 ? ['ASSIGNEE'] : []),
-    deskripsi: x.deskripsi || '', alasan_cancel: '', konteks: ks ? {jenis: ks.jenis, id: ks.id, nama: ks.nama} : null, assignee_semua: asg, sub: [], catatan: [], riwayat: [], aksi: {}, saya_id: sid};
+    deskripsi: x.deskripsi || '', alasan_cancel: '', konteks: ks ? {jenis: ks.jenis, id: ks.id, nama: ks.nama, project_id: ks.project_id} : null, assignee_semua: asg, sub: [], catatan: [], riwayat: [], aksi: {}, saya_id: sid};
   var baris = {}; ['id', 'judul', 'jenis', 'mode', 'status', 'progress', 'deadline', 'terlambat', 'selesai_terlambat', 'tanggal_selesai', 'dibuat', 'creator', 'assignee', 'peran_saya'].forEach(function (k) { baris[k] = d[k]; });
   if (TK.daftar) { TK.daftar = [baris].concat(TK.daftar.filter(function (t) { return t.id !== id; })); }
   TK.det = d; TK.id = id; TK.masuk = 'maju';
@@ -298,6 +298,13 @@ function tkCatPosisi(lama) {
   b.scrollTop = (lama !== null && lama > 4) ? Math.max(0, b.scrollHeight - b.clientHeight - lama) : b.scrollHeight;
   tkCatUjung();
 }
+/* Web 1137: konteks di detail Task dapat diklik: membuka Project terkait dan menyorot bagian yang dimaksud (sementara). Activity butuh project_id dari server (A_151 1.22); bila belum ada, tetap teks biasa. */
+function tkKonteksPid(k) { return k.jenis === 'PROJECT' ? k.id : (k.project_id || ''); }
+function tkKonteksTombol(k) { return tkKonteksPid(k) ? '<button type="button" class="tk-kx" title="' + esc(tt('Buka di Project')) + '" onclick="tkBukaKonteks()"><span>' + esc(k.nama) + '</span><b aria-hidden="true">›</b></button>' : esc(k.nama); }
+function tkBukaKonteks() {
+  var k = TK.det && TK.det.konteks, pid = k ? tkKonteksPid(k) : ''; if (!pid) { return; }
+  PJ.sorot = {pid: pid, aid: k.jenis === 'ACTIVITY' ? k.id : '', batas: Date.now() + 30000}; pjDariNotif(pid);
+}
 function tkBaris(k, v) { return '<div class="pj-r"><span class="m">' + esc(k) + '</span><span>' + v + '</span></div>'; }
 function tkSubBatalToggle() { var d = TK.det; if (!d) { return; } TK.subBtId = TK.subBtId === d.id ? '' : d.id; tkDetailGambar(); }
 function tkSubAktif(d) { return ((d && d.sub) || []).some(function (s) { return s.status !== 'CANCELLED'; }); }   // Index 772: Task yang punya Sub-task aktif: progress dihitung dari Sub-task, jadi tombol Perbarui progress Task disembunyikan
@@ -312,7 +319,7 @@ function tkDetailGambar() {
     '<div class="tk-pr tk-pbig">' + tkBar(d.progress, d.status === 'DONE' ? 'sl' : (d.terlambat ? 'tl' : '')) + '<b>' + (+d.progress || 0) + '%</b></div>' +
     tkBaris(tt('Jenis'), esc(tt(TK_JN[d.jenis] || d.jenis))) + tkBaris(tt('Pembuat'), esc(d.creator ? d.creator.nama : '–')) +
     (aktif.length > 1 ? tkBaris(tt('Mode'), esc(tt(d.mode === 'INDIVIDUAL' ? 'Masing-masing' : 'Bersama'))) : '') +
-    tkBaris(tt('Deadline'), d.deadline ? esc(tkDlPenuh(d.deadline)) : '–') + (d.konteks && d.konteks.nama ? tkBaris(tt(d.konteks.jenis === 'ACTIVITY' ? 'Activity' : 'Project'), esc(d.konteks.nama)) : '') +
+    tkBaris(tt('Deadline'), d.deadline ? esc(tkDlPenuh(d.deadline)) : '–') + (d.konteks && d.konteks.nama ? tkBaris(tt(d.konteks.jenis === 'ACTIVITY' ? 'Activity' : 'Project'), tkKonteksTombol(d.konteks)) : '') +
     tkBaris(tt('Dibuat'), d.dibuat ? esc(tkWaktuTeks(d.dibuat)) : '–') + (d.status === 'DONE' && d.tanggal_selesai ? tkBaris(tt('Selesai'), esc(String(d.selesai_pada || '').slice(0, 10) === String(d.tanggal_selesai).slice(0, 10) ? tkWaktuTeks(d.selesai_pada) : pjTgl(d.tanggal_selesai))) : '') +
     (d.status === 'CANCELLED' ? '<div class="pj-bn"><b>' + esc(tt('Dibatalkan')) + '</b>' + (d.alasan_cancel ? ' · ' + esc(d.alasan_cancel) : '') + '</div>' : '') + '</div>';
   var indiv = d.mode === 'INDIVIDUAL';   // Index 772: Bersama = pil berjajar ke kanan (foto + nama per orang); Masing-masing = 2 kolom dengan bar progress

@@ -157,6 +157,20 @@ function pjMasuk(halus) {   // dipanggil tiap kali isi pjWadah digambar; hanya b
     c.animate([{opacity: 0, transform: 'translate(' + dx + 'px,' + (dx ? 0 : 10) + 'px) scale(.985)'}, {opacity: 1, transform: 'none'}], {duration: 520, delay: Math.min(i, 7) * 55, easing: E, fill: 'backwards'});
   });
 }
+/* Web 1137: sorotan sementara bagian yang dimaksud konteks Task. Dipanggil tiap kali detail/Gantt digambar; bertahan 4 detik sejak pertama terlihat. */
+function pjSorot() {
+  var s = PJ.sorot, w = el('pjWadah'); if (!s || !w) { return; }
+  if (s.pid !== PJ.id || Date.now() > s.batas) { PJ.sorot = null; return; }
+  var t = null;
+  if (!s.aid) { t = w.querySelector('.pj-hd[data-pjt]'); }
+  else if (PJ.ren && PJ.ren.project_id === PJ.id) { t = w.querySelector('#pjRenW tr[data-akt="' + s.aid + '"]') || w.querySelector('#pjRenW .kartu'); }
+  if (!t) { return; }
+  t.classList.add('pj-sorot');
+  if (s.mulai) { return; }
+  s.mulai = true; s.batas = Date.now() + 4000;
+  setTimeout(function () { var x = el('pjWadah') && el('pjWadah').querySelector('.pj-sorot'); if (x && s.aid) { x.scrollIntoView({block: 'center', inline: 'nearest', behavior: pjKurang() ? 'auto' : 'smooth'}); } }, 700);
+  setTimeout(function () { if (PJ.sorot === s) { PJ.sorot = null; } Array.prototype.forEach.call(document.querySelectorAll('.pj-sorot'), function (x) { x.classList.remove('pj-sorot'); }); }, 4000);
+}
 function pjBuka(id) { pjPindah('maju', function () { PJ.id = id; PJ.det = null; PJ.ren = null; }); }
 function pjKembali() { pjPindah('mundur', function () { PJ.id = ''; PJ.det = null; PJ.ren = null; }); }
 async function pjDetailMuat() {
@@ -200,7 +214,7 @@ function pjDetailGambar() {
   var dariSk = !!w.querySelector('.sk');
   w.innerHTML = kep + '<div class="pj-g pj-g0">' + ring + '<div class="pj-kol">' + tim + '<div id="pjBnW">' + pjBanHtml(PJ.ren) + '</div></div></div>' + nanti + '<div id="pjPyW" class="pj-c2"></div>';
   var hd = w.querySelector('.pj-hd'); if (hd) { w.style.setProperty('--pino', hd.offsetHeight + 'px'); if (typeof pjGwUkur === 'function') { pjGwUkur(); } }   // judul kartu lain menempel tepat di bawah header Project
-  pjMasuk(dariSk); pjRenMuat(); pjPyMuat(); pjTandaTindakan(); if (typeof fotoMuat === 'function') { fotoMuat(); }
+  pjMasuk(dariSk); pjRenMuat(); pjPyMuat(); pjTandaTindakan(); pjSorot(); if (typeof fotoMuat === 'function') { fotoMuat(); }
 }
 /* ---------- pemilih orang gaya pil (sama seperti kolom Lokasi di form rencana): ketik, pilih dari daftar, tampil sebagai pil ber-x ---------- */
 var PJPK = {};
