@@ -2906,9 +2906,12 @@ body:has(#profPop.on) #hV{border-color:var(--dot2,#0E7C7B)}
 .rk-wbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.rk-wb{display:inline-flex;align-items:center;gap:8px}.rk-wb svg{width:17px;height:17px;flex:none}
 @media (prefers-reduced-motion:reduce){.wa-gs{animation:none}}
 /* Web 1137: tombol konteks Task dan sorotan sementara di Project */
-.tk-kx{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:5px 12px;border:1px solid rgba(15,124,124,.55);border-radius:999px;background:rgba(15,124,124,.08);color:inherit;font:inherit;text-align:right;cursor:pointer}
-.tk-kx:hover,.tk-kx:focus-visible{background:rgba(232,161,0,.14);border-color:#e8a100}.tk-kx b{font-size:18px;line-height:1}
-.pj-gx tr.pj-sorot td{box-shadow:inset 0 3px 0 #e8a100,inset 0 -3px 0 #e8a100;animation:pjSorot 1s ease-in-out 4}
-.kartu.pj-sorot{outline:3px solid #e8a100;outline-offset:2px;animation:pjSorot 1s ease-in-out 4}
-@keyframes pjSorot{50%{filter:brightness(.9) saturate(1.6)}}
+button.tk-kx{display:inline-flex;align-items:center;gap:6px;width:auto;max-width:100%;min-height:0;height:22px;box-shadow:none;margin:-2px 0;padding:0 10px;border:0;border-radius:999px;background:rgba(15,124,124,.12);color:inherit;font:inherit;line-height:22px;text-align:right;cursor:pointer;vertical-align:middle}
+.tk-kx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.tk-kx b{font-size:16px;line-height:1}
+.tk-kx:hover,.tk-kx:focus-visible{background:rgba(15,124,124,.24)}
+/* sorotan: seluruh baris/kartu diberi warna kuning berdenyut (warna status sel tetap terlihat) */
+.pj-gx tr.pj-sorot td{box-shadow:inset 0 0 0 100px rgba(255,190,11,.38);animation:pjSorot 1s ease-in-out 4}
+.kartu.pj-sorot{animation:pjSorotK 1s ease-in-out 4;inset 0 0 0 100vmax rgba(255,190,11,.26),0 0 24px 4px rgba(255,190,11,.55)}
+@keyframes pjSorot{50%{box-shadow:inset 0 0 0 100px rgba(255,190,11,.14)}}
+@keyframes pjSorotK{50%{box-shadow:inset 0 0 0 100vmax rgba(255,190,11,.08),0 0 8px 1px rgba(255,190,11,.25)}}
 @media (prefers-reduced-motion:reduce){.pj-gx tr.pj-sorot td,.kartu.pj-sorot{animation:none}}
