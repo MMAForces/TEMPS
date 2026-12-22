@@ -297,9 +297,19 @@ async function pjUnduhBerkas(aksi, data, btn) {
   if (!b.ok) { pjInfoDlg(tt('Tidak dapat mengunduh'), pesanHasil(b.r).teks); return; }
   pjEkUnduh(b.blob, b.nama);
 }
+var PV_TK = 0, PV_TM = 0;
+/* WEB 1156: pratinjau seperti sertifikat (pemilik 22 Des): jendela langsung muncul dengan bilah proses; isi menyusul. Ditutup sebelum siap = dibatalkan (berkas tetap masuk cache). */
 async function pjLihatBerkas(aksi, data, btn) {
-  var b = await pjBlobBerkas(aksi, data, btn);
-  if (!b.ok) { pjInfoDlg(tt('Tidak dapat membuka'), pesanHasil(b.r).teks); return; }
+  if (PV_CACHE[pvKunci(aksi, data)]) { var c = await pjBlobBerkas(aksi, data); PV_TK++; pjPvBuka(c.nama, c.blob, c.kunci); return; }
+  var tk = ++PV_TK, p = 0; clearInterval(PV_TM);
+  dlg(pjPvKepala(tt('Pratinjau')) + '<div class="pj-pv" id="pvMuat" data-tk="' + tk + '" style="text-align:center;padding:10px 0 4px"><div class="ml-bar" role="progressbar" aria-label="' + esc(tt('Menyiapkan pratinjau…')) + '" style="margin:6px auto"><i id="pvBar"></i></div><div class="ml-t">' + esc(tt('Menyiapkan pratinjau…')) + '</div></div>');
+  var dd = el('dlg'); if (dd) { dd.classList.add('pj-pvd'); }
+  PV_TM = setInterval(function () { var i = el('pvBar'); if (!i) { clearInterval(PV_TM); return; } p += (92 - p) * 0.08; i.style.width = p.toFixed(1) + '%'; }, 300);
+  var b = await pjBlobBerkas(aksi, data);
+  var w = el('pvMuat'), d = el('dlg');
+  if (tk !== PV_TK || !w || !d || d.classList.contains('keluar') || w.getAttribute('data-tk') !== String(tk)) { return; }   // ditutup atau sudah diganti pratinjau lain
+  clearInterval(PV_TM);
+  if (!b.ok) { tutupDlg(true); pjInfoDlg(tt('Tidak dapat membuka'), pesanHasil(b.r).teks); return; }
   pjPvBuka(b.nama, b.blob, b.kunci);
 }
 function pjPbUnduh(n, b) { pjUnduhBerkas('proyek_laporan_unduh', {project_id: PJ.id, pembaruan: n}, b); }
