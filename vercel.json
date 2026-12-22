@@ -1,5 +1,10 @@
 {
   "cleanUrls": true,
+  "git": {
+    "deploymentEnabled": {
+      "uji": false
+    }
+  },
   "functions": {
     "api/{manifest,ikon}.js": {
       "includeFiles": "js/config.js"
