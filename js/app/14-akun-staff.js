@@ -386,11 +386,18 @@ function angHitung() {
     if (h) { k.style.setProperty('--lk1', (k.closest('.bd-w') ? 0 : h.offsetHeight) + 'px'); }   // Beranda lebar: header kartu tidak menempel, jadi judul bagian menempel di tepi atas area gulir (bukan melayang di bawahnya)
   });
 }
-function lkTandai() {   // header yang sedang menempel dibuat rata (tanpa sudut bulat) agar isi card tidak terlihat di sudutnya
-  document.querySelectorAll('.kartu>.lk1,.kartu>.rk-hd').forEach(function (h) {
-    var t = parseFloat(getComputedStyle(h).top) || 0;
-    var nempel = window.scrollY > 0 && h.getBoundingClientRect().top <= t + 1.5;
+function lkTandai() {   // header yang sedang menempel ditandai .lkn; hanya saat itu celah dan sudutnya ditutup warna latar halaman, dihitung sesuai posisinya di layar (Web 1162)
+  var akar = document.documentElement; akar.style.setProperty('--vw', akar.clientWidth + 'px'); akar.style.setProperty('--vh', window.innerHeight + 'px');
+  document.querySelectorAll('.kartu>.lk1,.kartu>.rk-hd,.rk-w>.rk-top,.sm-w>.sm-top,.pj-w>.pj-hd,.pj-w>.kartu.pj-lh').forEach(function (h) {
+    var t = parseFloat(getComputedStyle(h).top) || 0, r = h.getBoundingClientRect();
+    var nempel = window.scrollY > 0 && r.top <= t + 1.5;
     h.classList.toggle('lkn', nempel);
+    if (!nempel) { return; }
+    var atas = r.top + h.clientTop, bar = h.matches('.rk-top,.sm-top,.pj-hd,.pj-lh');   // bar judul halaman
+    if (bar) { h.style.setProperty('--krb', Math.max(0, (parseFloat(getComputedStyle(h).borderTopLeftRadius) || 0) - h.clientTop) + 'px'); }
+    h.style.setProperty('--bx', (1 - r.left - h.clientLeft) + 'px');
+    h.style.setProperty('--bya', ((bar ? 10 : 1) - atas) + 'px');   // tutupan sudut: bar judul mulai 10px di atasnya, header kartu 1px
+    h.style.setProperty('--byb', (h.classList.contains('jrk') ? 11 - atas : 1 - atas - h.clientHeight) + 'px');   // tutupan celah: di atas header (.jrk) atau di bawah bar judul
   });
   bdPotong();
 }
