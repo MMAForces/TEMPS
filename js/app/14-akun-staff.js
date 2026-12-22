@@ -391,11 +391,14 @@ function lkTandai() {   // header yang sedang menempel dibuat rata (tanpa sudut 
     var t = parseFloat(getComputedStyle(h).top) || 0;
     var nempel = window.scrollY > 0 && h.getBoundingClientRect().top <= t + 1.5;
     h.classList.toggle('lkn', nempel);
-    var k = h.parentElement;
-    if (h.matches('.bd-wm .bd-c .kartu>.lk1')) {   // Web 1146: Beranda lebar, kartu dipotong di garis header dengan sudut lengkung
-      var off = nempel && window.innerWidth >= 900 ? h.getBoundingClientRect().top - k.getBoundingClientRect().top : 0;
-      k.style.clipPath = off > 0.5 ? 'inset(' + off.toFixed(1) + 'px 0 0 0 round 26px 26px 0 0)' : '';
-    }
+  });
+  bdPotong();
+}
+function bdPotong() {   // Web 1149: Beranda lebar, batas atas guliran = garis header di bawah kartu angka; semua isi kolom hilang di garis itu (judul tidak harus diam)
+  var h = document.querySelector('.bd-wm .bd-c .kartu>.lk1'), garis = h && window.innerWidth >= 900 && window.scrollY > 0 ? parseFloat(getComputedStyle(h).top) || 0 : 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.bd-wm .bd-c>*, .bd-wm .bd-c .kartu'), function (k) {
+    var off = garis ? garis - k.getBoundingClientRect().top : 0;
+    k.style.clipPath = off > 0.5 ? 'inset(' + off.toFixed(1) + 'px 0 0 0 round 26px 26px 0 0)' : '';
   });
 }
 /* ATURAN (pemilik 19 Nov 2026): semua card yang punya header (judul) memakai header lengket seperti card Gantt (kelas lk1). Card yang headernya belum ber-lk1 ditandai otomatis di sini; dikecualikan: pop up, kerangka muat, Beranda lebar, dan card di dalam wadah yang bergulir sendiri (sticky tidak berlaku di sana). */
