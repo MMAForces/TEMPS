@@ -364,12 +364,12 @@ button.ot-t{position:absolute;right:12px;bottom:-13px;height:26px;min-height:26p
  main{max-width:1200px;margin:0 24px 0 272px;padding:12px 0 40px}
  #menu{left:16px;right:auto;top:16px;bottom:16px;width:240px;max-width:240px;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;padding:0 14px 24px;border-radius:32px;margin:0;overflow-y:auto}
  #menu::before{content:none}
- #menu .mn-jud{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:5px;margin:0 -14px;padding:22px 6px 12px 14px;color:var(--t);font-weight:700;position:sticky;top:0;z-index:5;flex:none;background:color-mix(in srgb,var(--solid) 34%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}   /* WEB 1135 */
- #menu .mn-jud i{display:none;width:42px;height:42px;flex:none;background:var(--logo-url) center/contain no-repeat}
+ #menu .mn-jud{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:7px;align-content:center;align-items:end;margin:0 -14px;padding:22px 4px 12px 10px;color:var(--t);font-weight:700;position:sticky;top:0;z-index:5;flex:none;background:color-mix(in srgb,var(--solid) 34%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}   /* WEB 1135 */
+ #menu .mn-jud i{display:none;grid-column:1;grid-row:1/3;align-self:center;width:42px;height:42px;background:var(--logo-url) center/contain no-repeat}
  .pakai-logo #menu .mn-jud i{display:block}
  :root[data-tema="gelap"] #menu .mn-jud i{filter:brightness(.88)}
- #menu .mn-jud b{font-family:'DM Serif Display',Georgia,serif;font-size:32px;line-height:1}
- #menu .mn-jud small{flex-basis:100%;font-size:10.5px;line-height:14px;white-space:nowrap}
+ #menu .mn-jud b{grid-column:2;font-family:'DM Serif Display',Georgia,serif;font-size:30px;line-height:1}
+ #menu .mn-jud small{grid-column:2;font-size:8.6px;line-height:12px;white-space:nowrap}
  #menu button,#menu button.on{width:100%;height:48px;justify-content:flex-start;padding:0 16px;gap:12px;font-size:13.5px}
  #menu button span,#menu button.on span{display:inline}
  header #hTemps{display:none}
