@@ -167,10 +167,9 @@ async function krMuat() {
 }
 function krNav(judul, sub) {   // Index 650: pemilih bulan di ujung kanan (seperti Performance Bulanan), sejajar judul
   var ini = rkIsoHariIni().substring(0, 7), daftar = [], p = ini.split('-'), y = +p[0], m = +p[1];
-  for (var i = 0; i < 12; i++) { var b = y + '-' + ('0' + m).slice(-2); daftar.push([b, krNamaBulan(b) + (b === ini ? ' · ' + tt('bulan ini') : '')]); m--; if (m < 1) { m = 12; y--; } }
+  for (var i = 0; i < 12; i++) { var b = y + '-' + ('0' + m).slice(-2); daftar.push([b, krNamaBulan(b) + (b === ini && window.innerWidth > 700 ? ' · ' + tt('bulan ini') : '')]); m--; if (m < 1) { m = 12; y--; } }
   if (!daftar.some(function (x) { return x[0] === KR.bulan; })) { daftar.push([KR.bulan, krNamaBulan(KR.bulan)]); }
-  if (el('lgHadir')) { return '<div class="ar-jd"><h2>' + esc(judul) + '</h2><span class="grow"></span>' + ddHtml(tt('Bulan'), daftar, KR.bulan, 'krPilihBulan') + '</div>'; }   // Web 1031
-  return '<div class="kr-bh"><div class="kr-jd"><b>' + esc(judul) + '</b>' + (sub ? ' <span class="m">' + esc(sub) + '</span>' : '') + '</div>' + ddHtml(tt('Bulan'), daftar, KR.bulan, 'krPilihBulan') + '</div>';
+  return '<div class="ar-jd"><h2>' + esc(judul) + '</h2><span class="grow"></span>' + ddHtml(tt('Bulan'), daftar, KR.bulan, 'krPilihBulan') + '</div>' + (sub && !el('lgHadir') ? '<p class="m" style="margin:0 0 6px">' + esc(sub) + '</p>' : '');   // Web 1172: header sama untuk semua peran
 }
 function krPilihBulan(v) { if (!v || v === KR.bulan || v > rkIsoHariIni().substring(0, 7)) { return; } KR.bulan = v; KR.d = null; krMuat(); }
 function krKelas(st, n) {
@@ -240,9 +239,9 @@ function ltData() { return ciTimData({bulan: LT.bulan || rkIsoHariIni().substrin
 function ltPilihBulan(v) { if (!v || v === LT.bulan) { return; } LT.bulan = v; LT.hs = ''; LT.d = null; ltMuat(); }
 function ltNav(n) {   // judul gaya Arsip Kerja: judul + jumlah kegiatan + pemilih bulan di kanan
   var ini = rkIsoHariIni().substring(0, 7), daftar = [], ak = LT.akhir && LT.akhir > ini ? LT.akhir : ini, p = ak.split('-'), y = +p[0], m = +p[1], b, i;   // Web 1081: pilihan ke depan sampai bulan terjauh yang sudah punya RKH tim atau hari libur (bulan_akhir dari server)
-  for (i = 0; i < 14; i++) { b = y + '-' + ('0' + m).slice(-2); daftar.push([b, krNamaBulan(b) + (b === ini ? ' · ' + tt('bulan ini') : '')]); m--; if (m < 1) { m = 12; y--; } }
+  for (i = 0; i < 14; i++) { b = y + '-' + ('0' + m).slice(-2); daftar.push([b, krNamaBulan(b) + (b === ini && window.innerWidth > 700 ? ' · ' + tt('bulan ini') : '')]); m--; if (m < 1) { m = 12; y--; } }
   if (!daftar.some(function (x) { return x[0] === LT.bulan; })) { daftar.push([LT.bulan, krNamaBulan(LT.bulan)]); }
-  return '<div class="ar-jd"><h2>' + esc(tt('Kalender Kerja Tim')) + '</h2>' + (n !== undefined && n !== null ? '<span class="pn-chip pn-k0">' + n + '</span>' : '') + '<span class="grow"></span>' + ddHtml(tt('Bulan'), daftar, LT.bulan, 'ltPilihBulan') + '</div>';
+  return '<div class="ar-jd"><h2>' + esc(tt('Kalender Kerja Tim')) + '</h2>' + '<span class="grow"></span>' + ddHtml(tt('Bulan'), daftar, LT.bulan, 'ltPilihBulan') + '</div>';
 }
 function ltDaftarKg(l) {   // Web 1070: satu kolom; sub activity dibungkus kartu Main Activity; urutan Main dan Sub mengikuti katalog Staff (um/us), lalu jam
   var g = {}, urut = [];
@@ -269,12 +268,12 @@ function ltKalender(d) {   // Web 1069: Kalender Kerja Tim: sel = skor harian ti
     var t = b + '-' + ('0' + i).slice(-2), mg = ((awal + i - 1) % 7) === 6, n = kc[t] || 0, nl = lb[t], merah = mg || !!nl, ns = sk[t] === undefined || isNaN(sk[t]) ? null : sk[t], depan = t > hariIni;
     if (nl) { nLibur++; } if (n) { nHari++; }
     if (n) {
-      var isi = '<span class="ar-ci">' + (ns !== null ? '<span class="ar-cj" title="' + esc(tt('Skor harian tim')) + '"><svg class="ar-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.8z"/></svg>' + arPersen(ns) + '</span>' : '') + '<span class="ar-cl ar-ca">' + n + ' ' + esc(tt('aktivitas')) + '</span></span>';
+      var isi = '<span class="ar-ci">' + (ns !== null ? '<span class="ar-cj" title="' + esc(tt('Skor harian tim')) + '"><svg class="ar-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.8z"/></svg>' + arPersen(ns) + '</span>' : '') + '<span class="ar-cl ar-ca">' + n + '<span class="ar-akt"> ' + esc(tt('aktivitas')) + '</span></span></span>';
       h += '<button type="button" class="ar-sel ' + (depan ? 'ar-nt ar-rc' : 'ar-tm') + '" data-t="' + t + '" onclick="ltHari(\'' + t + '\')" aria-label="' + esc(tglPendek(t) + ': ' + n + ' ' + tt('aktivitas')) + '"><span class="ar-n">' + i + '</span>' + (depan ? '<span class="ar-l">' + esc(tt('Rencana')) + '</span>' : (nl ? '<span class="ar-l">' + esc(nl) + '</span>' : '')) + isi + '</button>';
     } else { h += '<div class="ar-sel ar-kosong' + (merah ? ' ar-mrh' : '') + '"' + (nl ? ' title="' + esc(nl) + '"' : '') + '><span class="ar-n">' + i + '</span>' + (nl ? '<span class="ar-lb">' + esc(nl) + '</span>' : '') + '</div>'; }
   }
   var pil = '<div class="ar-ch"><span class="ar-c ar-ok"><b>' + l.length + '</b> ' + esc(tt('Kegiatan')) + '</span><span class="ar-c ar-iz"><b>' + nHari + '</b> ' + esc(tt('Hari berkegiatan')) + '</span><span class="ar-c ar-mr"><b>' + nLibur + '</b> ' + esc(tt('Hari libur')) + '</span></div>';
-  return '<div class="kartu ar-bk"><div class="ar-sp"><div class="ar-sk">' + wk + '<div class="ar-kal" role="grid">' + h + '</div>' + pil + '</div><aside id="ltPanel" class="ar-pn" aria-hidden="true"></aside></div></div>';
+  return '<div class="kartu ar-bk ar-tim"><div class="ar-sp"><div class="ar-sk">' + wk + '<div class="ar-kal" role="grid">' + h + '</div>' + pil + '</div><aside id="ltPanel" class="ar-pn" aria-hidden="true"></aside></div></div>';
 }
 function ltHari(t, instan) {
   var w = el('ltPanel'), d = LT.d; if (!w || !d) { return; }

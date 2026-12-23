@@ -2967,3 +2967,23 @@ body.gulir header::after{opacity:1}}
 #isi .kartu>.kp-s h2,#isi .kartu>.kp-s h3{margin:0}
 #isi .kartu>.kp-s .dd>button,#isi .kartu>.kp-s>button:not(.pj-ib){min-height:30px;padding-top:2px;padding-bottom:2px;margin-top:0;margin-bottom:0;font-size:12.5px}
 @media (max-width:700px){#isi .kartu>.kp-s{min-height:40px}#isi .kartu>.kp-s>.tile{width:26px;height:26px;border-radius:8px}#isi .kartu>.kp-s>.tile svg{width:16px;height:16px}}
+/* Web 1172: header dengan pemilih bulan: judul dan pemilih sebaris; pemilih mengisi sisa ruang di ujung kanan */
+#isi .kartu>.ar-jd:has(>.dd){flex-wrap:wrap;column-gap:8px}
+#isi .kartu>.ar-jd:has(>.dd)>h2{flex:none;white-space:nowrap}
+#isi .kartu>.ar-jd:has(>.dd)>.grow{display:none}
+#isi .kartu>.ar-jd>.dd{flex:1 1 0;min-width:0;max-width:none;margin:0 0 0 12px}
+#isi .kartu>.ar-jd>.dd>.dd-b{width:100%;max-width:none;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px}
+#isi .kartu>.ar-jd>.dd .dd-t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media (max-width:700px){#isi .kartu>.ar-jd>.dd{margin-left:6px}#isi .kartu>.ar-jd>.dd>.dd-b{font-size:12px;padding-left:10px;padding-right:10px}
+ /* di HP, bilah persentase Kalender Kerja turun ke baris kedua agar pemilih bulan tetap sebaris judul */
+ #isi .kartu>.ar-jd:has(>.dd)>.ar-bw{order:9;flex:1 0 100%}#isi .kartu>.ar-jd:has(>.dd)>.ar-pis{display:none}}
+/* Web 1172: Kalender Kerja Tim di HP: tanggal di atas, skor di bawahnya tanpa bintang, jumlah kegiatan cukup angka */
+@media (max-width:600px){
+ .ar-w .ar-tim button.ar-sel{min-height:66px;padding:0;overflow:hidden}
+ .ar-w .ar-tim button.ar-sel .ar-n{left:6px;top:6px;font-size:14px}
+ .ar-w .ar-tim button.ar-sel .ar-cj{position:absolute;left:6px;right:auto;top:27px;font-size:10.5px}
+ .ar-w .ar-tim button.ar-sel .ar-cj .ar-ik{display:none}
+ .ar-w .ar-tim button.ar-sel .ar-cl{left:6px;right:4px;bottom:6px}
+ .ar-w .ar-tim button.ar-sel .ar-cl::before{display:none}
+ .ar-w .ar-tim .ar-akt,.ar-w .ar-tim button.ar-sel.ar-rc .ar-l{display:none}
+}
