@@ -2957,3 +2957,5 @@ button.tk-kx{display:inline-flex;align-items:center;gap:6px;width:auto;max-width
 /* Web 1167: di HP, batas bawah header halaman di sisi kiri dan kanan kartu dibuat lengkung (lebarnya sebatas celah 10px agar tidak memotong kartu); sebelumnya hanya ada di layar lebar */
 @media (max-width:899px){header::after{content:'';position:absolute;left:0;right:0;top:100%;height:10px;pointer-events:none;opacity:0;background:var(--latar);background-attachment:fixed;-webkit-mask:radial-gradient(circle at 100% 100%,transparent 9.5px,#000 10px) left top/10px 10px no-repeat,radial-gradient(circle at 0 100%,transparent 9.5px,#000 10px) right top/10px 10px no-repeat;mask:radial-gradient(circle at 100% 100%,transparent 9.5px,#000 10px) left top/10px 10px no-repeat,radial-gradient(circle at 0 100%,transparent 9.5px,#000 10px) right top/10px 10px no-repeat}
 body.gulir header::after{opacity:1}}
+/* Web 1171: di HP kolom Submission bertumpuk; jarak samping kolom Deadline (untuk tampilan lebar) dihapus agar jamnya rata dengan baris di bawahnya */
+@media (max-width:599px){.sm-rg>.sm-c:nth-child(2):not(:last-child){margin-right:0}}
