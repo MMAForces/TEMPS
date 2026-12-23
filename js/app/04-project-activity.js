@@ -236,8 +236,12 @@ function pjGanttHtml(n) {
   });
   (g.riwayat_batal || []).forEach(function (x) { ev.push({t: x.tanggal || '', w: x.waktu || '', k: 'act', judul: tt('Activity dihapus'), isi: x.nama, oleh: x.oleh_nama ? tt('Dihapus oleh') + ' ' + x.oleh_nama + pjPeranTeks(x.oleh) : '', alasan: x.alasan || ''}); });
   ((n && n.riwayat_progress && n.riwayat_progress.daftar) || []).forEach(function (x) {
+    if (x.jenis === 'STAFF') {   // CH-238: perubahan rencana oleh Staff pemilik
+      ev.push({t: x.tanggal || '', w: x.waktu || '', k: 'tl', judul: tt('Perubahan oleh Staff'), isi: x.teks || '', oleh: tt('Diubah oleh') + ' ' + (x.oleh_nama || '–') + ' (Staff)', alasan: ''});
+      return;
+    }
     var ak = x.jenis === 'ACTUAL';
-    ev.push({t: x.tanggal || '', w: x.waktu || '', k: 'prog', judul: tt('Update Progress') + ' (' + (ak ? 'Actual' : 'Plan') + ')', isi: x.jumlah + ' ' + tt('sel diubah oleh') + ' ' + (x.oleh_nama || '–') + pjPeranTeks(x.oleh) + (x.cara === 'BANYAK' ? ' · ' + tt('banyak Activity') : ''), oleh: '', alasan: '', rinci: x.rinci || [], lebih: Math.max(0, (x.jumlah || 0) - (x.rinci || []).length)});
+    ev.push({t: x.tanggal || '', w: x.waktu || '', k: 'prog', judul: tt('Update Progress') + ' (' + (ak ? 'Actual' : 'Plan') + ')', isi: x.jumlah + ' ' + tt('sel diubah oleh') + ' ' + (x.oleh_nama || '–') + (pjPeranTeks(x.oleh) || (PJ.det && PJ.det.pemilik && PJ.det.pemilik.id === x.oleh ? ' (Staff)' : '')) + (x.cara === 'BANYAK' ? ' · ' + tt('banyak Activity') : ''), oleh: '', alasan: '', rinci: x.rinci || [], lebih: Math.max(0, (x.jumlah || 0) - (x.rinci || []).length)});
   });
   PJ.rw = ev;   // riwayat dipindah ke kartu terpisah di bagian bawah halaman (pjBawahGambar)
   return '<div class="kartu">' + judul + blTeks + '<div class="pj-gw"><table class="pj-gx" aria-label="Gantt" style="--wn:34px;--rk:0px;--w1:' + pjLebarAct(akt) + 'px;width:calc(var(--wn) + var(--w1) + var(--w2) + var(--w3) + ' + (grp.reduce(function (t, g) { return t + (g.buka ? g.n * 80 : 0) + 64; }, 0) + 300) + 'px)">' + kol + '<thead>' + h1 + h2 + h3 + '</thead><tbody>' + rOv + isi + '</tbody></table></div>' + legenda + '</div>';
