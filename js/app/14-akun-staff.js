@@ -449,6 +449,30 @@ function kpSeragam() {
     if (pt && pl) { h.style.margin = '-' + pt + 'px -' + pl + 'px 8px'; h.style.padding = '7px ' + pl + 'px'; }
   }
 }
+/* Web 1173: lebar pemilih bulan = label terpanjang (+ "bulan ini"); bila ruang kurang, mengikuti sisa ruang dan label diringkas, tidak dipotong */
+function arPasBulan() {
+  var ds = document.querySelectorAll('#isi .kartu > .ar-jd > .dd'); if (!ds.length) { return; }
+  var cv = arPasBulan.cv || (arPasBulan.cv = document.createElement('canvas').getContext('2d'));
+  for (var i = 0; i < ds.length; i++) {
+    var d = ds[i], b = d.querySelector('.dd-b'), t = d.querySelector('.dd-t'), p = b && b.querySelector('i'), li = d.querySelectorAll('[role="option"]');
+    if (!t || !li.length || !b.offsetWidth) { continue; }
+    if (window.innerWidth > 700) {   // desktop: lebar asli (mengikuti label yang tampil)
+      if (d.style.maxWidth) { d.style.maxWidth = ''; }
+      for (var q = 0; q < li.length; q++) { if (li[q].getAttribute('aria-selected') === 'true' && t.textContent !== li[q].textContent) { t.textContent = li[q].textContent; } }
+      continue;
+    }
+    var s = getComputedStyle(b), f = getComputedStyle(t); cv.font = f.fontStyle + ' ' + f.fontWeight + ' ' + f.fontSize + ' ' + f.fontFamily;
+    var tepi = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth', 'columnGap'].reduce(function (n, k) { return n + (parseFloat(s[k]) || 0); }, 0) + (p ? p.offsetWidth + (parseFloat(getComputedStyle(p).marginLeft) || 0) : 0) + 4;
+    var maks = 0, pilih = li[0], j;
+    for (j = 0; j < li.length; j++) { maks = Math.max(maks, cv.measureText(li[j].textContent).width); if (li[j].getAttribute('aria-selected') === 'true') { pilih = li[j]; } }
+    var lb = Math.ceil(maks + tepi) + 'px'; if (d.style.maxWidth !== lb) { d.style.maxWidth = lb; }
+    var penuh = pilih.textContent, polos = penuh.split(' · ')[0], ringkas = polos.replace(/^(\S{3})\S*/, '$1'), muat = d.clientWidth - tepi;
+    var teks = [penuh, polos, ringkas].filter(function (x) { return cv.measureText(x).width <= muat; })[0] || ringkas;
+    if (t.textContent !== teks) { t.textContent = teks; }
+  }
+}
+window.addEventListener('resize', function () { arPasBulan(); });
+if (document.fonts && document.fonts.ready) { document.fonts.ready.then(arPasBulan); }
 var LK_OK = (typeof WeakSet === 'function') ? new WeakSet() : null, LKO_T = 0;
 function lkOtomatis() {
   var ds = document.querySelectorAll('.kartu');
@@ -466,7 +490,7 @@ function lkOtomatis() {
     h.classList.add('lk1', 'lk-a'); h.style.margin = '-' + pt + 'px -' + pl + 'px 6px'; h.style.padding = '7px ' + pl + 'px'; h.style.borderRadius = 'calc(' + r + ' - 1px) calc(' + r + ' - 1px) 0 0';
   }
 }
-(function () { try { new MutationObserver(function () { if (LKO_T) { return; } LKO_T = requestAnimationFrame(function () { LKO_T = 0; try { lkOtomatis(); kpSeragam(); lkTandai(); } catch (e) {} }); }).observe(document.body, {childList: true, subtree: true}); } catch (e) {} })();
+(function () { try { new MutationObserver(function () { if (LKO_T) { return; } LKO_T = requestAnimationFrame(function () { LKO_T = 0; try { lkOtomatis(); kpSeragam(); arPasBulan(); lkTandai(); } catch (e) {} }); }).observe(document.body, {childList: true, subtree: true}); } catch (e) {} })();
 var LKN_T = 0;
 window.addEventListener('scroll', function () { if (LKN_T) { return; } LKN_T = requestAnimationFrame(function () { LKN_T = 0; try { lkTandai(); } catch (e) {} }); }, {passive: true});
 var ANG_T = 0;

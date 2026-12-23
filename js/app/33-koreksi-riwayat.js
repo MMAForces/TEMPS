@@ -167,7 +167,7 @@ async function krMuat() {
 }
 function krNav(judul, sub) {   // Index 650: pemilih bulan di ujung kanan (seperti Performance Bulanan), sejajar judul
   var ini = rkIsoHariIni().substring(0, 7), daftar = [], p = ini.split('-'), y = +p[0], m = +p[1];
-  for (var i = 0; i < 12; i++) { var b = y + '-' + ('0' + m).slice(-2); daftar.push([b, krNamaBulan(b) + (b === ini && window.innerWidth > 700 ? ' · ' + tt('bulan ini') : '')]); m--; if (m < 1) { m = 12; y--; } }
+  for (var i = 0; i < 12; i++) { var b = y + '-' + ('0' + m).slice(-2); daftar.push([b, krNamaBulan(b) + (b === ini ? ' · ' + tt('bulan ini') : '')]); m--; if (m < 1) { m = 12; y--; } }
   if (!daftar.some(function (x) { return x[0] === KR.bulan; })) { daftar.push([KR.bulan, krNamaBulan(KR.bulan)]); }
   return '<div class="ar-jd"><h2>' + esc(judul) + '</h2><span class="grow"></span>' + ddHtml(tt('Bulan'), daftar, KR.bulan, 'krPilihBulan') + '</div>' + (sub && !el('lgHadir') ? '<p class="m" style="margin:0 0 6px">' + esc(sub) + '</p>' : '');   // Web 1172: header sama untuk semua peran
 }
@@ -239,7 +239,7 @@ function ltData() { return ciTimData({bulan: LT.bulan || rkIsoHariIni().substrin
 function ltPilihBulan(v) { if (!v || v === LT.bulan) { return; } LT.bulan = v; LT.hs = ''; LT.d = null; ltMuat(); }
 function ltNav(n) {   // judul gaya Arsip Kerja: judul + jumlah kegiatan + pemilih bulan di kanan
   var ini = rkIsoHariIni().substring(0, 7), daftar = [], ak = LT.akhir && LT.akhir > ini ? LT.akhir : ini, p = ak.split('-'), y = +p[0], m = +p[1], b, i;   // Web 1081: pilihan ke depan sampai bulan terjauh yang sudah punya RKH tim atau hari libur (bulan_akhir dari server)
-  for (i = 0; i < 14; i++) { b = y + '-' + ('0' + m).slice(-2); daftar.push([b, krNamaBulan(b) + (b === ini && window.innerWidth > 700 ? ' · ' + tt('bulan ini') : '')]); m--; if (m < 1) { m = 12; y--; } }
+  for (i = 0; i < 14; i++) { b = y + '-' + ('0' + m).slice(-2); daftar.push([b, krNamaBulan(b) + (b === ini ? ' · ' + tt('bulan ini') : '')]); m--; if (m < 1) { m = 12; y--; } }
   if (!daftar.some(function (x) { return x[0] === LT.bulan; })) { daftar.push([LT.bulan, krNamaBulan(LT.bulan)]); }
   return '<div class="ar-jd"><h2>' + esc(tt('Kalender Kerja Tim')) + '</h2>' + '<span class="grow"></span>' + ddHtml(tt('Bulan'), daftar, LT.bulan, 'ltPilihBulan') + '</div>';
 }

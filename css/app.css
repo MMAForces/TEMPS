@@ -2971,10 +2971,11 @@ body.gulir header::after{opacity:1}}
 #isi .kartu>.ar-jd:has(>.dd){flex-wrap:wrap;column-gap:8px}
 #isi .kartu>.ar-jd:has(>.dd)>h2{flex:none;white-space:nowrap}
 #isi .kartu>.ar-jd:has(>.dd)>.grow{display:none}
-#isi .kartu>.ar-jd>.dd{flex:1 1 0;min-width:0;max-width:none;margin:0 0 0 12px}
-#isi .kartu>.ar-jd>.dd>.dd-b{width:100%;max-width:none;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px}
+#isi .kartu>.ar-jd>.dd{flex:0 0 auto;margin:0 0 0 auto}   /* desktop: lebar asli, mengikuti tulisan */
+#isi .kartu>.ar-jd:has(>.dd)>h2{margin-right:4px}
+#isi .kartu>.ar-jd>.dd>.dd-l{left:auto;right:0;min-width:100%;width:max-content;white-space:nowrap}
 #isi .kartu>.ar-jd>.dd .dd-t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-@media (max-width:700px){#isi .kartu>.ar-jd>.dd{margin-left:6px}#isi .kartu>.ar-jd>.dd>.dd-b{font-size:12px;padding-left:10px;padding-right:10px}
+@media (max-width:700px){#isi .kartu>.ar-jd>.dd{flex:1 1 0;min-width:0}#isi .kartu>.ar-jd>.dd>.dd-b{width:100%;max-width:none;min-width:0;justify-content:space-between;gap:6px}#isi .kartu>.ar-jd:has(>.dd)>h2{margin-right:0}#isi .kartu>.ar-jd>.dd>.dd-b{font-size:12px;padding-left:10px;padding-right:10px}
  /* di HP, bilah persentase Kalender Kerja turun ke baris kedua agar pemilih bulan tetap sebaris judul */
  #isi .kartu>.ar-jd:has(>.dd)>.ar-bw{order:9;flex:1 0 100%}#isi .kartu>.ar-jd:has(>.dd)>.ar-pis{display:none}}
 /* Web 1172: Kalender Kerja Tim di HP: tanggal di atas, skor di bawahnya tanpa bintang, jumlah kegiatan cukup angka */
@@ -2990,3 +2991,5 @@ body.gulir header::after{opacity:1}}
 /* Web 1172: header riwayat di luar halaman Arsip/Log ikut berlatar seperti header kartu lain */
 #isi .kartu>.ar-jd.kp-s:not(.ar-w .ar-jd){background:var(--lkc);border-bottom:1px solid var(--line);border-radius:25px 25px 0 0}
 @media (max-width:700px){#isi .kartu>.ar-jd.kp-s:not(.ar-w .ar-jd){border-radius:17px 17px 0 0}}
+/* Web 1173: layar sangat sempit (≤340px), judul boleh dua baris agar nama bulan tidak terpotong */
+@media (max-width:340px){#isi .kartu>.ar-jd:has(>.dd)>h2{flex:0 1 auto;min-width:0;max-width:96px;white-space:normal}}
