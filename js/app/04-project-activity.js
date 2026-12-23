@@ -276,12 +276,12 @@ function pjEkKepala(d, bl, TW) {   // Web 1168: susunan tulisan di atas tabel; n
   };
   var tambah = function (label, i, isi) { y += i === 0 ? 30 : (label ? 22 : 17); baris.push({label: label, isi: isi, y: y, sz: sz[i], b: bb[i]}); };
   bungkus(d.nama || '–', true, 15, 0).forEach(function (t, k) { tambah(k ? '' : lb[0], 0, [t]); });
-  var depan = ['PIC ', null, pjEkBersih(' ' + pic) + (mem.length ? '  |  Member : ' : '')];
+  var depan = ['PIC ', null, pjEkBersih(' ' + pic) + (mem.length ? '  |  Member ' : '')]; if (mem.length) { depan.push(null); }   // Web 1170: panah juga setelah Member
   if (!mem.length) { tambah(lb[1], 1, depan); }
   else {
     var nm = mem.length > 1 ? mem.slice(0, -1).join(', ') + ' & ' + mem[mem.length - 1] : mem[0];
-    var lw = pjEkW(depan[0], false, 12) + 16 + pjEkW(depan[2], false, 12);
-    bungkus(nm, false, 12, lw).forEach(function (t, k) { tambah(k ? '' : lb[1], 1, k ? [t] : depan.concat([t])); });
+    var lw = pjEkW(depan[0], false, 12) + 16 + pjEkW(depan[2], false, 12) + 16 + pjEkW(' ', false, 12);
+    bungkus(nm, false, 12, lw).forEach(function (t, k) { tambah(k ? '' : lb[1], 1, k ? [t] : depan.concat([' ' + t])); });
   }
   var tg = bl ? pjTglK(bl.mulai) + ' ' + bl.mulai.slice(0, 4) + ' s.d. ' + pjTglK(bl.selesai) + ' ' + bl.selesai.slice(0, 4) : tt('belum diatur');
   tambah(lb[2], 2, [pjEkBersih(tg)]);
