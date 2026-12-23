@@ -202,9 +202,10 @@ function pjTimBaris(d, r) {
   if (d.bisa_ubah_tim && !r.berlaku_sampai && r.status !== 'DITOLAK') {
     if (r.peran !== 'LEADER') { aksi += pjIb('jadikanLeader', 'Jadikan Leader', "pjLeaderBuka('" + esc(r.person_id) + "')") + pjIb('keluarkan', 'Keluarkan', "pjKeluarBuka('" + esc(r.person_id) + "')"); }
   }
-  if (r.peran === 'LEADER' && !r.berlaku_sampai) {   // CH-239: Tetap Leader sampai selesai
-    if (d.tetap_sampai) { chip += '<span class="pn-chip pn-k1" title="' + esc(tt('Berlaku sampai') + ' ' + pjTglK(d.tetap_sampai) + ' ' + d.tetap_sampai.slice(0, 4)) + '">' + esc(tt('Tetap Leader')) + '</span>'; }
-    if (d.bisa_tetap) { aksi += '<button type="button" class="pj-pk s" onclick="' + (d.tetap_sampai ? 'pjTetapCabut' : 'pjTetapBuka') + "('" + esc(r.person_id) + "')\">" + esc(tt(d.tetap_sampai ? 'Cabut tanda' : 'Tetap Leader')) + '</button>'; }
+  if (!r.berlaku_sampai) {   // CH-239/240: tetap di Project sampai selesai
+    var lama = r.tetap_sampai === undefined, ldr = r.peran === 'LEADER', ts = lama ? (ldr ? d.tetap_sampai : '') : r.tetap_sampai, bs = lama ? (ldr && d.bisa_tetap) : r.bisa_tetap, nmT = ldr ? 'Tetap Leader' : 'Tetap di tim';
+    if (ts) { chip += '<span class="pn-chip pn-k1" title="' + esc(tt('Berlaku sampai') + ' ' + pjTglK(ts) + ' ' + ts.slice(0, 4)) + '">' + esc(tt(nmT)) + '</span>'; }
+    if (bs) { aksi += '<button type="button" class="pj-pk s" onclick="' + (ts ? 'pjTetapCabut' : 'pjTetapBuka') + "('" + esc(r.person_id) + "')\">" + esc(tt(ts ? 'Cabut tanda' : nmT)) + '</button>'; }
   }
   if (r.bisa_putus) { aksi += pjIb('selesai', 'Putuskan permohonan', "pjPutusBukaDetail('" + esc(r.person_id) + "')", true); }
   if (r.bisa_tarik) { aksi += pjIb('keluarkan', 'Tarik anggota', "pjTarikBuka('" + esc(r.person_id) + "')"); }
