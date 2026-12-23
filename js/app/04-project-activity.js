@@ -350,6 +350,8 @@ function pjEkLayout() {
       cell(r, rc + k, 1, 1, t, {f: pk ? C.ST[pk][0] : C.PGV, c: pk ? C.ST[pk][1] : C.T, sz: 11, b: k === 2 || k === 5});
     });
   });
+  /* Web 1168: garis setebal pemisah bulan di batas Satuan-bulan pertama, antara kepala tabel dan Overall, dan keliling tabel */
+  [[X0 + cx[4] - 2, Y0, 2, TH], [X0, Y0 + ry[3] - 1, TW, 2], [X0 - 2, Y0 - 2, TW + 4, 2], [X0 - 2, Y0 + TH, TW + 4, 2], [X0 - 2, Y0, 2, TH], [X0 + TW, Y0, 2, TH]].forEach(function (g) { P.push({k: 'r', x: g[0], y: g[1], w: g[2], h: g[3], f: C.MO}); });
   /* legenda: kategori di kiri (60%), status di kanan (30%) */
   var kat = [], sdh = {}; akt.forEach(function (a) { if (!sdh[a.category_id]) { sdh[a.category_id] = 1; kat.push({t: a.category || '–', f: pjEkHsl(hue[a.category_id], 62, 46), w: 'p'}); } });
   var ST = C.ST, sts = [{t: tt('Timeline Project'), f: C.BLW, w: 'p', fl: 1}, {t: tt('Minggu ini'), f: C.NOW, w: 'b'}, {t: tt('Rencana'), f: ST.sy[0], s: ST.sy[1], w: 'p'}, {t: tt('Dikerjakan, belum tercapai'), f: ST.sm[0], s: ST.sm[1], w: 'p'}, {t: tt('Tercapai'), f: ST.sg[0], s: ST.sg[1], w: 'p'}];
