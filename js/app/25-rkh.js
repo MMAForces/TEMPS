@@ -152,8 +152,8 @@ var DDK = 'rk';
 function smTglTeks(t) { var h0 = rkIsoHariIni(); return t === h0 ? 'Hari ini' : (t === rkGeser(h0, -1) ? 'Kemarin' : khTgl(t)); }
 function smDaftarTgl() { var h0 = rkIsoHariIni(), l = [h0]; (SM.daftar || []).forEach(function (x) { if (l.indexOf(x.tanggal) < 0) { l.push(x.tanggal); } }); if (SM.tgl && l.indexOf(SM.tgl) < 0) { l.push(SM.tgl); } return l.sort().reverse(); }
 function smRoda() { rkKalBuka(SM.tgl, function (iso) { if (iso !== SM.tgl) { smPilihTgl(iso); } }, (SM.daftar || []).map(function (x) { return x.tanggal; })); }
-function rkHdIsi(ctx, kanan) {   // isi header "Hari ini ▾": ctx 'rk' (RKH) atau 'sm' (Submission)
-  if (ctx === 'sm' || ctx === 'rk') { var gt = ctx === 'sm' ? SM.tgl : RK.tgl, h0s = rkIsoHariIni(), rl = gt === h0s ? tt('Hari ini') : (gt === rkGeser(h0s, -1) ? tt('Kemarin') : (ctx === 'rk' && gt === rkGeser(h0s, 1) ? tt('Besok') : '')); return '<div class="pj-hr">' + pjIb('kembali', 'Daftar', ctx === 'sm' ? 'smKembali()' : 'rkKembali()') + '<div class="pj-hn"><h2>' + esc(smTglPanjang(gt)) + '</h2>' + (function () { var ch = (ctx === 'rk' && RK.mode === 'rincian' && RK.d && RK.d.hari_kerja) ? rkChipDetail(RK.d) : ''; return (rl || ch) ? '<p class="pj-t rk-ptc">' + (rl ? '<span>' + esc(rl) + '</span>' : '') + ch + '</p>' : ''; })() + '</div>' + (kanan || '') + '</div>'; }
+function rkHdIsi(ctx, kanan, sub) {   // isi header "Hari ini ▾": ctx 'rk' (RKH) atau 'sm' (Submission)
+  if (ctx === 'sm' || ctx === 'rk') { var gt = ctx === 'sm' ? SM.tgl : RK.tgl, h0s = rkIsoHariIni(), rl = gt === h0s ? tt('Hari ini') : (gt === rkGeser(h0s, -1) ? tt('Kemarin') : (ctx === 'rk' && gt === rkGeser(h0s, 1) ? tt('Besok') : '')); return '<div class="pj-hr">' + pjIb('kembali', 'Daftar', ctx === 'sm' ? 'smKembali()' : 'rkKembali()') + '<div class="pj-hn"><h2>' + esc(smTglPanjang(gt)) + '</h2>' + (function () { var ch = (ctx === 'rk' && RK.mode === 'rincian' && RK.d && RK.d.hari_kerja) ? rkChipDetail(RK.d) : ''; return (rl || ch || sub) ? '<p class="pj-t rk-ptc">' + (rl ? '<span>' + esc(rl) + '</span>' : '') + ch + (sub || '') + '</p>' : ''; })() + '</div>' + (kanan || '') + '</div>'; }
   var sm = ctx === 'sm', tgl = sm ? SM.tgl : RK.tgl, daf = sm ? smDaftarTgl() : rkDaftarTgl(), tx = sm ? smTglTeks : rkTglTeks, sb = sm ? function (t) { return rkTglSub(t); } : rkTglSub;
   DDK = ctx;
   return '<div class="rk-hi"><div class="rk-dd"><button type="button" class="rk-dt" id="rkDtBtn" aria-haspopup="dialog" onclick="rkDtKlik(\'' + ctx + '\')" aria-label="' + (sm ? 'Pilih tanggal Submission' : 'Pilih tanggal RKH') + '">' + esc(tx(tgl)) + '<span aria-hidden="true">▾</span></button></div>' + (kanan || '') + '</div>';
@@ -400,15 +400,17 @@ function rkFabSinkron() {
     if (e) { var sv = e.querySelector('svg'); daftar.push({k: 'e', b: e, teks: 'Edit RKH', ik: sv ? sv.outerHTML : ''}); }
     var pj = isi.querySelector('.pj-lh .pj-tm');   // WEB 1154: "+ Buat Project" (Staff) ikut melayang
     if (pj) { daftar.push({k: 'p', b: pj, teks: '+ ' + tt('Buat Project'), ik: ''}); }
+    var sm = isi.querySelector('#smKirimB');   // Web 1175: Submit (Submission) melayang di HP
+    if (sm) { daftar.push({k: 's', b: sm, teks: 'Submit', ik: '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>'}); }
   }
   var w = el('rkFab');
   if (!daftar.length) { if (w) { w.remove(); } return; }
   if (!w) { w = document.createElement('div'); w.id = 'rkFab'; document.body.appendChild(w); }
-  var sig = daftar.map(function (x) { return x.k + x.teks + (x.b.disabled ? '0' : '1'); }).join('|');
+  var sig = daftar.map(function (x) { return x.k + x.teks + (x.b.disabled ? '0' : '1') + (x.b.classList.contains('mati') ? 'm' : ''); }).join('|');
   if (w.getAttribute('data-sig') === sig) { return; }
   w.setAttribute('data-sig', sig); w.innerHTML = '';
   daftar.forEach(function (x) {
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'fb-' + x.k; b.disabled = !!x.b.disabled;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fb-' + x.k + (x.b.classList.contains('mati') ? ' mati' : ''); b.disabled = !!x.b.disabled;
     b.innerHTML = x.ik + '<span>' + esc(x.teks) + '</span>';
     b.onclick = function () { x.b.click(); };
     w.appendChild(b);

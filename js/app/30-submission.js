@@ -162,13 +162,17 @@ function smKembali() {
 function smKepala() {   // header lengket seperti RKH: "Hari ini ▾"; di kanan: status, tombol Simpan draf dan Submit (bila boleh mengisi)
   var d = SM.d && SM.d.tanggal === SM.tgl ? SM.d : null, st = d ? (SM_STATUS[d.status] || ['p-off', d.status]) : null, k = '';
   if (st) { k += smChipStatus({status: d.status, saya_pengisi: !!(d.hak && d.hak.isi)}); }
-  if (d && d.dibuka && d.hak.isi) { k = '<span class="pn-sv" id="smSv" role="status" aria-live="polite"></span>' + (d.celah && d.celah.length ? '<button type="button" class="sm-cl" onclick="smLompatCelah()">' + d.celah.length + ' ' + esc(tt('belum lengkap')) + '</button>' : '') + k + '<button type="button" class="rk-tb" id="smKirimB" onclick="smKonfirmSubmit()">Submit</button>'; }
+  // Web 1175: di HP status dan "belum lengkap" pindah ke baris tanggal (seperti RKH); di komputer tetap di kanan header
+  var cl = d && d.dibuka && d.hak.isi && d.celah && d.celah.length ? '<button type="button" class="sm-cl" onclick="smLompatCelah()">' + d.celah.length + ' ' + esc(tt('belum lengkap')) + '</button>' : '';
+  var hp = k || cl ? '<span class="sm-hpm">' + k + cl + '</span>' : '';
+  if (k) { k = '<span class="sm-dk">' + k + '</span>'; }
+  if (d && d.dibuka && d.hak.isi) { k = '<span class="pn-sv" id="smSv" role="status" aria-live="polite"></span>' + (cl ? '<span class="sm-dk">' + cl + '</span>' : '') + k + '<button type="button" class="rk-tb" id="smKirimB" onclick="smKonfirmSubmit()">Submit</button>'; }
   var put = !!(d && d.hak && d.hak.putus), tun = put ? (+d.usulan_tertunda || 0) : 0;   // Index 642: tombol review Staff pindah ke header (seperti Submit); usulan activity yang belum diputuskan = Approve mati + keterangan di bawah tombol
   if (put) { k += '<button type="button" class="rk-tb" id="smApproveB"' + (tun ? ' disabled title="' + esc(tt('Putuskan dulu usulan activity baru di Katalog Technical Activity.')) + '"' : '') + ' onclick="smApproveDlg()">Approve</button><button type="button" class="rk-tb s" id="smRevisiB" onclick="smRevisiDlg()">Revision…</button>'; }
   setTimeout(function () { try { smTombolSubmit(); } catch (e) { /* abaikan */ } }, 0);
   var cat = '';   // Web 1175: keterangan "Draf boleh disimpan…" dihapus (permintaan pemilik 23 Des)
   var bn = tun ? '<button type="button" class="sm-bn" onclick="smKeKatalog()" role="status"><span>' + esc('Ada ' + tun + ' usulan activity baru yang belum diputuskan. Putuskan dulu di Katalog Technical Activity sebelum Approve.') + '</span><b>' + esc(tt('Buka Katalog')) + ' ›</b></button>' : '';   // Skema 1 (pemilik 27 Nov): banner satu baris di bawah baris judul, dapat diklik ke Katalog
-  return '<div class="rk-hd sm-hd">' + rkHdIsi('sm', k ? '<div class="sm-ka"><div class="rk-ha">' + k + '</div>' + cat + '</div>' : '') + '</div>' + bn;
+  return '<div class="rk-hd sm-hd">' + rkHdIsi('sm', k ? '<div class="sm-ka"><div class="rk-ha">' + k + '</div>' + cat + '</div>' : '', hp) + '</div>' + bn;
 }
 function smKeKatalog() {   // Katalog Technical Activity Staff ada di menu Profil; gulir ke bagiannya setelah termuat
   buka('profil'); var n = 0;
