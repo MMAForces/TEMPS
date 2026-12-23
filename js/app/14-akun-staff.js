@@ -449,7 +449,7 @@ function kpSeragam() {
     if (pt && pl) { h.style.margin = '-' + pt + 'px -' + pl + 'px 8px'; h.style.padding = '7px ' + pl + 'px'; }
   }
 }
-/* Web 1173: lebar pemilih bulan = label terpanjang (+ "bulan ini"); bila ruang kurang, mengikuti sisa ruang dan label diringkas, tidak dipotong */
+/* Web 1173: lebar pemilih bulan mengikuti tulisan yang tampil; bila ruang kurang, mengecil dan label diringkas, tidak dipotong */
 function arPasBulan() {
   var ds = document.querySelectorAll('#isi .kartu > .ar-jd > .dd'); if (!ds.length) { return; }
   var cv = arPasBulan.cv || (arPasBulan.cv = document.createElement('canvas').getContext('2d'));
@@ -463,11 +463,12 @@ function arPasBulan() {
     }
     var s = getComputedStyle(b), f = getComputedStyle(t); cv.font = f.fontStyle + ' ' + f.fontWeight + ' ' + f.fontSize + ' ' + f.fontFamily;
     var tepi = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth', 'columnGap'].reduce(function (n, k) { return n + (parseFloat(s[k]) || 0); }, 0) + (p ? p.offsetWidth + (parseFloat(getComputedStyle(p).marginLeft) || 0) : 0) + 4;
-    var maks = 0, pilih = li[0], j;
-    for (j = 0; j < li.length; j++) { maks = Math.max(maks, cv.measureText(li[j].textContent).width); if (li[j].getAttribute('aria-selected') === 'true') { pilih = li[j]; } }
-    var lb = Math.ceil(maks + tepi) + 'px'; if (d.style.maxWidth !== lb) { d.style.maxWidth = lb; }
-    var penuh = pilih.textContent, polos = penuh.split(' · ')[0], ringkas = polos.replace(/^(\S{3})\S*/, '$1'), muat = d.clientWidth - tepi;
-    var teks = [penuh, polos, ringkas].filter(function (x) { return cv.measureText(x).width <= muat; })[0] || ringkas;
+    var pilih = li[0], j;
+    for (j = 0; j < li.length; j++) { if (li[j].getAttribute('aria-selected') === 'true') { pilih = li[j]; } }
+    var penuh = pilih.textContent, polos = penuh.split(' · ')[0], ringkas = polos.replace(/^(\S{3})\S*/, '$1'), lebar = function (x) { return Math.ceil(cv.measureText(x).width + tepi); };
+    d.style.maxWidth = lebar(penuh) + 'px';   // ukur sisa ruang dengan label lengkap
+    var ruang = d.clientWidth, teks = [penuh, polos, ringkas].filter(function (x) { return lebar(x) <= ruang + 1; })[0] || ringkas;
+    d.style.maxWidth = lebar(teks) + 'px';   // lebar mengikuti tulisan yang tampil
     if (t.textContent !== teks) { t.textContent = teks; }
   }
 }
