@@ -2987,3 +2987,6 @@ body.gulir header::after{opacity:1}}
  .ar-w .ar-tim button.ar-sel .ar-cl::before{display:none}
  .ar-w .ar-tim .ar-akt,.ar-w .ar-tim button.ar-sel.ar-rc .ar-l{display:none}
 }
+/* Web 1172: header riwayat di luar halaman Arsip/Log ikut berlatar seperti header kartu lain */
+#isi .kartu>.ar-jd.kp-s:not(.ar-w .ar-jd){background:var(--lkc);border-bottom:1px solid var(--line);border-radius:25px 25px 0 0}
+@media (max-width:700px){#isi .kartu>.ar-jd.kp-s:not(.ar-w .ar-jd){border-radius:17px 17px 0 0}}
