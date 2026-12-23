@@ -407,7 +407,8 @@ function pjEkLayout() {
     });
     return ln.length * 22;
   };
-  var hk = alir(kat, X0, TW * 0.6, false), hs = alir(sts, X0 + TW * 0.7, TW * 0.3, true), H = LY + Math.max(hk, hs) + PAD;
+  var lSts = sts.reduce(function (j, it) { return j + 24 + pjEkW(pjEkBersih(it.t), false, 11) + 16; }, -16);   // Web 1169: pil status selalu satu baris
+  var hk = alir(kat, X0, Math.max(200, TW - lSts - 32), false), hs = alir(sts, X0 + TW - Math.min(TW, lSts), Math.min(TW, lSts), true), H = LY + Math.max(hk, hs) + PAD;
   P.unshift({k: 'r', x: 0, y: 0, w: W, h: H, f: C.BG});
   return {w: W, h: H, p: P};
 }
