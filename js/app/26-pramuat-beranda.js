@@ -468,12 +468,6 @@ function rbWm(t, d) {
   else if (nxt >= 0) { ket = hariIni ? 'Berikutnya pukul ' + rkJamTeks(sl[nxt].m) : 'Mulai pukul ' + rkJamTeks(sl[nxt].m); kls = 'p-wait'; }
   else { ket = 'Keterlibatan Anda hari ini sudah selesai'; }
   var sum = '<div class="rb-s"><div class="rb-st"><span class="pill ' + kls + '" style="position:static">' + esc(ket) + '</span>' + (sl.length ? '<span class="m">' + esc(BAHASA === 'en' ? 'You are involved in ' + nKeg + ' ' + (nKeg === 1 ? 'activity' : 'activities') : 'Anda terlibat di dalam ' + nKeg + ' kegiatan') + '</span>' : '') + '</div>';
-  if (fokus) {
-    var ot = rbOrangSlot(t, fokus);
-    sum += '<div class="rb-sj"><b>' + esc(fokus.r.sub) + '</b> <span class="m">' + esc(rkJamTeks(fokus.m) + ' - ' + rkJamTeks(fokus.s) + ' WIB') + '</span></div>' +
-      '<div class="m">' + esc((fokus.r.category || fokus.r.main) + (fokus.r.main && fokus.r.category ? ' › ' + fokus.r.main : '')) + '</div>' +
-      '<div class="rb-sa">' + (ot.length ? rkAvTumpuk(pm, ot, namaD) : '') + '<span class="m">' + (fokus.r.pic.id === t.saya_id ? 'Anda PIC' : 'PIC ' + esc(fokus.r.pic.nama || '—')) + '</span></div>';
-  }
   sum += '</div>';
   var tl = '';
   if (sl.length) {
