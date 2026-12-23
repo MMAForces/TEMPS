@@ -40,7 +40,7 @@ function pjRangka() {
   return a + '<div class="pj-g">' + k + '</div><span class="sr-only" role="status">' + esc(tt('Memuat…')) + '</span>';
 }
 /* Web 1132 (CH-230): Working Member dapat melihat Project rekan (hanya lihat). Daftarnya terpisah dari "Project saya". */
-function pjRepoBoleh() { return (khStaff() || khWm()) && MODE !== 'ADMINISTRATOR'; }   // WEB 1154 (CH-232): Staff juga
+function pjRepoBoleh() { return (khStaff() || khWm()) && MODE !== 'ADMINISTRATOR' && !(SAYA && SAYA.status === 'INACTIVE'); }   // WEB 1154 (CH-232): Staff juga
 function pjDaftarPilih() { return pjRepoBoleh() ? (PJ.milik || 'SEMUA') : 'SAYA'; }   // WEB 1153: bawaan WM = Semua project (milik sendiri + rekan)
 function pjRepoAktif() { return pjDaftarPilih() === 'LAIN'; }
 function pjRepoPakai() { return pjDaftarPilih() !== 'SAYA'; }
@@ -201,6 +201,10 @@ function pjTimBaris(d, r) {
   var aksi = '';
   if (d.bisa_ubah_tim && !r.berlaku_sampai && r.status !== 'DITOLAK') {
     if (r.peran !== 'LEADER') { aksi += pjIb('jadikanLeader', 'Jadikan Leader', "pjLeaderBuka('" + esc(r.person_id) + "')") + pjIb('keluarkan', 'Keluarkan', "pjKeluarBuka('" + esc(r.person_id) + "')"); }
+  }
+  if (r.peran === 'LEADER' && !r.berlaku_sampai) {   // CH-239: Tetap Leader sampai selesai
+    if (d.tetap_sampai) { chip += '<span class="pn-chip pn-k1" title="' + esc(tt('Berlaku sampai') + ' ' + pjTglK(d.tetap_sampai) + ' ' + d.tetap_sampai.slice(0, 4)) + '">' + esc(tt('Tetap Leader')) + '</span>'; }
+    if (d.bisa_tetap) { aksi += '<button type="button" class="pj-pk s" onclick="' + (d.tetap_sampai ? 'pjTetapCabut' : 'pjTetapBuka') + "('" + esc(r.person_id) + "')\">" + esc(tt(d.tetap_sampai ? 'Cabut tanda' : 'Tetap Leader')) + '</button>'; }
   }
   if (r.bisa_putus) { aksi += pjIb('selesai', 'Putuskan permohonan', "pjPutusBukaDetail('" + esc(r.person_id) + "')", true); }
   if (r.bisa_tarik) { aksi += pjIb('keluarkan', 'Tarik anggota', "pjTarikBuka('" + esc(r.person_id) + "')"); }

@@ -19,9 +19,13 @@ async function tampilInactive() {
   if (r.data.status === 'ACTIVE') { location.reload(); return; }
   SI.st = r.data; gambarInactive('');
 }
+function inaProjectBuka(id) { PJ.id = id; PJ.det = null; PJ.ren = null; buka('project'); }
 function gambarInactive(pesan) {
   var s = SI.st, a = s.pengajuan, h = kepala('Akun tidak aktif');
   h += '<div class="ban"><p style="font-weight:700">Akun kamu sedang tidak aktif</p><p class="cap">Data dan sertifikat kamu tetap tersimpan. Kamu dapat mengajukan aktivasi ulang kepada Administrator.</p></div>';
+  (s.project_tetap || []).forEach(function (p) {   // CH-239: Project yang masih dipimpin
+    h += '<div class="kartu"><div class="baris" role="button" tabindex="0" onclick="inaProjectBuka(\'' + esc(p.id) + '\')" onkeydown="if(event.key===\'Enter\'){inaProjectBuka(\'' + esc(p.id) + '\')}"><div class="grow"><b>' + esc(p.nama) + '</b><div class="m">' + esc(tt('Anda masih Leader Project ini sampai') + ' ' + tglPendek(p.sampai)) + '</div></div><span aria-hidden="true">›</span></div></div>';
+  });
   h += lmSlot();   // Web 940: Laporan Magang tetap dapat dikirim setelah akun Inactive
   h += inaKartuPintas();   // Web 989: pintasan Arsip Kerja + Sertifikat & Raport
   if (s.ada_arsip) { h += '<div class="kartu">' + barisMenu('Lihat arsip Group Department lama', 'tampilArsip()') + '</div>'; }
@@ -707,3 +711,4 @@ Object.assign(KAMUS, {"Arsip Kerja": "Work Archive", "Sertifikat & Raport": "Cer
 Object.assign(KAMUS, {"Skor mingguan": "Weekly scores"});
 Object.assign(KAMUS, {"Jenis": "Type", "Skor": "Score", "Periode": "Period", "sementara": "provisional", "Tepat waktu": "On time", "Terlambat": "Late", "Tidak hadir": "Absent", "Izin / Sakit / Cuti": "Leave / Sick / Time off", "Ketuk tanggal berwarna untuk melihat rincian.": "Tap a coloured date to see details.", "Hadir tepat waktu": "On time", "Hadir terlambat": "Late", "Hadir sangat terlambat": "Very late", "Tidak hadir tanpa keterangan": "Absent without notice", "Izin": "Leave", "Sakit": "Sick", "Cuti": "Time off", "Tidak tersedia": "Unavailable", "Libur": "Holiday", "Menunggu pengesahan": "Awaiting approval", "Hadir": "Present", "Telat": "Late", "Absen": "Absent", "Selesai": "Done", "Sedang berjalan": "In progress", "Dibatalkan": "Cancelled", "Terbuka": "Open", "Belum mulai": "Not started", "Lewat deadline": "Past deadline", "Masuk": "Added"});
 Object.assign(KAMUS, {"Periode": "Period", "Performance": "Performance", "jenis": "kinds", "Pratinjau tidak tersedia": "Preview not available", "Sertifikat": "Certificates", "Tgl terbit": "Issued on", "Belum ada dokumen yang terbit.": "No documents have been issued yet.", "Bulanan (resmi)": "Monthly (official)", "Mingguan": "Weekly"});
+/* CH-239 */ Object.assign(KAMUS, {"Tetap Leader": "Stays Leader", "Cabut tanda": "Remove mark", "Tandai": "Mark", "Berlaku sampai": "Valid until", "Tetap Leader sampai selesai?": "Stay Leader until finished?", "tetap memimpin Project ini setelah periodenya berakhir. Ia hanya bisa membuka Project ini. Tidak masuk RKH, kehadiran, atau penilaian.": "keeps leading this Project after their period ends. They can only open this Project. Not included in daily plans, attendance, or assessment.", "Cabut tanda Tetap Leader?": "Remove the Stays Leader mark?", "Bila akunnya sudah tidak aktif, ia keluar dari Project dan Project butuh Leader baru.": "If the account is already inactive, they leave the Project and it will need a new Leader.", "Anda masih Leader Project ini sampai": "You still lead this Project until"});
