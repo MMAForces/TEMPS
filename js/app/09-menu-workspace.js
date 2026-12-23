@@ -110,8 +110,11 @@ function gambarMenu() {
     return '<button class="' + (AKT === d[0] ? 'on' : '') + '" onclick="menuKlik(\'' + d[0] + '\')" aria-label="' + d[1] + '"' + (AKT === d[0] ? ' aria-current="page"' : '') + '>' + ikon(d[0] === 'nilai' ? 'asesmen' : d[0]) + '<span>' + d[1] + '</span>' + (d[0] === 'lainnya' || d[0] === 'sistem' ? bdg(d[0]) : (d[0] === 'nilai' ? bdg('t_nilai') : (d[0] === 'approval' ? bdg('t_approval') : ''))) + '</button>';
   }).join('');
   if (pop) { pop.remove(); }
-  mnPindah(false); mnSubPindah(false); setTimeout(function () { try { mnSubPindah(false); } catch (e) {} }, 520); segarPending();
+  mnPantau(m); mnPindah(false); mnSubPindah(false); setTimeout(function () { try { mnSubPindah(false); } catch (e) {} }, 520); segarPending();
 }
+/* Web 1175: penanda menu terpilih diukur ulang setiap kali lebar tombol berubah (label melebar, font selesai dimuat); sebelumnya bisa tertinggal berbentuk bulat. */
+var MN_RO = window.ResizeObserver ? new ResizeObserver(function () { var n = el('mnInd'), b = document.querySelector('#menu button.on'); if (n && b && b.offsetWidth && !n.classList.contains('jalan')) { mnTata(mnPos(b)); } }) : null;
+function mnPantau(m) { if (!MN_RO) { return; } MN_RO.disconnect(); Array.prototype.forEach.call(m.querySelectorAll(':scope > button'), function (b) { MN_RO.observe(b); }); }
 if (window.ResizeObserver) { new ResizeObserver(function () { var n = el('mnInd'), b = document.querySelector('#menu button.on'); if (n && b && b.offsetWidth && !n.classList.contains('jalan')) { mnTata(mnPos(b)); } }).observe(document.documentElement); }
 window.addEventListener('resize', function () { var b = document.querySelector('#menu button.on'); if (b) { mnTata(mnPos(b)); } try { mnSubPindah(false); } catch (e) {} });
 

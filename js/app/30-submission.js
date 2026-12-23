@@ -166,7 +166,7 @@ function smKepala() {   // header lengket seperti RKH: "Hari ini ▾"; di kanan:
   var put = !!(d && d.hak && d.hak.putus), tun = put ? (+d.usulan_tertunda || 0) : 0;   // Index 642: tombol review Staff pindah ke header (seperti Submit); usulan activity yang belum diputuskan = Approve mati + keterangan di bawah tombol
   if (put) { k += '<button type="button" class="rk-tb" id="smApproveB"' + (tun ? ' disabled title="' + esc(tt('Putuskan dulu usulan activity baru di Katalog Technical Activity.')) + '"' : '') + ' onclick="smApproveDlg()">Approve</button><button type="button" class="rk-tb s" id="smRevisiB" onclick="smRevisiDlg()">Revision…</button>'; }
   setTimeout(function () { try { smTombolSubmit(); } catch (e) { /* abaikan */ } }, 0);
-  var cat = d && d.dibuka && d.hak && d.hak.isi ? '<div class="m sm-cat">' + esc(tt('Draf boleh disimpan kapan pun. Submit mengunci form sampai Staff memutuskan.')) + '</div>' : '';
+  var cat = '';   // Web 1175: keterangan "Draf boleh disimpan…" dihapus (permintaan pemilik 23 Des)
   var bn = tun ? '<button type="button" class="sm-bn" onclick="smKeKatalog()" role="status"><span>' + esc('Ada ' + tun + ' usulan activity baru yang belum diputuskan. Putuskan dulu di Katalog Technical Activity sebelum Approve.') + '</span><b>' + esc(tt('Buka Katalog')) + ' ›</b></button>' : '';   // Skema 1 (pemilik 27 Nov): banner satu baris di bawah baris judul, dapat diklik ke Katalog
   return '<div class="rk-hd sm-hd">' + rkHdIsi('sm', k ? '<div class="sm-ka"><div class="rk-ha">' + k + '</div>' + cat + '</div>' : '') + '</div>' + bn;
 }
