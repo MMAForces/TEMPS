@@ -417,6 +417,38 @@ function bdPotong() {   // Web 1149: Beranda lebar, batas atas guliran = garis h
   });
 }
 /* ATURAN (pemilik 19 Nov 2026): semua card yang punya header (judul) memakai header lengket seperti card Gantt (kelas lk1). Card yang headernya belum ber-lk1 ditandai otomatis di sini; dikecualikan: pop up, kerangka muat, Beranda lebar, dan card di dalam wadah yang bergulir sendiri (sticky tidak berlaku di sana). */
+/* Web 1172: header semua kartu di halaman diseragamkan dengan kartu Beranda: ikon berwarna + judul kecil (pemilik, 23 Des) */
+var KP_IKON = [
+  [/kalender|calendar|jadwal|schedule|libur|rkh|daily (work )?plan|rencana/i, 'rkh', 't-blue'],
+  [/absensi|attendance|kehadiran|clock|izin|tidak hadir/i, 'kehadiran', 't-mint'],
+  [/riwayat|history|log |audit/i, 'audit', 't-purple'],
+  [/keputusan|approval|usulan|pengajuan|permohonan|menunggu|request|pending/i, 'approval', 't-pink'],
+  [/submission|report|laporan|berkas/i, 'submission', 't-blue'],
+  [/sertifikat|certificate|raport|lencana|badge/i, 'sert_raport', 't-yellow'],
+  [/skor|score|peringkat|ranking|nilai|assessment|asesmen|accuracy/i, 'nilai', 't-mint'],
+  [/project/i, 'project', 't-purple'],
+  [/task|technical activity|katalog|catalog|activity|aktivitas|kegiatan/i, 'tugas', 't-purple'],
+  [/lokasi|location|titik|peta|wilayah/i, 'kehadiran', 't-mint'],
+  [/email|notif|pengingat|privasi|privacy/i, 'beranda', 't-yellow'],
+  [/tim|team|anggota|member|staff|pendamping|mutasi|pendaftar|penempatan|pemindahan|perpindahan/i, 'tim', 't-blue'],
+  [/profil|profile|akun|account|data pribadi|periode|period|jabatan/i, 'profil', 't-pink'],
+  [/sistem|system|backup|penjadwal|status|pekerjaan|kapasitas|pemulih/i, 'sistem', 't-blue'],
+  [/konfigurasi|organisasi|struktur|parameter|logo|teks|setup/i, 'konfigurasi', 't-purple']
+];
+function kpJenis(j) { for (var i = 0; i < KP_IKON.length; i++) { if (KP_IKON[i][0].test(j)) { return KP_IKON[i]; } } return [null, 'semua', 't-mint']; }
+function kpSeragam() {
+  var ds = document.querySelectorAll('#isi .kartu > .lk1, #isi .kartu > .ar-jd');
+  for (var i = 0; i < ds.length; i++) {
+    var h = ds[i]; if (h.querySelector('.tile')) { continue; }
+    if (h.closest('.dlg,.bd-w,.pj-hd,.pj-lh') || h.matches('.rk-hd,.sm-top')) { continue; }
+    var jd = h.matches('h2,h3') ? h : h.querySelector('h2,h3'); if (!jd) { continue; }
+    var teks = (jd.textContent || '').trim(); if (!teks) { continue; }
+    var k = kpJenis(teks), t = document.createElement('div'); t.className = 'tile ' + k[2]; t.innerHTML = ikon(k[1]);
+    h.insertBefore(t, h.firstChild); h.classList.add('kp-s');
+    var cs = getComputedStyle(h.parentNode), pt = parseFloat(cs.paddingTop) || 0, pl = parseFloat(cs.paddingLeft) || 0;
+    if (pt && pl) { h.style.margin = '-' + pt + 'px -' + pl + 'px 8px'; h.style.padding = '7px ' + pl + 'px'; }
+  }
+}
 var LK_OK = (typeof WeakSet === 'function') ? new WeakSet() : null, LKO_T = 0;
 function lkOtomatis() {
   var ds = document.querySelectorAll('.kartu');
@@ -434,7 +466,7 @@ function lkOtomatis() {
     h.classList.add('lk1', 'lk-a'); h.style.margin = '-' + pt + 'px -' + pl + 'px 6px'; h.style.padding = '7px ' + pl + 'px'; h.style.borderRadius = 'calc(' + r + ' - 1px) calc(' + r + ' - 1px) 0 0';
   }
 }
-(function () { try { new MutationObserver(function () { if (LKO_T) { return; } LKO_T = requestAnimationFrame(function () { LKO_T = 0; try { lkOtomatis(); lkTandai(); } catch (e) {} }); }).observe(document.body, {childList: true, subtree: true}); } catch (e) {} })();
+(function () { try { new MutationObserver(function () { if (LKO_T) { return; } LKO_T = requestAnimationFrame(function () { LKO_T = 0; try { lkOtomatis(); kpSeragam(); lkTandai(); } catch (e) {} }); }).observe(document.body, {childList: true, subtree: true}); } catch (e) {} })();
 var LKN_T = 0;
 window.addEventListener('scroll', function () { if (LKN_T) { return; } LKN_T = requestAnimationFrame(function () { LKN_T = 0; try { lkTandai(); } catch (e) {} }); }, {passive: true});
 var ANG_T = 0;

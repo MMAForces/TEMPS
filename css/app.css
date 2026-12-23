@@ -2959,3 +2959,11 @@ button.tk-kx{display:inline-flex;align-items:center;gap:6px;width:auto;max-width
 body.gulir header::after{opacity:1}}
 /* Web 1171: di HP kolom Submission bertumpuk; jarak samping kolom Deadline (untuk tampilan lebar) dihapus agar jamnya rata dengan baris di bawahnya */
 @media (max-width:899px){.sm-rg>.sm-c:nth-child(2):not(:last-child){margin-right:0}}
+/* Web 1172: header kartu seragam dengan Beranda (ikon 28 px, judul 16 px, tinggi 42 px; di HP 26 px dan 40 px) */
+#isi .kartu>.kp-s{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-height:42px;height:auto;box-sizing:border-box}
+#isi .kartu>.kp-s>.tile{flex:none;margin:0;width:28px;height:28px;border-radius:9px}
+#isi .kartu>.kp-s>.tile svg{width:18px;height:18px}
+#isi .kartu>h2.kp-s,#isi .kartu>h3.kp-s,#isi .kartu>.kp-s h2,#isi .kartu>.kp-s h3{font-family:'DM Serif Display',serif;font-weight:400;font-size:16px;line-height:1.15}
+#isi .kartu>.kp-s h2,#isi .kartu>.kp-s h3{margin:0}
+#isi .kartu>.kp-s .dd>button,#isi .kartu>.kp-s>button:not(.pj-ib){min-height:30px;padding-top:2px;padding-bottom:2px;margin-top:0;margin-bottom:0;font-size:12.5px}
+@media (max-width:700px){#isi .kartu>.kp-s{min-height:40px}#isi .kartu>.kp-s>.tile{width:26px;height:26px;border-radius:8px}#isi .kartu>.kp-s>.tile svg{width:16px;height:16px}}
