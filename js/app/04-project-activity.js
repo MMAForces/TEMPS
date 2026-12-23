@@ -259,6 +259,34 @@ function pjEkHsl(h, s, l, a) {
 }
 function pjEkPr(x) { if (x === null || x === undefined || isNaN(x)) { return ''; } return x <= 50 ? 'sm' : x < 80 ? 'sy' : x <= 100 ? 'sg' : 'sb'; }
 /* susun tata letak: daftar bentuk (kotak, teks, pil, segitiga) yang dipakai PNG dan PDF sehingga hasilnya sama */
+function pjEkKepala(d, bl, TW) {   // Web 1168: susunan tulisan di atas tabel; nama member yang panjang dilanjutkan ke baris berikutnya
+  var tim = (d.tim || []).filter(function (r) { return !r.berlaku_sampai && r.status !== 'MENUNGGU' && r.status !== 'DITOLAK'; });
+  var pic = d.leader && d.leader.nama ? d.leader.nama : '–';
+  var mem = tim.filter(function (r) { return r.peran !== 'LEADER' && r.nama; }).map(function (r) { return r.nama; });
+  var lb = ['Project Title', 'Project Member', 'Project Timeline'], sz = [15, 12, 12], bb = [true, false, false];
+  var xt = Math.max(pjEkW(lb[0], true, 15), pjEkW(lb[1], false, 12), pjEkW(lb[2], false, 12)) + 8, xi = xt + 12, lebar = Math.max(200, TW - xi);
+  var baris = [], y = 22;
+  var bungkus = function (teksnya, b, s, awal) {   // pecah per kata; awal = lebar yang sudah terpakai di baris pertama
+    var out = [], cur = '', sisa = lebar - awal;
+    pjEkBersih(teksnya).split(' ').forEach(function (k) {
+      var c = cur ? cur + ' ' + k : k;
+      if (cur && pjEkW(c, b, s) > sisa) { out.push(cur); cur = k; sisa = lebar; } else { cur = c; }
+    });
+    out.push(cur); return out;
+  };
+  var tambah = function (label, i, isi) { y += i === 0 ? 30 : (label ? 22 : 17); baris.push({label: label, isi: isi, y: y, sz: sz[i], b: bb[i]}); };
+  bungkus(d.nama || '–', true, 15, 0).forEach(function (t, k) { tambah(k ? '' : lb[0], 0, [t]); });
+  var depan = ['PIC ', null, pjEkBersih(' ' + pic) + (mem.length ? '  |  Member : ' : '')];
+  if (!mem.length) { tambah(lb[1], 1, depan); }
+  else {
+    var nm = mem.length > 1 ? mem.slice(0, -1).join(', ') + ' & ' + mem[mem.length - 1] : mem[0];
+    var lw = pjEkW(depan[0], false, 12) + 16 + pjEkW(depan[2], false, 12);
+    bungkus(nm, false, 12, lw).forEach(function (t, k) { tambah(k ? '' : lb[1], 1, k ? [t] : depan.concat([t])); });
+  }
+  var tg = bl ? pjTglK(bl.mulai) + ' ' + bl.mulai.slice(0, 4) + ' s.d. ' + pjTglK(bl.selesai) + ' ' + bl.selesai.slice(0, 4) : tt('belum diatur');
+  tambah(lb[2], 2, [pjEkBersih(tg)]);
+  return {t: y + 20, xt: xt, xi: xi, baris: baris};
+}
 function pjEkLayout() {
   var n = PJ.ren; if (!n) { return null; }
   var C = PJ_EK_C, d = PJ.det || {}, akt = pjAktifUrut(n), hue = pjPetaHue(akt), mg = pjMingguDaftar(n), grp = pjBlnGrup(n, mg), now = n.minggu_ini, ML = pjMLabel(mg), bl = n.baseline, pr = n.progress || {}, P = [];
@@ -269,7 +297,8 @@ function pjEkLayout() {
   var rc = cw.length; for (q6 = 0; q6 < 6; q6++) { cw.push(44); }
   var rh = [26, 26, 26, 32]; akt.forEach(function () { rh.push(32); }); if (!akt.length) { rh.push(60); }
   var cx = [0], ry = [0]; cw.forEach(function (w) { cx.push(cx[cx.length - 1] + w); }); rh.forEach(function (h) { ry.push(ry[ry.length - 1] + h); });
-  var TW = cx[cx.length - 1], TH = ry[ry.length - 1], PAD = 24, X0 = PAD, Y0 = PAD + 62, W = TW + PAD * 2;
+  var TW = cx[cx.length - 1], TH = ry[ry.length - 1], PAD = 24, X0 = PAD, W = TW + PAD * 2;
+  var KP = pjEkKepala(d, bl, TW), Y0 = PAD + KP.t;
   var teks = function (t, x, base, sz, b, c) { P.push({k: 't', s: t, x: x, y: base, sz: sz, b: !!b, c: c}); };
   var cell = function (r, c, rs, cs, t, o) {
     o = o || {}; var x = X0 + cx[c], y = Y0 + ry[r], w = cx[c + cs] - cx[c], h = ry[r + rs] - ry[r], br = o.br || [C.LINE, 1], ik = o.stripe ? 5 : 0;
@@ -285,13 +314,19 @@ function pjEkLayout() {
       teks(s, al === 'l' ? x + pad + ik : al === 'r' ? x + w - pad - tw : x + (w - tw) / 2, y + h / 2 + sz * 0.35, sz, b, o.c || C.T);
     }
   };
-  /* judul */
-  var judul = pjEkFit(pjEkBersih('Gantt · ' + (d.nama || '')), true, 18, TW);
-  teks(judul, X0, PAD + 20, 18, true, C.T);
-  var rentang = tt('Timeline Project') + ': ' + (bl ? pjTglK(bl.mulai) + ' ' + bl.mulai.slice(0, 4) + ' s.d. ' + pjTglK(bl.selesai) + ' ' + bl.selesai.slice(0, 4) : tt('belum diatur'));
-  teks(pjEkBersih(rentang), X0, PAD + 40, 12, false, C.M);
+  /* judul (Web 1168): Gantt chart, lalu Project Title, Member, dan Timeline dengan titik dua sejajar */
+  teks('Gantt chart', X0, PAD + 22, 22, true, C.T);
   var tgl = new Date(), simp = pjEkBersih(tt('Disimpan') + ': ' + tgl.getDate() + ' ' + pjTglK(tgl.getFullYear() + '-' + pad2(tgl.getMonth() + 1) + '-' + pad2(tgl.getDate())).split(' ')[1] + ' ' + tgl.getFullYear());
-  teks(simp, X0 + TW - pjEkW(simp, false, 11), PAD + 40, 11, false, C.M);
+  teks(simp, X0 + TW - pjEkW(simp, false, 11), PAD + 22, 11, false, C.M);
+  KP.baris.forEach(function (ln) {
+    var y = PAD + ln.y;
+    if (ln.label) { teks(ln.label, X0, y, ln.sz, ln.b, C.T); teks(':', X0 + KP.xt, y, ln.sz, ln.b, C.T); }
+    var x = X0 + KP.xi;
+    ln.isi.forEach(function (k) {
+      if (k === null) { P.push({k: 'f', f: C.T, pts: [[x, y - 5], [x + 6, y - 5], [x + 6, y - 8], [x + 12, y - 4], [x + 6, y], [x + 6, y - 3], [x, y - 3]]}); x += 16; return; }   // panah digambar (huruf ➜ tidak ada di font PDF)
+      teks(k, x, y, ln.sz, ln.b, C.T); x += pjEkW(k, ln.b, ln.sz);
+    });
+  });
   /* kepala tabel */
   cell(0, 0, 3, 1, 'No', {f: C.HDR, b: true, sz: 12, c: C.M});
   cell(0, 1, 3, 1, tt('Activity'), {f: C.HDR, b: true, sz: 12});
