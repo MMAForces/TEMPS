@@ -3027,4 +3027,8 @@ body.gulir header::after{opacity:1}}
 #isi .kartu.tb-smb>.ar-jd,#isi .kartu.tb-smb>.pn-st:first-child,#isi .kartu.tb-smb>.lk1:first-child,#isi .kartu.tb-smb>.rk-hd:first-child{border-top-left-radius:0;border-top-right-radius:0}
 #isi .kartu.tb-smb>.tb-kpl,#isi .kartu.tb-smb.tb-kpl{position:sticky;top:var(--tb-atas,calc(var(--hh,68px) + var(--tbh,0px)))!important;z-index:7;background:var(--solid)}
 /* CH-244: di HP tombol Unduh arsip melayang di atas menu bawah (keputusan pemilik 24 Des 2026), agar batang tab tetap menempel ke header */
-@media(max-width:700px){.tb-wrap[data-tb="perf"]>.ar-unduh{position:fixed!important;right:16px;left:auto;top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:none!important;z-index:13;margin:0!important;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:999px;background:var(--b);color:#fff;border:0;box-shadow:0 10px 24px var(--shadow2)}.ar-w{padding-bottom:64px}}
+@media(max-width:700px){.tb-wrap[data-tb="perf"]>.ar-unduh{position:fixed!important;right:16px;left:auto;top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:none!important;z-index:13;margin:0!important;display:inline-flex;align-items:center;gap:6px;height:auto;min-height:38px;padding:0 15px;border-radius:999px;font-size:13px;font-weight:700;background:var(--b);color:var(--onb);border:0;box-shadow:0 5px 14px rgba(0,0,0,.18)}.tb-wrap[data-tb="perf"]>.ar-unduh svg{width:16px;height:16px;flex:none}.ar-w{padding-bottom:58px}}
+/* CH-244: sela di bawah header Project yang menempel ditutup warna halaman, agar isi yang bergulir tidak mengintip */
+#pjWadah>.kartu.pj-hd{box-shadow:0 var(--jr,10px) 0 var(--bg1),0 calc(var(--jr,10px) + 6px) 12px -8px var(--shadow2)}
+/* CH-244: di HP pil Tetap di ujung kanan kartu anggota */
+@media(max-width:899px){.pj-mg .pj-mc>.pj-mk{margin-left:auto}}

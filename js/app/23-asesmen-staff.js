@@ -60,6 +60,7 @@ function tbSambung() {
     var p = k.parentNode; while (p && p !== w.parentNode && p.id !== 'isi') { p.classList.add('tb-smw'); p = p.parentNode; }
     var atas = k.getBoundingClientRect().top; [].forEach.call(k.parentNode.children, function (x) { if (x !== k && x.matches('.kartu') && x.offsetParent && Math.abs(x.getBoundingClientRect().top - atas) < 3) { pakai.push(x); } });
     var r = document.documentElement.style; if (w.getAttribute('data-tb') === 'perf') { r.setProperty('--tbh', w.offsetHeight + 'px'); }
+    if (k.matches('.pj-hd')) { var th = (w.offsetHeight - 1) + 'px'; if (k.parentNode.style.getPropertyValue('--angh') !== th) { k.parentNode.style.setProperty('--angh', th); } }   // judul kartu lain menempel DI BAWAH header Project, bukan di belakangnya
     var kp = k.matches('.pj-hd,.pj-lh') ? k : k.querySelector(':scope>.ar-jd,:scope>.pn-st,:scope>.lk1,:scope>.rk-hd');
     if (kp) { kp.classList.add('tb-kpl'); var h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 68; var v = (h + w.offsetHeight - 1) + 'px'; if (kp.style.getPropertyValue('--tb-atas') !== v) { kp.style.setProperty('--tb-atas', v); } }
   }
