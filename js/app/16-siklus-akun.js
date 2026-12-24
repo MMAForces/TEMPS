@@ -407,7 +407,7 @@ function arLencanaHtml(d) {
   var k = arKoleksi(d), bln = lcnKoleksiHtml(k, 'BULANAN', tt('Bulanan (resmi)')), mgg = lcnKoleksiHtml(k, 'MINGGUAN', tt('Mingguan'));
   return '<div class="kartu"><div class="ar-jd"><h2>' + esc(tt('Lencana')) + '</h2><span class="grow"></span>' + (k.length ? '<span class="pn-chip pn-k0">' + k.length + ' ' + esc(tt('jenis')) + '</span>' : '') + '</div>' +
     ((bln || mgg) ? bln + mgg : '<p class="m" style="margin:10px 0 0">' + esc(tt('Belum ada lencana.')) + '</p>') +
-    '<p class="m lc-cap" style="margin:12px 0 0">' + esc(tt('Lencana mingguan dikunci tiap Sabtu 23:59. Lencana bulanan muncul setelah pengumuman (reveal) hasil bulanan.')) + '</p></div>';
+    '<p class="m lc-cap" style="margin:12px 0 0">' + esc(tt('Lencana mingguan tampil Sementara tiap Sabtu 13:00, lalu final setelah semua Submission minggu itu disetujui. Lencana bulanan muncul setelah pengumuman (reveal) hasil bulanan.')) + '</p></div>';
 }
 
 /* ---- Tab Kehadiran / Daily Log Activity / Task / Project (semua bulan sekaligus; tombol unduh arsip: arPeriodeHtml + arUnduh tetap disimpan, belum ditampilkan) ---- */

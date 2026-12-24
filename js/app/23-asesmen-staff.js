@@ -1101,10 +1101,11 @@ KAMUS["Belum ada lencana."] = "No badges yet."; KAMUS["Dicabut"] = "Revoked"; KA
 KAMUS["Tips"] = "Tips"; KAMUS["Riwayat"] = "History"; KAMUS["Sedang berjalan"] = "In progress"; KAMUS["Belum ada anggota."] = "No members yet."; KAMUS["lencana"] = "badges"; KAMUS["Fokus"] = "Focus"; KAMUS["Terakhir"] = "Latest"; KAMUS["Dari"] = "From";
 KAMUS["Bukan hukuman: ini sinyal untuk bertumbuh. Hanya pemilik, Staff pengampu, dan Executive yang melihat bagian ini."] = "Not a penalty: this is a signal to grow. Only the owner, the supervising Staff, and Executives see this section.";
 KAMUS["Hanya pemilik, Staff pengampu, dan Executive yang melihat bagian ini."] = "Only the owner, the supervising Staff, and Executives see this section.";
-KAMUS["Lencana mingguan dikunci tiap Sabtu 23:59. Lencana bulanan muncul setelah pengumuman (reveal) hasil bulanan."] = "Weekly badges are locked every Saturday 23:59. Monthly badges appear after the monthly results are revealed.";
+KAMUS["Lencana mingguan tampil Sementara tiap Sabtu 13:00, lalu final setelah semua Submission minggu itu disetujui. Lencana bulanan muncul setelah pengumuman (reveal) hasil bulanan."] = "Weekly badges show as Provisional every Saturday 13:00 and become final once all that week\'s Submissions are approved. Monthly badges appear after the monthly results are revealed.";
 KAMUS["Pilih anggota untuk melihat lencananya."] = "Pick a member to see their badges.";
 KAMUS["Sejak"] = "Since"; KAMUS["Nilai pemicu"] = "Trigger score"; KAMUS["Nilai pulih"] = "Recovery score"; KAMUS["Selesai pada"] = "Resolved on";
 var LCN = {d: null, wm: ''};
+Object.assign(KAMUS, {'Lencana minggu ini': 'This week\'s badges', 'Masih bisa berubah sampai semua Submission minggu ini disetujui, paling lambat Senin 12:00.': 'May still change until all of this week\'s Submissions are approved, Monday 12:00 at the latest.'});
 function lcnData() { var o = {}; if (LCN.wm) { o.wm_id = LCN.wm; } return o; }
 function lcnPilih(id) { LCN.wm = id || ''; lcnMuat(); }
 function bukaLencana() { SKP.jenis = 'LENCANA'; SKP.d = null; LCN.wm = ''; LCN.d = null; buka('performa'); }
@@ -1224,17 +1225,27 @@ function lcnIsiHtml(d) {
   var k = d.koleksi || [], o = d.orang, h = '';
   var bln = lcnKoleksiHtml(k, 'BULANAN', tt('Bulanan (resmi)')), mgg = lcnKoleksiHtml(k, 'MINGGUAN', tt('Mingguan'));
   h += '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Lencana')) + '</h2></div>' + ((bln || mgg) ? bln + mgg : '<p class="m" style="margin:10px 0 0">' + esc(tt('Belum ada lencana.')) + '</p>') +
-    '<p class="m lc-cap" style="margin:12px 0 0">' + esc(tt('Lencana mingguan dikunci tiap Sabtu 23:59. Lencana bulanan muncul setelah pengumuman (reveal) hasil bulanan.')) + '</p></div>';
+    '<p class="m lc-cap" style="margin:12px 0 0">' + esc(tt('Lencana mingguan tampil Sementara tiap Sabtu 13:00, lalu final setelah semua Submission minggu itu disetujui. Lencana bulanan muncul setelah pengumuman (reveal) hasil bulanan.')) + '</p></div>';
   if (o.lengkap) { h += lcnFokusHtml(d); }
   h += lcnRiwayatHtml(d);
   return h;
+}
+/* Web 1198: lencana minggu ini yang masih Sementara (tampil Sabtu 13:00 untuk rapat; final menyusul). */
+function lcnSementaraHtml(d, hanya) {
+  var sm = d.sementara; if (!sm) { return ''; }
+  var l = (sm.daftar || []).filter(function (x) { return !hanya || x.id === hanya; }); if (!l.length) { return ''; }
+  var g = {}, urut = [];
+  l.forEach(function (x) { if (!g[x.id]) { g[x.id] = {nama: x.nama, b: []}; urut.push(x.id); } g[x.id].b.push(x); });
+  return '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Lencana minggu ini')) + '</h2><span class="grow"></span><span class="pn-chip pn-k1">' + esc(tt('Sementara')) + '</span></div>' +
+    '<p class="m lc-cap">' + esc(tt('Masih bisa berubah sampai semua Submission minggu ini disetujui, paling lambat Senin 12:00.')) + '</p>' +
+    urut.map(function (id) { return g[id].b.map(function (x) { return '<div class="lc-rw"><span class="lc-bn">' + lcnLogo(x.kode, x.tier, 30, false) + '</span><div class="grow"><b>' + esc(x.badge) + '</b><div class="m">' + esc(g[id].nama) + '</div></div>' + lcnTier(x.tier) + '</div>'; }).join(''); }).join('') + '</div>';
 }
 function lcnGambar() {
   var w = el('skpWadah'), d = LCN.d; if (!w || !d) { return; }
   var o = d.orang;
   if (!o) {   // Staff, Executive: pilih anggota dulu
     var l = (d.daftar || []).map(lcnKartuAnggota).join('');
-    w.innerHTML = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Lencana tim')) + '</h2></div><p class="m" style="margin:6px 0 0">' + esc(tt('Pilih anggota untuk melihat lencananya.')) + '</p></div>' +
+    w.innerHTML = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Lencana tim')) + '</h2></div><p class="m" style="margin:6px 0 0">' + esc(tt('Pilih anggota untuk melihat lencananya.')) + '</p></div>' + lcnSementaraHtml(d, '') +
       (l ? '<div class="lc-gk">' + l + '</div>' : '<div class="kartu"><p class="m">' + esc(tt('Belum ada anggota.')) + '</p></div>');
     try { fotoMuat(); } catch (e) {}
     lcnPraSemua(d.daftar || []);
@@ -1245,7 +1256,7 @@ function lcnGambar() {
     if ((d.daftar || []).length) { kepala2 += ddHtml(tt('Lihat'), [['', tt('Saya')]].concat(d.daftar.map(function (x) { return [x.id, x.nama]; })), o.diri ? '' : o.id, 'lcnPilih'); }
   } else { kepala2 += '<button type="button" class="s" onclick="lcnPilih(\'\')">' + esc('← ' + tt('Daftar')) + '</button>'; }
   kepala2 += '</div>' + (o.diri ? '' : '<p class="m" style="margin:6px 0 0">' + esc(o.tipe === 'STUDENT' ? 'Student' : 'Employee') + '</p>');
-  var h = '<div class="kartu">' + kepala2 + '</div>' + lcnIsiHtml(d);
+  var h = '<div class="kartu">' + kepala2 + '</div>' + lcnSementaraHtml(d, o.diri && d.peran === 'WM' ? '' : o.id) + lcnIsiHtml(d);
 
   w.innerHTML = h;
 }
