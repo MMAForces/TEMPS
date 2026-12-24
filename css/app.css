@@ -3041,3 +3041,10 @@ body.gulir header::after{opacity:1}}
 .ap-lm{padding:12px 0;border-top:1px solid var(--line)}.ap-lmb{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.ap-lmb>button{flex:1;min-width:130px}.ap-lmp{margin-top:8px}
 @media(max-width:600px){.ap-lm .lm-fi{flex-wrap:wrap}.ap-lm .lm-fn{flex:1 1 70%}.ap-lm .lm-fi>button{flex:1}}
 @media(max-width:600px){.lm-grid .lm-fn{flex:1 1 70%}.lm-grid .lm-fi>button{flex:1;margin:0}}
+/* Web 1189: Beranda Staff: daftar RKH Tim bisa dibuka/ditutup; barisnya menempel tepat di bawah header kartu Pekerjaan Tim */
+details.rb-rk>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 8px;border-radius:0 0 14px 14px;position:sticky;top:calc(var(--hh,68px) + var(--angh,0px) + var(--pino,0px) + var(--lk1,44px) - 1px);z-index:5;background:var(--lkc)}
+details.rb-rk>summary::-webkit-details-marker{display:none}details.rb-rk>summary>h4{flex:1;min-width:0;margin:0}details.rb-rk>summary>.rb-cv{font-size:20px;width:16px;text-align:center}details.rb-rk[open]>summary>.rb-cv{transform:rotate(90deg)}
+details.rb-rk>.rk-isi,details.rb-rk>.rb-bw{padding-top:8px;grid-template-columns:minmax(0,1fr)}details.rb-rk>.rb-bw>.rk-isi{overflow:hidden}
+/* HP, Beranda Staff: Perlu Keputusan yang kosong dan Task dan Project Tim di bawah Pekerjaan Tim; bila ada yang perlu diputuskan, tetap di atas */
+@media (max-width:699px){.bd-w.bd-wm.bd-st .bd-c.c2>#rbKartu{order:1}.bd-w.bd-wm.bd-st #bs_aprv:not(:has(.perlu)),.bd-w.bd-wm.bd-st #bs_ttim{order:2}.bd-w.bd-wm.bd-st #bs_impr,.bd-w.bd-wm.bd-st #bs_khgr,.bd-w.bd-wm.bd-st #bs_plan,.bd-w.bd-wm.bd-st .bd-c.c3>*{order:3}}
+@media (min-width:900px){.bd-wm .bd-c details.rb-rk>summary{top:calc(var(--hh,68px) + var(--angh,0px) + var(--pino,0px) + var(--lk1,44px) + 11px)}}

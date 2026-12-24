@@ -165,7 +165,7 @@ function rkFinalBlok(f) {
 }
 
 /* ===== CH-089: Ringkasan "Rencana Kerja Besok" / "Hari ini" di Beranda (baca saja; disusun sistem dari input rencana pengguna) ===== */
-var RB = {tab: 'HARI_INI', cache: {}, buka: false, sig: '', ti: null, peng: null};
+var RB = {tab: 'HARI_INI', cache: {}, buka: false, rkh: {}, sig: '', ti: null, peng: null};
 function rbKunci(tim, hari) { return (hari || RB.tab) + '|' + tim; }
 function rbTglTab() { return RB.tab === 'HARI_INI' ? rkIsoHariIni() : (RB.tab === 'BESOK' ? pnTambah(rkIsoHariIni(), 1) : RB.tab); }   // Web 1093: nilai teks 'BESOK' (sisa lama) dipetakan ke tanggal besok, bukan dikirim ke khTgl (hasilnya 'undefined')
 function rbHariKunci() { var t = rbTglTab(), h = rkIsoHariIni(); return t === h ? 'ini' : (t === pnTambah(h, 1) ? 'besok' : 'lain'); }
@@ -359,7 +359,7 @@ function rbLihatHtml(d, opsi) {   // Staff/Executive: isi seperti kartu RKH (Act
   opsi = opsi || {};
   var sm = d.submission, slT = rbSlotTim(d), mulaiT = slT.length ? slT[0].m : NaN, bj = d.tanggal === rkIsoHariIni() && !rbKerjaSelesai() && (isNaN(mulaiT) || rbMenitSkrg() >= mulaiT);
   var kn = opsi.kanan !== undefined ? opsi.kanan : (sm && d.rencana.length && !sm.submit ? (bj ? '<span class="pill p-ok" style="position:static">' + (BAHASA === 'en' ? 'In progress' : 'Sedang berlangsung') + '</span>' : (d.tanggal === rkIsoHariIni() && !rbKerjaSelesai() && !isNaN(mulaiT) ? '<span class="pill p-wait" style="position:static">' + (BAHASA === 'en' ? 'Starts at ' : 'Mulai pukul ') + esc(rkJamTeks(mulaiT)) + '</span>' : '<span class="pill p-wait" style="position:static">Menunggu submission</span>')) : '');
-  var dv = Object.assign({}, d, {rencana: d.rencana.map(function (r) { return Object.assign({}, r, {bisa_ubah: false}); }), rb_suf: opsi.suf || '', rb_penuh: opsi.penuh || '', rb_judul: opsi.suf || opsi.besok ? '' : 'RKH Tim', rb_kanan: kn, rb_st: sm && sm.submit ? sm.status : null}), sv = RK.d, h = '';
+  var dv = Object.assign({}, d, {rencana: d.rencana.map(function (r) { return Object.assign({}, r, {bisa_ubah: false}); }), rb_suf: opsi.suf || '', rb_penuh: opsi.penuh || '', rb_judul: opsi.suf || opsi.besok ? '' : 'RKH Tim', rb_lipat: opsi.besok ? 'besok' : 'hari', rb_kanan: kn, rb_st: sm && sm.submit ? sm.status : null}), sv = RK.d, h = '';
   RK.d = dv;
   try { h = opsi.hanyaTl ? rbTimelineTim(dv) : ((opsi.suf || opsi.besok ? '' : rbTimelineTim(dv)) + rkSekAktivitas(dv) + rkSekBelumTerplot(dv)); } finally { RK.d = sv; }
   if (opsi.hanyaTl) { return h; }
@@ -480,8 +480,8 @@ function rbWm(t, d) {
 }
 
 document.addEventListener('click', function (e) {   // CH-102: detail kartu Rencana Kerja Harian (WM) membuka/menutup dengan tinggi beranimasi (grid 0fr -> 1fr: tinggi mengikuti isi, tidak ada ukuran tetap)
-  var sm = e.target && e.target.closest && e.target.closest('details.rb-k>summary, details.rw-d>summary, details.skp-d>summary'); if (!sm) { return; }
-  var d = sm.parentNode, c = d.querySelector(':scope>.rb-bw>*, :scope>.rb-b, :scope>.rw-i'); if (!c) { return; }
+  var sm = e.target && e.target.closest && e.target.closest('details.rb-k>summary, details.rw-d>summary, details.skp-d>summary, details.rb-rk>summary'); if (!sm) { return; }
+  var d = sm.parentNode, c = d.querySelector(':scope>.rb-bw>*, :scope>.rb-b, :scope>.rw-i, :scope>.rk-isi'); if (!c) { return; }
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
   e.preventDefault();
   var w = c.parentNode; if (!w.classList.contains('rb-bw')) { w = document.createElement('div'); w.className = 'rb-bw'; c.parentNode.insertBefore(w, c); w.appendChild(c); }
