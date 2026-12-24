@@ -12,17 +12,17 @@
     'Masuk': 'Sign in', 'Lupa kata sandi?': 'Forgot password?', 'Daftar dengan email': 'Sign up with email', 'Kebijakan Privasi': 'Privacy Policy', 'Versi': 'Version',
     'Tampilkan kata sandi': 'Show password', 'Memeriksa…': 'Checking…', 'Menunggu jendela Google…': 'Waiting for the Google window…', 'Batal': 'Cancel',
     'Isi email dan kata sandi.': 'Enter your email and password.', 'Lupa kata sandi': 'Forgot password',
-    'Masukkan email terdaftar. Kode verifikasi 6 angka akan dikirim ke email itu.': 'Enter your registered email. A 6-digit verification code will be sent to it.',
+    'Masukkan email terdaftar. Kode verifikasi 6 angka akan dikirim ke email itu. Periksa juga folder spam.': 'Enter your registered email. A 6-digit verification code will be sent to it. Also check your spam folder.',
     'Kirim kode': 'Send code', 'Kirim ulang kode': 'Resend code', 'Kode verifikasi (6 angka)': 'Verification code (6 digits)', 'Kata sandi baru': 'New password',
     'Ulangi kata sandi': 'Repeat password', 'Simpan kata sandi': 'Save password', '‹ Kembali ke Masuk': '‹ Back to sign in', 'Mengirim…': 'Sending…', 'Menyimpan…': 'Saving…',
     'Minimal 8 karakter, berisi huruf dan angka.': 'At least 8 characters, with letters and numbers.', 'Kata sandi tidak sama.': 'Passwords do not match.',
     'Masukkan 6 angka kode dari email.': 'Enter the 6-digit code from the email.', 'Masukkan email yang benar.': 'Enter a valid email.',
     'Kata sandi tersimpan. Silakan masuk.': 'Password saved. Please sign in.',
-    'Pendaftaran dengan email dan kata sandi memakai alamat Gmail. Kode verifikasi 6 angka akan dikirim ke email itu.': 'Email and password sign-up uses a Gmail address. A 6-digit verification code will be sent to it.',
+    'Pendaftaran dengan email dan kata sandi memakai alamat Gmail. Kode verifikasi 6 angka akan dikirim ke email itu. Periksa juga folder spam.': 'Email and password sign-up uses a Gmail address. A 6-digit verification code will be sent to it. Also check your spam folder.',
     'Pendaftaran dengan email dan kata sandi hanya untuk alamat @gmail.com.': 'Email and password sign-up is only for @gmail.com addresses.',
     'Punya akun Google? Lebih mudah: pilih Masuk dengan Google.': 'Have a Google account? Easier: choose Sign in with Google.',
     'Lanjut isi formulir': 'Continue to the form', 'Akun': 'Account', 'Buat kata sandi': 'Create a password', 'Kode berlaku 10 menit.': 'The code is valid for 10 minutes.',
-    'Kode verifikasi sudah dikirim ke': 'A verification code was sent to', 'Ketik ulang kata sandi': 'Type the password again',
+    'Kode verifikasi sudah dikirim ke': 'A verification code was sent to', 'Periksa juga folder spam.': 'Also check your spam folder.', 'Ketik ulang kata sandi': 'Type the password again',
     'Anda sudah keluar dari TEMPS.': 'You have signed out of TEMPS.', 'Sesi Anda berakhir. Silakan masuk lagi.': 'Your session has ended. Please sign in again.',
     'Ganti kata sandi': 'Change password', 'Kata sandi lama': 'Current password', 'Kata sandi diganti.': 'Password changed.',
     'Ganti kata sandi untuk masuk dengan email. Minimal 8 karakter, berisi huruf dan angka.': 'Change the password used to sign in with email. At least 8 characters, with letters and numbers.',
@@ -58,7 +58,7 @@
         '<p class="ms-link"><a href="#" data-ke="lupa">' + E(T('Lupa kata sandi?')) + '</a><span aria-hidden="true"> · </span><a href="#" data-ke="daftar">' + E(T('Daftar dengan email')) + '</a></p>';
     } else if (MS.lihat === 'lupa') {
       var lanjut = MS.lupaTahap === 2;
-      h += '<p class="sp-tgl">TEMPS</p><h3 class="sp-judul">' + E(T('Lupa kata sandi')) + '</h3><p class="ms-ket">' + E(T('Masukkan email terdaftar. Kode verifikasi 6 angka akan dikirim ke email itu.')) + '</p>' +
+      h += '<p class="sp-tgl">TEMPS</p><h3 class="sp-judul">' + E(T('Lupa kata sandi')) + '</h3><p class="ms-ket">' + E(T('Masukkan email terdaftar. Kode verifikasi 6 angka akan dikirim ke email itu. Periksa juga folder spam.')) + '</p>' +
         '<form class="ms-form" id="msForm" novalidate>' + isian('msEmail', 'Email', 'email', 'username', MS.email, ' inputmode="email" autocapitalize="none" spellcheck="false"' + (lanjut ? ' readonly' : '')) +
         (lanjut ? isian('msKode', 'Kode verifikasi (6 angka)', 'text', 'one-time-code', '', ' inputmode="numeric" maxlength="6" pattern="[0-9]*"') +
           isian('msSandi', 'Kata sandi baru', 'password', 'new-password', '') + '<p class="m ms-bantu">' + E(T('Minimal 8 karakter, berisi huruf dan angka.')) + '</p>' +
@@ -67,7 +67,7 @@
           : '<button type="submit" id="msKirim">' + E(T('Kirim kode')) + '</button>') + '</form>' + pesanHtml() +
         '<p class="ms-link"><a href="#" data-ke="masuk">' + E(T('‹ Kembali ke Masuk')) + '</a></p>';
     } else if (MS.lihat === 'daftar') {
-      h += '<p class="sp-tgl">TEMPS</p><h3 class="sp-judul">' + E(T('Daftar dengan email')) + '</h3><p class="ms-ket">' + E(T('Pendaftaran dengan email dan kata sandi memakai alamat Gmail. Kode verifikasi 6 angka akan dikirim ke email itu.')) + '</p>' +
+      h += '<p class="sp-tgl">TEMPS</p><h3 class="sp-judul">' + E(T('Daftar dengan email')) + '</h3><p class="ms-ket">' + E(T('Pendaftaran dengan email dan kata sandi memakai alamat Gmail. Kode verifikasi 6 angka akan dikirim ke email itu. Periksa juga folder spam.')) + '</p>' +
         '<form class="ms-form" id="msForm" novalidate>' + isian('msEmail', 'Email', 'email', 'email', MS.email, ' inputmode="email" autocapitalize="none" spellcheck="false" placeholder="nama@gmail.com"') +
         '<button type="submit" id="msKirim">' + E(T('Kirim kode')) + '</button></form>' + pesanHtml() +
         '<p class="m ms-bantu">' + E(T('Punya akun Google? Lebih mudah: pilih Masuk dengan Google.')) + '</p>' +
@@ -206,7 +206,7 @@
       var g = REG.galat && REG.galat[f];
       return '<label>' + E(T(label)) + ' <span>*</span></label><input data-f="' + f + '" type="' + tipe + '" autocomplete="' + ac + '" maxlength="' + (f === 'kode' ? 6 : 100) + '" placeholder="' + E(T(ph)) + '" value="' + E(v[f] || '') + '"' + (ekstra || '') + '>' + (g ? '<div class="galat">' + E(g) + '</div>' : '');
     }
-    return '<h4>' + E(T('Akun')) + '</h4><p class="m">' + E(T('Kode verifikasi sudah dikirim ke')) + ' <b>' + E(REG.sandi.email) + '</b>. ' + E(T('Kode berlaku 10 menit.')) +
+    return '<h4>' + E(T('Akun')) + '</h4><p class="m">' + E(T('Kode verifikasi sudah dikirim ke')) + ' <b>' + E(REG.sandi.email) + '</b>. ' + E(T('Kode berlaku 10 menit.')) + ' ' + E(T('Periksa juga folder spam.')) +
       ' <a href="#" id="dfKodeUlang" onclick="WEB.daftarKodeUlang(this);return false">' + E(T('Kirim ulang kode')) + '</a></p>' +
       baris('kode', 'Kode verifikasi (6 angka)', 'text', 'one-time-code', '123456', ' inputmode="numeric" pattern="[0-9]*"') +
       baris('sandi', 'Buat kata sandi', 'password', 'new-password', 'Minimal 8 karakter, berisi huruf dan angka.') +

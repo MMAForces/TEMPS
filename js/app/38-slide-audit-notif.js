@@ -460,5 +460,5 @@ async function ujiEmailSaya() {
   var r = await ambil('email_uji');
   if (r.kode_hasil !== 'OK') { tampilEmail('Gagal membuat notifikasi uji: ' + esc(r.kode_hasil) + ' ' + esc((r.data && r.data.alasan) || '')); return; }
   segarkanLonceng();
-  tampilEmail('Notifikasi uji dibuat (' + esc(r.data.dibuat) + '). Email dikirim oleh Penggerak dalam maksimal 5 menit; periksa kotak masuk akun Anda dan lonceng.');
+  tampilEmail('Notifikasi uji dibuat (' + esc(r.data.dibuat) + '). Email dikirim oleh Penggerak dalam maksimal 5 menit; periksa kotak masuk (juga folder spam) akun Anda dan lonceng.');
 }

@@ -50,7 +50,7 @@
     if (d.status === 'PENDING') {
       isi.innerHTML = '<h3>Menunggu persetujuan</h3><p class="m">Pendaftaran Anda sudah kami terima dan sedang ditinjau Administrator.</p>' +
         (ada && ada.diajukan_pada ? '<p class="m">Dikirim: ' + ada.diajukan_pada + '</p>' : '') +
-        '<p class="m">Data tidak dapat diubah selama menunggu. Anda akan menerima kabar setelah ada keputusan.</p>';
+        '<p class="m">Data tidak dapat diubah selama menunggu. Kabar keputusan dikirim lewat email; periksa juga folder spam.</p>';
     } else {
       isi.innerHTML = '<h3>Pendaftaran ditolak</h3><p class="m">Pendaftaran Anda ditolak. Hubungi Administrator bila perlu.</p>' +
         (ada && ada.alasan_tolak ? '<p class="m">Alasan penolakan: ' + ada.alasan_tolak + '</p>' : '') +

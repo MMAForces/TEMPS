@@ -189,7 +189,7 @@ async function tampilTautan() {
   TE.daftar = r.data.daftar;
   var ro = await ambil('email_orang_daftar'); TE.orang = ro.kode_hasil === 'OK' ? ro.data.daftar : [];
   var h = kepala('Tautkan email') + '<div class="kartu"><button class="s k" onclick="tampilLainnya()">‹ Kembali</button> <button onclick="teForm()">Tautkan email baru</button>' +
-    '<p class="m">Jalur cadangan bila pengguna kehilangan akses ke email lama. Pastikan identitasnya sudah diverifikasi di luar sistem. Tautan berlaku 24 jam; pemilik masuk dengan akun Google email baru, lalu memasukkan kode yang dikirim ke email baru.</p>';
+    '<p class="m">Jalur cadangan bila pengguna kehilangan akses ke email lama. Pastikan identitasnya sudah diverifikasi di luar sistem. Tautan berlaku 24 jam; pemilik masuk dengan akun Google email baru, lalu memasukkan kode yang dikirim ke email baru (periksa juga folder spam).</p>';
   if (!TE.daftar.length) { h += '<p>Tidak ada tautan yang menunggu.</p>'; }
   TE.daftar.forEach(function (x, i) {
     h += '<div class="baris" style="cursor:default"><div class="grow"><b>' + esc(x.nama || x.email_lama) + '</b><div class="m">' + esc(x.email_lama + ' → ' + x.email_baru) + '</div>' +
@@ -255,7 +255,7 @@ async function klKirim() {
   var b = el('klKirim'); el('klGalat').textContent = ''; b.disabled = true;
   var r = await ambil('tautan_email_kirim');
   if (r.kode_hasil === 'OK') {
-    el('klKode').hidden = false; el('klGalat').style.color = 'var(--ok)'; el('klGalat').textContent = tt('Kode dikirim ke ') + r.data.email_samar + '.';
+    el('klKode').hidden = false; el('klGalat').style.color = 'var(--ok)'; el('klGalat').textContent = tt('Kode dikirim ke ') + r.data.email_samar + '. ' + tt('Periksa juga folder spam.');
     KL.jeda = Number(r.data.jeda_detik) || 60; klHenti(); klDetak(); KL.timer = setInterval(klDetak, 1000); return;
   }
   el('klGalat').style.color = ''; el('klGalat').textContent = pesanHasil(r).teks;
