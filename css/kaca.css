@@ -241,3 +241,24 @@ html body .dlg>div>h3:first-of-type,html body .dlg>div>.dlg-x+h3{background:colo
 }
 .ina-pw>button.ina-ud.lg.lg-ref,.ina-pw>button.ina-ud.lg.lg-ref:hover{-webkit-backdrop-filter:var(--lg-f) blur(4px) saturate(1.9) brightness(1.08);backdrop-filter:var(--lg-f) blur(4px) saturate(1.9) brightness(1.08)}
 .ina-pw>button.ina-ud.lg:hover{filter:brightness(1.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 1.5px 0 0 rgba(255,255,255,.7),inset 0 -2px 4px 0 rgba(0,60,60,.16),0 14px 24px -4px rgba(0,60,60,.36),0 2px 4px rgba(0,0,0,.14)}
+
+/* --- WEB 1200: kartu pendaftaran di depan foto (desktop), kaca cair; formulir panjang digulir di dalam kartu --- */
+.kl-gabung{border-top:1px solid color-mix(in srgb,var(--t) 24%,transparent);margin-top:18px;padding-top:14px}
+@media (min-width:900px){
+html body.lp main #dfIsi>.kartu{
+  background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,255,255,.5));border:0;
+  -webkit-backdrop-filter:blur(10px) saturate(1.5) brightness(1.03);backdrop-filter:blur(10px) saturate(1.5) brightness(1.03);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 1.5px 0 0 rgba(255,255,255,.9),inset 0 -2px 5px 0 rgba(0,70,70,.12),0 14px 26px -8px rgba(0,60,60,.3),0 2px 6px rgba(0,0,0,.1);
+}
+:root[data-tema="gelap"] body.lp main #dfIsi>.kartu{
+  background:linear-gradient(160deg,rgba(24,62,60,.72),rgba(8,28,28,.56));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1.5px 0 0 rgba(255,255,255,.22),0 14px 26px -8px rgba(0,0,0,.5);
+}
+html body.lp main #dfIsi>.kartu.lg.lg-ref{-webkit-backdrop-filter:var(--lg-f) blur(8px) saturate(1.5) brightness(1.05);backdrop-filter:var(--lg-f) blur(8px) saturate(1.5) brightness(1.05)}
+body.lp main #dfIsi .rd{background:color-mix(in srgb,var(--solid) 52%,transparent);border-color:color-mix(in srgb,var(--solid) 80%,transparent)}
+body.lp main #dfIsi .rd.on{border-color:var(--b)}
+body.lp main #dfIsi>.kartu:has([data-f]){max-height:calc(100dvh - var(--hh,70px) - 44px);overflow-y:auto;overscroll-behavior:contain;margin-bottom:0;box-sizing:border-box}
+body.lp main #dfIsi>.kartu:has([data-f]) .dfHead{top:-18px;background:var(--solid);padding-bottom:10px;border-bottom:1px solid var(--line)}
+body.lp main #dfIsi>.kartu:has(.kl-gabung) .dfHead{position:static;background:transparent;border:0;box-shadow:none}
+html body.lp main #dfIsi>.kartu .m{color:color-mix(in srgb,var(--t) 78%,transparent)}
+}
