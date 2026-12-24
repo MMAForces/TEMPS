@@ -2434,7 +2434,7 @@ button{vertical-align:middle}
 .lm-kb{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}.lm-kb button{margin:0;flex:none}
 .lm-nilai{font-weight:700;font-size:15px}.lm-besar{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:24px;margin:2px 0}
 .lm-tl{color:var(--e);font-weight:600}
-.lm-pimpin{margin:10px 0}.lm-pimpin .cap{margin-top:8px}.lm-pp{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}.lm-pp b{min-width:0;overflow-wrap:anywhere}
+.lm-pimpin{margin:10px 0}.lm-pimpin .cap{margin-top:8px}.lm-pp{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}.lm-pp b{min-width:0;overflow-wrap:anywhere}.lm-pimpin .lm-pp{align-items:center;border-top:0;padding:0}.lm-pimpin .lm-pp b{flex:1}.lm-pa{display:flex;align-items:center;gap:8px;flex:none}
 .lm-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px;align-items:start}.lm-kol{min-width:0}
 @media(min-width:900px){.lm-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
 .lm-kembali button{margin:4px 0 0;min-height:34px;padding:6px 14px;font-size:12.5px}
@@ -3040,3 +3040,4 @@ body.gulir header::after{opacity:1}}
 /* Web 1184: tinjauan Laporan Magang (Approval) */
 .ap-lm{padding:12px 0;border-top:1px solid var(--line)}.ap-lmb{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.ap-lmb>button{flex:1;min-width:130px}.ap-lmp{margin-top:8px}
 @media(max-width:600px){.ap-lm .lm-fi{flex-wrap:wrap}.ap-lm .lm-fn{flex:1 1 70%}.ap-lm .lm-fi>button{flex:1}}
+@media(max-width:600px){.lm-grid .lm-fn{flex:1 1 70%}.lm-grid .lm-fi>button{flex:1;margin:0}}

@@ -913,8 +913,9 @@ function lmDipimpinHtml(d) {
   var l = (d && d.final_lain && d.final_lain.dipimpin) || [];
   if (!l.some(function (x) { return x.status !== 'COMPLETED'; })) { return ''; }
   return '<div class="pita lm-pimpin" role="note"><div>' + esc(tt('Kalau semua Project yang kamu pimpin selesai, Laporan Magang tidak diperlukan.')) + '</div><div class="cap">' + esc(tt('Project yang kamu pimpin')) + '</div>' +
-    l.map(function (x) { return '<div class="lm-pp"><b>' + esc(x.nama) + '</b>' + pjChipX(PJ_STATUS, x.status) + '</div>'; }).join('') + '</div>';
+    l.map(function (x) { return '<div class="lm-pp"><b>' + esc(x.nama) + '</b>' + '<span class="lm-pa">' + pjChipX(PJ_STATUS, x.status) + (x.id ? '<button type="button" class="s lm-mini" onclick="lmBukaProject(\'' + esc(x.id) + '\')">' + esc(tt('Buka Project')) + '</button>' : '') + '</span></div>'; }).join('') + '</div>';
 }
+function lmBukaProject(id) { PJ.id = id; PJ.det = null; PJ.ren = null; buka('project'); }
 function lmKartuBeranda(d) {
   if (!lmAda(d) || d.status === 'DISETUJUI') { return ''; }
   var p = lmPil(d), f = lmInfo(d);
