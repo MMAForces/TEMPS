@@ -176,7 +176,7 @@ function pnIndikator(i, e, ro, id) {
   for (var n = 1; n <= 5; n++) { h += '<button type="button" role="radio" aria-checked="' + (v === n ? 'true' : 'false') + '" class="pl' + n + (v === n ? ' on' : '') + (n === 4 ? ' p' : '') + '"' + (ro ? ' disabled' : '') + ' onclick="pnNilai(\'' + id + '\',\'' + i.kode + '\',' + n + ')">' + n + '</button>'; }
   h += '</div></div>';
   if (j) {
-    if (v) { h += '<div class="pn-j pl' + v + '"><b>' + v + ' ' + esc(tt(PN_SKALA[v - 1].replace(' (memenuhi harapan)', ''))) + '</b> · ' + esc(j[v - 1]) + '</div>'; }
+    if (v) { h += '<div class="pn-j pl' + v + '"><b>' + v + ' ' + esc(tt(PN_SKALA[v - 1].replace(' (memenuhi harapan)', ''))) + '</b> ' + esc(j[v - 1]) + '</div>'; }
     h += '<div class="pn-d' + (PN.jb[i.kode] ? ' buka' : '') + '"><button type="button" class="pn-dt" aria-expanded="' + (PN.jb[i.kode] ? 'true' : 'false') + '" onclick="pnPanduan(\'' + i.kode + '\')">' + esc(tt('Panduan nilai')) + '</button><div class="pn-dw"><div class="pn-di"><ol>' + j.map(function (t, k) { return '<li><b>' + (k + 1) + '</b> ' + esc(t) + '</li>'; }).join('') + '</ol></div></div></div>';
   }
   return h;
