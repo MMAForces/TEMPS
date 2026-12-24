@@ -184,7 +184,8 @@ function skBeranda() {   // sama dengan beranda asli per peran: WM, Administrato
   var kecil = skKartu(skKartuKepala('40%') + skB('80%', 12, ';margin:0'));
   var c1, c2, c3;
   if (staff) {   // Web 1195: Perlu Keputusan, Task dan Project Tim, Improvement | Pekerjaan Tim, Planning | Performer, Acara
-    c1 = bsRangka('aprv') + bsRangka('ttim') + bsRangka('impr') + (BS_GRAFIK ? bsRangka('khgr') : ''); c2 = skKerjaTim() + bsRangka('plan'); c3 = bsRangka('perf') + skAcaraKartu();
+    var u = function (n, x) { return '<div class="sko' + n + '">' + x + '</div>'; };   // urutan HP sama dengan aslinya (.sko di app.css)
+    c1 = u(8, bsRangka('aprv')) + u(2, bsRangka('ttim')) + u(3, bsRangka('impr') + (BS_GRAFIK ? bsRangka('khgr') : '')); c2 = u(1, skKerjaTim()) + u(3, bsRangka('plan')); c3 = u(3, bsRangka('perf')) + u(3, skAcaraKartu());
   } else {
     c1 = skKerjaTim(); c2 = skKartu(skKartuKepala('46%') + skB('84%', 12, ';margin:0') + skB('62%', 12)); c3 = kecil + skAcaraKartu();
   }

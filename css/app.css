@@ -3048,6 +3048,7 @@ details.rb-rk>.rk-isi,details.rb-rk>.rb-bw{padding-top:8px;grid-template-columns
 /* HP, Beranda Staff: Perlu Keputusan yang kosong dan Task dan Project Tim di bawah Pekerjaan Tim; bila ada yang perlu diputuskan, tetap di atas */
 @media (max-width:699px){.bd-w.bd-wm.bd-st .bd-c.c2>#rbKartu{order:1}.bd-w.bd-wm.bd-st #bs_ttim{order:2}.bd-w.bd-wm.bd-st #bs_aprv:not(:has(.perlu)){order:8}.bd-w.bd-wm.bd-st #bs_impr,.bd-w.bd-wm.bd-st #bs_khgr,.bd-w.bd-wm.bd-st #bs_plan,.bd-w.bd-wm.bd-st .bd-c.c3>*{order:3}}
 @media (min-width:900px){.bd-wm .bd-c details.rb-rk>summary{top:calc(var(--hh,68px) + var(--angh,0px) + var(--pino,0px) + var(--lk1,44px) + 11px)}}
+@media (max-width:699px){.bd-w.bd-wm.bd-st .bd-c>.sko1{order:1}.bd-w.bd-wm.bd-st .bd-c>.sko2{order:2}.bd-w.bd-wm.bd-st .bd-c>.sko3{order:3}.bd-w.bd-wm.bd-st .bd-c>.sko8{order:8}}
 /* Web 1191: Nilai waktu kirim bersegmen + pop up isi laporan; Unduh di pratinjau dokumen jadi teal saat disorot */
 .nw-s{margin-top:14px}.nw-h{display:flex;justify-content:space-between;gap:10px;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:14px}
 .nw-r{display:flex;gap:12px;align-items:flex-start;padding:8px 0;font-size:13px}.nw-r>.grow{min-width:0;flex:1}.nw-j{display:block}.nw-v{white-space:nowrap}.nw-r.nw-t .m,.nw-r.nw-t .nw-v{color:#b4540a}
