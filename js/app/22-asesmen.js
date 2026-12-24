@@ -246,6 +246,32 @@ function pnPendek(n) {   // nama di tombol: nama panggilan dari server; bila mas
 function pnPas(k) {   // tulisan tombol selalu 1 baris: bila masih tidak muat, huruf diperkecil (13px sampai 10px)
   Array.prototype.forEach.call(k.querySelectorAll('.pn-kt'), function (t) { var f = 13; t.style.fontSize = f + 'px'; while (f > 10 && t.scrollWidth > t.clientWidth) { f -= 0.5; t.style.fontSize = f + 'px'; } });
 }
+/* Web 1207: HP: tombol Sebelumnya/Lanjut melayang di atas menu bawah. Menyalin tombol di form (.pn-kaki, disembunyikan lewat CSS); klik diteruskan ke tombol aslinya. */
+var PN_FAB = {t: 0, mo: null};
+function pnFabSinkron() {
+  PN_FAB.t = 0;
+  var isi = el('isi'), asal = isi ? isi.querySelector('.pn-kaki') : null, w = el('pnFab'), hp = !!(window.matchMedia && window.matchMedia('(max-width:899px)').matches);
+  if (!hp || !asal || !asal.firstElementChild) { if (w) { w.remove(); } return; }
+  if (!w) { w = document.createElement('div'); w.id = 'pnFab'; document.body.appendChild(w); }
+  var sig = Array.prototype.map.call(asal.children, function (b) { return b.textContent + b.className + b.disabled; }).join('|');
+  if (w.getAttribute('data-sig') === sig) { return; }
+  w.setAttribute('data-sig', sig); w.innerHTML = '';
+  Array.prototype.forEach.call(asal.children, function (a, i) {
+    var b = a.cloneNode(true); b.removeAttribute('onclick'); b.classList.remove('s', 'lg', 'lg-ref'); b.removeAttribute('style'); if (!b.classList.contains('utama')) { b.classList.add('fb-e'); }
+    b.onclick = function () { var k = el('isi').querySelector('.pn-kaki'); if (k && k.children[i]) { k.children[i].click(); } };
+    w.appendChild(b);
+  });
+  pnPas(w); if (typeof fabPosisi === 'function') { fabPosisi(); }
+}
+function pnFabJadwal() { if (!PN_FAB.t) { PN_FAB.t = requestAnimationFrame(pnFabSinkron); } }
+(function () {
+  function pasang() {
+    var isi = document.getElementById('isi'); if (!isi || PN_FAB.mo) { return; }
+    PN_FAB.mo = new MutationObserver(pnFabJadwal); PN_FAB.mo.observe(isi, {childList: true, subtree: true});
+    window.addEventListener('resize', pnFabJadwal); pnFabJadwal();
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', pasang); } else { pasang(); }
+})();
 function pnPilih(id) {
   var l = PN.d.rekan.map(function (x) { return x.dinilai_id; }), dir = l.indexOf(id) - l.indexOf(PN.pilih);
   PN.pilih = id; pnGambarDaftarForm(dir); pnStatusPasang(false);

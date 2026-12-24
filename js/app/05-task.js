@@ -710,7 +710,7 @@ async function tkBuatKirim() {
 /* Web 1098: HP: tombol "Perbarui progress" di detail Task menjadi tombol melayang di pojok kanan bawah (di atas menu bawah); tombol aslinya di kepala disembunyikan lewat CSS.
    Memakai tombol asli (klik diteruskan), jadi syarat tampil (hak ubah progress, tanpa Sub-task aktif, Task masih terbuka) tetap ditentukan satu tempat. */
 function fabPosisi() {   // Web 1098: tombol melayang tepat 10 px di atas menu bawah (tinggi menu bisa berbeda per perangkat/mode)
-  var m = document.getElementById('menu'), ws = [document.getElementById('rkFab'), document.getElementById('tkFab')];
+  var m = document.getElementById('menu'), ws = [document.getElementById('rkFab'), document.getElementById('tkFab'), document.getElementById('pnFab')];
   if (!m || !window.matchMedia || !window.matchMedia('(max-width:600px)').matches) { return; }
   var r = m.getBoundingClientRect(); if (!(r.height > 0)) { return; }
   var b = Math.max(0, Math.round(window.innerHeight - r.top + 10));

@@ -3067,3 +3067,9 @@ details.rb-rk>.rk-isi,details.rb-rk>.rb-bw{padding-top:8px;grid-template-columns
 .pn-kaki{display:flex;gap:8px;margin-top:8px}#pnForm .pn-kaki .pn-kk{flex:1 1 0}
 #pnForm .pn-kk{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:40px;margin:0;padding:0 10px;border-radius:99px;line-height:1.2}
 .pn-kt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:500}.pn-kt b{font-weight:700}#pnForm .pn-kk svg{flex:none;margin:0;width:15px;height:15px}
+/* Web 1207: asesmen HP: tombol Sebelumnya/Lanjut melayang di atas menu bawah */
+#pnFab{display:none}
+@media(max-width:899px){#pnForm .pn-kaki{display:none}#isi:has(.pn-kaki){padding-bottom:58px}body:has(#pnForm textarea:focus) #pnFab{display:none}
+#pnFab{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:13;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+#pnFab button{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:48%;min-height:40px;margin:0;padding:0 16px;border-radius:999px;box-shadow:0 5px 14px rgba(0,0,0,.18)}
+#pnFab button.fb-e{background:var(--solid);color:var(--t);border:1px solid var(--fline)}#pnFab button:disabled{visibility:hidden}#pnFab button.ka{margin-left:auto}#pnFab svg{flex:none;margin:0;width:15px;height:15px}}
