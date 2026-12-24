@@ -241,3 +241,31 @@ html body .dlg>div>h3:first-of-type,html body .dlg>div>.dlg-x+h3{background:colo
 }
 .ina-pw>button.ina-ud.lg.lg-ref,.ina-pw>button.ina-ud.lg.lg-ref:hover{-webkit-backdrop-filter:var(--lg-f) blur(4px) saturate(1.9) brightness(1.08);backdrop-filter:var(--lg-f) blur(4px) saturate(1.9) brightness(1.08)}
 .ina-pw>button.ina-ud.lg:hover{filter:brightness(1.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 1.5px 0 0 rgba(255,255,255,.7),inset 0 -2px 4px 0 rgba(0,60,60,.16),0 14px 24px -4px rgba(0,60,60,.36),0 2px 4px rgba(0,0,0,.14)}
+/* Web 1207: tombol melayang asesmen memakai kaca yang sama */
+#pnFab button.lg{
+  position:relative;border:0;color:var(--onb,#fff);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--b) 56%,white 10%),color-mix(in srgb,var(--b) 78%,black 6%));
+  -webkit-backdrop-filter:blur(10px) saturate(1.5) brightness(1.03);backdrop-filter:blur(10px) saturate(1.5) brightness(1.03);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.18),
+    inset 0 1.5px 0 0 rgba(255,255,255,.45),
+    inset 0 -2px 3px 0 rgba(0,40,40,.28),
+    inset 0 10px 12px -8px rgba(255,255,255,.22),
+    0 10px 20px -4px rgba(0,60,60,.32),0 2px 4px rgba(0,0,0,.14);
+  text-shadow:0 1px 2px rgba(0,0,0,.28);
+}
+#pnFab button.lg.fb-e{
+  color:var(--t);text-shadow:none;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--solid) 52%,transparent),color-mix(in srgb,var(--solid) 30%,transparent));
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.4),
+    inset 0 1.5px 0 0 rgba(255,255,255,.55),
+    inset 0 -2px 4px 0 rgba(0,60,60,.16),
+    inset 0 10px 12px -8px rgba(255,255,255,.4),
+    0 10px 20px -4px rgba(0,60,60,.26),0 2px 4px rgba(0,0,0,.12);
+}
+#pnFab button.lg.lg-ref{
+  -webkit-backdrop-filter:var(--lg-f) blur(2px) saturate(1.5) brightness(1.03);backdrop-filter:var(--lg-f) blur(2px) saturate(1.5) brightness(1.03);
+}
+#pnFab button.lg.fb-e.lg-ref{-webkit-backdrop-filter:var(--lg-f) blur(3px) saturate(1.9) brightness(1.08);backdrop-filter:var(--lg-f) blur(3px) saturate(1.9) brightness(1.08)}
+#pnFab button.lg>*{position:relative}
