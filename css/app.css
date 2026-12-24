@@ -2997,3 +2997,10 @@ body.gulir header::after{opacity:1}}
 @media (max-width:700px){#isi .kartu>.ar-jd.kp-s:not(.ar-w .ar-jd){border-radius:17px 17px 0 0}}
 /* Web 1173: layar sangat sempit (≤340px), judul boleh dua baris agar nama bulan tidak terpotong */
 @media (max-width:340px){#isi .kartu>.ar-jd:has(>.dd)>h2{flex:0 1 auto;min-width:0;max-width:96px;white-space:normal}}
+/* CH-241: Beranda akun tidak aktif */
+.bd-ina .bd-ang{position:static}.bd-ina .bd-c>#lmBeranda:empty{display:none}
+@media (max-width:699px){.bd-ina{display:flex;flex-direction:column;gap:14px}.bd-ina>.bd-ang{order:9}.bd-ina>.bd-g{margin:0}}
+@media (min-width:1280px){.bd-ina .bd-g{grid-template-columns:30fr 40fr 30fr}}
+.ina-dw{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.ina-dn{width:132px;height:132px;flex:none}.ina-lv{display:flex;flex-direction:column;gap:8px}.ina-lh{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0 6px}
+.ina-lg{display:inline-flex;align-items:center;gap:6px;font-size:12px}.ina-lg i{width:10px;height:10px;border-radius:3px;flex:none}
+.ina-pj+.ina-pj{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.ina-bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 4px}.ina-bar i{display:block;height:100%;background:var(--b)}

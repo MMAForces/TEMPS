@@ -20,29 +20,118 @@ async function tampilInactive() {
   SI.st = r.data; gambarInactive('');
 }
 function inaProjectBuka(id) { PJ.id = id; PJ.det = null; PJ.ren = null; buka('project'); }
-function gambarInactive(pesan) {
-  var s = SI.st, a = s.pengajuan, h = kepala('Akun tidak aktif');
-  h += '<div class="ban"><p style="font-weight:700">Akun kamu sedang tidak aktif</p><p class="cap">Data dan sertifikat kamu tetap tersimpan. Kamu dapat mengajukan aktivasi ulang kepada Administrator.</p></div>';
-  (s.project_tetap || []).forEach(function (p) {   // CH-239/240: Project yang masih diikuti
-    h += '<div class="kartu"><div class="baris" role="button" tabindex="0" onclick="inaProjectBuka(\'' + esc(p.id) + '\')" onkeydown="if(event.key===\'Enter\'){inaProjectBuka(\'' + esc(p.id) + '\')}"><div class="grow"><b>' + esc(p.nama) + '</b><div class="m">' + esc(tt(p.peran === 'ANGGOTA' || (p.peran && p.peran !== 'LEADER') ? 'Anda masih anggota Project ini sampai' : 'Anda masih Leader Project ini sampai') + ' ' + tglPendek(p.sampai)) + '</div></div><span aria-hidden="true">›</span></div></div>';
+/* CH-241: Beranda akun tidak aktif berupa kartu + grafik (keputusan pemilik 24 Des 2026). Susunan: angka ringkas; Status Akun + Kehadiran; Project + Aktivitas per Bulan; Sertifikat dan Raport + Perjalanan Skor. */
+var INA_PJ = null, INA_GAGAL = {};
+var INA_WARNA = ['var(--b)', '#e0a020', '#d9605a', '#8b6fd6'];
+function inaKartuB(ik, warna, judul, id, isi) { return '<div class="kartu"><div class="bd-h lk1"><div class="tile ' + warna + '">' + ikon(ik) + '</div><h3>' + esc(tt(judul)) + '</h3></div><div id="' + id + '">' + isi + '</div></div>'; }
+function inaTunggu() { return '<div class="sk" aria-hidden="true">' + skB('55%', 16) + skB('100%', 110, ';margin:10px 0 0') + skB('40%', 12, ';margin:10px 0 0') + '</div>'; }
+function inaKosong(teks) { return '<p class="m">' + esc(tt(teks)) + '</p>'; }
+function inaLeg(warna, teks, nilai) { return '<span class="ina-lg"><i style="background:' + warna + '"></i>' + esc(tt(teks)) + (nilai === undefined ? '' : ' <b>' + nilai + '</b>') + '</span>'; }
+function inaGagalB(k) { return INA_GAGAL[k] ? inaKosong('Belum bisa dimuat. Muat ulang halaman untuk mencoba lagi.') : inaTunggu(); }
+
+function inaAngkaHtml() {
+  var s = SI.st || {}, sj = String(s.sejak || ''), d = AR.d;
+  var a = [['rkh', 't-blue', d && d.ringkas ? d.ringkas.length : '–', 'Bulan tercatat'], ['nilai', 't-mint', AR.dok === null ? '–' : AR.dok, 'Dokumen terbit'],
+    ['tugas', 't-purple', (s.project_tetap || []).length, 'Project diikuti'], ['kehadiran', 't-yellow', sj ? Number(sj.slice(8, 10)) + ' ' + tglNamaBulan(Number(sj.slice(5, 7)) - 1).slice(0, 3) : '–', 'Tidak aktif sejak']];
+  return a.map(function (x) { return '<div class="bd-an"><div class="tile ' + x[1] + '">' + ikon(x[0]) + '</div><div style="min-width:0"><b>' + x[2] + '</b><span>' + esc(tt(x[3])) + '</span></div></div>'; }).join('');
+}
+function inaHadirHtml() {
+  if (!AR.d) { return inaGagalB('arsip'); }
+  var n = [0, 0, 0];
+  (AR.d.kehadiran_semua || []).forEach(function (x) { var st = String(x.status || ''); if (st.indexOf('HADIR') === 0) { n[0]++; } else if (st.indexOf('TIDAK_HADIR') === 0) { n[2]++; } else if (['IZIN', 'SAKIT', 'CUTI', 'TIDAK_TERSEDIA'].indexOf(st) >= 0) { n[1]++; } });
+  var tot = n[0] + n[1] + n[2]; if (!tot) { return inaKosong('Belum ada data kehadiran.'); }
+  var pc = Math.round(n[0] / tot * 100), o = 25, h = '<svg class="ina-dn" viewBox="0 0 42 42" role="img" aria-label="' + esc(tt('Hadir') + ' ' + pc + '%') + '">';
+  n.forEach(function (v, i) { if (!v) { return; } var p = v / tot * 100; h += '<circle cx="21" cy="21" r="15.9" fill="none" style="stroke:' + INA_WARNA[i] + '" stroke-width="5" stroke-dasharray="' + p + ' ' + (100 - p) + '" stroke-dashoffset="' + o + '"/>'; o -= p; });
+  h += '<text x="21" y="21" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor">' + pc + '%</text><text x="21" y="26.5" text-anchor="middle" font-size="3.4" fill="currentColor" opacity=".65">' + esc(tt('hadir')) + '</text></svg>';
+  return '<div class="ina-dw">' + h + '<div class="ina-lv">' + inaLeg(INA_WARNA[0], 'Hadir', n[0]) + inaLeg(INA_WARNA[1], 'Izin / Sakit / Cuti', n[1]) + inaLeg(INA_WARNA[2], 'Tanpa keterangan', n[2]) + '</div></div><p class="m">' + tot + ' ' + esc(tt('hari kerja selama periode')) + '</p>';
+}
+function inaSkalaY(maks, y0, tinggi, lebar, mulai) {   // tiga garis bantu
+  return [mulai, (mulai + maks) / 2, maks].map(function (v) { var y = y0 - (v - mulai) / (maks - mulai) * tinggi; return '<line x1="26" x2="' + lebar + '" y1="' + y + '" y2="' + y + '" stroke="currentColor" opacity=".1"/><text x="20" y="' + (y + 3) + '" text-anchor="end" font-size="9" fill="currentColor" opacity=".55">' + Math.round(v) + '</text>'; }).join('');
+}
+function inaBulanPendek(ym) { return tglNamaBulan(Number(ym.slice(5, 7)) - 1).slice(0, 3); }
+function inaAktivitasHtml() {
+  var tombol = '<button type="button" class="s" onclick="menuKlik(\'arsip_kerja\')">' + esc(tt('Buka Arsip Kerja')) + '</button>';
+  if (!AR.d) { return inaGagalB('arsip') + tombol; }
+  var peta = {}, tambah = function (t, k) { var m = String(t || '').slice(0, 7); if (!/^\d{4}-\d{2}$/.test(m)) { return; } (peta[m] = peta[m] || [0, 0])[k]++; };
+  (AR.d.kehadiran_semua || []).forEach(function (x) { if (String(x.status || '').indexOf('HADIR') === 0) { tambah(x.tanggal, 0); } });
+  (AR.d.task_semua || []).forEach(function (x) { tambah(x.tanggal, 1); });
+  var bln = Object.keys(peta).sort().slice(-6); if (!bln.length) { return inaKosong('Belum ada data kerja pada periode ini.') + tombol; }
+  var maks = 10; bln.forEach(function (m) { maks = Math.max(maks, peta[m][0], peta[m][1]); }); maks = Math.ceil(maks / 10) * 10;
+  var lb = 292 / bln.length, h = '<svg viewBox="0 0 320 150" style="width:100%;height:auto" role="img" aria-label="' + esc(tt('Aktivitas per Bulan') + ': ' + bln.map(function (m) { return inaBulanPendek(m) + ' ' + peta[m][0] + ' ' + tt('Hari hadir') + ' ' + peta[m][1] + ' Task'; }).join(', ')) + '">' + inaSkalaY(maks, 128, 100, 318, 0);
+  bln.forEach(function (m, i) {
+    var tgh = 26 + i * lb + lb / 2;
+    [0, 1].forEach(function (k) { var t = peta[m][k] / maks * 100; h += '<rect x="' + (tgh - 15 + k * 16) + '" y="' + (128 - t) + '" width="14" height="' + t + '" rx="3" style="fill:' + INA_WARNA[k ? 3 : 0] + '"><title>' + peta[m][k] + '</title></rect>'; });
+    h += '<text x="' + tgh + '" y="143" text-anchor="middle" font-size="10" fill="currentColor" opacity=".65">' + inaBulanPendek(m) + '</text>';
   });
-  h += lmSlot();   // Web 940: Laporan Magang tetap dapat dikirim setelah akun Inactive
-  h += inaKartuPintas();   // Web 989: pintasan Arsip Kerja + Sertifikat & Raport
-  if (s.ada_arsip) { h += '<div class="kartu">' + barisMenu('Lihat arsip Group Department lama', 'tampilArsip()') + '</div>'; }
-  h += '<div class="kartu"><h3>Rincian</h3>' + (s.sejak ? '<p>Tidak aktif sejak ' + tglPendek(s.sejak) + '</p>' : '') +
-    (s.alasan_inactive ? '<p class="m">' + esc('Alasan: ' + s.alasan_inactive) + '</p>' : '') + '</div>';
-  h += '<div class="kartu"><h3>Aktivasi ulang</h3>';
+  return h + '</svg><div class="ina-lh">' + inaLeg(INA_WARNA[0], 'Hari hadir') + inaLeg(INA_WARNA[3], 'Task') + '</div>' + tombol;
+}
+function inaSkorHtml() {
+  if (!AR.d) { return inaGagalB('arsip'); }
+  var d = (AR.d.skor || []).filter(function (x) { return x.jenis === 'BULAN' && !x.tersembunyi && x.skor_akhir !== '' && x.skor_akhir !== null && isFinite(Number(x.skor_akhir)); })
+    .sort(function (a, b) { return String(a.periode) < String(b.periode) ? -1 : 1; }).slice(-6);
+  if (!d.length) { return inaKosong('Belum ada skor bulanan yang final.'); }
+  var v = d.map(function (x) { return Number(x.skor_akhir); }), mn = Math.max(0, Math.floor((Math.min.apply(null, v) - 5) / 10) * 10), mx = 100;
+  var px = function (i) { return d.length === 1 ? 172 : 44 + i * (256 / (d.length - 1)); }, py = function (n) { return 118 - (n - mn) / (mx - mn) * 100; };
+  var angka = function (n) { return n.toFixed(1).replace('.', ','); };
+  var h = '<svg viewBox="0 0 320 140" style="width:100%;height:auto" role="img" aria-label="' + esc(tt('Perjalanan Skor') + ': ' + d.map(function (x, i) { return inaBulanPendek(x.periode) + ' ' + angka(v[i]); }).join(', ')) + '">' + inaSkalaY(mx, 118, 100, 318, mn);
+  h += '<polyline fill="none" style="stroke:var(--b)" stroke-width="2.5" stroke-linejoin="round" points="' + v.map(function (n, i) { return px(i) + ',' + py(n); }).join(' ') + '"/>';
+  d.forEach(function (x, i) { h += '<circle cx="' + px(i) + '" cy="' + py(v[i]) + '" r="3.5" style="fill:var(--b)"/><text x="' + px(i) + '" y="' + (py(v[i]) - 8) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">' + angka(v[i]) + '</text><text x="' + px(i) + '" y="136" text-anchor="middle" font-size="10" fill="currentColor" opacity=".65">' + inaBulanPendek(x.periode) + '</text>'; });
+  return h + '</svg><p class="m">' + esc(tt('Skor bulanan yang sudah final')) + '</p>';
+}
+function inaDokHtml() {
+  if (!SRD.d && !SRS.r) { return inaGagalB('dok'); }
+  inaBaris();   // mengisi SRD.tampil: sertifikat terbaru dulu, lalu raport
+  var d = SRD.tampil.slice(0, 3); if (!d.length) { return inaKosong('Belum ada dokumen yang terbit.'); }
+  return d.map(function (x, i) { return '<div class="baris"><div class="grow"><b>' + esc(tt(x.jenis || '')) + '</b><div class="m">' + esc(inaPer(x)) + '</div></div><button type="button" class="s" onclick="inaBaris();inaUnduh(' + i + ')">' + esc(tt('Unduh')) + '</button></div>'; }).join('') +
+    '<button type="button" class="s" onclick="menuKlik(\'sert_raport\')">' + esc(tt('Lihat semua')) + ' (' + SRD.tampil.length + ')</button>';
+}
+function inaProjectHtml() {
+  return ((SI.st && SI.st.project_tetap) || []).map(function (p) {
+    var r = (INA_PJ || []).filter(function (x) { return x.id === p.id; })[0], v = r && r.progress ? r.progress.overall : null, ang = v === null || v === undefined || v === '' ? null : Math.max(0, Math.min(100, Math.round(Number(v))));
+    return '<div class="ina-pj"><b>' + esc(p.nama) + '</b><div class="m">' + esc(tt(p.peran && p.peran !== 'LEADER' ? 'Anda masih anggota Project ini sampai' : 'Anda masih Leader Project ini sampai') + ' ' + tglPendek(p.sampai)) + '</div>' +
+      (ang === null ? '' : '<div class="ina-bar"><i style="width:' + ang + '%"></i></div><div class="m">Progress ' + ang + '%</div>') +
+      '<button type="button" onclick="inaProjectBuka(\'' + esc(p.id) + '\')">' + esc(tt('Buka Project')) + '</button></div>';
+  }).join('');
+}
+function inaStatusHtml(pesan) {
+  var s = SI.st, a = s.pengajuan;
+  var h = '<p><span class="pill p-off">' + esc(tt('Tidak aktif')) + '</span></p><p>' + esc(tt('Data dan sertifikat kamu tetap tersimpan. Kamu dapat mengajukan aktivasi ulang kepada Administrator.')) + '</p>' +
+    (s.sejak ? '<p class="m">' + esc(tt('Tidak aktif sejak') + ' ' + tglPendek(s.sejak)) + '</p>' : '') + (s.alasan_inactive ? '<p class="m">' + esc(tt('Alasan') + ': ' + s.alasan_inactive) + '</p>' : '');
   if (pesan) { h += '<p class="hijau" role="status">' + esc(pesan) + '</p>'; }
   if (a && a.status === 'MENUNGGU') {
     h += '<p><span class="pill p-wait">Menunggu keputusan</span></p><p class="m">Diajukan ' + tglPendek(a.diajukan) + '</p><p>' + esc(a.alasan) + '</p>' +
       (a.periode_mulai ? '<p class="m">' + esc('Periode diajukan: ' + a.periode_mulai + ' s.d. ' + a.periode_selesai) + '</p>' : '');
   } else {
-    if (a && a.status === 'DITOLAK') {
-      h += '<p><span class="pill p-bad">Pengajuan terakhir ditolak</span></p>' + (a.alasan_tolak ? '<p class="m">' + esc('Alasan: ' + a.alasan_tolak) + '</p>' : '');
-    } else { h += '<p class="m">Belum ada pengajuan.</p>'; }
+    if (a && a.status === 'DITOLAK') { h += '<p><span class="pill p-bad">Pengajuan terakhir ditolak</span></p>' + (a.alasan_tolak ? '<p class="m">' + esc('Alasan: ' + a.alasan_tolak) + '</p>' : ''); }
+    else { h += '<p class="m">' + esc(tt('Belum ada pengajuan aktivasi ulang.')) + '</p>'; }
     if (s.bisa_ajukan) { h += '<button onclick="siBukaAjukan()">Ajukan aktivasi ulang</button>'; }
   }
-  el('isi').innerHTML = h + '</div>'; lmBerandaInit(); inaMuatPintas();
+  if (s.ada_arsip) { h += barisMenu('Lihat arsip Group Department lama', 'tampilArsip()'); }
+  return h;
+}
+function gambarInactive(pesan) {
+  var s = SI.st, pj = (s.project_tetap || []).length, h = kepala('Akun tidak aktif');
+  h += '<div class="bd-ina"><div class="kartu bd-ang sk-lebar" id="inaAngka">' + inaAngkaHtml() + '</div><div class="bd-g">';
+  h += '<div class="bd-c c1">' + inaKartuB('profil', 't-pink', 'Status Akun', 'inaStatus', inaStatusHtml(pesan)) + lmSlot() +   // Web 940: Laporan Magang tetap dapat dikirim setelah akun Inactive
+    inaKartuB('kehadiran', 't-yellow', 'Kehadiran Selama Periode', 'inaHadir', inaHadirHtml()) + '</div>';
+  h += '<div class="bd-c c2">' + (pj ? inaKartuB('tugas', 't-purple', 'Project yang Masih Diikuti', 'inaProject', inaProjectHtml()) : '') + inaKartuB('rkh', 't-blue', 'Aktivitas per Bulan', 'inaAktiv', inaAktivitasHtml()) + '</div>';
+  h += '<div class="bd-c c3">' + inaKartuB('nilai', 't-mint', 'Sertifikat dan Raport', 'inaDokB', inaDokHtml()) + inaKartuB('performa', 't-blue', 'Perjalanan Skor', 'inaSkor', inaSkorHtml()) + '</div></div></div>';
+  el('isi').innerHTML = h; lmBerandaInit(); inaBerandaMuat();
+}
+function inaIsi() {
+  if (HAL !== 'beranda' || !el('inaAngka')) { return; }
+  var p = {inaAngka: inaAngkaHtml, inaHadir: inaHadirHtml, inaAktiv: inaAktivitasHtml, inaSkor: inaSkorHtml, inaDokB: inaDokHtml, inaProject: inaProjectHtml};
+  Object.keys(p).forEach(function (id) { var w = el(id), isi; if (w) { isi = p[id](); if (w._isi !== isi) { w.innerHTML = isi; w._isi = isi; } } });
+}
+function inaBerandaMuat() {   // isi kartu dari cache dulu, lalu segarkan senyap
+  INA_GAGAL = {};
+  ambil('arsip_kerja_saya', {}, {cache: true}).then(function (r) { if (r.kode_hasil === 'OK') { AR.d = r.data; } else { INA_GAGAL.arsip = true; } inaIsi(); });
+  Promise.all([ambil('sertifikat_saya_daftar', {}, {cache: true}), ambil('raport_bulanan_saya', {}, {cache: true})]).then(function (rs) {
+    if (rs[0].kode_hasil === 'OK') { SRD.d = rs[0].data; } if (rs[1].kode_hasil === 'OK') { SRS.r = rs[1].data; }
+    if (!SRD.d && !SRS.r) { INA_GAGAL.dok = true; } inaIsi();
+  });
+  arDokHitung().then(inaIsi);
+  if ((SI.st.project_tetap || []).length) { ambil('proyek_daftar', {}, {cache: true}).then(function (r) { if (r.kode_hasil === 'OK') { INA_PJ = r.data.project; inaIsi(); } }); }
 }
 function siBukaAjukan() {
   SI.ketukan = uuid();
@@ -698,18 +787,10 @@ async function inaPvJalan() {   // satu per satu (ringan untuk HP); berhenti bil
     }
   } finally { INA_PV_SIBUK = false; }
 }
-function inaKartuPintas() {   // dua kartu pintasan di Beranda Inactive
-  var n = AR.d && AR.d.ringkas ? AR.d.ringkas.length : null, dk = AR.dok;
-  var kt = function (jdl, ket, kode) { return '<div class="kartu"><div class="baris" role="button" tabindex="0" onclick="menuKlik(\'' + kode + '\')" onkeydown="if(event.key===\'Enter\'){menuKlik(\'' + kode + '\')}"><div class="grow"><b>' + esc(jdl) + '</b><div class="m">' + esc(ket) + '</div></div><span aria-hidden="true">›</span></div></div>'; };
-  return '<div id="inaPintas">' + kt(tt('Arsip Kerja'), n === null ? tt('Hasil kerja selama periodemu') : n + ' ' + tt('bulan tercatat'), 'arsip_kerja') + (dk === null || dk > 0 ? kt(tt('Sertifikat & Raport'), dk === null ? tt('Sertifikat dan raport bulananmu') : dk + ' ' + tt('dokumen'), 'sert_raport') : '') + '</div>';
-}
-function inaMuatPintas() {   // isi hitungan kartu pintasan dan menu secara senyap
-  ambil('arsip_kerja_saya', {}, {cache: true}).then(function (r) { if (r.kode_hasil === 'OK') { AR.d = r.data; var w = el('inaPintas'); if (w && HAL === 'beranda') { w.outerHTML = inaKartuPintas(); } } });
-  arDokHitung().then(function () { var w = el('inaPintas'); if (w && HAL === 'beranda') { w.outerHTML = inaKartuPintas(); } });
-}
 Object.assign(KAMUS, {"Arsip Kerja": "Work Archive", "Sertifikat & Raport": "Certificates & Report Cards", "Hanya lihat": "View only", "Arsip hasil kerja pribadimu selama periode terdaftar. Data tidak dapat diubah. Skor bulanan baru tampil setelah dibuka (Reveal).": "Your personal work archive for your registered period. Data cannot be changed. Monthly scores appear once revealed.", "Periode terdaftar": "Registered period", "Unduh PDF semua periode": "Download PDF (all periods)", "Unduh PDF bulan ini": "Download PDF (this month)", "Per bulan": "By month", "Belum ada data kerja pada periode ini.": "No work data for this period yet.", "Belum ada skor.": "No scores yet.", "Belum ada lencana.": "No badges yet.", "Belum dibuka": "Not revealed yet", "Bulanan": "Monthly", "Mingguan": "Weekly", "Lencana": "Badges", "Kehadiran": "Attendance", "Kegiatan": "Activities", "Kegiatan RKH": "RKH activities", "Tidak ada data.": "No data.", "Jam hadir": "Arrived", "Terlambat": "Late", "menit": "min", "Progress": "Progress", "Kembali": "Back", "bulan tercatat": "months recorded", "dokumen": "documents", "Hasil kerja selama periodemu": "Your work during your period", "Sertifikat dan raport bulananmu": "Your certificates and monthly report cards"});
 Object.assign(KAMUS, {"Skor mingguan": "Weekly scores"});
 Object.assign(KAMUS, {"Jenis": "Type", "Skor": "Score", "Periode": "Period", "sementara": "provisional", "Tepat waktu": "On time", "Terlambat": "Late", "Tidak hadir": "Absent", "Izin / Sakit / Cuti": "Leave / Sick / Time off", "Ketuk tanggal berwarna untuk melihat rincian.": "Tap a coloured date to see details.", "Hadir tepat waktu": "On time", "Hadir terlambat": "Late", "Hadir sangat terlambat": "Very late", "Tidak hadir tanpa keterangan": "Absent without notice", "Izin": "Leave", "Sakit": "Sick", "Cuti": "Time off", "Tidak tersedia": "Unavailable", "Libur": "Holiday", "Menunggu pengesahan": "Awaiting approval", "Hadir": "Present", "Telat": "Late", "Absen": "Absent", "Selesai": "Done", "Sedang berjalan": "In progress", "Dibatalkan": "Cancelled", "Terbuka": "Open", "Belum mulai": "Not started", "Lewat deadline": "Past deadline", "Masuk": "Added"});
 Object.assign(KAMUS, {"Periode": "Period", "Performance": "Performance", "jenis": "kinds", "Pratinjau tidak tersedia": "Preview not available", "Sertifikat": "Certificates", "Tgl terbit": "Issued on", "Belum ada dokumen yang terbit.": "No documents have been issued yet.", "Bulanan (resmi)": "Monthly (official)", "Mingguan": "Weekly"});
 /* CH-239 */ Object.assign(KAMUS, {"Tetap Leader": "Stays Leader", "Cabut tanda": "Remove mark", "Tandai": "Mark", "Berlaku sampai": "Valid until", "Tetap Leader sampai selesai?": "Stay Leader until finished?", "tetap memimpin Project ini setelah periodenya berakhir. Ia hanya bisa membuka Project ini. Tidak masuk RKH, kehadiran, atau penilaian.": "keeps leading this Project after their period ends. They can only open this Project. Not included in daily plans, attendance, or assessment.", "Cabut tanda Tetap Leader?": "Remove the Stays Leader mark?", "Bila akunnya sudah tidak aktif, ia keluar dari Project dan Project butuh Leader baru.": "If the account is already inactive, they leave the Project and it will need a new Leader.", "Anda masih Leader Project ini sampai": "You still lead this Project until"});
 /* CH-240 */ Object.assign(KAMUS, {"Tetap di tim": "Stays in team", "Tetap di tim sampai selesai?": "Stay in the team until finished?", "tetap menjadi anggota Project ini setelah periodenya berakhir. Ia hanya bisa membuka Project ini, mengisi progress, dan menambah lampiran. Tidak masuk RKH, kehadiran, atau penilaian.": "stays a member of this Project after their period ends. They can only open this Project, fill in progress, and add attachments. Not included in daily plans, attendance, or assessment.", "Cabut tanda tetap di Project?": "Remove the stays-in-Project mark?", "Bila akunnya sudah tidak aktif, ia keluar dari Project.": "If the account is already inactive, they leave the Project.", "Anda masih anggota Project ini sampai": "You are still a member of this Project until"});
+/* CH-241 */ Object.assign(KAMUS, {"Bulan tercatat": "Months recorded", "Dokumen terbit": "Documents issued", "Project diikuti": "Projects joined", "Tidak aktif sejak": "Inactive since", "Status Akun": "Account Status", "Kehadiran Selama Periode": "Attendance over the Period", "Project yang Masih Diikuti": "Projects You Are Still In", "Aktivitas per Bulan": "Monthly Activity", "Sertifikat dan Raport": "Certificates and Report Cards", "Perjalanan Skor": "Score Trend", "Tidak aktif": "Inactive", "Data dan sertifikat kamu tetap tersimpan. Kamu dapat mengajukan aktivasi ulang kepada Administrator.": "Your data and certificates remain stored. You can request reactivation from the Administrator.", "Belum ada pengajuan aktivasi ulang.": "No reactivation request yet.", "Alasan": "Reason", "hadir": "present", "Tanpa keterangan": "Without notice", "hari kerja selama periode": "working days in the period", "Belum ada data kehadiran.": "No attendance data yet.", "Hari hadir": "Days present", "Buka Arsip Kerja": "Open Work Archive", "Belum ada skor bulanan yang final.": "No final monthly score yet.", "Skor bulanan yang sudah final": "Final monthly scores", "Lihat semua": "View all", "Buka Project": "Open Project", "Belum bisa dimuat. Muat ulang halaman untuk mencoba lagi.": "Could not load. Reload the page to try again."});
