@@ -908,10 +908,17 @@ function lmLangkahHtml(d) {
   return h + '</div>';
 }
 function lmPeriode(d) { return tt('Masa magang') + ' ' + tglPendek(d.masa.mulai) + ' ' + tt('s.d.') + ' ' + tglPendek(d.masa.selesai); }
+/* Web 1186 (CH-247): Leader Project yang belum selesai diberi tahu Laporan Magang bisa jadi tidak diperlukan, beserta Project yang dipimpin. */
+function lmDipimpinHtml(d) {
+  var l = (d && d.final_lain && d.final_lain.dipimpin) || [];
+  if (!l.some(function (x) { return x.status !== 'COMPLETED'; })) { return ''; }
+  return '<div class="pita lm-pimpin" role="note"><div>' + esc(tt('Kalau semua Project yang kamu pimpin selesai, Laporan Magang tidak diperlukan.')) + '</div><div class="cap">' + esc(tt('Project yang kamu pimpin')) + '</div>' +
+    l.map(function (x) { return '<div class="lm-pp"><b>' + esc(x.nama) + '</b>' + pjChipX(PJ_STATUS, x.status) + '</div>'; }).join('') + '</div>';
+}
 function lmKartuBeranda(d) {
   if (!lmAda(d) || d.status === 'DISETUJUI') { return ''; }
   var p = lmPil(d), f = lmInfo(d);
-  return '<div class="kartu lm-k"><div class="lm-kh"><div style="min-width:0"><h3 style="margin:0">' + esc(tt('Laporan Magang')) + '</h3><div class="cap">' + esc(lmPeriode(d)) + '</div></div><span class="pill ' + p[0] + '">' + esc(tt(p[1])) + '</span></div>' + lmLangkahHtml(d) +
+  return '<div class="kartu lm-k"><div class="lm-kh"><div style="min-width:0"><h3 style="margin:0">' + esc(tt('Laporan Magang')) + '</h3><div class="cap">' + esc(lmPeriode(d)) + '</div></div><span class="pill ' + p[0] + '">' + esc(tt(p[1])) + '</span></div>' + lmLangkahHtml(d) + lmDipimpinHtml(d) +
     '<div class="lm-kb"><div style="min-width:0"><div class="lm-nilai">' + esc(f.nilai) + '</div><div class="cap' + (f.telat ? ' lm-tl' : '') + '">' + esc(tt(f.label) + (f.sub ? ' · ' + tt(f.sub) : '')) + '</div></div><button type="button" onclick="lmBuka()">' + esc(tt('Buka')) + '</button></div></div>';
 }
 function lmSlot() { return '<div id="lmBeranda">' + ((lmPeran() && !LM.tolak) ? lmKartuBeranda(lmCache()) : '') + '</div>'; }
@@ -951,6 +958,7 @@ function lmIsiHtml(d) {
   }
   var p = lmPil(d), f = lmInfo(d), ed = d.boleh_ubah;
   h += '<div class="kartu"><div class="lm-kh"><div style="min-width:0"><div class="cap">' + esc(lmPeriode(d)) + '</div></div><span class="pill ' + p[0] + '">' + esc(tt(p[1])) + '</span></div>' + lmLangkahHtml(d) + '</div>';
+  h += lmDipimpinHtml(d);
   h += '<div class="lm-grid"><div class="lm-kol">';
   h += '<div class="kartu"><div class="cap">' + esc(tt(f.label)) + '</div><div class="lm-nilai lm-besar">' + esc(f.nilai) + '</div>' + (f.sub ? '<div class="' + (f.telat ? 'lm-tl' : 'm') + '">' + esc(tt(f.sub)) + '</div>' : '') + '<div class="cap" style="margin-top:6px">' + esc(tt('Keterlambatan tidak memengaruhi skor dan tidak ada sanksi.')) + '</div></div>';
   if (d.status === 'DIKEMBALIKAN' && d.catatan) { h += '<div class="pita" role="status"><b>' + esc(tt('Catatan Staff pengampu')) + '</b><div style="margin-top:3px">' + esc(d.catatan) + '</div></div>'; }
@@ -1062,3 +1070,4 @@ Object.assign(KAMUS, {'Penerima': 'Recipient', 'Periode': 'Period', 'Kode verifi
 Object.assign(KAMUS, {"Alasan wajib diisi (minimal 5 huruf).": "A reason is required (at least 5 letters).", "Bebaskan…": "Waive…", "Belum ada berkas.": "No files yet.", "Belum ada permintaan perpanjangan.": "No extension requests yet.", "Berkas laporan": "Report files", "Buang berkas?": "Discard file?", "Cari…": "Search…", "Catatan Staff": "Staff note", "Catatan Staff pengampu": "Supervising Staff note", "Hapus pilihan": "Clear selection", "Keterlambatan tidak memengaruhi skor dan tidak ada sanksi.": "Lateness does not affect the score and there is no penalty.", "Kirim permintaan": "Send request", "Laporan Magang": "Internship Report", "Laporan Magang hanya untuk Student.": "The Internship Report is for Students only.", "Masa magang": "Internship period", "Mengunggah": "Uploading", "PDF, Word, Excel, PowerPoint, CSV, atau gambar. Maksimal 20 MB per berkas, total 50 MB.": "PDF, Word, Excel, PowerPoint, CSV, or images. Maximum 20 MB per file, 50 MB in total.", "Perpanjangan waktu": "Time extension", "Pilih semua": "Select all", "Riwayat belum bisa dimuat.": "History could not be loaded.", "Setelah diajukan, berkas tidak bisa diubah sampai Staff pengampu menyetujui atau mengembalikan laporan. Hitungan batas berhenti selama laporan ditinjau.": "Once submitted, the files cannot be changed until the supervising Staff approves or returns the report. The deadline count pauses while the report is under review.", "Sisa tempat": "Slots left", "Staff pengampu akan memutuskan. Permintaan boleh diajukan lagi bila masih perlu.": "The supervising Staff will decide. You may request again if still needed.", "Tambahkan minimal satu berkas dulu.": "Add at least one file first.", "Tarik berkas ke sini atau pilih berkas": "Drag files here or choose files", "Tidak ada sanksi dan tidak memengaruhi skor.": "No penalty and no effect on the score.", "Total ukuran berkas laporan maksimal": "Total report file size maximum", "Ya, buang": "Yes, discard", "berkas per laporan": "files per report", "menunggu terbit": "awaiting issue", "s.d.": "to"});   // Web 982: teks Daftar Sertifikat dan Laporan Magang yang belum punya terjemahan
 
 Object.assign(KAMUS, {'Sertifikat & Raport': 'Certificates & Report Cards', 'Daftar Sertifikat & Raport': 'Certificates & Report Cards List', 'Raport Bulanan': 'Monthly Report Card', 'Raport bulanan': 'Monthly report card', 'Unduh Raport': 'Download report card', 'Raport bulan yang sudah dibuka (Reveal) bisa kamu unduh.': 'Report cards for months already revealed can be downloaded.'});   // Web 988: istilah Raport = Report Card (beda dari Final Report/Laporan Magang)
+Object.assign(KAMUS, {'Kalau semua Project yang kamu pimpin selesai, Laporan Magang tidak diperlukan.': 'If every Project you lead is completed, the internship report is not needed.', 'Project yang kamu pimpin': 'Projects you lead'});

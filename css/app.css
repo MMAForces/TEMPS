@@ -2434,6 +2434,7 @@ button{vertical-align:middle}
 .lm-kb{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}.lm-kb button{margin:0;flex:none}
 .lm-nilai{font-weight:700;font-size:15px}.lm-besar{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:24px;margin:2px 0}
 .lm-tl{color:var(--e);font-weight:600}
+.lm-pimpin{margin:10px 0}.lm-pimpin .cap{margin-top:8px}.lm-pp{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}.lm-pp b{min-width:0;overflow-wrap:anywhere}
 .lm-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px;align-items:start}.lm-kol{min-width:0}
 @media(min-width:900px){.lm-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
 .lm-kembali button{margin:4px 0 0;min-height:34px;padding:6px 14px;font-size:12.5px}

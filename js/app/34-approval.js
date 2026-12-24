@@ -502,11 +502,11 @@ async function apMuatLm() {
   if (r.kode_hasil !== 'OK') { if (w.querySelector('.sk')) { w.innerHTML = AP.h.lm || ''; } return; }
   LMS.daftar = r.data.daftar || []; apLmGambar();
 }
-function apLmPerlu(x) { return (x.status === 'DIAJUKAN' ? 1 : 0) + (x.perpanjangan || []).length; }
+function apLmPerlu(x) { if (x.final_lain && x.final_lain.project_completed) { return 0; } return (x.status === 'DIAJUKAN' ? 1 : 0) + (x.perpanjangan || []).length; }
 function apLmGambar() {
   var w = el('apLm'); if (!w) { return; }
   var l = LMS.daftar, perlu = l.filter(apLmPerlu), n = perlu.reduce(function (s, x) { return s + apLmPerlu(x); }, 0);
-  var lain = l.filter(function (x) { return !apLmPerlu(x) && (x.status !== 'BELUM_DIAJUKAN' || !(x.final_lain && (x.final_lain.project_completed || x.final_lain.dibebaskan))); });
+  var lain = l.filter(function (x) { var f = x.final_lain || {}; return !apLmPerlu(x) && (x.status === 'DISETUJUI' || (!f.project_completed && (x.status !== 'BELUM_DIAJUKAN' || !f.dibebaskan))); });
   AP.nLm = n;
   var h = '';
   if (l.length) {
