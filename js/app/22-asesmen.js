@@ -135,7 +135,7 @@ function pnGambarIsi(w, d) {
     if (!PN.pilih || !d.rekan.some(function (x) { return x.dinilai_id === PN.pilih; })) {
       var p = d.rekan.filter(function (x) { return x.status !== 'LENGKAP'; })[0] || d.rekan[0]; PN.pilih = p.dinilai_id;
     }
-    h += '<div class="pn-md"><div class="kartu pn-lk"><div class="pn-lh"><b class="grow">' + esc(tt(pnS() ? 'Staff Assessment' : 'Peer Assessment')) + '</b>' + pnAnon('pn-an-d') + pnChipForm('pn-cM', 'pnCM') + '<span class="pn-nav pn-navM">' + pnNav() + '</span></div><div class="pn-tbm">' + pnTabs() + '</div><div class="pn-ls" id="pnLs">' + d.rekan.map(pnBaris).join('') + '</div></div><div id="pnForm">' + pnForm() + '</div></div>';
+    h += '<div class="pn-md"><div class="kartu pn-lk"><div class="pn-lh"><b class="grow">' + esc(tt(pnS() ? 'Staff Assessment' : 'Peer Assessment')) + '</b>' + pnAnon('pn-an-d') + pnChipForm('pn-cM', 'pnCM') + '<span class="pn-sv pn-svM" id="pnSvM" role="status" aria-live="polite"></span></div><div class="pn-tbm">' + pnTabs() + '</div><div class="pn-ls" id="pnLs">' + d.rekan.map(pnBaris).join('') + '</div></div><div id="pnForm">' + pnForm() + '</div></div>';
   }
   w.className = 'pn-w' + (ada ? ' pn-t' : ''); w.innerHTML = h; if (typeof tkCdMulai === 'function') { tkCdMulai(); } if (ada) { setTimeout(pnUkur, 0); }
   var kS = w.querySelector('.kartu'); if (kS) { kS.classList.toggle('perlu', !!(d.saya && d.boleh_ubah && Number(d.saya.jumlah_lengkap) < Number(d.saya.jumlah_wajib))); }   // penanda 'perlu tindakan': masih ada rekan yang belum dinilai lengkap
@@ -176,24 +176,27 @@ function pnIndikator(i, e, ro, id) {
   for (var n = 1; n <= 5; n++) { h += '<button type="button" role="radio" aria-checked="' + (v === n ? 'true' : 'false') + '" class="pl' + n + (v === n ? ' on' : '') + (n === 4 ? ' p' : '') + '"' + (ro ? ' disabled' : '') + ' onclick="pnNilai(\'' + id + '\',\'' + i.kode + '\',' + n + ')">' + n + '</button>'; }
   h += '</div></div>';
   if (j) {
-    if (v) { h += '<div class="pn-j pl' + v + '"><b>' + v + '</b> · ' + esc(j[v - 1]) + '</div>'; }
+    if (v) { h += '<div class="pn-j pl' + v + '"><b>' + v + ' ' + esc(tt(PN_SKALA[v - 1].replace(' (memenuhi harapan)', ''))) + '</b> ' + esc(j[v - 1]) + '</div>'; }
     h += '<div class="pn-d' + (PN.jb[i.kode] ? ' buka' : '') + '"><button type="button" class="pn-dt" aria-expanded="' + (PN.jb[i.kode] ? 'true' : 'false') + '" onclick="pnPanduan(\'' + i.kode + '\')">' + esc(tt('Panduan nilai')) + '</button><div class="pn-dw"><div class="pn-di"><ol>' + j.map(function (t, k) { return '<li><b>' + (k + 1) + '</b> ' + esc(t) + '</li>'; }).join('') + '</ol></div></div></div>';
   }
   return h;
 }
+var PN_SKALA = ['Sangat kurang', 'Kurang', 'Hampir cukup', 'Cukup (memenuhi harapan)', 'Melampaui harapan'];
+function pnSkala(b) { PN.skl = !PN.skl; var s = el('pnSkl'); if (s) { s.hidden = !PN.skl; } b.setAttribute('aria-expanded', !!PN.skl); }
 function pnForm() {
   var d = PN.d, x = d.rekan.filter(function (r) { return r.dinilai_id === PN.pilih; })[0]; if (!x) { return ''; }
   var e = PN.edit[x.dinilai_id]; if (!e) { e = PN.edit[x.dinilai_id] = {nilai: Object.assign({}, x.nilai), komentar: x.komentar || ''}; }
   var ro = !d.boleh_ubah || x.terkunci, id = esc(x.dinilai_id), idx = d.rekan.indexOf(x);
   var h = '<div class="kartu pn-fk" style="flex:1;min-height:0;box-sizing:border-box;margin:0;display:flex;flex-direction:column"><div class="pn-fh"><div class="pn-st"><h2>' + esc(tt('Menilai')) + ': ' + esc(x.nama) + '</h2><span class="grow"></span><span class="pn-sv" id="pnSv" role="status" aria-live="polite"></span><span class="pn-nav pn-navD">' + pnNav() + '</span></div>';
   if (x.sar) { h += '<div class="m" style="margin-top:6px">' + esc(tt('Bersama di') + ' ' + x.sar.n + ' activity ' + tt('minggu ini')) + (x.sar.daftar.length ? ': ' + esc(x.sar.daftar.join(', ')) : '') + '</div>'; }
-  h += '<div class="pn-skl" aria-label="' + esc(tt('Skala nilai')) + '">' + [[1, 'Sangat kurang'], [2, 'Kurang'], [3, 'Hampir cukup'], [4, 'Cukup (memenuhi harapan)'], [5, 'Melampaui harapan']].map(function (q) { return '<span class="pn-lg pl' + q[0] + '"><b>' + q[0] + '</b> ' + esc(tt(q[1])) + '</span>'; }).join('') + '</div></div>';
-  h += '<div class="pn-fs" id="pnFs">' + (pnS() ? pnCatatanStaff(x) : '');
+  h += '</div>';
+  h += '<div class="pn-fs" id="pnFs"><div class="pn-rgk"><span class="m">' + esc(tt('1 = sangat kurang · 4 = cukup · 5 = melampaui')) + '</span><button type="button" class="pn-dt" aria-expanded="' + !!PN.skl + '" onclick="pnSkala(this)">' + esc(tt('Arti nilai')) + '</button></div>' +
+    '<div class="pn-skl" id="pnSkl"' + (PN.skl ? '' : ' hidden') + ' aria-label="' + esc(tt('Skala nilai')) + '">' + PN_SKALA.map(function (q, k) { return '<span class="pn-lg pl' + (k + 1) + '"><b>' + (k + 1) + '</b> ' + esc(tt(q)) + '</span>'; }).join('') + '</div>' + (pnS() ? pnCatatanStaff(x) : '');
   d.indikator.forEach(function (i) { h += '<div class="pn-i" id="pnI_' + i.kode + '">' + pnIndikator(i, e, ro, id) + '</div>'; });
   h += '<div style="padding:10px 0;border-top:1px solid var(--line)"><label class="m" for="pnKom_' + id + '">' + esc(tt('Komentar / catatan (opsional)')) + '</label><textarea class="pn-kom" id="pnKom_' + id + '" maxlength="500"' + (ro ? ' disabled' : '') + ' oninput="pnKom(\'' + id + '\',this.value)" aria-label="' + esc(tt('Komentar / catatan (opsional, maks. 500 karakter)')) + '">' + esc(e.komentar) + '</textarea><div class="m" id="pnN_' + id + '">' + e.komentar.length + ' / 500</div></div>';
-  h += '<div class="m" id="pnCt_' + id + '" style="margin-top:8px"></div><div class="galat" id="pnG_' + id + '" role="alert"></div></div>';
+  h += '<div class="m" id="pnCt_' + id + '" style="margin-top:8px"></div><div class="galat" id="pnG_' + id + '" role="alert"></div><div class="pn-kaki" id="pnKaki_' + id + '"></div></div>';
   h += '</div>';
-  setTimeout(function () { pnHitung(x.dinilai_id); }, 0);
+  setTimeout(function () { pnHitung(x.dinilai_id); pnSvPulih(); }, 0);
   return h;
 }
 function pnCatatanStaff(x) {   // keterangan peran pada form Staff Assessment: penanggung jawab / pendamping (CH-084, M10-BR-72)
@@ -207,20 +210,41 @@ function pnCatatanStaff(x) {   // keterangan peran pada form Staff Assessment: p
   }
   return h;
 }
-function pnSemuaIsi() { var e = PN.d && PN.edit[PN.pilih]; return !!e && pnJumlahIsi(e.nilai) >= PN.d.indikator.length; }
-function pnNav() {   // tombol di header kartu Rekan satu tim: Sebelumnya, Berikutnya, Simpan (Simpan hanya aktif bila semua indikator terisi)
+function pnNav() {   // panah Sebelumnya/Berikutnya (desktop); tidak ada tombol Simpan: draft tersimpan otomatis
   var d = PN.d; if (!d) { return ''; }
-  var x = d.rekan.filter(function (r) { return r.dinilai_id === PN.pilih; })[0], idx = d.rekan.indexOf(x), ro = !d.boleh_ubah || !x || x.terkunci;
+  var x = d.rekan.filter(function (r) { return r.dinilai_id === PN.pilih; })[0], idx = d.rekan.indexOf(x);
   return '<button type="button" class="s pn-ib" aria-label="' + esc(tt('Sebelumnya')) + '" title="' + esc(tt('Sebelumnya')) + '"' + (idx > 0 ? '' : ' disabled') + ' onclick="pnLompat(-1)">‹</button>' +
-    '<button type="button" class="s pn-ib" aria-label="' + esc(tt('Berikutnya')) + '" title="' + esc(tt('Berikutnya')) + '"' + (idx < d.rekan.length - 1 ? '' : ' disabled') + ' onclick="pnLompat(1)">›</button>' +
-    (ro ? '' : '<button type="button" title="' + esc(pnSemuaIsi() ? '' : tt('Isi semua indikator agar asesmen lengkap.')) + '"' + (pnSemuaIsi() && !PN.sim[PN.pilih] ? '' : ' disabled') + ' onclick="pnSimpan(PN.pilih,false)">' + esc(tt('Simpan')) + '</button>');
+    '<button type="button" class="s pn-ib" aria-label="' + esc(tt('Berikutnya')) + '" title="' + esc(tt('Berikutnya')) + '"' + (idx < d.rekan.length - 1 ? '' : ' disabled') + ' onclick="pnLompat(1)">›</button>';
+}
+function pnBerikut(id) {   // rekan berikutnya (berputar) yang belum lengkap
+  var l = PN.d.rekan, i = l.map(function (x) { return x.dinilai_id; }).indexOf(id);
+  return l.slice(i + 1).concat(l.slice(0, i)).filter(function (x) { return x.status !== 'LENGKAP' && !x.terkunci; })[0] || null;
 }
 function pnNavPasang() { var h = pnNav(); Array.prototype.forEach.call(document.querySelectorAll('.pn-nav'), function (n) { n.innerHTML = h; }); }
 function pnHitung(id) {
   var e = PN.edit[id], c = el('pnCt_' + id); if (!e || !c || !PN.d) { return; }
   var isi = pnJumlahIsi(e.nilai), tot = PN.d.indikator.length;
   c.textContent = isi + ' / ' + tot + ' ' + tt('indikator terisi') + (isi < tot ? ' · ' + tt('Isi semua indikator agar asesmen lengkap.') : '');
+  var k = el('pnKaki_' + id); if (k) { k.innerHTML = pnKaki(id, isi >= tot); pnPas(k); requestAnimationFrame(function () { pnPas(k); }); }
   pnNavPasang();
+}
+function pnKaki(id, lengkap) {   // dua tombol di bawah form: kiri orang sebelumnya, kanan orang berikutnya (di orang terakhir: kembali ke yang belum lengkap)
+  var l = PN.d.rekan, i = l.map(function (x) { return x.dinilai_id; }).indexOf(id);
+  function tombol(x, kanan) {
+    var ik = '<svg class="bi" viewBox="0 0 24 24" aria-hidden="true">' + BI_SVG[kanan ? 'kanan' : 'kiri'] + '</svg>';
+    var isiT = '<span class="pn-kt"><b>' + esc(x ? pnPendek(x.nama) : '–') + '</b></span>';
+    return '<button type="button" aria-label="' + esc(tt(kanan ? 'Lanjut' : 'Sebelumnya') + (x ? ': ' + x.nama : '')) + '" class="pn-kk' + (kanan && lengkap ? ' utama' : ' s') + (kanan ? ' ka' : '') + '"' + (x ? ' onclick="pnPilih(\'' + esc(x.dinilai_id) + '\');pnKeAtas()"' : ' disabled') + '>' + (kanan ? isiT + ik : ik + isiT) + '</button>';
+  }
+  return tombol(l[i - 1], false) + tombol(l[i + 1] || pnBerikut(id), true);
+}
+function pnPendek(n) {   // nama di tombol: nama panggilan dari server; bila masih panjang, satu kata saja (Muhammad/Moh. dilewati)
+  var k = String(n || '').trim().split(/\s+/);
+  if (k.join(' ').length <= 12) { return k.join(' '); }
+  while (k.length > 1 && /^(muhammad|muhamad|mohammad|mohamad|moch\.?|moh\.?|muh\.?|m\.?)$/i.test(k[0])) { k.shift(); }
+  return k[0];
+}
+function pnPas(k) {   // tulisan tombol selalu 1 baris: bila masih tidak muat, huruf diperkecil (13px sampai 10px)
+  Array.prototype.forEach.call(k.querySelectorAll('.pn-kt'), function (t) { var f = 13; t.style.fontSize = f + 'px'; while (f > 10 && t.scrollWidth > t.clientWidth) { f -= 0.5; t.style.fontSize = f + 'px'; } });
 }
 function pnPilih(id) {
   var l = PN.d.rekan.map(function (x) { return x.dinilai_id; }), dir = l.indexOf(id) - l.indexOf(PN.pilih);
@@ -229,7 +253,7 @@ function pnPilih(id) {
 function pnLompat(a) { var l = PN.d.rekan, i = l.map(function (x) { return x.dinilai_id; }).indexOf(PN.pilih) + a; if (i >= 0 && i < l.length) { pnPilih(l[i].dinilai_id); } }
 function pnGambarDaftarForm(dir) {
   var a = el('pnLs'), f = el('pnForm'); if (a) { a.innerHTML = PN.d.rekan.map(pnBaris).join(''); }
-  if (f) { f.className = ''; f.innerHTML = pnForm(); if (dir !== undefined) { void f.offsetWidth; f.className = dir > 0 ? 'pn-an' : (dir < 0 ? 'pn-ap' : 'pn-af'); } }
+  if (f) { f.className = ''; f.innerHTML = pnForm(); if (dir !== undefined) { void f.offsetWidth; f.className = dir > 0 ? 'pn-am' : (dir < 0 ? 'pn-ap' : 'pn-af'); } }
   pnTbRef();
   var b = el('pnR_' + PN.pilih); if (b && b.scrollIntoView && a && a.scrollWidth > a.clientWidth) { try { b.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'smooth'}); } catch (x) {} }
 }
@@ -245,28 +269,35 @@ function pnNilai(id, kode, n) {
   pnHitung(id); pnOtomatis(id);
 }
 function pnKom(id, v) { var e = PN.edit[id]; if (e) { e.komentar = v; e.kotor = true; var c = el('pnN_' + id); if (c) { c.textContent = v.length + ' / 500'; } pnOtomatis(id); } }
-function pnSv(id, st, teks) {   // keterangan simpan di header form: Menyimpan… / Tersimpan otomatis / Gagal menyimpan
-  if (id !== PN.pilih) { return; }
-  var n = el('pnSv'); if (!n) { return; } clearTimeout(PN.svT);
-  if (!st) { n.className = 'pn-sv'; n.innerHTML = ''; return; }
-  n.className = 'pn-sv pn-sv-' + st; n.innerHTML = '<i class="pn-ic" aria-hidden="true"></i><span>' + esc(teks) + '</span>';
-  if (st === 'ok') { PN.svT = setTimeout(function () { var m = el('pnSv'); if (m) { m.classList.add('pn-sv-sirna'); } }, 4000); }
+function pnSv(id, st, teks) {   // keterangan simpan: di header form (desktop) dan di header kartu daftar (HP, menggantikan chip sebentar)
+  if (id !== PN.pilih) { if (st === 'gagal') { pnKabar(teks); } return; }
+  clearTimeout(PN.svT);
+  ['pnSv', 'pnSvM'].forEach(function (k) {
+    var n = el(k); if (!n) { return; }
+    n.className = 'pn-sv' + (k === 'pnSvM' ? ' pn-svM' : '') + (st ? ' pn-sv-' + st : '');
+    n.innerHTML = !st ? '' : '<i class="pn-ic" aria-hidden="true"></i>' + (st === 'gagal' ? '<button type="button" class="pn-ulang" onclick="pnSimpan(\'' + esc(id) + '\',true)">' + esc(teks) + '</button>' : '<span>' + esc(teks) + '</span>');
+  });
+  var c = el('pnCM'); if (c) { c.classList.toggle('pn-sembunyi', !!st); }
+  if (st === 'ok') { PN.svT = setTimeout(function () { pnSv(id, ''); }, 4000); }
 }
+function pnSvPulih() { var e = PN.edit[PN.pilih]; if (e && e.gagal) { pnSv(PN.pilih, 'gagal', tt('Gagal. Coba lagi')); } else { pnSv(PN.pilih, ''); } }
+function pnKeAtas() { var f = el('pnForm'); if (f && f.scrollIntoView) { f.scrollIntoView({block: 'start', behavior: 'smooth'}); } }
+function pnSimpanSekarang() { Object.keys(PN.edit).forEach(function (id) { if (PN.edit[id].kotor) { pnSimpan(id); } }); }   // keluar/pindah aplikasi: tidak menunggu jeda 1,5 detik
+if (!window.PN_SIMPAN) { window.PN_SIMPAN = true; document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && PN.d) { pnSimpanSekarang(); } }); }
 function pnOtomatis(id) {   // draft tersimpan sendiri 1,5 detik setelah perubahan terakhir
   clearTimeout(PN.tmr[id]); pnSv(id, 'menyimpan', tt('Menyimpan…'));
-  PN.tmr[id] = setTimeout(function () { pnSimpan(id, true); }, 1500);
+  PN.tmr[id] = setTimeout(function () { pnSimpan(id); }, 1500);
 }
-async function pnSimpan(id, senyap) {
+async function pnSimpan(id) {
   clearTimeout(PN.tmr[id]);
-  var e = PN.edit[id], g = el('pnG_' + id); if (!e || !PN.d || !PN.d.siklus) { return; }
-  if (senyap && !e.kotor) { return; }
-  if (PN.sim[id]) { if (senyap) { PN.tmr[id] = setTimeout(function () { pnSimpan(id, true); }, 800); return; } }
-  PN.sim[id] = true; pnSv(id, 'menyimpan', tt('Menyimpan…')); if (!senyap) { pnNavPasang(); } if (g) { g.textContent = ''; }
+  var e = PN.edit[id], g = el('pnG_' + id); if (!e || !e.kotor || !PN.d || !PN.d.siklus) { return; }
+  if (PN.sim[id]) { PN.tmr[id] = setTimeout(function () { pnSimpan(id); }, 800); return; }
+  PN.sim[id] = true; e.gagal = false; pnSv(id, 'menyimpan', tt('Menyimpan…')); if (g) { g.textContent = ''; }
   var kirim = {nilai: Object.assign({}, e.nilai), komentar: e.komentar};
   var r = await tulisAman(pnS() ? 'nilai_staff_simpan' : 'nilai_peer_simpan', {siklus_id: PN.d.siklus.id, dinilai_id: id, nilai: kirim.nilai, komentar: kirim.komentar});
-  PN.sim[id] = false; pnNavPasang();
+  PN.sim[id] = false;
   var ok = r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT';
-  if (!ok) { pnSv(id, 'gagal', tt('Gagal menyimpan')); if (el('pnG_' + id)) { el('pnG_' + id).textContent = pesanHasil(r).teks; } return; }
+  if (!ok) { e.gagal = true; pnSv(id, 'gagal', tt('Gagal. Coba lagi')); if (el('pnG_' + id)) { el('pnG_' + id).textContent = pesanHasil(r).teks; } return; }
   var x = r.data || {};
   if (!x.status) { PN.d = null; PN.edit = {}; pnMuat(); return; }
   var row = PN.d.rekan.filter(function (q) { return q.dinilai_id === id; })[0];
@@ -275,9 +306,6 @@ async function pnSimpan(id, senyap) {
   if (PN.d.saya && x.jumlah_lengkap !== null && x.jumlah_lengkap !== undefined) { PN.d.saya.jumlah_lengkap = x.jumlah_lengkap; PN.d.saya.status = x.selesai ? 'SELESAI' : 'BELUM'; }
   pnStatusPasang(true);
   pnGantiBaris(id);
-  if (!e.kotor) { pnSv(id, 'ok', senyap ? tt('Tersimpan otomatis') : tt('Tersimpan')); }
-  if (senyap) { return; }
-  var sisa = PN.d.rekan.filter(function (q) { return q.status !== 'LENGKAP' && q.dinilai_id !== id; })[0];
-  pnKabar(tt('Tersimpan') + (x.status === 'LENGKAP' ? '' : ' (' + tt('Draft') + ')'));
-  if (x.status === 'LENGKAP' && sisa) { pnPilih(sisa.dinilai_id); }
+  if (!e.kotor) { pnSv(id, 'ok', tt('Tersimpan')); }
+  if (id === PN.pilih) { pnHitung(id); }
 }
