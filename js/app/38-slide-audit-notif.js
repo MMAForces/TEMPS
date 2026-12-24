@@ -223,7 +223,6 @@ var MENU_NOTIF = {
   'N-16': 'jadwal', 'N-17': 'jadwal', 'N-18': 'jadwal', 'N-19': 'jadwal', 'N-20': 'jadwal', 'N-26': 'jadwal', 'N-36': 'jadwal',
   'N-25': 'rkh', 'N-28': 'rkh', 'N-29': 'rkh', 'N-30': 'rkh', 'N-95': 'rkh',
   'N-38': 'submission', 'N-39': 'submission', 'N-40': 'submission', 'N-42': 'submission', 'N-43': 'submission', 'N-50': 'submission',
-  'N-31': 'approval', 'N-33': 'approval', 'N-37': 'approval',
   'N-32': 'kehadiran', 'N-34': 'kehadiran', 'N-35': 'kehadiran',
   'N-91': 'tim', 'N-92': 'tim'
 };
@@ -234,13 +233,23 @@ function menuNotifAda(k) {   // menu tujuan hanya dibuka bila memang tersedia un
 }
 // Hanya jenis ini yang punya halaman tujuan; selain itu hanya pemberitahuan (tidak bisa diklik).
 function tujuanNotif(n) {
-  var adm = (MODE === 'ADMINISTRATOR');
+  var adm = (MODE === 'ADMINISTRATOR'), st = !adm && khStaff(), isi = String(n.nama_item || '');
+  // CH-250: yang menunggu keputusan diarahkan ke tab Approval tempat memutuskannya
+  if (n.jenis === 'N-90') { return adm ? "apBuka('PND')" : ''; }
+  if (n.jenis === 'N-31' || n.jenis === 'N-33') { return st ? "apBuka('KEH')" : ''; }
+  if (n.jenis === 'N-37') { return st ? "apBuka('SEMUA')" : ''; }
+  if (n.jenis === 'N-85') { return st ? "apBuka('PER')" : ''; }
+  if (n.jenis === 'N-86') { return adm ? '' : "buka('profil')"; }
+  if (n.jenis === 'N-50' && st) { return "apBuka('LAP')"; }
+  if (n.jenis === 'N-44') { var m44 = /tidak Submit/.test(isi) ? 'submission' : 'jadwal'; return menuNotifAda(m44) ? "buka('" + m44 + "')" : ''; }
+  if (st && /^proyek\//.test(String(n.tautan || '')) && (n.jenis === 'N-62' || (n.jenis === 'N-56' && /menunggu persetujuan/.test(isi)) || (n.jenis === 'N-58' && /mengajukan revisi Timeline/.test(isi)) ||
+      (n.jenis === 'N-61' && /diajukan, menunggu review|diusulkan untuk diperbarui/.test(isi)) || (n.jenis === 'N-63' && /permohonan perpanjangan/.test(isi)))) { return "apBuka('PRJ')"; }
   if (n.jenis === 'N-01' || n.jenis === 'N-15') { return 'tampilPersetujuan()'; }
   if (n.jenis === 'N-84') { return adm ? 'tampilEmail()' : ''; }
   if (n.jenis === 'N-96') { return adm ? 'tampilPengajuan()' : (khStaff() ? "apBuka('PRF')" : ''); }   // Index 747 (CH-171): pengajuan perubahan data anggota
   if (n.jenis === 'N-11' || n.jenis === 'N-98') { return adm ? '' : "buka('profil')"; }
   if (n.jenis === 'N-14') { return adm ? '' : "buka('tim')"; }
-  if (/^N-(22|27|41)$/.test(n.jenis)) { return (adm || !khStaff()) ? '' : 'smKeKatalog()'; }   // Index 642: notifikasi usulan activity menunggu keputusan membuka Katalog Technical Activity (menu Profil)
+  if (/^N-(22|27|41)$/.test(n.jenis)) { return st ? "apBuka('KAT')" : (n.jenis === 'N-27' && menuNotifAda('rkh') ? "buka('rkh')" : ''); }   // CH-250: usulan activity diputuskan di Approval > Katalog & Lokasi (bukan lagi di Profil)
   if (/^N-(78|79|80|81|82)$/.test(n.jenis)) { return adm ? '' : 'bukaLencana()'; }   // T3.7c: lencana dan fokus pengembangan
   var mn = MENU_NOTIF[n.jenis]; if (mn) { return menuNotifAda(mn) ? "buka('" + mn + "')" : ''; }   // CH-116: notifikasi yang punya halaman (menurut hak pengguna) membuka menu terkait
   if (/^N-(87|89)$/.test(n.jenis) && /^laporan-magang\//.test(String(n.tautan || ''))) { return adm ? '' : (khStaff() ? 'apBuka(\'LAP\')' : 'lmBuka()'); }   // Web 940: pengingat dan pembaruan status Laporan Magang membuka halaman Student
