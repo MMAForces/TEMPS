@@ -514,7 +514,7 @@ function apLmGambar() {
       (perlu.length ? perlu.map(apLmItem).join('') : '<p class="m">' + esc(tt('Tidak ada Laporan Magang yang menunggu keputusan Anda.')) + '</p>') +
       (lain.length ? '<h4 class="rb-h" style="margin:14px 0 4px">' + esc(tt('Status anggota lain')) + '</h4>' + lain.map(function (x) {
         var p = lmPil(x);
-        return '<div class="baris" style="cursor:default;gap:10px"><div class="grow"><b>' + esc(x.nama) + '</b><div class="m">' + esc(x.batas ? tt('Batas') + ' ' + tglPendek(x.batas) : lmPeriode(x)) + '</div></div>' + (x.status === 'DISETUJUI' && x.batal ? '<button type="button" class="s lm-mini" style="flex:none" onclick="apLmBatalBuka(' + pjQ(x.student_id) + ')">' + esc(tt('Batalkan persetujuan')) + '</button>' : '') + '<span class="pill ' + p[0] + '" style="position:static;flex:none">' + esc(tt(x.status === 'BELUM_DIAJUKAN' && !x.hari_lewat ? 'Belum diajukan' : p[1])) + '</span></div>';
+        return '<div class="baris" style="cursor:default;gap:10px"><div class="grow"><b>' + esc(x.nama) + '</b><div class="m">' + esc(x.batas ? tt('Batas') + ' ' + tglPendek(x.batas) : lmPeriode(x)) + '</div>' + (x.status === 'DISETUJUI' && x.batal ? '<button type="button" class="s lm-mini" style="margin-top:6px" onclick="apLmBatalBuka(' + pjQ(x.student_id) + ')">' + esc(tt('Batalkan persetujuan')) + '</button>' : '') + '</div><span class="pill ' + p[0] + '" style="position:static;flex:none">' + esc(tt(x.status === 'BELUM_DIAJUKAN' && !x.hari_lewat ? 'Belum diajukan' : p[1])) + '</span></div>';
       }).join('') : '') + '</div>';
   }
   AP.h.lm = h;
