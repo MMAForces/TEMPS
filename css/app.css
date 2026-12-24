@@ -256,7 +256,7 @@ body:not(.split) #isi .skp-d .skp-c{background:var(--field);box-shadow:none;bord
 @keyframes pnMasuk{from{opacity:0;transform:translateX(var(--pn-dx,14px))}to{opacity:1;transform:none}}
 @keyframes pnMuncul{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @keyframes pnPop{0%{transform:scale(.82);opacity:.4}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
-#pnForm.pn-an .pn-fh,#pnForm.pn-an .pn-fs,#pnForm.pn-ap .pn-fh,#pnForm.pn-ap .pn-fs,#pnForm.pn-af .pn-fh,#pnForm.pn-af .pn-fs{animation:pnMasuk .28s cubic-bezier(.2,.7,.2,1) both}
+#pnForm.pn-am .pn-fh,#pnForm.pn-am .pn-fs,#pnForm.pn-ap .pn-fh,#pnForm.pn-ap .pn-fs,#pnForm.pn-af .pn-fh,#pnForm.pn-af .pn-fs{animation:pnMasuk .28s cubic-bezier(.2,.7,.2,1) both}
 #pnForm.pn-ap{--pn-dx:-14px}#pnForm.pn-af{--pn-dx:0px}.pn-j{animation:pnMuncul .2s ease-out}.pn-chip.pn-pop{animation:pnPop .4s cubic-bezier(.2,.8,.3,1.2)}
 @media(max-width:899px){.pn-fh{transition:border-radius .2s ease,box-shadow .2s ease}.pn-md.pn-gab .pn-fh{border-radius:26px;box-shadow:0 10px 22px var(--shadow);border-bottom-color:transparent}}
 @media(prefers-reduced-motion:reduce){.pn-sv,.pn-sv .pn-ic{animation:none!important}#pnForm .pn-fh,#pnForm .pn-fs,.pn-j,.pn-chip.pn-pop{animation:none!important}.pn-r,.pn-bar>i,.pn-sk button{transition:none!important}}

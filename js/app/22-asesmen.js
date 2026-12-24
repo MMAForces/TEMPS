@@ -229,7 +229,7 @@ function pnPilih(id) {
 function pnLompat(a) { var l = PN.d.rekan, i = l.map(function (x) { return x.dinilai_id; }).indexOf(PN.pilih) + a; if (i >= 0 && i < l.length) { pnPilih(l[i].dinilai_id); } }
 function pnGambarDaftarForm(dir) {
   var a = el('pnLs'), f = el('pnForm'); if (a) { a.innerHTML = PN.d.rekan.map(pnBaris).join(''); }
-  if (f) { f.className = ''; f.innerHTML = pnForm(); if (dir !== undefined) { void f.offsetWidth; f.className = dir > 0 ? 'pn-an' : (dir < 0 ? 'pn-ap' : 'pn-af'); } }
+  if (f) { f.className = ''; f.innerHTML = pnForm(); if (dir !== undefined) { void f.offsetWidth; f.className = dir > 0 ? 'pn-am' : (dir < 0 ? 'pn-ap' : 'pn-af'); } }
   pnTbRef();
   var b = el('pnR_' + PN.pilih); if (b && b.scrollIntoView && a && a.scrollWidth > a.clientWidth) { try { b.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'smooth'}); } catch (x) {} }
 }
