@@ -3064,6 +3064,6 @@ details.rb-rk>.rk-isi,details.rb-rk>.rb-bw{padding-top:8px;grid-template-columns
 .pn-rgk{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0 6px;font-size:12px}.pn-rgk .pn-dt{flex:none}.pn-skl[hidden]{display:none}.pn-skl{margin:0 0 10px}
 .pn-svM{display:none}.pn-sembunyi{}@media(max-width:899px){.pn-svM:not(:empty){display:inline-flex}.pn-lh .pn-chip.pn-sembunyi{display:none}.pn-w .pn-fh #pnSv{display:none}}
 .pn-ulang{all:unset;cursor:pointer;text-decoration:underline}
-.pn-kaki{display:flex;gap:8px;margin-top:8px}#pnForm .pn-kaki .pn-kk{flex:1 1 auto}
+.pn-kaki{display:flex;gap:8px;margin-top:8px}#pnForm .pn-kaki .pn-kk{flex:1 1 0}
 #pnForm .pn-kk{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:40px;margin:0;padding:0 10px;border-radius:99px;line-height:1.2}
 .pn-kt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:500}.pn-kt b{font-weight:700}#pnForm .pn-kk svg{flex:none;margin:0;width:15px;height:15px}

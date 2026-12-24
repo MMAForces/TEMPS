@@ -232,18 +232,19 @@ function pnKaki(id, lengkap) {   // dua tombol di bawah form: kiri orang sebelum
   var l = PN.d.rekan, i = l.map(function (x) { return x.dinilai_id; }).indexOf(id);
   function tombol(x, kanan) {
     var ik = '<svg class="bi" viewBox="0 0 24 24" aria-hidden="true">' + BI_SVG[kanan ? 'kanan' : 'kiri'] + '</svg>';
-    var isiT = '<span class="pn-kt"><span class="pn-kp">' + esc(tt(kanan ? 'Lanjut' : 'Sebelumnya')) + (x ? ': ' : '') + '</span>' + (x ? '<b>' + esc(x.nama) + '</b>' : '') + '</span>';
-    return '<button type="button" class="pn-kk' + (kanan && lengkap ? ' utama' : ' s') + (kanan ? ' ka' : '') + '"' + (x ? ' onclick="pnPilih(\'' + esc(x.dinilai_id) + '\');pnKeAtas()"' : ' disabled') + '>' + (kanan ? isiT + ik : ik + isiT) + '</button>';
+    var isiT = '<span class="pn-kt"><b>' + esc(x ? pnPendek(x.nama) : '–') + '</b></span>';
+    return '<button type="button" aria-label="' + esc(tt(kanan ? 'Lanjut' : 'Sebelumnya') + (x ? ': ' + x.nama : '')) + '" class="pn-kk' + (kanan && lengkap ? ' utama' : ' s') + (kanan ? ' ka' : '') + '"' + (x ? ' onclick="pnPilih(\'' + esc(x.dinilai_id) + '\');pnKeAtas()"' : ' disabled') + '>' + (kanan ? isiT + ik : ik + isiT) + '</button>';
   }
   return tombol(l[i - 1], false) + tombol(l[i + 1] || pnBerikut(id), true);
 }
-function pnPas(k) {   // tulisan tombol selalu 1 baris: nama panjang = huruf diperkecil (13px sampai 10px), baru dipotong
-  Array.prototype.forEach.call(k.querySelectorAll('.pn-kt'), function (t) {
-    var p = t.querySelector('.pn-kp'), b = t.querySelector('b');
-    function pas() { var f = 13; t.style.fontSize = f + 'px'; while (f > 10 && t.scrollWidth > t.clientWidth) { f -= 0.5; t.style.fontSize = f + 'px'; } }
-    if (p) { p.hidden = false; } pas();
-    if (p && b && t.scrollWidth > t.clientWidth) { p.hidden = true; pas(); }   // masih tidak muat: cukup nama (arah sudah ditunjukkan panah)
-  });
+function pnPendek(n) {   // nama di tombol: nama panggilan dari server; bila masih panjang, satu kata saja (Muhammad/Moh. dilewati)
+  var k = String(n || '').trim().split(/\s+/);
+  if (k.join(' ').length <= 12) { return k.join(' '); }
+  while (k.length > 1 && /^(muhammad|muhamad|mohammad|mohamad|moch\.?|moh\.?|muh\.?|m\.?)$/i.test(k[0])) { k.shift(); }
+  return k[0];
+}
+function pnPas(k) {   // tulisan tombol selalu 1 baris: bila masih tidak muat, huruf diperkecil (13px sampai 10px)
+  Array.prototype.forEach.call(k.querySelectorAll('.pn-kt'), function (t) { var f = 13; t.style.fontSize = f + 'px'; while (f > 10 && t.scrollWidth > t.clientWidth) { f -= 0.5; t.style.fontSize = f + 'px'; } });
 }
 function pnPilih(id) {
   var l = PN.d.rekan.map(function (x) { return x.dinilai_id; }), dir = l.indexOf(id) - l.indexOf(PN.pilih);
