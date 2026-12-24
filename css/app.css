@@ -3032,3 +3032,4 @@ body.gulir header::after{opacity:1}}
 #pjWadah>.kartu.pj-hd{box-shadow:0 var(--jr,10px) 0 var(--bg1),0 calc(var(--jr,10px) + 6px) 12px -8px var(--shadow2)}
 /* CH-244: di HP pil Tetap di ujung kanan kartu anggota */
 @media(max-width:899px){.pj-mg .pj-mc>.pj-mk{margin-left:auto}}
+@media(max-width:899px){.pj-mg .pj-mc:not(:has(.pj-mx)){padding-right:12px}}
