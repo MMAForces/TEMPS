@@ -718,11 +718,12 @@ function inaKartu(x, i) {
   var sk = (x.skor !== null && x.skor !== undefined && x.skor !== '') ? String(x.skor).replace('.', ',') : '';
   var ket = x.raport ? ((x.peringkat ? (x.keterangan || '') + (x.ket_dari ? ' · ' + tt('dari') + ' ' + x.ket_dari : '') : '')) : (x.peringkat ? (x.keterangan || '') : sertKet(x));
   var img = INA_PV[x.id];
-  return '<div class="ina-k"><button type="button" class="ina-pv" data-pv="' + i + '" onclick="inaLihat(' + i + ')" aria-label="' + esc(tt('Pratinjau') + ' ' + tt(x.jenis || '')) + '">' + (img ? '<img src="' + img + '" alt="">' : skB('100%', 100, ';border-radius:0;margin:0;height:100%')) + '</button>' +
+  var info = [ket, x.tanggal_terbit ? tt('Tgl terbit') + ': ' + srdTgl3(x.tanggal_terbit) : ''].filter(Boolean).join(' · ');
+  return '<div class="ina-k"><div class="ina-pw"><button type="button" class="ina-pv" data-pv="' + i + '" onclick="inaLihat(' + i + ')" aria-label="' + esc(tt('Pratinjau') + ' ' + tt(x.jenis || '')) + '">' + (img ? '<img src="' + img + '" alt="">' : skB('100%', 100, ';border-radius:0;margin:0;height:100%')) + '</button>' +
+    '<button type="button" class="s ina-ud" onclick="inaUnduh(' + i + ')">' + esc(tt('Unduh')) + '</button></div>' +
     '<div class="ina-bd"><div class="ina-r"><b>' + esc(tt(x.jenis || '')) + '</b><span class="pn-chip pn-k0">' + esc(inaPer(x)) + '</span></div>' +
     '<div class="ina-r"><span class="m">' + esc(x.nomor || '') + '</span>' + (sk ? '<span class="pn-chip pn-k2">' + esc(tt('Skor')) + ' ' + esc(sk) + '</span>' : '') + '</div>' +
-    '<div class="ina-r ina-b"><div>' + (ket ? '<div class="m">' + esc(ket) + '</div>' : '') + (x.tanggal_terbit ? '<div class="m">' + esc(tt('Tgl terbit')) + ': ' + esc(srdTgl3(x.tanggal_terbit)) + '</div>' : '') + '</div>' +
-    '<button type="button" class="s" onclick="inaUnduh(' + i + ')">' + esc(tt('Unduh')) + '</button></div></div></div>';
+    (info ? '<div class="ina-r ina-b"><div class="m">' + esc(info) + '</div></div>' : '') + '</div></div>';
 }
 function inaBaris() {   // urutan kartu = urutan SRD.tampil (dipakai tombol dan pratinjau)
   var b = sertDaftarSemuaBaris().slice(), sr = b.filter(function (x) { return !x.raport; }).sort(function (p, q) { return String(q.tanggal_terbit) < String(p.tanggal_terbit) ? -1 : 1; }), rp = b.filter(function (x) { return x.raport; }).sort(function (p, q) { return String(q.periode) < String(p.periode) ? -1 : 1; });

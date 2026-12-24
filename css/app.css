@@ -3033,3 +3033,5 @@ body.gulir header::after{opacity:1}}
 /* CH-244: di HP pil Tetap di ujung kanan kartu anggota */
 @media(max-width:899px){.pj-mg .pj-mc>.pj-mk{margin-left:auto}}
 @media(max-width:899px){.pj-mg .pj-mc:not(:has(.pj-mx)){padding-right:12px}}
+/* CH-244: Unduh di pojok kanan bawah pratinjau sertifikat/raport; keterangan dan tanggal terbit satu baris */
+.ina-pw{position:relative}.ina-pw>.ina-ud{position:absolute;right:8px;bottom:8px;margin:0;z-index:2;background:var(--solid);box-shadow:0 4px 12px rgba(0,0,0,.22)}
