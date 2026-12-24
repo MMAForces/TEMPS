@@ -48,6 +48,30 @@ function tbSet(w, k) {   // ganti tab di tempat (baris tab tidak digambar ulang)
   var p = TB_PREV[id]; if (p && p.i !== ai && !SEGAR_JALAN) { tbAnim(w, ai > p.i); }
   tbUkur(w); var b = x.bs[ai]; TB_PREV[id] = {i: ai, l: b.offsetLeft, w: b.offsetWidth, n: x.bs.length, sl: w.firstChild.scrollLeft}; tbGulir(w, b); tbTepi(w); tbSusul(w);
 }
+/* CH-244: batang tab menempel (bukan bentuk pil lepas) menyatu dengan header di bawahnya: sudut atas header lurus, tanpa celah, ikut menempel tepat di bawah tab */
+function tbSambung() {
+  var ws = document.querySelectorAll('#isi .tb-wrap:not(.lepas)'), pakai = [], i, w;
+  for (i = 0; i < ws.length; i++) {
+    w = ws[i]; if (!w.offsetParent) { continue; }
+    var k = null, n = w.nextElementSibling;
+    while (n && !k) { if (n.offsetParent) { k = n.matches('.kartu') ? n : [].slice.call(n.querySelectorAll('.kartu')).filter(function (x) { return x.offsetParent; })[0] || null; } n = n.nextElementSibling; }
+    if (!k) { continue; }
+    pakai.push(k);
+    var p = k.parentNode; while (p && p !== w.parentNode && p.id !== 'isi') { p.classList.add('tb-smw'); p = p.parentNode; }
+    var atas = k.getBoundingClientRect().top; [].forEach.call(k.parentNode.children, function (x) { if (x !== k && x.matches('.kartu') && x.offsetParent && Math.abs(x.getBoundingClientRect().top - atas) < 3) { pakai.push(x); } });
+    var r = document.documentElement.style; if (w.getAttribute('data-tb') === 'perf') { r.setProperty('--tbh', w.offsetHeight + 'px'); }
+    var kp = k.matches('.pj-hd,.pj-lh') ? k : k.querySelector(':scope>.ar-jd,:scope>.pn-st,:scope>.lk1,:scope>.rk-hd');
+    if (kp) { kp.classList.add('tb-kpl'); var h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 68; var v = (h + w.offsetHeight - 1) + 'px'; if (kp.style.getPropertyValue('--tb-atas') !== v) { kp.style.setProperty('--tb-atas', v); } }
+  }
+  [].forEach.call(document.querySelectorAll('.tb-smb'), function (x) { if (pakai.indexOf(x) < 0) { x.classList.remove('tb-smb'); } });
+  pakai.forEach(function (x) { if (!x.classList.contains('tb-smb')) { x.classList.add('tb-smb'); } });
+}
+(function () {
+  var antre = 0, jadwal = function () { if (antre) { return; } antre = requestAnimationFrame(function () { antre = 0; try { tbSambung(); } catch (e) { } }); };
+  var mulai = function () { var s = el('isi'); if (s && window.MutationObserver) { new MutationObserver(jadwal).observe(s, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'style']}); jadwal(); } };
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mulai); } else { mulai(); }
+  window.addEventListener('resize', jadwal);
+})();
 function tbPasang() { var ws = document.querySelectorAll('.tb-wrap:not([data-ok])'); for (var i = 0; i < ws.length; i++) { tbInit(ws[i]); } }
 /* Index 599: transisi halus dari kerangka (skeleton) ke isi data. Hanya bila yang diganti memang kerangka (.sk-b): isi yang digambar ulang oleh Sync/segar tidak berkedip. */
 (function () {

@@ -85,23 +85,31 @@ function tipBatasAtas() {
   });
   return Math.min(m, window.innerHeight * 0.6);
 }
-/* Tooltip tombol ikon di dalam area gulir dan dialog: elemen melayang (fixed) agar tidak terpotong tepi area gulir/dialog */
+/* CH-244: SEMUA tooltip memakai satu gaya (seperti tombol di Gantt): elemen melayang (fixed) agar tidak terpotong tepi area gulir/dialog.
+   Atribut title dipindah sementara ke data-tt saat disorot (agar tooltip bawaan peramban tidak muncul), lalu dikembalikan. */
 (function () {
-  var T = null, SEL = '.pj-ib';
+  var T = null, A = null, SEL = '[data-tip],[title],[data-tt]';
   function tip() { if (!T) { T = document.createElement('div'); T.id = 'pjTipF'; T.setAttribute('role', 'tooltip'); document.body.appendChild(T); } return T; }
+  function cari(e) { var b = e.target && e.target.closest && e.target.closest(SEL); return b && !b.matches('iframe,option,optgroup,.bt-act,abbr') ? b : null; }   // .bt-act punya tooltip sendiri (gtTip)
+  function pulih() { if (!A) { return; } var t = A.getAttribute('data-tt'); if (t !== null) { if (!A.getAttribute('title')) { A.setAttribute('title', t); } A.removeAttribute('data-tt'); } A = null; }
   function tampil(b) {
-    var t = b.getAttribute('data-tip'); if (!t) { return; }
+    var j = b.getAttribute('title'); if (j) { b.setAttribute('data-tt', j); b.removeAttribute('title'); if (!b.getAttribute('aria-label') && !b.textContent.trim()) { b.setAttribute('aria-label', j); } }
+    A = b;
+    var t = b.getAttribute('data-tt') || b.getAttribute('data-tip'); if (!t) { return; }
     var d = tip(); d.classList.remove('on'); d.textContent = t; d.style.left = '0px'; d.style.top = '0px';
-    var r = b.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight, mn = document.querySelector('main'), kiri = (mn ? mn.getBoundingClientRect().left : 0) + 8, x = Math.min(Math.max(kiri, r.right - w), window.innerWidth - w - 8), y = r.bottom + 8;
+    var r = b.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight, mn = document.querySelector('main'), ik = b.matches('.pj-ib');
+    var kiri = (mn && mn.contains(b) ? mn.getBoundingClientRect().left : 0) + 8, x = Math.min(Math.max(kiri, ik ? r.right - w : r.left + r.width / 2 - w / 2), window.innerWidth - w - 8), y = r.bottom + 8;
     if (b.closest('.sm-wrb') || y + h > window.innerHeight - 8) { y = r.top - h - 8; }   /* tombol jam Waktu realisasi: tooltip di atas supaya tidak menutupi isian di bawahnya */
-    var bt = tipBatasAtas(); if (y < bt + 4) { y = Math.min(r.bottom + 8, window.innerHeight - h - 8); if (y < bt + 4) { y = bt + 4; } }   /* Index 768: tidak pernah menutupi header/tab yang menempel */
+    var bt = mn && mn.contains(b) ? tipBatasAtas() : 0; if (y < bt + 4) { y = Math.min(r.bottom + 8, window.innerHeight - h - 8); if (y < bt + 4) { y = bt + 4; } }   /* Index 768: tidak pernah menutupi header/tab yang menempel */
     d.style.left = x + 'px'; d.style.top = y + 'px'; d.classList.add('on');
   }
   function sembunyi() { if (T) { T.classList.remove('on'); } }
-  document.addEventListener('mouseover', function (e) { var b = e.target.closest && e.target.closest(SEL); if (b) { tampil(b); } });
-  document.addEventListener('mouseout', function (e) { if (e.target.closest && e.target.closest(SEL)) { sembunyi(); } });
-  document.addEventListener('focusin', function (e) { var b = e.target.closest && e.target.closest(SEL); if (b && b.matches(':focus-visible')) { tampil(b); } });
-  document.addEventListener('focusout', sembunyi); document.addEventListener('click', sembunyi, true); window.addEventListener('scroll', sembunyi, true);
+  document.addEventListener('mouseover', function (e) { var b = cari(e); if (b !== A) { pulih(); sembunyi(); } if (b) { tampil(b); } });
+  document.addEventListener('mouseout', function (e) { if (A && !(e.relatedTarget && A.contains(e.relatedTarget))) { pulih(); sembunyi(); } });
+  document.addEventListener('focusin', function (e) { var b = cari(e); if (b && b.matches(':focus-visible')) { pulih(); tampil(b); } });
+  document.addEventListener('focusout', function () { pulih(); sembunyi(); });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('button,a,input,select')) { sembunyi(); } }, true);
+  window.addEventListener('scroll', sembunyi, true);
 })();
 /* Index 534: kartu yang bisa digulir. Saat isinya habis digulir, gulir yang sama berhenti sejenak (tidak menggulir halaman); gulir berikutnya melanjutkan menggulir halaman di posisi kursor yang sama */
 (function () {
@@ -126,6 +134,15 @@ function tipBatasAtas() {
     G.pass = true;
   }, {passive: false});
 })();
+/* CH-244: tanda Tetap Leader/Member (ditandai, batas diubah, dibatalkan) */
+function pjRwTetap(d) {
+  var tgl = function (x) { return x ? pjTglK(x) + ' ' + x.slice(0, 4) : '–'; };
+  return ((d && d.riwayat_tetap) || []).map(function (e) {
+    var nm = e.peran === 'LEADER' ? 'Leader' : 'Member', batal = e.jenis === 'BATAL', ubah = e.jenis === 'UBAH';
+    return {t: String(e.waktu || '').slice(0, 10), w: String(e.waktu || ''), k: batal ? 'tolak' : 'tl', judul: tt(batal ? 'Tetap ' + nm + ' dibatalkan' : ubah ? 'Batas tetap ' + nm + ' diubah' : 'Ditandai tetap ' + nm),
+      isi: (e.nama || '–') + ' · ' + (ubah ? tgl(e.lama) + ' ' + tt('diubah menjadi') + ' ' + tgl(e.sampai) : tt('s.d.') + ' ' + tgl(e.sampai)), oleh: tt(batal ? 'Dibatalkan oleh' : ubah ? 'Diubah oleh' : 'Ditandai oleh') + ' ' + (e.oleh_nama || '–') + ' (Staff)', alasan: e.alasan || ''};
+  });
+}
 /* Riwayat lampiran (Index 466): lampiran ditambah/dihapus tampil di Riwayat Project (data dari server: lm.riwayat) */
 function pjRwLampiran(lm) {
   return (lm.riwayat || []).map(function (e) {
@@ -139,7 +156,7 @@ function pjBawahGambar() {
   var d = PJ.det || {}, ok = PY.id === PJ.id, lp = ok ? PY.lp : null, lm = ok ? PY.lm : null, perluLp = d.status === 'READY_FOR_COMPLETION' || d.status === 'COMPLETED';
   var arsip = typeof pjArsip === 'function' && pjArsip(); if (arsip) { lm = arPjLampiran(lm); lp = arPjLaporan(lp); }   // CH-242
   var L = lm ? pjLmHtml(lm) : pjPyKerangka(48), R = lp ? pjLpHtml(lp) : (perluLp ? pjPyKerangka(90) : '');
-  var rwSemua = arsip ? [] : (PJ.rw && PJ.rw.length ? PJ.rw : []).concat(lp ? pjRwLaporan(lp) : []).concat(lm ? pjRwLampiran(lm) : []);
+  var rwSemua = arsip ? [] : (PJ.rw && PJ.rw.length ? PJ.rw : []).concat(pjRwTetap(d)).concat(lp ? pjRwLaporan(lp) : []).concat(lm ? pjRwLampiran(lm) : []);
   var rw = rwSemua.length ? '<div class="kartu pj-wide" id="pjRwK"><div class="pn-st"><h2>' + esc(tt('Riwayat Project')) + '</h2></div>' + pjRiwayatHtml(rwSemua) + pjRwTombol() + '</div>' : '';
   w.innerHTML = '<div class="pj-cl" id="pjCL">' + L + '</div><div class="pj-cl" id="pjCR">' + R + '</div>';
   if (rw) { w.insertAdjacentHTML('beforeend', rw); pjSeimbang(); }
@@ -516,7 +533,7 @@ function pjLeaderBuka(pid) { pjDlgAlasan(tt('Jadikan Leader'), tt('Leader lama m
 function pjTetapOrang(pid) { return ((PJ.det && PJ.det.tim) || []).filter(function (x) { return x.person_id === pid; })[0] || {}; }
 function pjTetapBuka(pid) {   // CH-243: batas dipilih sendiri (paling cepat hari ini); dipakai juga untuk mengubah batas
   var t = pjTetapOrang(pid), ldr = t.peran === 'LEADER', lama = t.tetap_sampai || '', per = t.periode_selesai || ''; PJ.ketukan = uuid();
-  var judul = lama ? (ldr ? 'Ubah batas tetap Leader' : 'Ubah batas tetap anggota') : (ldr ? 'Tetap Leader sampai selesai?' : 'Tetap di tim sampai selesai?');
+  var judul = lama ? (ldr ? 'Ubah batas tetap Leader' : 'Ubah batas tetap Member') : (ldr ? 'Tetap Leader sampai selesai?' : 'Tetap Member sampai selesai?');
   var ket = ldr ? 'tetap memimpin Project ini setelah periodenya berakhir. Ia hanya bisa membuka Project ini. Tidak masuk RKH, kehadiran, atau penilaian.' : 'tetap menjadi anggota Project ini setelah periodenya berakhir. Ia hanya bisa membuka Project ini, mengisi progress, dan menambah lampiran. Tidak masuk RKH, kehadiran, atau penilaian.';
   dlg('<h3>' + esc(tt(judul)) + '</h3><p class="m">' + esc((t.nama ? t.nama + ' ' : '') + tt(ket)) + '</p>' + (per ? '<p class="m">' + esc(tt('Periodenya berakhir') + ' ' + pjTglK(per) + ' ' + per.slice(0, 4) + '. ' + tt('Pilih tanggal sesudahnya agar tanda ini berpengaruh.')) + '</p>' : '') +
     '<label>' + esc(tt('Berlaku sampai')) + ' <span>*</span></label>' + tglF('pjSampai', lama, rkIsoHariIni(), true) +
@@ -530,7 +547,7 @@ function pjTetapKirim(pid) {
   if (!al) { g.textContent = tt('Alasan wajib diisi.'); el('pjAlasan').focus(); return; }
   pjTulisTim('proyek_leader_tetap', {person_id: pid, tandai: true, sampai: tg, alasan: al});
 }
-function pjTetapCabut(pid) { var ldr = pjTetapOrang(pid).peran === 'LEADER'; PJ.ketukan = uuid(); dlg('<h3>' + esc(tt(ldr ? 'Batalkan tetap Leader?' : 'Batalkan tetap anggota?')) + '</h3><p class="m">' + esc(tt(ldr ? 'Bila akunnya sudah tidak aktif, ia keluar dari Project dan Project butuh Leader baru.' : 'Bila akunnya sudah tidak aktif, ia keluar dari Project.')) + '</p><div class="galat" id="pjGalat" role="alert"></div><button id="pjKirim" onclick="pjTulisTim(\'proyek_leader_tetap\',{person_id:\'' + pid + '\',tandai:false})">' + esc(tt('Ya, batalkan')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Kembali')) + '</button>'); }
+function pjTetapCabut(pid) { var ldr = pjTetapOrang(pid).peran === 'LEADER'; PJ.ketukan = uuid(); dlg('<h3>' + esc(tt(ldr ? 'Batalkan tetap Leader?' : 'Batalkan tetap Member?')) + '</h3><p class="m">' + esc(tt(ldr ? 'Bila akunnya sudah tidak aktif, ia keluar dari Project dan Project butuh Leader baru.' : 'Bila akunnya sudah tidak aktif, ia keluar dari Project.')) + '</p><div class="galat" id="pjGalat" role="alert"></div><button id="pjKirim" onclick="pjTulisTim(\'proyek_leader_tetap\',{person_id:\'' + pid + '\',tandai:false})">' + esc(tt('Ya, batalkan')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Kembali')) + '</button>'); }
 function pjKeluarBuka(pid) { pjDlgAlasan(tt('Keluarkan anggota'), '', tt('Keluarkan'), "pjTulisTim('proyek_anggota_keluar',{person_id:'" + pid + "',alasan:el('pjAlasan').value.trim()})", false); }
 function pjTarikBuka(pid) { pjDlgAlasan(tt('Tarik anggota'), tt('Anggota dari tim Anda ditarik dari Project ini.'), tt('Tarik'), "pjTulisTim('proyek_anggota_tarik',{person_id:'" + pid + "',alasan:el('pjAlasan').value.trim()})", true); }
 function pjPutusDlg(proyekId, pid, nama) {

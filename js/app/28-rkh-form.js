@@ -461,7 +461,7 @@ function rkBentrokList() {   // semua bentrok pada isian form saat ini (PIC dan 
 }
 function rkTombolSimpan() {   // tombol Simpan rencana tidak dapat diketuk selama ada bentrok
   var b = el('rkKirim'), f = RK.form; if (!b || !f || !el('rkPic') || f.mengirim) { return; }
-  var n = rkBentrokList(); b.disabled = n.length > 0; b.title = n.length ? 'Ada bentrok: ' + n[0] : '';
+  var n = rkBentrokList(); b.disabled = n.length > 0; b.title = n.length ? 'Ada bentrok: ' + n[0] : ''; b.removeAttribute('data-tt');
   if (n.length) { khPesan('rkGalat', 'Ada yang bentrok (lihat batang merah): ' + n.join(' | ') + '. Ubah rentang atau lepaskan orangnya.'); }
   else if (el('rkGalat') && /^Ada yang bentrok/.test(el('rkGalat').textContent)) { khPesan('rkGalat', ''); }
 }

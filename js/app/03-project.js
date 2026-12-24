@@ -202,9 +202,9 @@ function pjTimBaris(d, r) {
   var menu = [], tbh = function (ik, teks, js) { menu.push([ik, teks, js]); }, q = "('" + esc(r.person_id) + "')";   // CH-243: semua aksi anggota lewat menu titik tiga
   if (!r.berlaku_sampai) {   // CH-239/240: tetap di Project sampai selesai
     var lama = r.tetap_sampai === undefined, ldr = r.peran === 'LEADER', ts = lama ? (ldr ? d.tetap_sampai : '') : r.tetap_sampai, bs = lama ? (ldr && d.bisa_tetap) : r.bisa_tetap;
-    if (ts) { chip += '<span class="pn-chip pn-k1" title="' + esc(tt('Berlaku sampai') + ' ' + pjTglK(ts) + ' ' + ts.slice(0, 4)) + '">' + esc(tt(ldr ? 'Tetap Leader' : 'Tetap di tim')) + '</span>'; }
-    if (bs && ts) { tbh('ubah', ldr ? 'Ubah batas tetap Leader' : 'Ubah batas tetap anggota', 'pjTetapBuka' + q); tbh('batal', ldr ? 'Batalkan tetap Leader' : 'Batalkan tetap anggota', 'pjTetapCabut' + q); }
-    else if (bs) { tbh('selesai', ldr ? 'Tetap Leader' : 'Tetap di tim', 'pjTetapBuka' + q); }
+    if (ts) { chip += '<span class="pn-chip pn-k1 pj-ttp">' + esc(tt(ldr ? 'Tetap Leader' : 'Tetap Member') + ' ' + tt('s.d.') + ' ' + pjTglK(ts) + ' ' + ts.slice(0, 4)) + '</span>'; }
+    if (bs && ts) { tbh('ubah', ldr ? 'Ubah batas tetap Leader' : 'Ubah batas tetap Member', 'pjTetapBuka' + q); tbh('batal', ldr ? 'Batalkan tetap Leader' : 'Batalkan tetap Member', 'pjTetapCabut' + q); }
+    else if (bs) { tbh('selesai', ldr ? 'Tetap Leader' : 'Tetap Member', 'pjTetapBuka' + q); }
   }
   if (d.bisa_ubah_tim && !r.berlaku_sampai && r.status !== 'DITOLAK' && r.peran !== 'LEADER') { tbh('jadikanLeader', 'Jadikan Leader', 'pjLeaderBuka' + q); tbh('keluarkan', 'Keluarkan', 'pjKeluarBuka' + q); }
   if (r.bisa_putus) { tbh('selesai', 'Putuskan permohonan', 'pjPutusBukaDetail' + q); }
@@ -212,7 +212,7 @@ function pjTimBaris(d, r) {
   (PJ.mnAng = PJ.mnAng || {})[r.person_id] = menu;
   var aksi = menu.length ? '<button type="button" class="pj-mx" aria-haspopup="menu" aria-label="' + esc(tt('Aksi anggota')) + ' ' + esc(r.nama) + '" onclick="pjAngMenu(event' + ",'" + esc(r.person_id) + "')\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"12\" r=\"1.8\"/><circle cx=\"12\" cy=\"12\" r=\"1.8\"/><circle cx=\"19\" cy=\"12\" r=\"1.8\"/></svg></button>" : '';
   var ld = r.peran === 'LEADER', pot = '<span class="pj-pn ' + (ld ? 'pj-pl' : 'pj-pm') + '" title="' + esc(ld ? 'Leader' : tt('Anggota')) + '" aria-label="' + esc(ld ? 'Leader' : tt('Anggota')) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ld ? IB_IKON.jadikanLeader : '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>') + '</svg></span>';
-  return '<div class="pj-mc"><div class="pj-av">' + fotoAvt(awalNama(r.nama), {id: r.person_id, ada_foto: r.ada_foto, jk: r.jk}) + pot + '</div><div><b>' + esc(r.nama) + '</b> <span class="m">' + (r.tipe === 'STUDENT' ? 'Student' : r.tipe === 'EMPLOYEE' ? 'Employee' : '') + '</span><div class="m">' + esc(r.peran === 'LEADER' ? 'Leader' : 'Member') + ' · ' + esc(tt('Staff')) + ': ' + esc(r.pengampu.nama || '–') + '</div></div>' + (chip ? '<div class="pj-mk">' + chip + '</div>' : '') + aksi + '</div>';
+  return '<div class="pj-mc"><div class="pj-av">' + fotoAvt(awalNama(r.nama), {id: r.person_id, ada_foto: r.ada_foto, jk: r.jk}) + pot + '</div><div><b>' + esc(r.nama) + '</b> <span class="m">' + (r.tipe === 'STUDENT' ? 'Student' : r.tipe === 'EMPLOYEE' ? 'Employee' : '') + '</span><div class="m pj-ms">' + esc(r.peran === 'LEADER' ? 'Leader' : 'Member') + ' · ' + esc(tt('Staff')) + ': ' + esc(r.pengampu.nama || '–') + '</div></div>' + (chip ? '<div class="pj-mk">' + chip + '</div>' : '') + aksi + '</div>';
 }
 function pjAngMenu(ev, pid) {
   ev.stopPropagation(); var ada = el('pjMenu'), sama = ada && ada.getAttribute('data-id') === pid; pjMenuTutup(); if (sama) { return; }

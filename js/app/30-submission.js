@@ -573,7 +573,7 @@ function smCelahLokal() {   // Index 569: tebak celah T1/T2/T3 dari isi form aga
 function smTombolSubmit() {
   var b = el('smKirimB'); if (!b) { return; }
   var g = smGalatKeras(); b.classList.toggle('mati', g.length > 0); b.setAttribute('aria-disabled', g.length > 0 ? 'true' : 'false');
-  if (g.length) { b.title = tt('Belum dapat Submit') + ': ' + g[0] + (g.length > 1 ? ' (+' + (g.length - 1) + ')' : ''); } else { b.removeAttribute('title'); }
+  if (g.length) { b.title = tt('Belum dapat Submit') + ': ' + g[0] + (g.length > 1 ? ' (+' + (g.length - 1) + ')' : ''); } else { b.removeAttribute('title'); b.removeAttribute('data-tt'); }
 }
 function smKonfirmSubmit() {
   var gk = smGalatKeras();

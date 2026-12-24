@@ -3010,3 +3010,22 @@ body.gulir header::after{opacity:1}}
 .pj-mc .pj-mx{position:absolute;top:8px;right:8px;margin:0;width:32px;height:32px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--solid);border:1px solid var(--line);color:var(--t)}
 .pj-mc .pj-mx svg{width:16px;height:16px;fill:currentColor;stroke:none}
 .pj-mn button svg{width:16px;height:16px;flex:none;margin-right:8px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* CH-244: satu gaya tooltip untuk seluruh TEMPS (seperti tombol Gantt) */
+#pjTipF{width:max-content;max-width:min(320px,80vw);white-space:pre-line;line-height:1.35}
+.dk-tip::after,.lc-bi::after,.ak-sn.dk-tip::after,.rb-tp .dk-tip::after{content:none!important}
+.pn-ik.tampil::after{background:var(--t);color:var(--solid);padding:6px 10px;border-radius:10px;font-size:12px}
+#gtTip{background:var(--t);color:var(--solid);border-radius:10px}
+/* CH-244: pil Tetap lebih kecil; "Leader · Staff: nama" satu baris */
+.pj-mc .pj-ttp{font-size:10.5px;padding:2px 8px;line-height:1.35}
+.pj-mg .pj-mc{padding-left:12px;padding-right:12px}
+@media(max-width:899px){.pj-mg .pj-mc{padding-right:44px}}
+.pj-mc .pj-ms{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* CH-244: header menyatu dengan batang tab */
+.tb-smw{margin-top:0!important;padding-top:0!important}
+#isi .kartu.tb-smb{margin-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important}
+#isi .kartu.tb-smb>.ar-jd,#isi .kartu.tb-smb>.pn-st:first-child,#isi .kartu.tb-smb>.lk1:first-child,#isi .kartu.tb-smb>.rk-hd:first-child{border-top-left-radius:0;border-top-right-radius:0}
+#isi .kartu.tb-smb>.tb-kpl,#isi .kartu.tb-smb.tb-kpl{position:sticky;top:var(--tb-atas,calc(var(--hh,68px) + var(--tbh,0px)))!important;z-index:7;background:var(--solid)}
+/* CH-244: di HP tombol Unduh arsip pindah ke atas batang tab agar tab tetap menempel ke header */
+@media(max-width:699px){.tb-wrap[data-tb="perf"]:has(>.ar-unduh){display:flex;flex-direction:column-reverse;gap:0}.tb-wrap[data-tb="perf"]:has(>.ar-unduh)>.ar-unduh{position:static!important;align-self:flex-end;margin:0 0 6px!important}}
+@media(max-width:699px){.tb-wrap[data-tb="perf"]:has(>.ar-unduh)>.cv{top:auto;bottom:7px;transform:none}}

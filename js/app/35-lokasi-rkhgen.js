@@ -129,7 +129,7 @@ function katUsulInfo() {   // Index 631: saran nama + tanda Baru/Sudah ada; tomb
     if (!cOk && siap) { siap = false; alasan = sel.value === '__baru' ? 'Isi nama Category baru dulu.' : 'Pilih Category dulu.'; }
     info.textContent = (main ? 'Main sudah ada, Sub ini baru: pasangan baru wajib diberi Category.' : 'Pasangan Main–Sub yang baru wajib diberi Category.') + (dipakaiDi.length ? ' Nama Sub ini juga dipakai di Main: ' + dipakaiDi.join(', ') + ' (boleh sama; pasangan Main–Sub ini tetap baru).' : '') + (alasan && mn && sn ? ' ' + alasan : '');
   }
-  if (btn) { btn.disabled = !siap; if (siap) { btn.removeAttribute('title'); } else { btn.title = alasan; } }
+  if (btn) { btn.disabled = !siap; if (siap) { btn.removeAttribute('title'); btn.removeAttribute('data-tt'); } else { btn.title = alasan; } }
 }
 function katKirimUsul(ubah) {
   var u = KAT.usul[KAT.iu], o = {id: u.id, versi: u.versi, keputusan: ubah ? 'EDIT' : 'APPROVE'};
