@@ -24,7 +24,7 @@ function apSegarAngka() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-aptab="' + k + '"]'), function (b) { var v = n[k] > 99 ? '99+' : String(n[k]); if (b.textContent !== v) { b.textContent = v; } b.hidden = !(n[k] > 0); });   // hanya menulis bila berubah: penulisan memicu pemantau lagi
   });
   var r = el('apRingkas'); if (!r) { return; }
-  var nama = admApp() ? {REG: 'Registrasi (pendaftar baru)', AKUN: 'Akun (perubahan data dan aktivasi ulang)', PND: 'Pendamping (usulan pendamping untuk Student)', OPS: 'Operasi (jadwal yang ditahan)'} : {KEH: 'Kehadiran (Tidak Hadir dan koreksi)', LAP: 'Laporan (Submission dan Laporan Magang menunggu keputusan)', KAT: 'Katalog & Lokasi (usulan Main/Sub/Category dan lokasi)', PRJ: 'Project (anggota lintas tim, revisi Timeline, Laporan Akhir)', PRF: 'Data anggota (perubahan nama, nomor induk, pendidikan)', PER: 'Perubahan periode (usulan perpanjang, percepat, koreksi dari Student)'};
+  var nama = admApp() ? {REG: 'Registrasi (pendaftar baru)', AKUN: 'Akun (perubahan data dan aktivasi ulang)', PND: 'Pendamping (usulan pendamping untuk Student)', OPS: 'Operasi (jadwal yang ditahan)'} : {KEH: 'Kehadiran (Tidak Hadir dan koreksi)', LAP: 'Laporan (Submission dan Laporan Magang menunggu keputusan)', KAT: 'Katalog & Lokasi (usulan Main/Sub/Category dan lokasi)', PRJ: 'Project (anggota lintas tim, revisi Timeline, Laporan Akhir, perpanjangan deadline)', PRF: 'Data anggota (perubahan nama, nomor induk, pendidikan)', PER: 'Perubahan periode (usulan perpanjang, percepat, koreksi dari Student)'};
   var h = '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Ringkasan')) + ' ' + (tot ? '<span class="pill p-wait" style="position:static">' + tot + '</span>' : '') + '</h3>' +
     (tot ? '<p class="m">' + esc(tt('Yang menunggu keputusan Anda. Ketuk satu kelompok untuk membukanya.')) + '</p>' : '<p class="m">' + esc(tt('Tidak ada yang menunggu keputusan Anda.')) + '</p>') +
     '<div class="ap-kt">' + Object.keys(nama).map(function (k) {   // Index 670: kelompok berupa kartu-kartu kecil di dalam kartu Ringkasan
@@ -153,18 +153,18 @@ function apPrjGambar() {
   var w = el('apPrj'); if (!w) { return; }
   var mg = PJ.menunggu || [], J = (TND_X && TND_X.pj_jenis) || {}, nm = {}, lain = [], tot = 0;
   (PJ.daftar || []).forEach(function (p) { nm[p.id] = p.nama; });
-  Object.keys(J).forEach(function (id) { var j = J[id], n = (j.revisi || 0) + (j.pembaruan || 0) + (j.laporan || 0); if (n > 0) { lain.push({id: id, j: j, n: n}); tot += n; } });
+  Object.keys(J).forEach(function (id) { var j = J[id], n = (j.revisi || 0) + (j.pembaruan || 0) + (j.laporan || 0) + (j.perpanjangan || 0); if (n > 0) { lain.push({id: id, j: j, n: n}); tot += n; } });
   lain.sort(function (a, b) { return String(nm[a.id] || '').localeCompare(String(nm[b.id] || ''), 'id'); });
   var pil = function (n) { return n ? ' <span class="pill p-wait" style="position:static">' + n + '</span>' : ''; };
   var h1 = '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Anggota lintas tim')) + pil(mg.length) + '</h3>' +
     (mg.length ? '<p class="m">' + esc(tt('Anggota dari tim lain yang diajukan masuk ke Project Anda.')) + '</p>' + mg.map(function (x, i) {
       return '<div class="baris" style="cursor:default;align-items:flex-start;flex-wrap:wrap"><div class="grow"><b>' + esc(x.nama) + '</b><div class="m">' + esc(x.project) + ' · ' + esc(tt('diajukan')) + ' ' + esc(x.pemohon.nama) + '</div></div><button type="button" onclick="pjPutusBuka(' + i + ')">' + esc(tt('Putuskan')) + '</button></div>';
     }).join('') : '<p class="m">' + esc(tt('Tidak ada anggota lintas tim yang menunggu.')) + '</p>') + '</div>';
-  var lb = {revisi: tt('Revisi Timeline'), pembaruan: tt('Pembaruan Laporan Akhir'), laporan: tt('Review Laporan Akhir')};
+  var lb = {revisi: tt('Revisi Timeline'), pembaruan: tt('Pembaruan Laporan Akhir'), laporan: tt('Review Laporan Akhir'), perpanjangan: tt('Perpanjangan deadline')};
   var h2 = '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Perlu keputusan di halaman Project')) + pil(tot) + '</h3>' +
     (lain.length ? '<p class="m">' + esc(tt('Buka Project lalu putuskan di dalamnya.')) + '</p>' + lain.map(function (x) {
       return '<div class="baris" style="cursor:default;align-items:flex-start;flex-wrap:wrap"><div class="grow"><b>' + esc(nm[x.id] || tt('Project')) + '</b><div class="skp-ch" style="margin-top:4px">' +
-        ['revisi', 'pembaruan', 'laporan'].filter(function (j) { return x.j[j]; }).map(function (j) { return '<span class="pn-chip pn-k1">' + esc(lb[j]) + '</span>'; }).join('') + '</div></div><button type="button" class="s" onclick="apBukaProject(\'' + esc(x.id) + '\')">' + esc(tt('Buka Project')) + '</button></div>';
+        ['revisi', 'pembaruan', 'laporan', 'perpanjangan'].filter(function (j) { return x.j[j]; }).map(function (j) { return '<span class="pn-chip pn-k1">' + esc(lb[j]) + '</span>'; }).join('') + '</div></div><button type="button" class="s" onclick="apBukaProject(\'' + esc(x.id) + '\')">' + esc(tt('Buka Project')) + '</button></div>';
     }).join('') : '<p class="m">' + esc(tt('Tidak ada Project yang menunggu keputusan Anda.')) + '</p>') + '</div>';
   w.innerHTML = h1 + h2; AP.h.prj = w.innerHTML; apSegarAngka();
 }
