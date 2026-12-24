@@ -514,8 +514,23 @@ async function pjTambahBuka() {
 function pjTambahKirim() { var v = PJPK.tbh.ids[0] || ''; if (!v) { el('pjGalat').textContent = tt('Pilih anggota dulu.'); return; } pjTulisTim('proyek_anggota_tambah', {person_id: v}); }
 function pjLeaderBuka(pid) { pjDlgAlasan(tt('Jadikan Leader'), tt('Leader lama menjadi Member.'), tt('Ganti Leader'), "pjTulisTim('proyek_leader_ganti',{person_id:'" + pid + "',alasan:el('pjAlasan').value.trim()})", false); }
 function pjTetapOrang(pid) { return ((PJ.det && PJ.det.tim) || []).filter(function (x) { return x.person_id === pid; })[0] || {}; }
-function pjTetapBuka(pid) { var t = pjTetapOrang(pid), ldr = t.peran === 'LEADER'; pjDlgAlasan(tt(ldr ? 'Tetap Leader sampai selesai?' : 'Tetap di tim sampai selesai?'), (t.nama ? t.nama + ' ' : '') + tt(ldr ? 'tetap memimpin Project ini setelah periodenya berakhir. Ia hanya bisa membuka Project ini. Tidak masuk RKH, kehadiran, atau penilaian.' : 'tetap menjadi anggota Project ini setelah periodenya berakhir. Ia hanya bisa membuka Project ini, mengisi progress, dan menambah lampiran. Tidak masuk RKH, kehadiran, atau penilaian.'), tt('Tandai'), "pjTulisTim('proyek_leader_tetap',{person_id:'" + pid + "',tandai:true,alasan:el('pjAlasan').value.trim()})", true); }
-function pjTetapCabut(pid) { var ldr = pjTetapOrang(pid).peran === 'LEADER'; PJ.ketukan = uuid(); dlg('<h3>' + esc(tt('Cabut tanda tetap di Project?')) + '</h3><p class="m">' + esc(tt(ldr ? 'Bila akunnya sudah tidak aktif, ia keluar dari Project dan Project butuh Leader baru.' : 'Bila akunnya sudah tidak aktif, ia keluar dari Project.')) + '</p><div class="galat" id="pjGalat" role="alert"></div><button id="pjKirim" onclick="pjTulisTim(\'proyek_leader_tetap\',{person_id:\'' + pid + '\',tandai:false})">' + esc(tt('Cabut tanda')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>'); }
+function pjTetapBuka(pid) {   // CH-243: batas dipilih sendiri (paling cepat hari ini); dipakai juga untuk mengubah batas
+  var t = pjTetapOrang(pid), ldr = t.peran === 'LEADER', lama = t.tetap_sampai || '', per = t.periode_selesai || ''; PJ.ketukan = uuid();
+  var judul = lama ? (ldr ? 'Ubah batas tetap Leader' : 'Ubah batas tetap anggota') : (ldr ? 'Tetap Leader sampai selesai?' : 'Tetap di tim sampai selesai?');
+  var ket = ldr ? 'tetap memimpin Project ini setelah periodenya berakhir. Ia hanya bisa membuka Project ini. Tidak masuk RKH, kehadiran, atau penilaian.' : 'tetap menjadi anggota Project ini setelah periodenya berakhir. Ia hanya bisa membuka Project ini, mengisi progress, dan menambah lampiran. Tidak masuk RKH, kehadiran, atau penilaian.';
+  dlg('<h3>' + esc(tt(judul)) + '</h3><p class="m">' + esc((t.nama ? t.nama + ' ' : '') + tt(ket)) + '</p>' + (per ? '<p class="m">' + esc(tt('Periodenya berakhir') + ' ' + pjTglK(per) + ' ' + per.slice(0, 4) + '. ' + tt('Pilih tanggal sesudahnya agar tanda ini berpengaruh.')) + '</p>' : '') +
+    '<label>' + esc(tt('Berlaku sampai')) + ' <span>*</span></label>' + tglF('pjSampai', lama, rkIsoHariIni(), true) +
+    '<label for="pjAlasan">' + esc(tt('Alasan')) + ' <span>*</span></label><textarea id="pjAlasan" rows="3" maxlength="200"></textarea><div class="galat" id="pjGalat" role="alert"></div>' +
+    '<button id="pjKirim" onclick="pjTetapKirim(\'' + pid + '\')">' + esc(tt(lama ? 'Simpan' : 'Tandai')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
+}
+function pjTetapKirim(pid) {
+  var g = el('pjGalat'), tg = el('pjSampai').value, al = el('pjAlasan').value.trim();
+  if (!tg) { g.textContent = tt('Pilih tanggal batasnya.'); return; }
+  if (tg < rkIsoHariIni()) { g.textContent = tt('Tanggal batas paling cepat hari ini.'); return; }
+  if (!al) { g.textContent = tt('Alasan wajib diisi.'); el('pjAlasan').focus(); return; }
+  pjTulisTim('proyek_leader_tetap', {person_id: pid, tandai: true, sampai: tg, alasan: al});
+}
+function pjTetapCabut(pid) { var ldr = pjTetapOrang(pid).peran === 'LEADER'; PJ.ketukan = uuid(); dlg('<h3>' + esc(tt(ldr ? 'Batalkan tetap Leader?' : 'Batalkan tetap anggota?')) + '</h3><p class="m">' + esc(tt(ldr ? 'Bila akunnya sudah tidak aktif, ia keluar dari Project dan Project butuh Leader baru.' : 'Bila akunnya sudah tidak aktif, ia keluar dari Project.')) + '</p><div class="galat" id="pjGalat" role="alert"></div><button id="pjKirim" onclick="pjTulisTim(\'proyek_leader_tetap\',{person_id:\'' + pid + '\',tandai:false})">' + esc(tt('Ya, batalkan')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Kembali')) + '</button>'); }
 function pjKeluarBuka(pid) { pjDlgAlasan(tt('Keluarkan anggota'), '', tt('Keluarkan'), "pjTulisTim('proyek_anggota_keluar',{person_id:'" + pid + "',alasan:el('pjAlasan').value.trim()})", false); }
 function pjTarikBuka(pid) { pjDlgAlasan(tt('Tarik anggota'), tt('Anggota dari tim Anda ditarik dari Project ini.'), tt('Tarik'), "pjTulisTim('proyek_anggota_tarik',{person_id:'" + pid + "',alasan:el('pjAlasan').value.trim()})", true); }
 function pjPutusDlg(proyekId, pid, nama) {

@@ -3004,3 +3004,9 @@ body.gulir header::after{opacity:1}}
 .ina-dw{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.ina-dn{width:132px;height:132px;flex:none}.ina-lv{display:flex;flex-direction:column;gap:8px}.ina-lh{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0 6px}
 .ina-lg{display:inline-flex;align-items:center;gap:6px;font-size:12px}.ina-lg i{width:10px;height:10px;border-radius:3px;flex:none}
 .ina-pj+.ina-pj{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.ina-bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 4px}.ina-bar i{display:block;height:100%;background:var(--b)}
+/* CH-243: tombol titik tiga di kartu anggota Project Team */
+.pj-mg .pj-mc{position:relative;padding-left:44px;padding-right:44px}
+@media(max-width:899px){.pj-mg .pj-mc{padding-left:12px}}
+.pj-mc .pj-mx{position:absolute;top:8px;right:8px;margin:0;width:32px;height:32px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--solid);border:1px solid var(--line);color:var(--t)}
+.pj-mc .pj-mx svg{width:16px;height:16px;fill:currentColor;stroke:none}
+.pj-mn button svg{width:16px;height:16px;flex:none;margin-right:8px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
