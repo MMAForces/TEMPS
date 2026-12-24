@@ -165,8 +165,8 @@ function skBerandaWm() {   // Index 672: kerangka Working Member = tata letak as
   var izin = skKartu('<div class="sk-hd">' + '<div style="flex:1;min-width:0">' + skB('46%', 18) + skB('64%', 12, ';margin:0') + '</div>' + skB('110px', 38, ';border-radius:19px') + '</div>');
   var kerja = skKartu(skKepalaKerja() + skTab(3) + skB('60%', 14, ';margin-top:12px') + skB('44%', 12) + skB('26%', 12) + rbSkTimeline() + skB('100%', 44, ';border-radius:14px;margin-top:10px'));
   var acara = skKartu(skKepalaAsli('nilai', 't-yellow', 'Acara Mendatang') + skB('30%', 12, ';margin:8px 0') + skAcara(2) + skB('30%', 12, ';margin:14px 0 8px') + skAcara(3));
-  return sapa + '<div class="kartu sk bd-ang sk-lebar sk-ang" aria-hidden="true" style="margin:12px 0">' + skAngka(4) + '</div>' +
-    '<div class="sk-bd" aria-hidden="true"><div>' + absensi + izin + bsRangka('skor') + bsRangka('pos') + '</div><div>' + kerja + bsRangka('tp') + '</div><div>' + bsRangka('ping') + bsRangka('badge') + acara + '</div></div>';
+  return sapa + '<div class="bd-w bd-wm" aria-hidden="true"><div class="kartu sk bd-ang sk-lebar sk-ang" style="margin:12px 0">' + skAngka(4) + '</div>' +   // Web 1195: bungkus sama dengan aslinya (.bd-g/.bd-c), agar ukuran header dan lebar kolom tidak berubah
+    '<div class="bd-g"><div class="bd-c c1">' + absensi + izin + bsRangka('ping') + '</div><div class="bd-c c2">' + kerja + bsRangka('tp') + '</div><div class="bd-c c3">' + bsRangka('skpo') + bsRangka('badge') + acara + '</div></div></div>';
 }
 function skBerandaSapa() { return '<div class="sapa-m"><div class="sapa-w">' + skB('56px', 56, ';border-radius:20px;flex:none;margin:0') + '<div style="flex:1;min-width:0">' + skB('40%', 12) + skB('56%', 18) + skB('44%', 12, ';margin:0') + '</div></div></div>'; }
 function skBerandaBan() { return '<div class="ban sk" aria-hidden="true">' + skB('34%', 18, ';background:rgba(255,255,255,.35)') + skB('52%', 12, ';background:rgba(255,255,255,.25);margin-top:8px') + '</div>'; }
@@ -180,9 +180,16 @@ function skBerandaAdm() {   // Index 674: Administrator = satu kolom: banner, ka
 function skBeranda() {   // sama dengan beranda asli per peran: WM, Administrator, Staff, Executive
   try { if (SAYA && khWm()) { return skBerandaWm(); } if (khAdm()) { return skBerandaAdm(); } } catch (e) { }
   var staff = false; try { staff = !!(SAYA && khStaff()); } catch (e2) { }
-  var col2 = staff ? skKartu(skKartuKepala('46%') + skBaris2(3, '96px') + skB('62%', 16, ';margin-top:10px') + skB('100%', 64, ';border-radius:14px;margin-top:6px')) : skKartu(skKartuKepala('46%') + skB('84%', 12, ';margin:0') + skB('62%', 12));   // Staff: kartu Kehadiran; Executive: kartu ringkasan
-  return sapaCepat() + '<div class="kartu sk bd-ang sk-lebar sk-ang" aria-hidden="true" style="margin:12px 0">' + skAngka(4) + '</div>' + (staff ? '' : skBerandaBan()) +
-    '<div class="sk-bd" aria-hidden="true"><div>' + skKerjaTim() + '</div><div>' + col2 + '</div><div>' + skKartu(skKartuKepala('40%') + skB('80%', 12, ';margin:0')) + skAcaraKartu() + '</div></div>';
+  var angka = '<div class="kartu sk bd-ang sk-lebar sk-ang" style="margin:12px 0">' + skAngka(4) + '</div>';
+  var kecil = skKartu(skKartuKepala('40%') + skB('80%', 12, ';margin:0'));
+  var c1, c2, c3;
+  if (staff) {   // Web 1195: Perlu Keputusan, Task dan Project Tim, Improvement | Pekerjaan Tim, Planning | Performer, Acara
+    c1 = bsRangka('aprv') + bsRangka('ttim') + bsRangka('impr') + (BS_GRAFIK ? bsRangka('khgr') : ''); c2 = skKerjaTim() + bsRangka('plan'); c3 = bsRangka('perf') + skAcaraKartu();
+  } else {
+    c1 = skKerjaTim(); c2 = skKartu(skKartuKepala('46%') + skB('84%', 12, ';margin:0') + skB('62%', 12)); c3 = kecil + skAcaraKartu();
+  }
+  return sapaCepat() + '<div class="bd-w' + (staff ? ' bd-wm bd-st' : '') + '" aria-hidden="true">' + angka + (staff ? '' : skBerandaBan()) +
+    '<div class="bd-g"><div class="bd-c c1">' + c1 + '</div><div class="bd-c c2">' + c2 + '</div><div class="bd-c c3">' + c3 + '</div></div></div>';
 }
 function skRangka(jenis) {   // T1.62: kerangka kartu meniru bentuk halaman asli
   var h = '';
