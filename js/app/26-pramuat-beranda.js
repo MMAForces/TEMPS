@@ -32,7 +32,7 @@ async function praIsi(gen, paksa) {
   function ca(aksi, data) { tp(function () { return ok() ? ambil(aksi, data || {}, o) : null; }); }
   function isi(aksi, data, f) { tp(async function () { if (!ok()) { return; } var r = await ambil(aksi, data, o); if (ok() && r && r.kode_hasil === 'OK' && r.data) { f(r.data); } }); }
   if (SAYA && SAYA.status === 'INACTIVE') {   // Mode Arsip (data tetap): hanya menu Arsip Kerja dan Sertifikat & Raport; gambar pratinjau dokumen dibuat di latar
-    P = 1; ca('arsip_kerja_saya'); P = 2; ca('sertifikat_saya_daftar'); ca('raport_bulanan_saya'); ca('sertifikat_saya'); tp(function () { return ok() ? inaPvPra() : null; });
+    P = 1; ca('arsip_kerja_saya'); P = 2; ca('sertifikat_saya_daftar'); ca('raport_bulanan_saya'); ca('sertifikat_saya'); ca('sertifikat_project_lihat'); tp(function () { return ok() ? inaPvPra() : null; });
     T.sort(function (x, y) { return (x._p - y._p) || (x._n - y._n); }); await praAntre(T, 3); return;
   }
   P = 1; if (!adm && rkBolehLihat()) { tp(function () { return ok() ? rkPraMuat(paksa, 1) : null; }); }   // Index 490: rencana RKH hari ini = tugas pertama dari semua (menu paling sering dibuka)
@@ -58,7 +58,7 @@ async function praIsi(gen, paksa) {
     if (khWm()) { ca('skor_tabel_lihat', {}); } else { ca('skor_lihat', {jenis: 'MINGGU'}); ca('peringkat_lihat', {jenis: 'MINGGU', tampilan: 'OVERALL'}); }   // Working Member: dipra-muat di tingkat 2 (kartu Beranda, Index 676)
     P = 5; if (fnlBoleh()) { ca('final_ringkas', {}); } if (khStaff()) { ca('panggung_data', {}); }   // 5 BULANAN: skor, peringkat, final, lencana
     tp(function () { return ok() ? lvDenyut() : null; }); if (khStaff()) { tp(function () { return ok() ? lvSiapStaff() : null; }); }   // T3.8b: status tayang live (tombol Tonton) + Staff: siapkan langkah tayang lebih dulu
-    if (khStaff()) { ca('sertifikat_daftar'); ca('sertifikat_bulanan_daftar'); ca('sertifikat_semua_daftar_staff'); ca('sertifikat_riwayat_semua'); ca('aset_dok_lihat'); } else if (khWm()) { ca('sertifikat_saya'); ca('sertifikat_saya_daftar'); ca('raport_bulanan_saya'); } ca('skor_lihat', {jenis: 'BULAN'}); ca('peringkat_lihat', {jenis: 'BULAN', tampilan: 'OVERALL'}); if (!khWm()) { ca('lencana_lihat', {}); }   // T3.3b: menu Performance; T3.7c: tab Lencana
+    if (khStaff()) { ca('sertifikat_daftar'); ca('sertifikat_bulanan_daftar'); ca('sertifikat_semua_daftar_staff'); ca('sertifikat_riwayat_semua'); ca('aset_dok_lihat'); } else if (khWm()) { ca('sertifikat_project_lihat'); ca('sertifikat_saya'); ca('sertifikat_saya_daftar'); ca('raport_bulanan_saya'); } ca('skor_lihat', {jenis: 'BULAN'}); ca('peringkat_lihat', {jenis: 'BULAN', tampilan: 'OVERALL'}); if (!khWm()) { ca('lencana_lihat', {}); }   // T3.3b: menu Performance; T3.7c: tab Lencana
     if (khWm()) { P = 2; isi('rkh_ringkasan', {hari: 'HARI_INI'}, function (d) { RB.cache.HARI_INI = d; }); isi('rkh_pengingat_saya', {}, function (d) { rkSkew(d); RB.peng = d; }); ca('task_daftar'); ca('proyek_daftar'); ca('tindakan_hitung'); }   // kartu Rencana Kerja Harian di Beranda; Index 691: bahan pengingat Task dan Project
     else {
       P = 2; var pHari = null;

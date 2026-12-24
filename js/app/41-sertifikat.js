@@ -128,9 +128,10 @@ async function sertPratinjau(i) {
     if (el('sfPrev')) { el('sfPrev').innerHTML = '<iframe class="srt-pv" src="' + url + '" title="' + esc(tt('Pratinjau PDF')) + '"></iframe><p class="m"><a href="' + url + '" target="_blank" rel="noopener">' + esc(tt('Buka di tab baru')) + '</a></p>'; }
   } catch (e) { if (el('sfPrev')) { el('sfPrev').innerHTML = '<p class="m">' + esc(tt('Tidak dapat membuat PDF')) + ': ' + esc(e.message) + '</p>'; } }
 }
-function sertKonfirmasi(i) {
-  SRT.pend = sertBaca(i);   // isian dibaca SEKARANG: layar konfirmasi menggantikan isi dialog
+function sertKonfirmasi(i, lanjut) {
+  if (!lanjut) { SRT.pend = sertBaca(i); }   // isian dibaca SEKARANG: layar konfirmasi menggantikan isi dialog
   if (!SRT.pend) { var p = el('sfPrev'); if (p) { p.innerHTML = '<p class="m">' + esc(tt('Lengkapi nama, tanggal mulai, selesai, dan tanggal terbit.')) + '</p>'; } return; }
+  if (!lanjut && spjPeringatan(i)) { return; }
   var ul = !!SRT.pend.meta.ganti_id;
   dlgLanjut('<h3>' + esc(tt(ul ? 'Terbitkan ulang' : 'Terbitkan')) + '</h3><p class="m">' + esc(ul ? tt('Sertifikat lama akan DITARIK (tidak berlaku lagi) dan diganti sertifikat baru dengan kode verifikasi baru:') + ' ' + SRT.pend.meta.ganti_nomor + '. ' + tt('Lanjutkan?') : tt('Nomor dikunci saat terbit dan tidak bisa diubah. Lanjutkan menerbitkan?')) + '</p>' +
     '<div class="srt-b"><button type="button" id="sfBYa" onclick="sertTerbit(' + i + ')">' + esc(tt(ul ? 'Ya, tarik dan terbitkan ulang' : 'Ya, terbitkan')) + '</button><button type="button" class="s" onclick="dlgKembali()">' + esc(tt('Kembali')) + '</button></div>');
@@ -295,7 +296,8 @@ function sertSayaRangka() { return skKartu('<div class="sk-hd" style="margin-bot
 async function sertSayaMuat() {   // Web 1157: tab Sertifikat & Raport WM aktif = kartu yang sama dengan akun Inactive (keputusan pemilik 22 Des 2026)
   var w = el('skpWadah'); if (!w) { return; }
   SRT.sub = 'BULANAN';
-  w.innerHTML = '<div id="inaDok"></div>';
+  w.innerHTML = '<div id="spjWadah"></div><div id="inaDok"></div>';
+  spjMuat();
   if (!Object.keys(INA_PV).length) { try { await inaPvMuat(); } catch (e) { } if (!el('inaDok') || SKP.jenis !== 'SERTIFIKAT') { return; } }
   inaDokMuat();
 }
@@ -831,7 +833,7 @@ function sertRiwayatIsi(x) {   // garis waktu seperti riwayat Project: per tangg
     var per = /^\d{4}-\d{2}$/.test(r.periode || '') ? sertBlnUi(r.periode) : (/^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/.test(r.periode || '') ? r.periode.split('..').map(sertTglUi).join(' – ') : (r.periode || ''));
     var wt = String(r.waktu_terbit || r.tanggal_terbit || '').replace(' ', 'T'), wc = String(r.dicabut_pada || '').replace(' ', 'T');
     ev.push({w: wt, k: 'terbit', judul: tt('Terbit'), nomor: r.nomor, per: per, alasan: ''});
-    (r.perbarui || []).forEach(function (u) { ev.push({w: String(u.waktu || '').replace(' ', 'T'), k: 'perbarui', judul: tt('Skor diperbarui') + (u.versi ? ' (' + tt('versi') + ' ' + u.versi + ')' : ''), nomor: r.nomor, per: per, alasan: ''}); });
+    (r.perbarui || []).forEach(function (u) { ev.push({w: String(u.waktu || '').replace(' ', 'T'), k: 'perbarui', judul: tt(u.sebab === 'PROJECT' ? 'Project diperbarui' : 'Skor diperbarui') + (u.versi ? ' (' + tt('versi') + ' ' + u.versi + ')' : ''), nomor: r.nomor, per: per, alasan: ''}); });
     if (r.status === 'DICABUT') { ev.push({w: wc || wt, k: 'cabut', judul: tt('Dicabut'), nomor: r.nomor, per: per, alasan: r.alasan_cabut || ''}); }
   });
   ev.sort(function (a, c) { return a.w < c.w ? 1 : (a.w > c.w ? -1 : (a.k === c.k ? 0 : (a.k === 'cabut' ? -1 : 1))); });
@@ -1072,3 +1074,77 @@ Object.assign(KAMUS, {"Alasan wajib diisi (minimal 5 huruf).": "A reason is requ
 
 Object.assign(KAMUS, {'Sertifikat & Raport': 'Certificates & Report Cards', 'Daftar Sertifikat & Raport': 'Certificates & Report Cards List', 'Raport Bulanan': 'Monthly Report Card', 'Raport bulanan': 'Monthly report card', 'Unduh Raport': 'Download report card', 'Raport bulan yang sudah dibuka (Reveal) bisa kamu unduh.': 'Report cards for months already revealed can be downloaded.'});   // Web 988: istilah Raport = Report Card (beda dari Final Report/Laporan Magang)
 Object.assign(KAMUS, {'Kalau semua Project yang kamu pimpin selesai, Laporan Magang tidak diperlukan.': 'If every Project you lead is completed, the internship report is not needed.', 'Project yang kamu pimpin': 'Projects you lead'});
+
+/* ---------- CH-253: Project yang dicetak di sertifikat (paling banyak 3). Student memilih; Staff diingatkan bila Student belum memilih. ---------- */
+var SPJ = {d: null, pil: null, sibuk: false, galat: '', info: ''};
+function spjGambar() {
+  var w = el('spjWadah'); if (!w) { return; }
+  var d = SPJ.d;
+  if (!d || !d.tampil) { w.innerHTML = ''; return; }
+  var pil = SPJ.pil || d.terpilih, pimpin = d.project.some(function (p) { return p.pimpin; });
+  var sama = pil.slice().sort().join() === d.terpilih.slice().sort().join();
+  w.innerHTML = '<div class="kartu spj"><div class="spj-hd"><h2>' + esc(tt('Project di sertifikat')) + '</h2><span class="pn-chip pn-k0">' + pil.length + ' / ' + d.maks + '</span></div>' +
+    '<p class="m">' + esc(tt(pimpin ? 'Pilih paling banyak 3, minimal 1 yang kamu pimpin. Bisa diganti kapan saja.' : 'Pilih paling banyak 3. Bisa diganti kapan saja.')) + '</p>' +
+    d.project.map(function (p) {
+      var on = pil.indexOf(p.id) >= 0;
+      return '<label class="spj-it' + (on ? ' on' : '') + '"><input type="checkbox"' + (on ? ' checked' : '') + (SPJ.sibuk ? ' disabled' : '') + ' onchange="spjUbah(\'' + esc(p.id) + '\',this.checked)"><span>' + esc(p.nama) + '</span>' + (p.pimpin ? '<span class="pn-chip pn-k2">' + esc(tt('Dipimpin')) + '</span>' : '') + '</label>';
+    }).join('') +
+    (d.terbit ? '<p class="m">' + esc(tt('Sertifikat sudah terbit. Bila diganti, nomor dan kode verifikasi tetap; unduh ulang PDF untuk tampilan baru.')) + '</p>' : (!d.sudah && sama ? '<p class="m">' + esc(tt('Belum kamu pilih. Yang tercentang adalah urutan otomatis.')) + '</p>' : '')) +
+    (SPJ.galat ? '<p class="m spj-gl" role="alert">' + esc(tt(SPJ.galat)) + '</p>' : '') + (SPJ.info ? '<p class="m" role="status">' + esc(tt(SPJ.info)) + '</p>' : '') +
+    '<button type="button" id="spjB" onclick="spjSimpan()"' + (SPJ.sibuk || (sama && (d.sudah || d.terbit)) ? ' disabled' : '') + '>' + esc(tt(SPJ.sibuk ? 'Menyimpan…' : 'Simpan pilihan')) + '</button></div>';
+}
+async function spjMuat() {
+  if (!el('spjWadah')) { return; }
+  var c = CA[caKunci('sertifikat_project_lihat', {})];
+  if (c && c.r && c.r.kode_hasil === 'OK') { SPJ.d = c.r.data; }
+  spjGambar();
+  var r = await ambil('sertifikat_project_lihat', {});
+  if (!r || r.kode_hasil !== 'OK' || !el('spjWadah')) { return; }
+  if (JSON.stringify(r.data) !== JSON.stringify(SPJ.d) || !el('spjWadah').children.length) { SPJ.d = r.data; spjGambar(); }
+}
+function spjUbah(id, on) {
+  var d = SPJ.d; if (!d || SPJ.sibuk) { return; }
+  var pil = (SPJ.pil || d.terpilih).filter(function (x) { return x !== id; });
+  SPJ.galat = ''; SPJ.info = '';
+  if (on) { if (pil.length >= d.maks) { SPJ.galat = 'Sudah 3 Project. Hapus satu centang dulu.'; } else { pil.push(id); } }
+  SPJ.pil = pil; spjGambar();
+}
+async function spjSimpan() {
+  var d = SPJ.d; if (!d || SPJ.sibuk) { return; }
+  var pil = SPJ.pil || d.terpilih, pimpin = d.project.some(function (p) { return p.pimpin; });
+  SPJ.info = '';
+  if (!pil.length) { SPJ.galat = 'Pilih minimal 1 Project.'; spjGambar(); return; }
+  if (pimpin && !d.project.some(function (p) { return p.pimpin && pil.indexOf(p.id) >= 0; })) { SPJ.galat = 'Minimal 1 Project yang kamu pimpin harus tetap tercantum.'; spjGambar(); return; }
+  SPJ.sibuk = true; SPJ.galat = ''; spjGambar();
+  var r; try { r = await panggil('sertifikat_project_simpan', {ids: pil}); } catch (e) { r = {kode_hasil: 'GALAT_JARINGAN', data: {alasan: e.message}}; }
+  SPJ.sibuk = false;
+  if (!r || r.kode_hasil !== 'OK') { SPJ.galat = pesanHasil(r).teks; spjGambar(); return; }
+  SPJ.d = Object.assign({}, d, {terpilih: r.data.terpilih, sudah: true}); SPJ.pil = null; SPJ.info = 'Pilihan disimpan.'; spjGambar();
+  if (r.data.diperbarui && r.data.diperbarui.length) {   // isi sertifikat berubah: buang gambar dan PDF lama, lalu muat ulang daftar
+    Object.keys(INA_PV).forEach(function (k) { delete INA_PV[k]; }); Object.keys(INA_DOC).forEach(function (k) { delete INA_DOC[k]; }); inaPvSimpanTunda();
+    var w = el('inaDok'); if (w) { w.innerHTML = ''; inaDokMuat(); }
+  }
+}
+function bukaSertProject() { SKP.jenis = 'SERTIFIKAT'; SKP.d = null; buka('performa'); }
+
+/* Staff: sebelum menerbitkan sertifikat Student yang punya lebih dari 3 Project dan belum dipilih */
+function spjPeringatan(i) {
+  var b = SRT.d.baris[i], p = b && b.pilih_project;
+  if (!p || p.sudah || !(p.jumlah > 3)) { return false; }
+  dlgLanjut('<h3>' + esc(tt('Student belum memilih Project')) + '</h3><p class="m">' + esc((b.nama || '') + ' · ' + p.jumlah + ' ' + tt('Project selesai. Yang akan tercetak (urutan otomatis):')) + '</p><ol class="spj-ol">' +
+    p.cetak.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ol><p class="m">' + esc(tt('Student tetap bisa menggantinya setelah terbit.')) + '</p><div id="spjIng"></div>' +
+    '<div class="srt-b"><button type="button" class="s" id="spjBI" onclick="spjIngatkan(' + i + ')">' + esc(tt('Ingatkan Student dulu')) + '</button><button type="button" onclick="sertKonfirmasi(' + i + ',true)">' + esc(tt('Terbitkan sekarang')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button></div>');
+  return true;
+}
+async function spjIngatkan(i) {
+  var b = SRT.d.baris[i], btn = el('spjBI'), o = el('spjIng'); if (!b || !o || (btn && btn.disabled)) { return; }
+  if (btn) { btn.disabled = true; }
+  var r; try { r = await panggil('sertifikat_project_ingatkan', {person_id: b.person_id}); } catch (e) { r = {kode_hasil: 'GALAT_JARINGAN', data: {alasan: e.message}}; }
+  if (!el('spjIng')) { return; }
+  if (!r || r.kode_hasil !== 'OK') { if (btn) { btn.disabled = false; } o.innerHTML = '<p class="m spj-gl">' + esc(pesanHasil(r).teks) + '</p>'; return; }
+  o.innerHTML = '<p class="m" role="status">' + esc(tt(r.data.sudah ? 'Student sudah diingatkan hari ini.' : 'Pengingat terkirim ke Student.')) + '</p>';
+}
+Object.assign(KAMUS, {'Project di sertifikat': 'Projects on certificate', 'Pilih paling banyak 3, minimal 1 yang kamu pimpin. Bisa diganti kapan saja.': 'Pick up to 3, at least 1 that you lead. You can change it any time.', 'Pilih paling banyak 3. Bisa diganti kapan saja.': 'Pick up to 3. You can change it any time.',
+  'Dipimpin': 'Led', 'Sertifikat sudah terbit. Bila diganti, nomor dan kode verifikasi tetap; unduh ulang PDF untuk tampilan baru.': 'The certificate is already issued. Changing this keeps the number and verification code; download the PDF again to see it.', 'Belum kamu pilih. Yang tercentang adalah urutan otomatis.': 'Not chosen yet. The ticked ones are the automatic order.',
+  'Simpan pilihan': 'Save choice', 'Pilihan disimpan.': 'Choice saved.', 'Sudah 3 Project. Hapus satu centang dulu.': 'Already 3 projects. Untick one first.', 'Pilih minimal 1 Project.': 'Pick at least 1 project.', 'Minimal 1 Project yang kamu pimpin harus tetap tercantum.': 'At least 1 project you lead must stay listed.',
+  'Student belum memilih Project': 'The student has not chosen projects', 'Project selesai. Yang akan tercetak (urutan otomatis):': 'completed projects. These will be printed (automatic order):', 'Student tetap bisa menggantinya setelah terbit.': 'The student can still change them after issue.', 'Ingatkan Student dulu': 'Remind student first', 'Terbitkan sekarang': 'Issue now', 'Pengingat terkirim ke Student.': 'Reminder sent to the student.', 'Student sudah diingatkan hari ini.': 'The student was already reminded today.', 'Project diperbarui': 'Projects updated'});

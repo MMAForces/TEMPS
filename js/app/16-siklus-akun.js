@@ -698,7 +698,7 @@ function inaPer(x) {   // periode dalam satu tahun: tahun cukup di tanggal akhir
 function inaDokRangka() { var k = '', i; for (i = 0; i < 3; i++) { k += '<div class="ina-k">' + skB('100%', 170, ';border-radius:12px;margin:0 0 10px') + skB('60%', 16) + skB('40%', 12, ';margin:6px 0 0') + '</div>'; } return '<div class="kartu ina-sec" aria-hidden="true"><div class="ina-hd">' + skB('160px', 24, ';margin:0') + '</div><div class="ina-g">' + k + '</div></div><span class="sr-only" role="status">' + esc(tt('Memuat…')) + '</span>'; }
 function tampilSertRaportIna() {
   SKP.jenis = 'SERTIFIKAT';
-  el('isi').innerHTML = kepala(tt('Sertifikat & Raport')) + '<div id="inaDok"></div>';
+  el('isi').innerHTML = kepala(tt('Sertifikat & Raport')) + '<div id="spjWadah"></div><div id="inaDok"></div>'; spjMuat();
   inaDokMuat();
 }
 async function inaDokMuat() {

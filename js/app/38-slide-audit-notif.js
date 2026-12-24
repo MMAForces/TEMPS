@@ -239,6 +239,7 @@ function tujuanNotif(n) {
   if (n.jenis === 'N-31' || n.jenis === 'N-33') { return st ? "apBuka('KEH')" : ''; }
   if (n.jenis === 'N-37') { return st ? "apBuka('SEMUA')" : ''; }
   if (n.jenis === 'N-85') { return st ? "apBuka('PER')" : ''; }
+  if (n.jenis === 'N-100') { return adm ? '' : (SAYA && SAYA.status === 'INACTIVE' ? "buka('sert_raport')" : 'bukaSertProject()'); }
   if (n.jenis === 'N-86') { return adm ? '' : "buka('profil')"; }
   if (n.jenis === 'N-50' && st) { return "apBuka('LAP')"; }
   if (n.jenis === 'N-44') { var m44 = /tidak Submit/.test(isi) ? 'submission' : 'jadwal'; return menuNotifAda(m44) ? "buka('" + m44 + "')" : ''; }
