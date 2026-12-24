@@ -194,7 +194,7 @@ function pnForm() {
     '<div class="pn-skl" id="pnSkl"' + (PN.skl ? '' : ' hidden') + ' aria-label="' + esc(tt('Skala nilai')) + '">' + PN_SKALA.map(function (q, k) { return '<span class="pn-lg pl' + (k + 1) + '"><b>' + (k + 1) + '</b> ' + esc(tt(q)) + '</span>'; }).join('') + '</div>' + (pnS() ? pnCatatanStaff(x) : '');
   d.indikator.forEach(function (i) { h += '<div class="pn-i" id="pnI_' + i.kode + '">' + pnIndikator(i, e, ro, id) + '</div>'; });
   h += '<div style="padding:10px 0;border-top:1px solid var(--line)"><label class="m" for="pnKom_' + id + '">' + esc(tt('Komentar / catatan (opsional)')) + '</label><textarea class="pn-kom" id="pnKom_' + id + '" maxlength="500"' + (ro ? ' disabled' : '') + ' oninput="pnKom(\'' + id + '\',this.value)" aria-label="' + esc(tt('Komentar / catatan (opsional, maks. 500 karakter)')) + '">' + esc(e.komentar) + '</textarea><div class="m" id="pnN_' + id + '">' + e.komentar.length + ' / 500</div></div>';
-  h += '<div class="m" id="pnCt_' + id + '" style="margin-top:8px"></div><div class="galat" id="pnG_' + id + '" role="alert"></div></div>';
+  h += '<div class="m" id="pnCt_' + id + '" style="margin-top:8px"></div><div class="galat" id="pnG_' + id + '" role="alert"></div><div class="pn-kaki" id="pnKaki_' + id + '"></div></div>';
   h += '</div>';
   setTimeout(function () { pnHitung(x.dinilai_id); pnSvPulih(); }, 0);
   return h;
@@ -224,10 +224,18 @@ function pnNavPasang() { var h = pnNav(); Array.prototype.forEach.call(document.
 function pnHitung(id) {
   var e = PN.edit[id], c = el('pnCt_' + id); if (!e || !c || !PN.d) { return; }
   var isi = pnJumlahIsi(e.nilai), tot = PN.d.indikator.length;
-  var next = isi >= tot && PN.d.boleh_ubah ? pnBerikut(id) : null;
-  if (next) { c.innerHTML = '<button type="button" class="pn-lanjut" onclick="pnPilih(\'' + esc(next.dinilai_id) + '\');pnKeAtas()">' + esc(tt('Lanjut')) + ': ' + esc(next.nama) + '</button>'; }
-  else { c.textContent = isi + ' / ' + tot + ' ' + tt('indikator terisi') + (isi < tot ? ' · ' + tt('Isi semua indikator agar asesmen lengkap.') : ''); }
+  c.textContent = isi + ' / ' + tot + ' ' + tt('indikator terisi') + (isi < tot ? ' · ' + tt('Isi semua indikator agar asesmen lengkap.') : '');
+  var k = el('pnKaki_' + id); if (k) { k.innerHTML = pnKaki(id, isi >= tot); }
   pnNavPasang();
+}
+function pnKaki(id, lengkap) {   // dua tombol di bawah form: kiri orang sebelumnya, kanan orang berikutnya (di orang terakhir: kembali ke yang belum lengkap)
+  var l = PN.d.rekan, i = l.map(function (x) { return x.dinilai_id; }).indexOf(id);
+  function tombol(x, kanan) {
+    var ik = '<svg class="bi" viewBox="0 0 24 24" aria-hidden="true">' + BI_SVG[kanan ? 'kanan' : 'kiri'] + '</svg>';
+    var isiT = '<span><small>' + esc(tt(kanan ? 'Lanjut' : 'Sebelumnya')) + '</small><b>' + esc(x ? x.nama : '–') + '</b></span>';
+    return '<button type="button" class="pn-kk' + (kanan && lengkap ? ' utama' : ' s') + (kanan ? ' ka' : '') + '"' + (x ? ' onclick="pnPilih(\'' + esc(x.dinilai_id) + '\');pnKeAtas()"' : ' disabled') + '>' + (kanan ? isiT + ik : ik + isiT) + '</button>';
+  }
+  return tombol(l[i - 1], false) + tombol(l[i + 1] || pnBerikut(id), true);
 }
 function pnPilih(id) {
   var l = PN.d.rekan.map(function (x) { return x.dinilai_id; }), dir = l.indexOf(id) - l.indexOf(PN.pilih);
