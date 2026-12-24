@@ -722,8 +722,8 @@ function inaKartu(x, i) {
   return '<div class="ina-k"><div class="ina-pw"><button type="button" class="ina-pv" data-pv="' + i + '" onclick="inaLihat(' + i + ')" aria-label="' + esc(tt('Pratinjau') + ' ' + tt(x.jenis || '')) + '">' + (img ? '<img src="' + img + '" alt="">' : skB('100%', 100, ';border-radius:0;margin:0;height:100%')) + '</button>' +
     '<button type="button" class="s ina-ud" onclick="inaUnduh(' + i + ')">' + esc(tt('Unduh')) + '</button></div>' +
     '<div class="ina-bd"><div class="ina-r"><b>' + esc(tt(x.jenis || '')) + '</b><span class="pn-chip pn-k0">' + esc(inaPer(x)) + '</span></div>' +
-    '<div class="ina-r"><span class="m">' + esc(x.nomor || '') + '</span>' + (sk ? '<span class="pn-chip pn-k2">' + esc(tt('Skor')) + ' ' + esc(sk) + '</span>' : '') + '</div>' +
-    (info ? '<div class="ina-r ina-b"><div class="m">' + esc(info) + '</div></div>' : '') + '</div></div>';
+    '<div class="ina-r"><span class="m">' + esc(x.nomor || info) + '</span>' + (sk ? '<span class="pn-chip pn-k2">' + esc(tt('Skor')) + ' ' + esc(sk) + '</span>' : '') + '</div>' +
+    (x.nomor && info ? '<div class="ina-r ina-b"><div class="m">' + esc(info) + '</div></div>' : '') + '</div></div>';
 }
 function inaBaris() {   // urutan kartu = urutan SRD.tampil (dipakai tombol dan pratinjau)
   var b = sertDaftarSemuaBaris().slice(), sr = b.filter(function (x) { return !x.raport; }).sort(function (p, q) { return String(q.tanggal_terbit) < String(p.tanggal_terbit) ? -1 : 1; }), rp = b.filter(function (x) { return x.raport; }).sort(function (p, q) { return String(q.periode) < String(p.periode) ? -1 : 1; });
