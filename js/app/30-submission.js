@@ -404,27 +404,46 @@ function smStatus(s) {
   var db = c.querySelector('.smDlB'); if (db) { db.style.display = run ? '' : 'none'; }
   smHitung();
 }
-function smNilaiHtml(d) {
+function smNilaiHtml(d) {   // Web 1191: satu kartu bersegmen (RKH, Activity Report, Daily Report, Admin Submission); isi laporan dibuka lewat pop up
   var n = d.nilai; if (!n) { return ''; }
-  var nm = {}; d.rencana.concat(d.tambahan).forEach(function (x) { nm[x.ref] = x; });
+  var nm = {}, semua = d.rencana.concat(d.tambahan); semua.forEach(function (x) { nm[x.ref] = x; });
   var TKET = {T1: 'tidak dikirim dan tidak direkap', T2: 'ada activity yang belum direkap di Daily Report (nilai minimum)', T3: 'Daily Report tidak dikirim'};
-  var baris = function (judul, sub, v, tanda) { return '<div class="baris" style="cursor:default;align-items:flex-start"><div class="grow"><b>' + esc(judul) + '</b><div class="m">' + esc(sub) + '</div></div><div><b>' + esc(ciNilai(v)) + '</b>' + (tanda ? '<div class="m">' + esc(tanda) + '</div>' : '') + '</div></div>'; };
-  var h = '<div class="kartu"><h3 class="lk1">Nilai waktu kirim</h3><p class="m">Dihitung saat Approve. 100 bila tepat waktu; turun sampai batas minimum bila terlambat.</p>';
-  n.ar.forEach(function (a) {
-    var x = nm[a.ref];
-    h += baris('Activity Report · ' + a.nama, 'PIC ' + (x ? x.pic_nama : '—') + ' · kirim ' + (a.kirim || '—') + ' · deadline ' + a.tenggat + (a.telat ? ' · terlambat ' + durTeks(a.telat) : ''), a.nilai, a.tanda ? 'Tanda: ' + (TKET[a.tanda] || a.tanda) : '');
-  });
-  if (n.dr) { h += baris('Daily Report · Danton ' + (d.danton.nama || ''), 'kirim ' + (n.dr.kirim || '—') + ' · deadline ' + n.dr.tenggat + (n.dr.telat ? ' · terlambat ' + durTeks(n.dr.telat) : ''), n.dr.nilai, n.dr.tanda ? 'Tanda: ' + (TKET[n.dr.tanda] || n.dr.tanda) : ''); }
-  if (n.rkh) { h += baris('RKH · Danton', 'kirim ' + (n.rkh.kirim || 'tidak disubmit') + ' · deadline ' + n.rkh.tenggat, n.rkh.nilai, ''); }
-  if (n.admin) { h += baris('Pencatatan Admin Harian · ' + (d.admin_harian.nama || ''), 'Submit dinilai ' + (n.admin.kirim || '—') + ' · deadline ' + n.admin.tenggat + (n.admin.telat ? ' · terlambat ' + durTeks(n.admin.telat) : ''), n.admin.nilai, n.admin.ket === 'TIDAK_SUBMIT' ? 'Tidak Submit' : ''); }
-  return h + '</div>';
+  var baris = function (judul, sub, v, tanda, telat) { return '<div class="nw-r' + (telat ? ' nw-t' : '') + '"><div class="grow"><span class="nw-j">' + esc(judul) + '</span><div class="m">' + esc(sub) + '</div>' + (tanda ? '<div class="m">' + esc(tanda) + '</div>' : '') + '</div><span class="nw-v">' + esc(v) + '</span></div>'; };
+  var seg = function (judul, angka, isi) { return '<div class="nw-s"><div class="nw-h"><b>' + esc(judul) + '</b><b>' + esc(angka) + '</b></div>' + isi + '</div>'; };
+  var lambat = function (o) { return o.telat ? ' · ' + tt('terlambat') + ' ' + durTeks(o.telat) : ''; };
+  var tanda = function (o) { return o.tanda ? 'Tanda: ' + (TKET[o.tanda] || o.tanda) : ''; };
+  var h = '<div class="kartu"><h3 class="lk1">' + esc(tt('Nilai waktu kirim')) + '</h3><p class="m">' + esc(tt('Dihitung saat Approve. 100 bila tepat waktu; turun sampai batas minimum bila terlambat.')) + '</p>';
+  if (n.rkh) { h += seg('RKH', ciNilai(n.rkh.nilai), baris('Danton' + (d.danton.nama ? ' · ' + d.danton.nama : ''), 'kirim ' + (n.rkh.kirim || 'tidak disubmit') + ' · deadline ' + n.rkh.tenggat, ciNilai(n.rkh.nilai), '', false)); }
+  var batal = semua.filter(function (x) { return x.status === 'NOT_RUN'; });
+  if (n.ar.length || batal.length) {
+    var rata = n.ar.length ? n.ar.reduce(function (t, a) { return t + Number(a.nilai); }, 0) / n.ar.length : null;
+    h += seg('Activity Report (' + (n.ar.length + batal.length) + ')', rata === null ? '—' : tt('Rata-rata') + ' ' + ciNilai(Math.round(rata * 10) / 10), '<div class="nw-g">' + n.ar.map(function (a) {
+      var x = nm[a.ref];
+      return baris(a.nama, 'PIC ' + (x ? x.pic_nama : '—') + ' · kirim ' + (a.kirim || '—') + ' · deadline ' + a.tenggat + lambat(a), ciNilai(a.nilai), tanda(a), a.telat);
+    }).join('') + batal.map(function (x) { return baris(x.sub || x.nama, tt('Tidak terlaksana') + ' · ' + tt('tidak dinilai'), '—', '', false); }).join('') + '</div>');
+  }
+  if (n.dr) { h += seg('Daily Report', ciNilai(n.dr.nilai), baris('Danton' + (d.danton.nama ? ' · ' + d.danton.nama : ''), 'kirim ' + (n.dr.kirim || '—') + ' · deadline ' + n.dr.tenggat + lambat(n.dr), ciNilai(n.dr.nilai), tanda(n.dr), n.dr.telat)); }
+  if (n.admin) { h += seg('Admin Submission', ciNilai(n.admin.nilai), baris('Admin Harian' + (d.admin_harian.nama ? ' · ' + d.admin_harian.nama : ''), 'Submit ' + (n.admin.kirim || '—') + ' · deadline ' + n.admin.tenggat + lambat(n.admin), ciNilai(n.admin.nilai), n.admin.ket === 'TIDAK_SUBMIT' ? 'Tidak Submit' : '', n.admin.telat)); }
+  return h + (d.status === 'APPROVED' && !d.hak.isi ? '<button type="button" class="s nw-btn" onclick="smLaporanDlg()">' + esc(tt('Lihat isi laporan')) + '</button>' : '') + '</div>';
+}
+function smAvOrang(o) { return o && o.id ? '<span class="sm-ao">' + fotoAvt(awalNama(o.nama), o) + '<b>' + esc(o.nama || '—') + '</b></span>' : '<b>—</b>'; }
+function smLaporanDlg() {   // Web 1191: isi Activity Report dan Daily Report saat sudah Approved
+  var d = SM.d; if (!d) { return; }
+  dlg('<h3 class="dlg-bisa-x">' + esc(tt('Isi laporan')) + '</h3><div class="nw-isi"><h4>Activity Report (' + d.rencana.length + ')</h4>' + (d.rencana.length ? smKelompok(d.rencana, 'R', d, false) : '<p class="m">' + esc(tt('Tidak ada activity pada RKH Final.')) + '</p>') + '</div>' +
+    (d.daily_report.ada_danton ? '<div class="nw-isi">' + smDrKartu(d, false, smAvOrang) + '</div>' : '') + '<button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button>');
+}
+function smDrKartu(d, edit, smAv) {
+  var h2 = '';
+    h2 += '<div class="kartu"><h3 class="sm-h lk1">Daily Report</h3><div class="sm-dp">' + smAv(d.danton) + '<span class="m">Danton</span></div>' + (edit && !d.tanda_daily_report.aktif ? '<div><label for="smDr">Waktu kirim Daily Report</label><input type="text" readonly class="jm-in" id="smDr" data-judul="Waktu kirim Daily Report" placeholder="--:--" onclick="jmBuka(this)" value="' + esc(d.daily_report.waktu_kirim) + '" oninput="SM.kotor=true"></div>' :
+      '<p class="m">Deadline daily report: <b id="smDrDl" style="font-weight:inherit">' + esc(d.daily_report.tenggat) + '</b> WIB</p>') + '<div class="sm-dd">' + (edit && !d.tanda_daily_report.aktif ? '<span class="pill sm-dl" style="position:static;margin:0">Deadline daily report <b id="smDrDl">' + esc(d.daily_report.tenggat) + '</b> WIB</span>' : '<span class="pill sm-dl" style="position:static;margin:0">Waktu kirim <b>' + esc(d.daily_report.waktu_kirim || '—') + '</b>' + (d.daily_report.waktu_kirim ? ' WIB' : '') + '</span>') + ' <span class="pill p-ok" id="smDrNilai" style="position:static" hidden></span></div></div>';
+  return h2;
 }
 function smGambar() {
   if (SJ.inl) { document.removeEventListener('keydown', sjEsc, true); SJ.inl = null; SJ.ed = null; SJ.seret = ''; var pj = el('smJamPop'); if (pj) { pj.remove(); } }   // pop up waktu ikut hilang bila form digambar ulang
   var d = SM.d, w = el('smWadah'); if (!w || !d || SM.mode !== 'form') { return; }
   SM.kotor = false; var dariSk = !!w.querySelector('.sk'); w.className = '';
   var edit = d.hak.isi, st = SM_STATUS[d.status] || ['p-off', d.status];
-  var smAv = function (o) { return o && o.id ? '<span class="sm-ao">' + fotoAvt(awalNama(o.nama), o) + '<b>' + esc(o.nama || '—') + '</b></span>' : '<b>—</b>'; };
+  var smAv = smAvOrang, ringkas = d.status === 'APPROVED' && !!d.nilai && !edit;   // Web 1191: Approved = Activity Report dan Daily Report digantikan kartu Nilai waktu kirim
   var perlu = d.status === 'REVISION' && edit && d.hak.pengisi === 'ADMIN_HARIAN' ? ' perlu' : '';
   var h = '<div id="smForm" class="sm-w" oninput="SM.kotor=true;smHitung();smOtomatis()" onchange="SM.kotor=true;smHitung();smOtomatis()">' +
     '<div class="kartu rk-k1 sm-k sm-top' + perlu + '">' + smKepala() + '' + '</div>';
@@ -447,17 +466,17 @@ function smGambar() {
   var kiri = '<div class="kartu sm-kiri"><h3 class="sm-h lk1">Activity Report (' + d.rencana.length + ')</h3>' + (d.rencana.length ? smKelompok(d.rencana, 'R', d, edit) : '<p class="m">Tidak ada activity pada RKH Final.</p>') + '</div>';
   var kanan = '', kanDr = '';
   if (d.daily_report.ada_danton) {
-    kanDr += '<div class="kartu"><h3 class="sm-h lk1">Daily Report</h3><div class="sm-dp">' + smAv(d.danton) + '<span class="m">Danton</span></div>' + (edit && !d.tanda_daily_report.aktif ? '<div><label for="smDr">Waktu kirim Daily Report</label><input type="text" readonly class="jm-in" id="smDr" data-judul="Waktu kirim Daily Report" placeholder="--:--" onclick="jmBuka(this)" value="' + esc(d.daily_report.waktu_kirim) + '" oninput="SM.kotor=true"></div>' :
-      '<p class="m">Deadline daily report: <b id="smDrDl" style="font-weight:inherit">' + esc(d.daily_report.tenggat) + '</b> WIB</p>') + '<div class="sm-dd">' + (edit && !d.tanda_daily_report.aktif ? '<span class="pill sm-dl" style="position:static;margin:0">Deadline daily report <b id="smDrDl">' + esc(d.daily_report.tenggat) + '</b> WIB</span>' : '<span class="pill sm-dl" style="position:static;margin:0">Waktu kirim <b>' + esc(d.daily_report.waktu_kirim || '—') + '</b>' + (d.daily_report.waktu_kirim ? ' WIB' : '') + '</span>') + ' <span class="pill p-ok" id="smDrNilai" style="position:static" hidden></span></div></div>';
+    kanDr += smDrKartu(d, edit, smAv);
   }
   if (edit || d.tambahan.length) {
     kanan = '<div class="kartu sm-tb' + (d.tambahan.length ? '' : ' sm-tb0') + '" id="smTamb"><h3 class="sm-h sm-hb lk1"><span>Aktivitas tambahan (' + d.tambahan.length + ')</span>' +
       (edit ? pjIb('tambah', 'Aktivitas tambahan', 'smTambahDlg()') : '') + '</h3>' + (d.tambahan.length ? smKelompok(d.tambahan, 'T', d, edit) : '') + '</div>';
   }
   kanan += kanDr;   // Index 559: Aktivitas tambahan di atas, Daily Report di bawah
-  h += '<div class="sm-gr">' + kiri + (kanan ? '<div class="sm-kanan">' + kanan + '</div>' : '') + '</div>';
+  if (ringkas) { h += smNilaiHtml(d) + (d.tambahan.length ? kanan.substring(0, kanan.length - kanDr.length) : ''); }
+  else { h += '<div class="sm-gr">' + kiri + (kanan ? '<div class="sm-kanan">' + kanan + '</div>' : '') + '</div>'; }
   h += '</div>';
-  h += smTanda(d) + smNilaiHtml(d);
+  h += smTanda(d) + (ringkas ? '' : smNilaiHtml(d));
   if (d.riwayat && d.riwayat.length) {
     h += '<div class="kartu"><h3 class="lk1">Riwayat (' + d.riwayat.length + ')</h3><ol class="pj-tl">' + d.riwayat.map(function (r, ri) {   // Index 573: garis waktu seperti riwayat Project/Task
       var a = /^TANDA_(T1|T2|CABUT)$/.test(r.jenis) ? String(r.alasan).substring(String(r.alasan).indexOf('|') + 1) : r.alasan;
@@ -981,3 +1000,5 @@ async function smPutus(k) {
   if (r.kode_hasil === 'BERUBAH') { tutupDlg(); smMuat(true); return; }
   khPesan('smGalatD', pesanHasil(r).teks); if (b) { b.disabled = false; }
 }
+
+Object.assign(KAMUS, {'Lihat isi laporan': 'View report content', 'Isi laporan': 'Report content', 'Rata-rata': 'Average', 'tidak dinilai': 'not scored', 'terlambat': 'late', 'Nilai waktu kirim': 'Submission time score'});
