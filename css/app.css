@@ -3035,3 +3035,7 @@ body.gulir header::after{opacity:1}}
 @media(max-width:899px){.pj-mg .pj-mc:not(:has(.pj-mx)){padding-right:12px}}
 /* CH-244: Unduh di pojok kanan bawah pratinjau sertifikat/raport; keterangan dan tanggal terbit satu baris */
 .ina-pw{position:relative}.ina-pw>.ina-ud{position:absolute;right:8px;bottom:8px;margin:0;z-index:2;background:var(--solid);box-shadow:0 4px 12px rgba(0,0,0,.22)}
+
+/* Web 1184: tinjauan Laporan Magang (Approval) */
+.ap-lm{padding:12px 0;border-top:1px solid var(--line)}.ap-lmb{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.ap-lmb>button{flex:1;min-width:130px}.ap-lmp{margin-top:8px}
+@media(max-width:600px){.ap-lm .lm-fi{flex-wrap:wrap}.ap-lm .lm-fn{flex:1 1 70%}.ap-lm .lm-fi>button{flex:1}}
