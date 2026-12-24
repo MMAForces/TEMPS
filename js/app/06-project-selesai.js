@@ -137,8 +137,9 @@ function pjRwLampiran(lm) {
 function pjBawahGambar() {
   var w = el('pjPyW'); if (!w) { return; }
   var d = PJ.det || {}, ok = PY.id === PJ.id, lp = ok ? PY.lp : null, lm = ok ? PY.lm : null, perluLp = d.status === 'READY_FOR_COMPLETION' || d.status === 'COMPLETED';
+  var arsip = typeof pjArsip === 'function' && pjArsip(); if (arsip) { lm = arPjLampiran(lm); lp = arPjLaporan(lp); }   // CH-242
   var L = lm ? pjLmHtml(lm) : pjPyKerangka(48), R = lp ? pjLpHtml(lp) : (perluLp ? pjPyKerangka(90) : '');
-  var rwSemua = (PJ.rw && PJ.rw.length ? PJ.rw : []).concat(lp ? pjRwLaporan(lp) : []).concat(lm ? pjRwLampiran(lm) : []);
+  var rwSemua = arsip ? [] : (PJ.rw && PJ.rw.length ? PJ.rw : []).concat(lp ? pjRwLaporan(lp) : []).concat(lm ? pjRwLampiran(lm) : []);
   var rw = rwSemua.length ? '<div class="kartu pj-wide" id="pjRwK"><div class="pn-st"><h2>' + esc(tt('Riwayat Project')) + '</h2></div>' + pjRiwayatHtml(rwSemua) + pjRwTombol() + '</div>' : '';
   w.innerHTML = '<div class="pj-cl" id="pjCL">' + L + '</div><div class="pj-cl" id="pjCR">' + R + '</div>';
   if (rw) { w.insertAdjacentHTML('beforeend', rw); pjSeimbang(); }

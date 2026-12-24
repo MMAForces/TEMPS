@@ -43,7 +43,7 @@ window.addEventListener('resize', function () { pjGwUkur(); pjGwOv(); });
 function pjRenGambar() {
   var w = el('pjRenW'); if (!w) { return; }
   pjMenuTutup(); var dariSk = !!w.querySelector('.sk'), gs = w.querySelector('.pj-gw'), sx = gs ? gs.scrollLeft : 0, sy = gs ? gs.scrollTop : 0, ada = !!gs;
-  w.innerHTML = pjRenIsi(); pjBawahGambar(); var bw = el('pjBnW'); if (bw) { bw.innerHTML = pjBanHtml(PJ.ren); }
+  w.innerHTML = pjRenIsi(); pjBawahGambar(); var bw = el('pjBnW'); if (bw) { bw.innerHTML = typeof pjArsip === 'function' && pjArsip() ? '' : pjBanHtml(PJ.ren); }
   var g2 = w.querySelector('.pj-gw'); if (g2) { pjGwUkur(); if (ada) { g2.scrollLeft = sx; g2.scrollTop = sy; } else { var ini = g2.querySelector('th.mg.now'); if (ini) { g2.scrollLeft = Math.max(0, ini.offsetLeft - (window.innerWidth <= 700 ? 140 : 480)); } } }
   pjSorot();
   if (dariSk && w.animate && !pjKurang()) { Array.prototype.forEach.call(w.children, function (c, i) { c.animate([{opacity: 0, transform: 'translateY(12px)'}, {opacity: 1, transform: 'none'}], {duration: 420, delay: Math.min(i, 5) * 60, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards'}); }); }
@@ -56,6 +56,7 @@ function pjRenRangka() {
 }
 function pjRenIsi() {
   var n = PJ.ren; if (!n || n.project_id !== PJ.id) { PJ.rw = ''; return pjRenRangka(); }
+  if (typeof pjArsip === 'function' && pjArsip()) { n = arPjRencana(n); }   // CH-242
   return pjGanttHtml(n);
 }
 /* daftar minggu (Senin): dari minggu Timeline Project (atau data paling awal bila lebih awal) sampai akhir Timeline Project/data; tanggal sebelum itu tidak ditampilkan */

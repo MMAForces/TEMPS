@@ -19,7 +19,7 @@ async function tampilInactive() {
   if (r.data.status === 'ACTIVE') { location.reload(); return; }
   SI.st = r.data; gambarInactive('');
 }
-function inaProjectBuka(id) { PJ.id = id; PJ.det = null; PJ.ren = null; buka('project'); }
+function inaProjectBuka(id) { AR.tab = 'project'; AR.dt = {j: 'project', i: -1, id: id}; buka('arsip_kerja'); window.scrollTo(0, 0); }
 /* CH-241: Beranda akun tidak aktif berupa kartu + grafik (keputusan pemilik 24 Des 2026). Susunan: angka ringkas; Status Akun + Kehadiran; Project + Aktivitas per Bulan; Sertifikat dan Raport + Riwayat Penilaian. */
 var INA_PJ = null, INA_GAGAL = {};
 var INA_WARNA = ['var(--b)', '#e0a020', '#d9605a', '#8b6fd6'];
@@ -412,7 +412,7 @@ function arTaskHtml(d) {
   AR.dl.task = sm.task;
   return '<div class="kartu">' + arKartuJudul('Task', sm.task.length) + '<div class="ar-g2">' + arTask({task: sm.task}, true) + '</div></div>';
 }
-function arDetil(j, i) { AR.dt = {j: j, i: i}; arGambar(); window.scrollTo(0, 0); }
+function arDetil(j, i) { AR.dt = {j: j, i: i}; if (j === 'project' && arInaktif() && AR.dl.project && AR.dl.project[i]) { AR.dt.id = AR.dl.project[i].id; } arGambar(); window.scrollTo(0, 0); }
 function arKembaliDt() { AR.dt = null; arGambar(); }
 function arDetilKepala(judul, sub, chip) { return '<div class="kartu pj-hd"><div class="pj-hr">' + pjIb('kembali', 'Daftar', 'arKembaliDt()') + '<div class="pj-hn"><h2>' + esc(judul) + '</h2><p class="pj-t">' + esc(sub) + '</p></div><div class="pj-ha">' + chip + '</div></div></div>'; }
 function arTaskDetil(x) {
@@ -453,7 +453,29 @@ function arProjectHtml(d) {
   AR.dl.project = l;
   return h + '<div class="pj-g">' + l.map(arProjKartu).join('') + '</div></div>';
 }
+/* ===== CH-242: detail Project di Arsip Kerja untuk akun tidak aktif. Tampilan hanya lihat (seperti melihat Project rekan);
+   Project yang masih ditandai tetap dan belum selesai mendapat tombol "Kerjakan Project" menuju halaman Project lengkap. ===== */
+function arInaktif() { return !!SAYA && SAYA.status === 'INACTIVE'; }
+function pjArsip() { return HAL === 'arsip_kerja' && arInaktif(); }
+function arPjTetap(id) { return (INA_PJ || []).some(function (p) { return p.id === id && p.status !== 'COMPLETED' && p.status !== 'INACTIVE'; }); }
+function arPjDetail(d) {   // salinan data tanpa tombol ubah
+  return Object.assign({}, d, {hanya_lihat: !arPjTetap(d.id || PJ.id), bisa_ubah_info: false, bisa_selesai: false, bisa_batal_selesai: false, bisa_ubah_tim: false, butuh_leader: false, aksi_status: [], perbaikan: null,
+    tim: (d.tim || []).map(function (r) { return Object.assign({}, r, {bisa_putus: false, bisa_tarik: false, bisa_tetap: false}); }), bisa_tetap: false});
+}
+function arPjRencana(n) {
+  return n && Object.assign({}, n, {bisa_ubah: false, bisa_ubah_baseline: false, bisa_impor: false, riwayat_progress: {total: 0, daftar: []}, baseline_info: {peran: '', bisa_revisi: false, menunggu: null, riwayat: []}});
+}
+function arPjLampiran(lm) { return lm && (lm.hanya_lihat ? lm : {hanya_lihat: true, lampiran: lm.lampiran || []}); }
+function arPjLaporan(lp) { return lp && (lp.hanya_lihat ? lp : {hanya_lihat: true, versi: null}); }
+function arPjPasang() {
+  if (!pjArsip() || !AR.dt || AR.dt.j !== 'project' || !el('pjWadah')) { return; }
+  if (PJ.id !== AR.dt.id) { PJ.id = AR.dt.id; PJ.det = null; PJ.ren = null; }
+  pjDetailMuat();
+  if (!INA_PJ) { ambil('proyek_daftar', {}, {cache: true}).then(function (r) { if (r.kode_hasil === 'OK') { INA_PJ = r.data.project; if (pjArsip() && AR.dt && PJ.det) { pjDetailGambar(); } } }); }
+}
+function inaKerjakan(id) { PJ.id = id; PJ.det = null; PJ.ren = null; buka('project'); }
 function arPanel(tab, d) {
+  if (AR.dt && AR.dt.j === tab && tab === 'project' && AR.dt.id && arInaktif()) { return '<div id="pjWadah" class="pj-w"></div>'; }
   if (AR.dt && AR.dt.j === tab && AR.dl[tab] && AR.dl[tab][AR.dt.i]) { return tab === 'task' ? arTaskDetil(AR.dl[tab][AR.dt.i]) : arProjectDetil(AR.dl[tab][AR.dt.i]); }
   AR.dt = null;
   return tab === 'perf' ? arSkorTabel(d.skor || []) : (tab === 'lencana' ? arLencanaHtml(d) : (tab === 'task' ? arTaskHtml(d) : (tab === 'project' ? arProjectHtml(d) : arHadirHtml(d)))); }
@@ -463,11 +485,12 @@ function arGambar() {
   if (d.skor_sub === undefined) { d.skor_sub = d.skor_sub_semua || []; } if (d.izin === undefined) { d.izin = d.izin_sebagian_semua || []; }
   el('isi').innerHTML = kepala(tt('Arsip Kerja')) + arTabBar() + '<div id="arPanel" class="skp-w ar-w">' + arPanel(AR.tab, d) + '</div>';
   arTbh(); if (AR.tab === 'perf') { arSrsMuat(); }
+  arPjPasang();
 }
 function arTab(k) {
   if (AR.tab === k || !AR.d) { return; }
   AR.tab = k; var w = document.querySelector('.tb-wrap[data-tb="perf"]'), p = el('arPanel'); if (!w || !p) { arGambar(); return; }
-  tbSet(w, k); p.innerHTML = arPanel(k, AR.d); arTbh(); if (k === 'perf') { arSrsMuat(); }
+  tbSet(w, k); p.innerHTML = arPanel(k, AR.d); arTbh(); if (k === 'perf') { arSrsMuat(); } arPjPasang();
 }
 async function arBuka(b) {
   AR.bulan = b; AR.det = null;
@@ -793,4 +816,5 @@ Object.assign(KAMUS, {"Jenis": "Type", "Skor": "Score", "Periode": "Period", "se
 Object.assign(KAMUS, {"Periode": "Period", "Performance": "Performance", "jenis": "kinds", "Pratinjau tidak tersedia": "Preview not available", "Sertifikat": "Certificates", "Tgl terbit": "Issued on", "Belum ada dokumen yang terbit.": "No documents have been issued yet.", "Bulanan (resmi)": "Monthly (official)", "Mingguan": "Weekly"});
 /* CH-239 */ Object.assign(KAMUS, {"Tetap Leader": "Stays Leader", "Cabut tanda": "Remove mark", "Tandai": "Mark", "Berlaku sampai": "Valid until", "Tetap Leader sampai selesai?": "Stay Leader until finished?", "tetap memimpin Project ini setelah periodenya berakhir. Ia hanya bisa membuka Project ini. Tidak masuk RKH, kehadiran, atau penilaian.": "keeps leading this Project after their period ends. They can only open this Project. Not included in daily plans, attendance, or assessment.", "Cabut tanda Tetap Leader?": "Remove the Stays Leader mark?", "Bila akunnya sudah tidak aktif, ia keluar dari Project dan Project butuh Leader baru.": "If the account is already inactive, they leave the Project and it will need a new Leader.", "Anda masih Leader Project ini sampai": "You still lead this Project until"});
 /* CH-240 */ Object.assign(KAMUS, {"Tetap di tim": "Stays in team", "Tetap di tim sampai selesai?": "Stay in the team until finished?", "tetap menjadi anggota Project ini setelah periodenya berakhir. Ia hanya bisa membuka Project ini, mengisi progress, dan menambah lampiran. Tidak masuk RKH, kehadiran, atau penilaian.": "stays a member of this Project after their period ends. They can only open this Project, fill in progress, and add attachments. Not included in daily plans, attendance, or assessment.", "Cabut tanda tetap di Project?": "Remove the stays-in-Project mark?", "Bila akunnya sudah tidak aktif, ia keluar dari Project.": "If the account is already inactive, they leave the Project.", "Anda masih anggota Project ini sampai": "You are still a member of this Project until"});
+/* CH-242 */ Object.assign(KAMUS, {"Kerjakan Project": "Work on Project"});
 /* CH-241 */ Object.assign(KAMUS, {"Bulan tercatat": "Months recorded", "Dokumen terbit": "Documents issued", "Project diikuti": "Projects joined", "Tidak aktif sejak": "Inactive since", "Status Akun": "Account Status", "Kehadiran Selama Periode": "Attendance over the Period", "Project yang Masih Diikuti": "Projects You Are Still In", "Aktivitas per Bulan": "Monthly Activity", "Sertifikat dan Raport": "Certificates and Report Cards", "Riwayat Penilaian": "Assessment History", "Tidak aktif": "Inactive", "Data dan sertifikat kamu tetap tersimpan. Kamu dapat mengajukan aktivasi ulang kepada Administrator.": "Your data and certificates remain stored. You can request reactivation from the Administrator.", "Belum ada pengajuan aktivasi ulang.": "No reactivation request yet.", "Alasan": "Reason", "hadir": "present", "Tanpa keterangan": "Without notice", "hari kerja selama periode": "working days in the period", "Belum ada data kehadiran.": "No attendance data yet.", "Hari hadir": "Days present", "Buka Arsip Kerja": "Open Work Archive", "Belum ada skor bulanan yang final.": "No final monthly score yet.", "Skor bulanan yang sudah final": "Final monthly scores", "Lihat semua": "View all", "Buka Project": "Open Project", "Belum bisa dimuat. Muat ulang halaman untuk mencoba lagi.": "Could not load. Reload the page to try again."});

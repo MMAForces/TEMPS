@@ -192,6 +192,7 @@ async function pjDetailMuat() {
   else { w.innerHTML = '<div class="kartu pj-hd"><div class="pj-hr">' + pjIb('kembali', 'Daftar', 'pjKembali()') + '<div class="pj-hn" style="flex:1">' + skB('40%', 20) + skB('70%', 12) + '</div></div></div>' + skKartu(skB('40%', 20) + skB('90%', 12) + skB('60%', 12)) + skKartu(skB('30%', 18) + skB('100%', 48, ';border-radius:14px') + skB('100%', 48, ';border-radius:14px')); pjMasuk(); }
   var r = await ambil('proyek_detail', d0);
   if (PJ.id !== id || !el('pjWadah')) { return; }
+  if (r.kode_hasil !== 'OK' && typeof pjArsip === 'function' && pjArsip()) { var x = ((AR.d || {}).project || []).filter(function (p) { return p.id === id; })[0]; if (x && !PJ.det) { el('pjWadah').innerHTML = arProjectDetil(x); } return; }   // CH-242: cadangan bila server belum mengizinkan
   if (r.kode_hasil !== 'OK') { el('pjWadah').innerHTML = '<div class="kartu pj-hd"><div class="pj-hr">' + pjIb('kembali', 'Daftar', 'pjKembali()') + '<div class="pj-hn"><p class="m">' + esc(pesanHasil(r).teks) + '</p></div></div></div>'; return; }
   if (JSON.stringify(r.data) !== JSON.stringify(PJ.det) || el('pjWadah').querySelector('.sk')) { PJ.det = r.data; pjDetailGambar(); }
 }
@@ -214,10 +215,11 @@ function pjTimBaris(d, r) {
 }
 function pjDetailGambar() {
   var w = el('pjWadah'), d = PJ.det; if (!w || !d) { return; }
+  var arsip = typeof pjArsip === 'function' && pjArsip(); if (arsip) { d = arPjDetail(d); }   // CH-242
   var pr = d.progress || {}, bl = d.baseline || {}, baris = function (k, v) { return '<div class="pj-r"><span class="m">' + esc(k) + '</span><span>' + v + '</span></div>'; };
-  var kep = '<div class="kartu pj-hd" data-pjt="' + esc(d.id || PJ.id) + '"><div class="pj-hr">' + pjIb('kembali', 'Daftar', 'pjKembali()') +
+  var kep = '<div class="kartu pj-hd" data-pjt="' + esc(d.id || PJ.id) + '"><div class="pj-hr">' + pjIb('kembali', 'Daftar', arsip ? 'arKembaliDt()' : 'pjKembali()') +
     '<div class="pj-hn"><h2>' + esc(d.nama) + '</h2>' + (d.tujuan ? '<p class="pj-t" title="' + esc(d.tujuan) + '">' + esc(d.tujuan) + '</p>' : '') + '</div>' +
-    '<div class="pj-ha">' + pjChip(d.status) + (d.hanya_lihat ? '<span class="pn-chip pn-k0">' + esc(tt('Hanya lihat')) + '</span>' : '') + (d.butuh_leader ? '<span class="pn-chip pn-k1">' + esc(tt('Butuh Leader')) + '</span>' : '') + (d.bisa_ubah_info ? pjIb('ubah', 'Ubah judul dan tujuan', 'pjInfoBuka()') : '') +
+    '<div class="pj-ha">' + pjChip(d.status) + (d.hanya_lihat ? '<span class="pn-chip pn-k0">' + esc(tt('Hanya lihat')) + '</span>' : '') + (d.butuh_leader ? '<span class="pn-chip pn-k1">' + esc(tt('Butuh Leader')) + '</span>' : '') + (d.bisa_ubah_info ? pjIb('ubah', 'Ubah judul dan tujuan', 'pjInfoBuka()') : '') + (arsip && !d.hanya_lihat ? '<button type="button" style="margin:0" onclick="inaKerjakan(\'' + esc(d.id || PJ.id) + '\')">' + esc(tt('Kerjakan Project')) + '</button>' : '') +
     (d.bisa_selesai ? pjIb('selesai', 'Selesaikan Project', 'pjSelesaiBuka()', true) : '') + (d.bisa_batal_selesai ? pjIb('batalSelesai', 'Batalkan penyelesaian', 'pjBatalSelesaiBuka()') : '') +
     ((d.aksi_status || []).indexOf('INACTIVE') >= 0 ? pjIb('jeda', 'Nonaktifkan Project', 'pjNonaktifBuka()') : '') + ((d.aksi_status || []).indexOf('AKTIF_KEMBALI') >= 0 ? pjIb('lanjut', 'Aktifkan kembali', 'pjAktifBuka()', true) : '') + '</div></div></div>' +
     (d.status === 'INACTIVE' && d.alasan_inactive ? '<div class="pj-bn"><b>' + esc(tt(d.alasan_inactive.jenis === 'POSTPONED' ? 'Ditunda' : 'Dibatalkan')) + '</b> · ' + esc(d.alasan_inactive.alasan) + '</div>' : '') + pjBukaHtml(d);   // CH-234
@@ -229,7 +231,7 @@ function pjDetailGambar() {
     ((function (aktif) { return aktif.length ? '<div class="pj-mg">' + aktif.map(function (r) { return pjTimBaris(d, r); }).join('') + '</div>' : null; })((d.tim || []).filter(function (r) { return !r.berlaku_sampai; }).map(function (r, i) { return {r: r, i: i}; }).sort(function (a, b) { return (a.r.peran === 'LEADER' ? 0 : 1) - (b.r.peran === 'LEADER' ? 0 : 1) || a.i - b.i; }).map(function (x) { return x.r; })) || '<p class="m">' + esc(tt('Belum ada anggota.')) + '</p>') + '</div>';
   var nanti = '<div id="pjRenW" class="pj-w">' + pjRenIsi() + '</div>';
   var dariSk = !!w.querySelector('.sk');
-  w.innerHTML = kep + '<div class="pj-g pj-g0">' + ring + '<div class="pj-kol">' + tim + '<div id="pjBnW">' + pjBanHtml(PJ.ren) + '</div></div></div>' + nanti + '<div id="pjPyW" class="pj-c2"></div>';
+  w.innerHTML = kep + '<div class="pj-g pj-g0">' + ring + '<div class="pj-kol">' + tim + '<div id="pjBnW">' + (arsip ? '' : pjBanHtml(PJ.ren)) + '</div></div></div>' + nanti + '<div id="pjPyW" class="pj-c2"></div>';
   var hd = w.querySelector('.pj-hd'); if (hd) { stkPino(w, hd); if (typeof pjGwUkur === 'function') { pjGwUkur(); } }   // judul kartu lain menempel tepat di bawah header Project
   pjMasuk(dariSk); pjRenMuat(); pjPyMuat(); pjTandaTindakan(); pjSorot(); if (typeof fotoMuat === 'function') { fotoMuat(); }
 }
