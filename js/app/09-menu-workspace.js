@@ -698,9 +698,9 @@ function akBuka(i, f) {
            : '<option value="KETERLIBATAN_BERAKHIR">Keterlibatan berakhir (Surat Paklaring terbit)</option><option value="LAINNYA">Lainnya (tanpa dokumen)</option>';
   dlg('<h3>' + esc(tt('Akhiri keterlibatan')) + '</h3><p class="m">' + esc(a.nama + ' · ' + (stu ? 'Student' : 'Employee')) + '</p>' +
     '<label for="akJenis">Jenis <span>*</span></label><select id="akJenis">' + o + '</select><div class="galat" id="akGJenis" role="alert"></div>' +
-    '<label for="akTgl">Tanggal efektif</label>' + tglF('akTgl', (f && f.tgl) || hari, hari) + '<div class="galat" id="akGTgl" role="alert"></div>' +
+    '<label for="akTgl">Tanggal efektif</label>' + tglF('akTgl', (f && f.tgl) || hari, hari) + '<div class="galat" id="akGTgl" role="alert"></div><div id="akInfo"></div>' +
     '<label for="akAlasan">Alasan <span>*</span></label><textarea id="akAlasan" rows="3" maxlength="200" placeholder="Tulis alasan (maks. 200 karakter)"></textarea><div class="galat" id="akGAlasan" role="alert"></div>' +
-    '<div class="galat" id="akGalat" role="alert"></div><button onclick="akLanjut()">Lanjut</button> <button class="s" onclick="tutupDlg()">Batal</button>');
+    '<div class="galat" id="akGalat" role="alert"></div><button onclick="akLanjut()">Lanjut</button> <button class="s" onclick="tutupDlg()">Batal</button>'); akhiriInfo(a.id, 'akTgl', 'akInfo', 'akhiri_cek_lihat');
   if (f) { el('akJenis').value = f.jenis; el('akAlasan').value = f.alasan; }
 }
 function akLanjut() {

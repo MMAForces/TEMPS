@@ -206,6 +206,26 @@ async function skSimpanTanggal(id) {
   if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); tampilSiklus('Tanggal diperbarui.'); return; }
   SK.ketukan.tgl = uuid(); b.disabled = false; b.classList.remove('sibuk'); g.textContent = pesanHasil(r).teks;
 }
+/* Web 1197: tampilkan hari kerja terakhir dan peringatkan bila sertifikat sudah terbit (keputusan pemilik 24 Des). */
+var AKI = {};
+async function akhiriInfo(orang, tgl, wadah, aksi) {
+  var w = el(wadah), o = el(orang), t = el(tgl); if (!w || !t) { return; }
+  var id = o ? o.value : orang;
+  if (!t._aki) { t._aki = 1; new MutationObserver(function () { akhiriInfoGambar(tgl, wadah); }).observe(t, {attributes: true, attributeFilter: ['value']}); }   // pemilih tanggal hanya mengisi value kolom tersembunyi (tanpa event)
+  AKI = {id: id, dok: []}; akhiriInfoGambar(tgl, wadah);
+  if (!id) { return; }
+  var r = await ambil(aksi, {person_id: id}, {langsung: true, senyap: true});
+  if (r.kode_hasil === 'OK' && AKI.id === id) { AKI.dok = r.data.dokumen || []; akhiriInfoGambar(tgl, wadah); }
+}
+function hariSebelum(iso) { var p = String(iso).split('-'); return new Date(Date.UTC(+p[0], p[1] - 1, +p[2] - 1)).toISOString().slice(0, 10); }
+function akhiriInfoGambar(tgl, wadah) {
+  var w = el(wadah), t = el(tgl); if (!w || !t) { return; }
+  if (!AKI.id || !/^\d{4}-\d{2}-\d{2}$/.test(t.value)) { w.innerHTML = ''; return; }
+  var akhir = hariSebelum(t.value), kena = AKI.dok.filter(function (d) { return d.sampai > akhir; });
+  w.innerHTML = '<p class="m" style="margin:6px 0">' + esc(tt('Hari kerja terakhir') + ': ') + '<b>' + esc(tglPendek(akhir)) + '</b></p>' +
+    (kena.length ? '<div class="pita" role="alert">' + esc(tt('Sertifikat sudah terbit dan periodenya akan berubah, jadi perlu diterbitkan ulang') + ': ' + kena.map(function (d) { return d.nomor; }).join(', ')) + '</div>' : '');
+}
+Object.assign(KAMUS, {'Hari kerja terakhir': 'Last working day', 'Sertifikat sudah terbit dan periodenya akan berubah, jadi perlu diterbitkan ulang': 'A certificate is already issued and its period will change, so it must be reissued'});
 function skKet(k) { SK.ketukan[k] = SK.ketukan[k] || uuid(); return SK.ketukan[k]; }
 async function skBatal(i) {
   var x = SK.d.terjadwal[i], g = el('skGB_' + i); g.textContent = '';
@@ -220,11 +240,12 @@ function skBukaTandai() {
   dlg('<h3>Nonaktifkan akun</h3><p class="m">Akun menjadi Inactive pada tanggal efektif; peran dan penempatan ditutup. Student juga menjadi Inactive otomatis setelah masa magang berakhir.</p>' +
     '<label for="skOrang">Orang <span>*</span></label><select id="skOrang" onchange="skGantiOrang()">' + opt + '</select>' +
     '<div id="skBlokJenis" hidden><label for="skJenis" id="skLJenis">Jenis penonaktifan Student <span>*</span></label><select id="skJenis"><option value="">Pilih…</option><option value="MUNDUR">Mundur (tanpa Sertifikat)</option><option value="BERAKHIR_AWAL">Masa berakhir lebih awal (tetap menempuh alur Sertifikat)</option></select><div class="galat" id="skGJenis" role="alert"></div></div>' +
-    '<label for="skTgl">Tanggal efektif</label>' + tglF('skTgl', SK.d.hari, SK.d.hari) + '<div class="galat" id="skGTgl" role="alert"></div>' +
+    '<label for="skTgl">Tanggal efektif</label>' + tglF('skTgl', SK.d.hari, SK.d.hari) + '<div class="galat" id="skGTgl" role="alert"></div><div id="skInfo"></div>' +
     '<label for="skAlasan">Alasan <span>*</span></label><textarea id="skAlasan" rows="3" maxlength="200" placeholder="Tulis alasan (maks. 200 karakter)"></textarea><div class="galat" id="skGAlasan" role="alert"></div>' +
     '<div class="galat" id="skGalat" role="alert"></div><button id="skKirim" onclick="skTandai()">Nonaktifkan</button> <button class="s" onclick="tutupDlg()">Batal</button>');
 }
 function skGantiOrang() {
+  akhiriInfo('skOrang', 'skTgl', 'skInfo', 'siklus_cek_lihat');
   var id = el('skOrang').value, x = SK.d.kandidat.filter(function (k) { return k.person_id === id; })[0];
   var stu = x && x.tipe === 'STUDENT', emp = x && x.tipe === 'EMPLOYEE';
   el('skBlokJenis').hidden = !(stu || emp);
