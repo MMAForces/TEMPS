@@ -3026,6 +3026,5 @@ body.gulir header::after{opacity:1}}
 #isi .kartu.tb-smb{margin-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important}
 #isi .kartu.tb-smb>.ar-jd,#isi .kartu.tb-smb>.pn-st:first-child,#isi .kartu.tb-smb>.lk1:first-child,#isi .kartu.tb-smb>.rk-hd:first-child{border-top-left-radius:0;border-top-right-radius:0}
 #isi .kartu.tb-smb>.tb-kpl,#isi .kartu.tb-smb.tb-kpl{position:sticky;top:var(--tb-atas,calc(var(--hh,68px) + var(--tbh,0px)))!important;z-index:7;background:var(--solid)}
-/* CH-244: di HP tombol Unduh arsip pindah ke atas batang tab agar tab tetap menempel ke header */
-@media(max-width:699px){.tb-wrap[data-tb="perf"]:has(>.ar-unduh){display:flex;flex-direction:column-reverse;gap:0}.tb-wrap[data-tb="perf"]:has(>.ar-unduh)>.ar-unduh{position:static!important;align-self:flex-end;margin:0 0 6px!important}}
-@media(max-width:699px){.tb-wrap[data-tb="perf"]:has(>.ar-unduh)>.cv{top:auto;bottom:7px;transform:none}}
+/* CH-244: di HP tombol Unduh arsip melayang di atas menu bawah (keputusan pemilik 24 Des 2026), agar batang tab tetap menempel ke header */
+@media(max-width:700px){.tb-wrap[data-tb="perf"]>.ar-unduh{position:fixed!important;right:16px;left:auto;top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:none!important;z-index:13;margin:0!important;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:999px;background:var(--b);color:#fff;border:0;box-shadow:0 10px 24px var(--shadow2)}.ar-w{padding-bottom:64px}}
