@@ -4,7 +4,7 @@
    Peramban lain (Safari, Firefox): kaca buram biasa dari CSS (blur + saturasi + kilau tepi), tanpa bias.
    Tambah elemen baru: masukkan selektornya ke SEL dan beri gayanya di css/kaca.css. */
 (function () {
-  var SEL = '#rkFab button, #tkFab button, .tb-wrap[data-tb="perf"]>.ar-unduh, #menu, #hero .hero-t, #statusIsi, body.lp #vMuat';
+  var SEL = '#rkFab button, #tkFab button, .tb-wrap[data-tb="perf"]>.ar-unduh, .ina-pw>.ina-ud, #menu, #hero .hero-t, #statusIsi, body.lp #vMuat';
   var ua = navigator.userAgent || '', kromium = /Chrome\//.test(ua) && !/CriOS|FxiOS/.test(ua) && !!(window.CSS && CSS.supports && CSS.supports('backdrop-filter', 'url(#x)'));
   var HP = window.matchMedia ? window.matchMedia('(max-width:899px)') : null;
   var host = null, nomor = 0;
