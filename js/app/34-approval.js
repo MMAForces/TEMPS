@@ -514,7 +514,7 @@ function apLmGambar() {
       (perlu.length ? perlu.map(apLmItem).join('') : '<p class="m">' + esc(tt('Tidak ada Laporan Magang yang menunggu keputusan Anda.')) + '</p>') +
       (lain.length ? '<h4 class="rb-h" style="margin:14px 0 4px">' + esc(tt('Status anggota lain')) + '</h4>' + lain.map(function (x) {
         var p = lmPil(x);
-        return '<div class="baris" style="cursor:default;gap:10px"><div class="grow"><b>' + esc(x.nama) + '</b><div class="m">' + esc(x.batas ? tt('Batas') + ' ' + tglPendek(x.batas) : lmPeriode(x)) + '</div></div><span class="pill ' + p[0] + '" style="position:static;flex:none">' + esc(tt(x.status === 'BELUM_DIAJUKAN' && !x.hari_lewat ? 'Belum diajukan' : p[1])) + '</span></div>';
+        return '<div class="baris" style="cursor:default;gap:10px"><div class="grow"><b>' + esc(x.nama) + '</b><div class="m">' + esc(x.batas ? tt('Batas') + ' ' + tglPendek(x.batas) : lmPeriode(x)) + '</div></div>' + (x.status === 'DISETUJUI' && x.batal ? '<button type="button" class="s lm-mini" style="flex:none" onclick="apLmBatalBuka(' + pjQ(x.student_id) + ')">' + esc(tt('Batalkan persetujuan')) + '</button>' : '') + '<span class="pill ' + p[0] + '" style="position:static;flex:none">' + esc(tt(x.status === 'BELUM_DIAJUKAN' && !x.hari_lewat ? 'Belum diajukan' : p[1])) + '</span></div>';
       }).join('') : '') + '</div>';
   }
   AP.h.lm = h;
@@ -531,6 +531,8 @@ function apLmItem(x) {
       h += '<div class="lm-fi"><span class="pj-ex">' + esc((pjEkstensi(b.nama) || 'file').toUpperCase()) + '</span><div class="lm-fn"><div class="lm-fnm" title="' + esc(b.nama) + '">' + esc(b.nama) + '</div><div class="cap">' + esc(pjUk(b.ukuran)) + '</div></div>' +
         '<button type="button" class="s lm-mini" onclick="pjLihatBerkas(\'lapmag_unduh\',' + q + ',this)">' + esc(tt('Lihat')) + '</button><button type="button" class="s lm-mini" onclick="pjUnduhBerkas(\'lapmag_unduh\',' + q + ',this)">' + esc(tt('Unduh')) + '</button></div>';
     });
+    var bj = ((x.final_lain && x.final_lain.dipimpin) || []).filter(function (p) { return p.status !== 'COMPLETED'; });
+    if (bj.length) { h += '<div class="pita" role="note">' + esc(tt('Perhatian: Student ini memimpin Project yang belum selesai. Pastikan berkasnya Laporan Magang, bukan laporan Project.')) + '<div class="cap">' + esc(bj.map(function (p) { return p.nama; }).join(', ')) + '</div></div>'; }
     h += '<div class="ap-lmb"><button type="button" onclick="apLmBuka(' + sid + ',\'SETUJU\')">' + esc(tt('Setujui')) + '</button><button type="button" class="s" onclick="apLmBuka(' + sid + ',\'KEMBALIKAN\')">' + esc(tt('Kembalikan')) + '</button></div>';
   }
   (x.perpanjangan || []).forEach(function (p) {
@@ -538,6 +540,24 @@ function apLmItem(x) {
       '<div class="ap-lmb"><button type="button" onclick="apLmBuka(' + sid + ',\'SETUJU\',' + pjQ(p.id) + ')">' + esc(tt('Setujui perpanjangan')) + '</button><button type="button" class="s" onclick="apLmBuka(' + sid + ',\'TOLAK\',' + pjQ(p.id) + ')">' + esc(tt('Tolak')) + '</button></div></div>';
   });
   return h + '</div>';
+}
+/* Web 1194 (CH-255): Staff membatalkan persetujuan Laporan Magang; sertifikat yang bergantung padanya ikut ditarik. */
+function apLmBatalBuka(sid) {
+  var x = LMS.daftar.filter(function (y) { return y.student_id === sid; })[0]; if (!x || !x.batal) { return; }
+  LMS.ketukan = uuid();
+  var tarik = x.batal.ikut_tarik, no = (x.batal.nomor || []).join(', ');
+  dlg('<h3>' + esc(tt('Batalkan persetujuan?')) + '</h3><p class="m">' + esc(x.nama + '. ' + tt('Laporan dikembalikan ke Student untuk diperbaiki.')) + '</p>' +
+    (tarik ? '<div class="pita" role="alert"><b>' + esc(tt('Sertifikat ikut ditarik') + ': ' + no) + '</b><div class="cap">' + esc(tt('Kode QR-nya langsung tidak berlaku.')) + '</div></div>' : (no ? '<p class="m">' + esc(tt('Sertifikat tetap berlaku karena syaratnya terpenuhi lewat jalur lain.') + ' (' + no + ')') + '</p>' : '')) +
+    '<label for="lmsAl">' + esc(tt('Alasan')) + ' <span>*</span></label><textarea id="lmsAl" rows="3" maxlength="300"></textarea><div class="galat" id="lmsG" role="alert"></div>' +
+    '<button id="lmsKirim" class="dg" onclick="apLmBatalKirim(' + pjQ(sid) + ',' + (tarik ? 'true' : 'false') + ')">' + esc(tt(tarik ? 'Batalkan dan tarik sertifikat' : 'Batalkan persetujuan')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button>');
+}
+async function apLmBatalKirim(sid, tarik) {
+  var b = el('lmsKirim'), g = el('lmsG'), al = (el('lmsAl').value || '').trim(); g.textContent = '';
+  if (al.length < 5) { g.textContent = tt('Alasan wajib diisi (minimal 5 huruf).'); el('lmsAl').focus(); return; }
+  b.disabled = true; b.classList.add('sibuk');
+  var r = await tulisAman('lapmag_batal_setuju', {student_id: sid, alasan: al, tarik: tarik, kode_ketukan: LMS.ketukan});
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); await apMuatLm(); segarTindakan(true); apMuatRwy(); return; }
+  LMS.ketukan = uuid(); b.disabled = false; b.classList.remove('sibuk'); g.textContent = pesanHasil(r).teks;
 }
 function apLmBuka(sid, kep, pid) {
   var x = LMS.daftar.filter(function (y) { return y.student_id === sid; })[0]; if (!x) { return; }
@@ -558,4 +578,4 @@ async function apLmKirim(sid, kep, pid) {
   if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); await apMuatLm(); segarTindakan(true); apMuatRwy(); return; }
   LMS.ketukan = uuid(); b.disabled = false; b.classList.remove('sibuk'); g.textContent = pesanHasil(r).teks;
 }
-Object.assign(KAMUS, {'Tidak ada Laporan Magang yang menunggu keputusan Anda.': 'No internship reports are waiting for your decision.', 'Status anggota lain': 'Other members', 'Belum diajukan': 'Not submitted', 'Batas': 'Due', 'Minta perpanjangan': 'Extension request', 'Diajukan terlambat': 'Submitted late', 'Diajukan terlambat berat': 'Submitted very late', 'Kembalikan': 'Return', 'untuk revisi': 'for revision', 'untuk pengajuan': 'for submission', 'batas sekarang': 'current due date', 'Setujui perpanjangan': 'Approve extension', 'Setujui perpanjangan?': 'Approve extension?', 'Tolak perpanjangan?': 'Reject extension?', 'Setujui Laporan Magang?': 'Approve internship report?', 'Kembalikan Laporan Magang': 'Return internship report', 'Syarat laporan akhir untuk sertifikat menjadi terpenuhi.': 'The final report requirement for the certificate will be met.', 'Student memperbaiki lalu mengajukan ulang.': 'The student revises and submits again.', 'Catatan perbaikan': 'Revision note', 'Catatan (opsional)': 'Note (optional)', 'Catatan perbaikan wajib diisi (minimal 5 huruf).': 'A revision note is required (at least 5 letters).', 'Laporan (Submission dan Laporan Magang menunggu keputusan)': 'Reports (Submissions and internship reports awaiting decision)'});
+Object.assign(KAMUS, {'Perhatian: Student ini memimpin Project yang belum selesai. Pastikan berkasnya Laporan Magang, bukan laporan Project.': 'Note: this student leads an unfinished Project. Make sure the file is an internship report, not a Project report.', 'Batalkan persetujuan': 'Revoke approval', 'Batalkan persetujuan?': 'Revoke approval?', 'Laporan dikembalikan ke Student untuk diperbaiki.': 'The report goes back to the student for revision.', 'Sertifikat ikut ditarik': 'The certificate will also be withdrawn', 'Kode QR-nya langsung tidak berlaku.': 'Its QR code stops being valid immediately.', 'Sertifikat tetap berlaku karena syaratnya terpenuhi lewat jalur lain.': 'The certificate stays valid because the requirement is met another way.', 'Batalkan dan tarik sertifikat': 'Revoke and withdraw certificate', 'Alasan wajib diisi (minimal 5 huruf).': 'A reason is required (at least 5 letters).', 'Tidak ada Laporan Magang yang menunggu keputusan Anda.': 'No internship reports are waiting for your decision.', 'Status anggota lain': 'Other members', 'Belum diajukan': 'Not submitted', 'Batas': 'Due', 'Minta perpanjangan': 'Extension request', 'Diajukan terlambat': 'Submitted late', 'Diajukan terlambat berat': 'Submitted very late', 'Kembalikan': 'Return', 'untuk revisi': 'for revision', 'untuk pengajuan': 'for submission', 'batas sekarang': 'current due date', 'Setujui perpanjangan': 'Approve extension', 'Setujui perpanjangan?': 'Approve extension?', 'Tolak perpanjangan?': 'Reject extension?', 'Setujui Laporan Magang?': 'Approve internship report?', 'Kembalikan Laporan Magang': 'Return internship report', 'Syarat laporan akhir untuk sertifikat menjadi terpenuhi.': 'The final report requirement for the certificate will be met.', 'Student memperbaiki lalu mengajukan ulang.': 'The student revises and submits again.', 'Catatan perbaikan': 'Revision note', 'Catatan (opsional)': 'Note (optional)', 'Catatan perbaikan wajib diisi (minimal 5 huruf).': 'A revision note is required (at least 5 letters).', 'Laporan (Submission dan Laporan Magang menunggu keputusan)': 'Reports (Submissions and internship reports awaiting decision)'});

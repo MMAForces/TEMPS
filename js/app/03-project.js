@@ -92,13 +92,19 @@ function pjGrupBuka(k) {   // Nonaktif dan Selesai tertutup secara bawaan (kecua
   return !(k === 'INACTIVE' || (k === 'COMPLETED' && PJ.saring !== 'SELESAI'));
 }
 function pjLipat(k) { PJ.lipat = PJ.lipat || {}; PJ.lipat[k] = pjGrupBuka(k); pjDaftarGambar(); }
+/* Web 1194: Project milik sendiri selalu di atas; di dalam tiap bagian, yang perlu tindakan dulu lalu yang terbaru. */
+function pjMilikSaya(p) { return p.hak !== 'REPO' && (!!p.peran_saya || p.hak === 'PEMILIK'); }
+function pjBanding(x, y) {
+  return (pjMilikSaya(y) - pjMilikSaya(x)) || ((TND_P || {})[y.id] ? 1 : 0) - ((TND_P || {})[x.id] ? 1 : 0) ||
+    String(y.urut || '').localeCompare(String(x.urut || '')) || String(x.nama).localeCompare(String(y.nama), 'id');
+}
 function pjGrupHtml(daftar) {
   var g = {}, h = '';
   PJ_URUT.forEach(function (k) { g[k] = []; });
   daftar.forEach(function (p) { (g[p.status] || g.NOT_STARTED).push(p); });
   PJ_URUT.forEach(function (k) {
     var a = g[k]; if (!a.length) { return; }
-    a.sort(function (x, y) { var px = (TND_P || {})[x.id] ? 1 : 0, py = (TND_P || {})[y.id] ? 1 : 0; return (py - px) || String(x.nama).localeCompare(String(y.nama), 'id'); });
+    a.sort(pjBanding);
     var buka = pjGrupBuka(k), lipat = (k === 'INACTIVE' || k === 'COMPLETED'), t = esc(tt(PJ_STATUS[k][0])) + ' <span class="dk-gn">' + a.length + '</span>';
     h += '<div class="dk-sec">' + (lipat ? '<button type="button" class="dk-gh dk-gl' + (buka ? ' buka' : '') + '" aria-expanded="' + buka + '" onclick="pjLipat(\'' + k + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>' + t + '</button>' : '<div class="dk-gh">' + t + '</div>');
     if (buka) { h += '<div class="pj-g">' + a.map(pjKartu).join('') + '</div>'; }

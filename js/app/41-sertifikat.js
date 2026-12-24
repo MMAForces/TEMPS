@@ -914,12 +914,13 @@ function lmPeriode(d) { return tt('Masa magang') + ' ' + tglPendek(d.masa.mulai)
 function lmDipimpinHtml(d) {
   var l = (d && d.final_lain && d.final_lain.dipimpin) || [];
   if (!l.some(function (x) { return x.status !== 'COMPLETED'; })) { return ''; }
-  return '<div class="pita lm-pimpin" role="note"><div>' + esc(tt('Kalau semua Project yang kamu pimpin selesai, Laporan Magang tidak diperlukan.')) + '</div><div class="cap">' + esc(tt('Project yang kamu pimpin')) + '</div>' +
+  var ok = d.status === 'DISETUJUI';
+  return '<div class="pita lm-pimpin" role="note"><div><b>' + esc(tt(ok ? 'Ini bukan Laporan Akhir Project; Project masih berjalan.' : 'Ini bukan laporan Project.')) + '</b></div>' + (ok ? '' : '<div>' + esc(tt('Kalau semua Project yang kamu pimpin selesai, Laporan Magang tidak diperlukan.')) + '</div>') + '<div class="cap">' + esc(tt('Project yang kamu pimpin')) + '</div>' +
     l.map(function (x) { return '<div class="lm-pp"><b>' + esc(x.nama) + '</b>' + '<span class="lm-pa">' + pjChipX(PJ_STATUS, x.status) + (x.id ? '<button type="button" class="s lm-mini" onclick="lmBukaProject(\'' + esc(x.id) + '\')">' + esc(tt('Buka Project')) + '</button>' : '') + '</span></div>'; }).join('') + '</div>';
 }
 function lmBukaProject(id) { PJ.id = id; PJ.det = null; PJ.ren = null; buka('project'); }
 function lmKartuBeranda(d) {
-  if (!lmAda(d) || d.status === 'DISETUJUI') { return ''; }
+  if (!lmAda(d) || (d.status === 'DISETUJUI' && !lmDipimpinHtml(d))) { return ''; }
   var p = lmPil(d), f = lmInfo(d);
   return '<div class="kartu lm-k"><div class="lm-kh"><div style="min-width:0"><h3 style="margin:0">' + esc(tt('Laporan Magang')) + '</h3><div class="cap">' + esc(lmPeriode(d)) + '</div></div><span class="pill ' + p[0] + '">' + esc(tt(p[1])) + '</span></div>' + lmLangkahHtml(d) + lmDipimpinHtml(d) +
     '<div class="lm-kb"><div style="min-width:0"><div class="lm-nilai">' + esc(f.nilai) + '</div><div class="cap' + (f.telat ? ' lm-tl' : '') + '">' + esc(tt(f.label) + (f.sub ? ' · ' + tt(f.sub) : '')) + '</div></div><button type="button" onclick="lmBuka()">' + esc(tt('Buka')) + '</button></div></div>';
@@ -1044,7 +1045,8 @@ function lmAjukanBuka() {
   if (!d.jumlah_berkas) { lmGalatTampil(tt('Tambahkan minimal satu berkas dulu.')); return; }
   LM.ketukan = uuid();
   var rev = d.status === 'DIKEMBALIKAN', f = lmInfo(d);
-  dlg('<h3>' + esc(tt(rev ? 'Ajukan revisi laporan?' : 'Ajukan laporan?')) + '</h3><p class="m">' + esc(tt('Setelah diajukan, berkas tidak bisa diubah sampai Staff pengampu menyetujui atau mengembalikan laporan. Hitungan batas berhenti selama laporan ditinjau.')) + '</p>' +
+  var pimpin = ((d.final_lain && d.final_lain.dipimpin) || []).some(function (x) { return x.status !== 'COMPLETED'; });
+  dlg('<h3>' + esc(tt(rev ? 'Ajukan revisi laporan?' : 'Ajukan laporan?')) + '</h3>' + (pimpin ? '<div class="pita" role="alert"><b>' + esc(tt('Ini bukan laporan Project.')) + '</b><div class="cap">' + esc(tt('Laporan Akhir Project diunggah di halaman Project.')) + '</div></div>' : '') + '<p class="m">' + esc(tt('Setelah diajukan, berkas tidak bisa diubah sampai Staff pengampu menyetujui atau mengembalikan laporan. Hitungan batas berhenti selama laporan ditinjau.')) + '</p>' +
     (f.telat ? '<p class="m">' + esc(tt(f.sub) + '. ' + tt('Tidak ada sanksi dan tidak memengaruhi skor.')) + '</p>' : '') +
     '<div class="galat" id="lmDGalat" role="alert"></div><button id="lmKirim" onclick="lmAksi(\'lapmag_ajukan\',{})">' + esc(tt('Ajukan')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
 }
@@ -1148,3 +1150,4 @@ Object.assign(KAMUS, {'Project di sertifikat': 'Projects on certificate', 'Pilih
   'Dipimpin': 'Led', 'Sertifikat sudah terbit. Bila diganti, nomor dan kode verifikasi tetap; unduh ulang PDF untuk tampilan baru.': 'The certificate is already issued. Changing this keeps the number and verification code; download the PDF again to see it.', 'Belum kamu pilih. Yang tercentang adalah urutan otomatis.': 'Not chosen yet. The ticked ones are the automatic order.',
   'Simpan pilihan': 'Save choice', 'Pilihan disimpan.': 'Choice saved.', 'Sudah 3 Project. Hapus satu centang dulu.': 'Already 3 projects. Untick one first.', 'Pilih minimal 1 Project.': 'Pick at least 1 project.', 'Minimal 1 Project yang kamu pimpin harus tetap tercantum.': 'At least 1 project you lead must stay listed.',
   'Student belum memilih Project': 'The student has not chosen projects', 'Project selesai. Yang akan tercetak (urutan otomatis):': 'completed projects. These will be printed (automatic order):', 'Student tetap bisa menggantinya setelah terbit.': 'The student can still change them after issue.', 'Ingatkan Student dulu': 'Remind student first', 'Terbitkan sekarang': 'Issue now', 'Pengingat terkirim ke Student.': 'Reminder sent to the student.', 'Student sudah diingatkan hari ini.': 'The student was already reminded today.', 'Project diperbarui': 'Projects updated'});
+Object.assign(KAMUS, {'Ini bukan laporan Project.': 'This is not a Project report.', 'Ini bukan Laporan Akhir Project; Project masih berjalan.': 'This is not the Project Final Report; the Project is still running.', 'Laporan Akhir Project diunggah di halaman Project.': 'The Project Final Report is uploaded on the Project page.'});

@@ -173,7 +173,7 @@ async function tampilSiklus(pesan) {
       (x.sejak ? '<div class="m">Sejak ' + tglPendek(x.sejak) + '</div>' : '') + (x.jenis && JENIS_INAKTIF[x.jenis] ? '<div class="m">' + esc('Jenis: ' + JENIS_INAKTIF[x.jenis]) + '</div>' : '') + (x.alasan ? '<div class="m">' + esc('Alasan: ' + x.alasan) + '</div>' : '') +
       (x.pengajuan ? '<div style="margin-top:6px"><span class="pill p-wait" style="position:static">Mengajukan aktivasi ulang</span><div class="m">' + esc(x.pengajuan.alasan) + '</div>' +
         (x.pengajuan.periode_mulai ? '<div class="m">' + esc('Periode: ' + x.pengajuan.periode_mulai + ' s.d. ' + x.pengajuan.periode_selesai) + '</div>' : '') + '</div>' : '') +
-      '<div style="margin-top:8px"><button onclick="skBukaAktif(' + i + ')">Aktifkan ulang</button>' + (x.tipe === 'STUDENT' ? ' <button class="s" onclick="skBukaPeriode(\'' + esc(x.person_id) + '\')">Ubah periode…</button>' : '') + (x.pengajuan ? ' <button class="s" onclick="skBukaTolak(' + i + ')">Tolak pengajuan</button>' : '') + '</div></div></div>';
+      '<div style="margin-top:8px"><button onclick="skBukaAktif(' + i + ')">Aktifkan ulang</button>' + (x.tipe === 'EMPLOYEE' ? ' <button class="s" onclick="skBukaTanggal(\'' + esc(x.person_id) + '\')">Koreksi tanggal…</button>' : '') + '' + (x.tipe === 'STUDENT' ? ' <button class="s" onclick="skBukaPeriode(\'' + esc(x.person_id) + '\')">Ubah periode…</button>' : '') + (x.pengajuan ? ' <button class="s" onclick="skBukaTolak(' + i + ')">Tolak pengajuan</button>' : '') + '</div></div></div>';
   });
   h += '</div><div class="kartu"><h3>Penonaktifan terjadwal</h3>';
   if (!d.terjadwal.length) { h += '<p class="m">Tidak ada yang terjadwal.</p>'; }
@@ -184,6 +184,27 @@ async function tampilSiklus(pesan) {
       '<div class="galat" id="skGB_' + i + '" role="alert"></div><div style="margin-top:8px"><button class="s" onclick="skBatal(' + i + ')">Batalkan</button></div></div></div>';
   });
   el('isi').innerHTML = h + '</div>';
+}
+/* Web 1194 (CH-255): Administrator membetulkan tanggal masuk/berakhir Employee yang dipakai Surat Paklaring. */
+async function skBukaTanggal(id) {
+  dlg('<h3>Koreksi tanggal</h3><p class="m">Memuat…</p>');
+  var r = await ambil('siklus_tanggal_lihat', {person_id: id}, {langsung: true});
+  if (r.kode_hasil !== 'OK') { dlg('<h3>Koreksi tanggal</h3><p class="galat">' + esc(pesanHasil(r).teks) + '</p><button class="s" onclick="tutupDlg()">Tutup</button>'); return; }
+  var d = r.data; SK.ketukan.tgl = uuid();
+  dlg('<h3>Koreksi tanggal</h3><p class="m">' + esc(d.nama) + '. Tanggal ini dipakai Surat Paklaring.</p>' +
+    (d.terbit.length ? '<div class="pita" role="alert">' + esc('Paklaring ' + d.terbit.join(', ') + ' sudah terbit dan tidak berubah sendiri. Setelah koreksi, minta Staff menerbitkan ulang.') + '</div>' : '') +
+    '<label for="skTm">Tanggal masuk</label>' + tglF('skTm', d.tanggal_masuk, '', false, SK.d.hari) + '<label for="skTb">Tanggal berakhir</label>' + tglF('skTb', d.tanggal_berakhir, '', false, SK.d.hari) +
+    '<label for="skTa">Alasan <span>*</span></label><textarea id="skTa" rows="3" maxlength="300"></textarea><div class="galat" id="skGT" role="alert"></div>' +
+    '<button id="skTk" onclick="skSimpanTanggal(\'' + esc(id) + '\')">Simpan</button> <button class="s" onclick="tutupDlg()">Batal</button>');
+}
+async function skSimpanTanggal(id) {
+  var g = el('skGT'), b = el('skTk'); g.textContent = '';
+  var al = (el('skTa').value || '').trim();
+  if (al.length < 5) { g.textContent = 'Alasan wajib diisi (minimal 5 huruf).'; el('skTa').focus(); return; }
+  b.disabled = true; b.classList.add('sibuk');
+  var r = await tulisAman('siklus_tanggal_koreksi', {person_id: id, tanggal_masuk: el('skTm').value, tanggal_berakhir: el('skTb').value, alasan: al, kode_ketukan: SK.ketukan.tgl});
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); tampilSiklus('Tanggal diperbarui.'); return; }
+  SK.ketukan.tgl = uuid(); b.disabled = false; b.classList.remove('sibuk'); g.textContent = pesanHasil(r).teks;
 }
 function skKet(k) { SK.ketukan[k] = SK.ketukan[k] || uuid(); return SK.ketukan[k]; }
 async function skBatal(i) {
