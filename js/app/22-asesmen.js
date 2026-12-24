@@ -225,17 +225,25 @@ function pnHitung(id) {
   var e = PN.edit[id], c = el('pnCt_' + id); if (!e || !c || !PN.d) { return; }
   var isi = pnJumlahIsi(e.nilai), tot = PN.d.indikator.length;
   c.textContent = isi + ' / ' + tot + ' ' + tt('indikator terisi') + (isi < tot ? ' · ' + tt('Isi semua indikator agar asesmen lengkap.') : '');
-  var k = el('pnKaki_' + id); if (k) { k.innerHTML = pnKaki(id, isi >= tot); }
+  var k = el('pnKaki_' + id); if (k) { k.innerHTML = pnKaki(id, isi >= tot); pnPas(k); requestAnimationFrame(function () { pnPas(k); }); }
   pnNavPasang();
 }
 function pnKaki(id, lengkap) {   // dua tombol di bawah form: kiri orang sebelumnya, kanan orang berikutnya (di orang terakhir: kembali ke yang belum lengkap)
   var l = PN.d.rekan, i = l.map(function (x) { return x.dinilai_id; }).indexOf(id);
   function tombol(x, kanan) {
     var ik = '<svg class="bi" viewBox="0 0 24 24" aria-hidden="true">' + BI_SVG[kanan ? 'kanan' : 'kiri'] + '</svg>';
-    var isiT = '<span><small>' + esc(tt(kanan ? 'Lanjut' : 'Sebelumnya')) + '</small><b>' + esc(x ? x.nama : '–') + '</b></span>';
+    var isiT = '<span class="pn-kt"><span class="pn-kp">' + esc(tt(kanan ? 'Lanjut' : 'Sebelumnya')) + (x ? ': ' : '') + '</span>' + (x ? '<b>' + esc(x.nama) + '</b>' : '') + '</span>';
     return '<button type="button" class="pn-kk' + (kanan && lengkap ? ' utama' : ' s') + (kanan ? ' ka' : '') + '"' + (x ? ' onclick="pnPilih(\'' + esc(x.dinilai_id) + '\');pnKeAtas()"' : ' disabled') + '>' + (kanan ? isiT + ik : ik + isiT) + '</button>';
   }
   return tombol(l[i - 1], false) + tombol(l[i + 1] || pnBerikut(id), true);
+}
+function pnPas(k) {   // tulisan tombol selalu 1 baris: nama panjang = huruf diperkecil (13px sampai 10px), baru dipotong
+  Array.prototype.forEach.call(k.querySelectorAll('.pn-kt'), function (t) {
+    var p = t.querySelector('.pn-kp'), b = t.querySelector('b');
+    function pas() { var f = 13; t.style.fontSize = f + 'px'; while (f > 10 && t.scrollWidth > t.clientWidth) { f -= 0.5; t.style.fontSize = f + 'px'; } }
+    if (p) { p.hidden = false; } pas();
+    if (p && b && t.scrollWidth > t.clientWidth) { p.hidden = true; pas(); }   // masih tidak muat: cukup nama (arah sudah ditunjukkan panah)
+  });
 }
 function pnPilih(id) {
   var l = PN.d.rekan.map(function (x) { return x.dinilai_id; }), dir = l.indexOf(id) - l.indexOf(PN.pilih);
