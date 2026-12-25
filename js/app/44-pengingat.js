@@ -137,7 +137,7 @@ function pgGambar(o, logo) {
       pgTulis(c, s[0], 82, y + 86, pgFont(400, 44, true), '#12312D'); var t = pgBaris(c, s[1], 82, y + 146, 610, 40, pgFont(400, 28), '#12312D'); pgBaris(c, s[2], 82, t + 16, 610, 34, pgFont(400, 24), '#4F6B67');
       c.strokeStyle = '#D7ECE7'; rkgRR(c, 730, y + 20, 262, 262, 20); c.stroke(); pgQr(c, s[3], 732, y + 22, 258); pgTulis(c, s[4], 861, y + 316, pgFont(700, 22), '#0E7C7B', 'center'); y += 380;
     });
-    pgKaki(c, W, H, logo, bul);
+    pgKaki(c, W, H, logo, bul && o.laporan);
   } else {
     var langkah = o.asesmen ? [['Buka menu Asesmen di TEMPS', 'Lewat tautan atau kode QR di bawah'], ['Nilai setiap rekan di daftar', 'Jujur, berdasarkan kejadian minggu ini'], ['Pastikan statusnya lengkap', 'Sebelum deadline di atas']]
       : [['Buka PPT di Canva', 'Lewat tautan atau kode QR di bawah'], ['Isi slide bagian Anda', lapIsi], ['Periksa kembali', 'Pastikan sudah lengkap sebelum rapat']];
@@ -148,7 +148,7 @@ function pgGambar(o, logo) {
     });
     pgTulis(c, 'Pindai untuk mengisi', 44, H - 244, pgFont(400, 42, true), '#12312D'); pgTulis(c, o.asesmen ? pgTautanAs().replace('https://', '') : 'PPT ' + pgRep(o.jenis) + ' di Canva', 44, H - 196, pgFont(400, 24), '#4F6B67');
     pgQr(c, o.asesmen ? pgTautanAs() : o.link, W - 284, H - 350, 240);
-    pgKaki(c, W, H, logo, bul);
+    pgKaki(c, W, H, logo, bul && o.laporan);
   }
   return cv;
 }
