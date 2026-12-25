@@ -1,4 +1,4 @@
-/* TEMPS-Web | js/app/44-pengingat.js | Web 1210 | 25 Des 2026
+/* TEMPS-Web | js/app/44-pengingat.js | Web 1211 | 25 Des 2026
    Beranda Staff: tombol Kirim pengingat (Asesmen dan/atau Laporan Mingguan/Bulanan) ke grup WhatsApp, berupa gambar kartu + teks.
    Hanya MEMBACA aksi yang sudah ada: nilai_peer_tinjau (siklus asesmen) dan final_ringkas (Hari Rapat). Tautan PPT disimpan di perangkat ini saja (tidak ditanam di kode). */
 var PG = {asesmen: true, laporan: true, jenis: '', blob: null, url: '', info: null};
@@ -16,8 +16,9 @@ function pgInfo(now, siklus, periode) {
   var jam = (periode && periode.jam_tutup) || '12:00';
   if (dow === 0) { sabtu = rkGeser(hari, 6); }
   if (now > sabtu + ' ' + jam + ':00') { sabtu = rkGeser(sabtu, 7); }
-  var buka = !!(siklus && siklus.sabtu === sabtu && String(siklus.tutup) > now && String(siklus.buka) <= now);
-  if (buka) { jam = String(siklus.tutup).substring(11, 16); }
+  var w = function (v) { return String(v || '').replace('T', ' ').substring(0, 19); };   // Web 1211: server menulis waktu dengan 'T'
+  var buka = !!(siklus && siklus.sabtu === sabtu && w(siklus.tutup) > now && w(siklus.buka) <= now);
+  if (buka) { jam = w(siklus.tutup).substring(11, 16); }
   var hr = periode && periode.hari_rapat, bulanan = hr && hr.substring(0, 7) === sabtu.substring(0, 7) ? hr === sabtu : pgSabtuTerakhir(sabtu);
   var senin = rkGeser(sabtu, -5);
   return {sabtu: sabtu, jam: jam.replace(':', '.'), terbuka: buka, jenis: bulanan ? 'Bulanan' : 'Mingguan',
@@ -96,7 +97,7 @@ function pgGambar(o, logo) {
 async function pgBuka() {
   PG.info = null; PG.asesmen = true; PG.laporan = true; PG.jenis = '';
   dlg('<h3>' + esc(tt('Kirim pengingat')) + '</h3><p class="m">' + esc(tt('Memuat…')) + '</p>');
-  var rs = await Promise.all([ambil('nilai_peer_tinjau', {}, {cache: true}), ambil('final_ringkas', fnlData(), {cache: true})]);
+  var rs = await Promise.all([ambil('nilai_peer_tinjau', {}), ambil('final_ringkas', fnlData(), {cache: true})]);
   if (!el('dlg')) { return; }
   var a = rs[0] && rs[0].kode_hasil === 'OK' ? rs[0].data : null, f = rs[1] && rs[1].kode_hasil === 'OK' ? rs[1].data : null;
   PG.info = pgInfo(pgSekarang(), a && a.siklus, f && f.periode);
@@ -104,11 +105,11 @@ async function pgBuka() {
   pgForm();
 }
 function pgCek(k, judul, ket, mati) {
-  return '<label class="rd" style="margin:8px 0' + (mati ? ';opacity:.55' : '') + '"><input type="checkbox" style="width:auto;margin:2px 0 0"' + (PG[k] ? ' checked' : '') + (mati ? ' disabled' : '') + ' onchange="PG.' + k + '=this.checked;pgForm()"><span><b>' + esc(tt(judul)) + '</b><br><span class="m">' + esc(tt(ket)) + '</span></span></label>';
+  return '<label class="rd" style="margin:8px 0' + (mati ? ';opacity:.55' : '') + '"><input type="checkbox" style="width:auto;margin:2px 0 0"' + (PG[k] ? ' checked' : '') + (mati ? ' disabled' : '') + ' onchange="PG.' + k + '=this.checked;pgForm()"><span><b>' + esc(tt(judul)) + '</b><span class="m" style="display:block;margin:2px 0 0">' + esc(tt(ket)) + '</span></span></label>';
 }
 function pgForm() {
   var i = PG.info; if (!i) { return; }
-  var h = '<h3>' + esc(tt('Kirim pengingat')) + '</h3>' + pgCek('asesmen', 'Asesmen', i.terbuka ? 'Rekan setim, minggu ini' : 'Asesmen sedang tidak dibuka', !i.terbuka) + pgCek('laporan', 'Laporan', 'PPT di Canva');
+  var h = '<h3>' + esc(tt('Kirim pengingat')) + '</h3><div class="pg-isi dlg-bisa-x"></div>' + pgCek('asesmen', 'Asesmen', i.terbuka ? 'Rekan setim, minggu ini' : 'Asesmen sedang tidak dibuka', !i.terbuka) + pgCek('laporan', 'Laporan', 'PPT di Canva');
   if (PG.laporan) {
     h += '<div>' + ['Mingguan', 'Bulanan'].map(function (j) { return '<button type="button" class="' + (PG.jenis === j ? '' : 's') + '" aria-pressed="' + (PG.jenis === j) + '" onclick="PG.jenis=\'' + j + '\';pgForm()">' + esc(tt(j)) + '</button>'; }).join(' ') + '</div>' +
       '<label class="m" for="pgLinkIn">' + esc(tt('Tautan PPT')) + ' *</label><input id="pgLinkIn" type="url" placeholder="https://www.canva.com/..." value="' + esc(pgLink()) + '" oninput="pgSimpanLink(this.value.trim())">';
@@ -121,7 +122,7 @@ async function pgPratinjau() {
   if (o.laporan && !pgLinkSah(o.link)) { var e = el('pgGalat'); if (e) { e.textContent = tt('Isi tautan PPT yang diawali https://'); e.hidden = false; } return; }
   var t = pgTeks(o), jam = rkgJam(); if (PG.url) { try { URL.revokeObjectURL(PG.url); } catch (x) { /* abaikan */ } }
   var S = PG.kirim = {teks: t, blob: null}; PG.url = '';
-  dlg('<h3>' + esc(tt('Kirim pengingat')) + '</h3><p class="m">' + esc(tt('Pratinjau pesan di grup WhatsApp. Pilih grup tujuan pada langkah berikutnya.')) + '</p>' +
+  dlg('<h3 class="pg-isi">' + esc(tt('Kirim pengingat')) + '</h3><p class="m">' + esc(tt('Pratinjau pesan di grup WhatsApp. Pilih grup tujuan pada langkah berikutnya.')) + '</p>' +
     '<div class="wa"><div class="wa-h"><div class="wa-av">' + WA_IK.orang + '</div><div class="wa-hn"><b>' + esc(tt('Grup WhatsApp')) + '</b><span>' + esc(tt('Pratinjau pesan')) + '</span></div></div>' +
     '<div class="wa-b"><div class="wa-m wa-g" id="waG"><div class="wa-gs"></div></div><div class="wa-m wa-t"><div class="wa-tx" style="overflow-wrap:anywhere">' + esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>') + '</div><div class="wa-w">' + jam + ' ' + WA_TICK + '</div></div></div></div>' +
     '<p class="m" id="rkWaKet" role="status" hidden></p><div class="rk-wbs dlg-bisa-x"><button type="button" class="rk-wb" id="pgBagiBtn" onclick="pgBagikan()" disabled>' + IK_KIRIM + esc(tt('Bagikan ke grup')) + '</button>' +
