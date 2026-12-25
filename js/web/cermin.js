@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (!window.MutationObserver) { return; }
-  var SIMPAN = 'temps_cermin_1', MAKS = 80, pantau = [], memo = null;
+  var SIMPAN = 'temps_cermin_2', MAKS = 80, pantau = [], memo = null;
 
   function baca() { if (memo) { return memo; } try { memo = JSON.parse(localStorage.getItem(SIMPAN) || '{}') || {}; } catch (e) { memo = {}; } return memo; }
   function tulis(k, v) {
@@ -24,6 +24,21 @@
     var bg = cs.backgroundColor, adaBg = bg && bg !== 'transparent' && !/,\s*0\)$/.test(bg);
     return adaBg || cs.backgroundImage !== 'none' || (parseFloat(cs.borderTopWidth) > 0 && parseFloat(cs.borderLeftWidth) > 0 && cs.borderTopStyle !== 'none');
   }
+  // Web 1231: kepala kartu yang menempel (sticky) diukur di tempat aslinya, bukan di posisi menempel saat halaman digulir
+  function ukurDiam(anak, lebar) {
+    var asal = [];
+    anak.forEach(function (a) {
+      [a].concat(Array.prototype.slice.call(a.querySelectorAll('*'))).forEach(function (el) {
+        if (getComputedStyle(el).position !== 'sticky') { return; }
+        asal.push([el, el.getAttribute('style')]);
+        ['top', 'right', 'bottom', 'left'].forEach(function (k) { el.style.setProperty(k, 'auto', 'important'); });
+        el.style.setProperty('position', 'relative', 'important');
+      });
+    });
+    try { return ukur(anak, lebar); }
+    finally { asal.forEach(function (x) { if (x[1] === null) { x[0].removeAttribute('style'); } else { x[0].setAttribute('style', x[1]); } }); }
+  }
+
   function ukur(anak, lebar) {
     var kotak = [], atas = null, kiri = 0, batas = Math.round(window.innerHeight * 1.6), tinggi = 0;
     function taruh(j, r, radius) {
@@ -86,7 +101,7 @@
       var anak = Array.prototype.slice.call(p.host.children, p.awal);
       var lebar = Math.round(p.host.getBoundingClientRect().width);
       if (!anak.length || lebar < 80) { return; }
-      var c = ukur(anak, lebar); if (c) { tulis(p.kunci, c); }
+      var c = ukurDiam(anak, lebar); if (c) { tulis(p.kunci, c); }
     }, 900);
   }
 
@@ -134,5 +149,6 @@
     host.forEach(function (h) { try { pasang(h); } catch (e) { } });
   }
 
+  try { localStorage.removeItem('temps_cermin_1'); } catch (e) { }   // catatan lama bisa berbentuk rusak
   new MutationObserver(periksa).observe(document.body, {childList: true, subtree: true});
 })();
