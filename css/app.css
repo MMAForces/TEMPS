@@ -3046,7 +3046,7 @@ details.rb-rk>summary{list-style:none;cursor:pointer;display:flex;align-items:ce
 details.rb-rk>summary::-webkit-details-marker{display:none}details.rb-rk>summary>h4{flex:1;min-width:0;margin:0}details.rb-rk>summary>.rb-cv{font-size:20px;width:16px;text-align:center}details.rb-rk[open]>summary>.rb-cv{transform:rotate(90deg)}
 details.rb-rk>.rk-isi,details.rb-rk>.rb-bw{padding-top:8px;grid-template-columns:minmax(0,1fr)}details.rb-rk>.rb-bw>.rk-isi{overflow:hidden}
 /* HP, Beranda Staff: Perlu Keputusan yang kosong dan Task dan Project Tim di bawah Pekerjaan Tim; bila ada yang perlu diputuskan, tetap di atas */
-@media (max-width:699px){.bd-w.bd-wm.bd-st .bd-c.c2>#rbKartu{order:1}.bd-w.bd-wm.bd-st #bs_ttim{order:2}.bd-w.bd-wm.bd-st #bs_aprv:not(:has(.perlu)){order:8}.bd-w.bd-wm.bd-st #bs_impr,.bd-w.bd-wm.bd-st #bs_khgr,.bd-w.bd-wm.bd-st #bs_plan,.bd-w.bd-wm.bd-st .bd-c.c3>*{order:3}}
+@media (max-width:699px){.bd-w.bd-wm.bd-st .bd-c.c2>#pgBar,.bd-w.bd-wm.bd-st .bd-c.c2>#rbKartu{order:1}.bd-w.bd-wm.bd-st #bs_ttim{order:2}.bd-w.bd-wm.bd-st #bs_aprv:not(:has(.perlu)){order:8}.bd-w.bd-wm.bd-st #bs_impr,.bd-w.bd-wm.bd-st #bs_khgr,.bd-w.bd-wm.bd-st #bs_plan,.bd-w.bd-wm.bd-st .bd-c.c3>*{order:3}}
 @media (min-width:900px){.bd-wm .bd-c details.rb-rk>summary{top:calc(var(--hh,68px) + var(--angh,0px) + var(--pino,0px) + var(--lk1,44px) + 11px)}}
 @media (max-width:699px){.bd-w.bd-wm.bd-st .bd-c>.sko1{order:1}.bd-w.bd-wm.bd-st .bd-c>.sko2{order:2}.bd-w.bd-wm.bd-st .bd-c>.sko3{order:3}.bd-w.bd-wm.bd-st .bd-c>.sko8{order:8}}
 /* Web 1191: Nilai waktu kirim bersegmen + pop up isi laporan; Unduh di pratinjau dokumen jadi teal saat disorot */

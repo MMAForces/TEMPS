@@ -522,7 +522,7 @@ function bdKolom(d) {
     return '<div class="bd-g"><div class="bd-c c1">' + col2 + bsSlot('ping') + '</div><div class="bd-c c2">' + rbKartu() + bsSlot('tp') + '</div><div class="bd-c c3">' + bsSlot('skpo') + bsSlot('badge') + bdAcara(d.acara) + '</div></div>';
   }
   if (khStaff()) {   // Index 690: Staff: Perlu Keputusan + Task dan Project Tim | Pekerjaan Tim (linimasa, kolom terlebar) + Planning Accuracy Tim | Performer Terbaik + Perlu Improvement + Acara. Kartu Kehadiran Tim dihapus dari Beranda Staff (keputusan pemilik 1 Des 16:07). Kartu Kepatuhan Staff Assessment dan Status Reveal dihapus dari Beranda (keputusan pemilik 1 Des)
-    return '<div class="bd-g"><div class="bd-c c1">' + bdSapaLibur(d) + bsSlot('aprv') + bsSlot('ttim') + bsSlot('impr') + (BS_GRAFIK ? bsSlot('khgr') : '') + '</div><div class="bd-c c2">' + rbKartu() + bsSlot('plan') + '</div><div class="bd-c c3">' + bsSlot('perf') + bdAcara(d.acara) + '</div></div>';
+    return '<div class="bd-g"><div class="bd-c c1">' + bdSapaLibur(d) + bsSlot('aprv') + bsSlot('ttim') + bsSlot('impr') + (BS_GRAFIK ? bsSlot('khgr') : '') + '</div><div class="bd-c c2">' + pgTombol() + rbKartu() + bsSlot('plan') + '</div><div class="bd-c c3">' + bsSlot('perf') + bdAcara(d.acara) + '</div></div>';
   }
   return '<div class="bd-g"><div class="bd-c c1">' + bdSapaLibur(d) + rbKartu() + '</div><div class="bd-c c2">' + col2 + '</div><div class="bd-c c3">' + col3 + '</div></div>';
 }

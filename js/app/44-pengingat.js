@@ -1,0 +1,168 @@
+/* TEMPS-Web | js/app/44-pengingat.js | Web 1210 | 25 Des 2026
+   Beranda Staff: tombol Kirim pengingat (Asesmen dan/atau Laporan Mingguan/Bulanan) ke grup WhatsApp, berupa gambar kartu + teks.
+   Hanya MEMBACA aksi yang sudah ada: nilai_peer_tinjau (siklus asesmen) dan final_ringkas (Hari Rapat). Tautan PPT disimpan di perangkat ini saja (tidak ditanam di kode). */
+var PG = {asesmen: true, laporan: true, jenis: '', blob: null, url: '', info: null};
+var PG_KUNCI = 'temps_ppt_laporan';
+var PG_HR = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], PG_BL = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+function pgTombol() {
+  return '<button type="button" id="pgBar" class="rk-wb" style="width:100%;margin:0;justify-content:center;display:flex;align-items:center;gap:9px;min-height:46px" onclick="pgBuka()">' + IK_KIRIM + esc(tt('Kirim pengingat')) + '</button>';
+}
+function pgSekarang() { return new Date(Date.now() + 7 * 3600000).toISOString().replace('T', ' ').substring(0, 19); }   // WIB
+function pgTglPendek(t) { return +t.substring(8, 10) + ' ' + PG_BL[+t.substring(5, 7) - 1]; }
+function pgSabtuTerakhir(t) { return rkGeser(t, 7).substring(5, 7) !== t.substring(5, 7); }
+/* Susun keadaan minggu ini. siklus = d.siklus dari nilai_peer_tinjau; periode = d.periode dari final_ringkas (boleh kosong). */
+function pgInfo(now, siklus, periode) {
+  var hari = now.substring(0, 10), dow = new Date(hari + 'T00:00:00Z').getUTCDay(), sabtu = rkGeser(hari, 6 - dow);
+  var jam = (periode && periode.jam_tutup) || '12:00';
+  if (dow === 0) { sabtu = rkGeser(hari, 6); }
+  if (now > sabtu + ' ' + jam + ':00') { sabtu = rkGeser(sabtu, 7); }
+  var buka = !!(siklus && siklus.sabtu === sabtu && String(siklus.tutup) > now && String(siklus.buka) <= now);
+  if (buka) { jam = String(siklus.tutup).substring(11, 16); }
+  var hr = periode && periode.hari_rapat, bulanan = hr && hr.substring(0, 7) === sabtu.substring(0, 7) ? hr === sabtu : pgSabtuTerakhir(sabtu);
+  var senin = rkGeser(sabtu, -5);
+  return {sabtu: sabtu, jam: jam.replace(':', '.'), terbuka: buka, jenis: bulanan ? 'Bulanan' : 'Mingguan',
+    minggu: (senin.substring(5, 7) === sabtu.substring(5, 7) ? +senin.substring(8, 10) : pgTglPendek(senin)) + ' - ' + pgTglPendek(sabtu) + ' ' + sabtu.substring(0, 4),
+    bulan: SKP_BLN[+sabtu.substring(5, 7) - 1] + ' ' + sabtu.substring(0, 4), batas: 'Sabtu, ' + pgTglPendek(sabtu)};
+}
+function pgTautanAs() { return location.origin + '/assessment'; }
+function pgLink() { try { return localStorage.getItem(PG_KUNCI) || ''; } catch (e) { return PG.link || ''; } }
+function pgSimpanLink(v) { PG.link = v; try { localStorage.setItem(PG_KUNCI, v); } catch (e) { /* abaikan */ } }
+function pgLinkSah(v) { return /^https:\/\/\S+$/.test(v); }
+
+/* Pesan grup selalu berbahasa Indonesia */
+function pgTeks(o) {
+  var i = o.info, dua = o.asesmen && o.laporan, per = o.laporan && o.jenis === 'Bulanan' && !o.asesmen ? i.bulan : 'Minggu ' + i.minggu;
+  var lap = 'Laporan ' + o.jenis, rapat = 'Rapat ' + o.jenis, batas = '*' + i.batas + ' pukul ' + i.jam + '*';
+  var judul = dua ? 'PENGINGAT ' + (o.jenis === 'Bulanan' ? 'ASESMEN DAN LAPORAN BULANAN' : 'MINGGUAN') : (o.asesmen ? 'PENGINGAT ASESMEN' : 'PENGINGAT ' + lap.toUpperCase());
+  var t = '*' + judul + '*\n' + per + '\n\n';
+  if (dua) { t += 'Teman-teman, mohon diselesaikan sebelum ' + batas + ':\n\n*1. Asesmen rekan setim*\n' + pgTautanAs() + '\n\n*2. ' + lap + '* (bahan evaluasi ' + rapat + ')\n' + o.link; }
+  else if (o.asesmen) { t += 'Teman-teman, Asesmen rekan setim sudah dibuka.\nMohon diisi sebelum ' + batas + '.\n\nIsi di sini:\n' + pgTautanAs(); }
+  else { t += 'Teman-teman, jangan lupa update ' + lap + ' masing-masing ya, sebagai bahan evaluasi ' + rapat + '.\nMohon diisi sebelum ' + batas + '.\n\nIsi di sini:\n' + o.link; }
+  return t + '\n\nTerima kasih.';
+}
+function pgQr(c, teks, x, y, sisi) {
+  var q = window.qrcode(0, 'M'); q.addData(teks); q.make();
+  var n = q.getModuleCount(), m = Math.floor(sisi / (n + 4)), o = Math.floor((sisi - m * n) / 2), r, k;
+  c.fillStyle = '#ffffff'; rkgRR(c, x, y, sisi, sisi, 20); c.fill(); c.fillStyle = '#0B4F4D';
+  for (r = 0; r < n; r++) { for (k = 0; k < n; k++) { if (q.isDark(r, k)) { c.fillRect(x + o + k * m, y + o + r * m, m, m); } } }
+}
+function pgFont(w, px, serif) { return w + ' ' + px + 'px ' + (serif ? '"DM Serif Display",serif' : '"DM Sans",sans-serif'); }
+function pgTulis(c, s, x, y, font, warna, rata) { c.font = font; c.fillStyle = warna; c.textAlign = rata || 'left'; c.fillText(s, x, y); }
+function pgBaris(c, s, x, y, lebar, lh, font, warna, rata) { c.font = font; rkgWrap(c, s, lebar).forEach(function (b, i) { pgTulis(c, b, x, y + i * lh, font, warna, rata); }); return y + rkgWrap(c, s, lebar).length * lh; }
+function pgGambar(o, logo) {
+  var i = o.info, dua = o.asesmen && o.laporan, cv = document.createElement('canvas'), W = 1080, H = 1350; cv.width = W; cv.height = H;
+  var c = cv.getContext('2d'), g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#EEF7F5'); g.addColorStop(1, '#ffffff'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.textBaseline = 'alphabetic';
+  g = c.createLinearGradient(0, 0, W, 150); g.addColorStop(0, '#0B4F4D'); g.addColorStop(1, '#0E7C7B'); c.fillStyle = g; c.fillRect(0, 0, W, 150);
+  var x0 = 44; if (logo) { c.save(); rkgRR(c, 44, 29, 92, 92, 22); c.clip(); c.drawImage(logo, 44, 29, 92, 92); c.restore(); x0 = 158; }
+  var bul = o.jenis === 'Bulanan', judul = dua ? 'Pengingat ' + (bul ? 'Bulanan' : 'Mingguan') : (o.asesmen ? 'Asesmen Mingguan' : 'Laporan ' + o.jenis);
+  var sub = dua ? 'Asesmen dan laporan' : (o.asesmen ? 'Penilaian rekan setim (Peer)' : 'Bahan evaluasi Rapat ' + o.jenis);
+  var per = !o.asesmen && bul ? i.bulan : i.minggu;
+  pgTulis(c, judul, x0, 76, pgFont(400, 42, true), '#ffffff'); pgTulis(c, sub, x0, 112, pgFont(400, 22), '#CFEDE9');
+  c.font = pgFont(600, 22); var pw = c.measureText(per).width + 44; c.fillStyle = 'rgba(255,255,255,.18)'; rkgRR(c, W - 40 - pw, 49, pw, 52, 26); c.fill(); pgTulis(c, per, W - 40 - pw / 2, 83, pgFont(600, 22), '#ffffff', 'center');
+  var y;
+  if (dua) { pgTulis(c, 'Dua hal sebelum ' + (bul ? 'tutup bulan' : 'tutup minggu'), W / 2, 252, pgFont(400, 66, true), '#12312D', 'center'); y = 292; }
+  else {
+    pgTulis(c, o.asesmen ? 'Sudah isi Asesmen' : 'Sudah update laporan', W / 2, 262, pgFont(400, 78, true), '#12312D', 'center');
+    pgTulis(c, (!o.asesmen && bul ? 'bulan' : 'minggu') + ' ini?', W / 2, 348, pgFont(400, 78, true), '#0E7C7B', 'center'); y = 400;
+  }
+  c.fillStyle = '#0E3F3C'; rkgRR(c, 44, y, W - 88, 140, 30); c.fill();
+  pgTulis(c, dua ? 'Batas waktu keduanya' : 'Batas waktu', 90, y + 52, pgFont(400, 24), '#BFE5E0'); pgTulis(c, i.batas, 90, y + 110, pgFont(400, 50, true), '#ffffff'); pgTulis(c, i.jam, W - 90, y + 95, pgFont(700, 62), '#FFD97A', 'right');
+  y += 168;
+  var lapIsi = bul ? 'Rangkuman kegiatan dan capaian bulan ini.' : 'Kegiatan dan progres minggu ini.';
+  if (dua) {
+    [['Asesmen', 'Nilai setiap rekan setim Anda.', 'Jujur, berdasarkan kejadian minggu ini.', pgTautanAs(), 'QR 1'],
+      ['Laporan ' + o.jenis, 'Isi slide bagian Anda.', lapIsi + ' Bahan evaluasi Rapat ' + o.jenis + '.', o.link, 'QR 2']].forEach(function (s) {
+      c.fillStyle = '#ffffff'; rkgRR(c, 44, y, W - 88, 336, 30); c.fill(); c.strokeStyle = '#D7ECE7'; c.lineWidth = 2; c.stroke();
+      pgTulis(c, s[0], 82, y + 86, pgFont(400, 44, true), '#12312D'); var t = pgBaris(c, s[1], 82, y + 146, 610, 40, pgFont(400, 28), '#12312D'); pgBaris(c, s[2], 82, t + 16, 610, 34, pgFont(400, 24), '#4F6B67');
+      c.strokeStyle = '#D7ECE7'; rkgRR(c, 730, y + 20, 262, 262, 20); c.stroke(); pgQr(c, s[3], 732, y + 22, 258); pgTulis(c, s[4], 861, y + 316, pgFont(700, 22), '#0E7C7B', 'center'); y += 364;
+    });
+    c.fillStyle = '#D3EAE5'; c.fillRect(0, H - 96, W, 96); c.fillStyle = '#0E7C7B'; c.fillRect(0, H - 96, W, 5); pgTulis(c, 'TEMPS', W / 2, H - 34, pgFont(400, 36, true), '#0E7C7B', 'center');
+  } else {
+    var langkah = o.asesmen ? [['Buka menu Asesmen di TEMPS', 'Lewat tautan atau kode QR di bawah'], ['Nilai setiap rekan di daftar', 'Jujur, berdasarkan kejadian minggu ini'], ['Pastikan statusnya lengkap', 'Sebelum batas waktu di atas']]
+      : [['Buka PPT di Canva', 'Lewat tautan atau kode QR di bawah'], ['Isi slide bagian Anda', lapIsi], ['Periksa kembali', 'Pastikan sudah lengkap sebelum rapat']];
+    langkah.forEach(function (l, n) {
+      c.fillStyle = '#ffffff'; rkgRR(c, 44, y, W - 88, 96, 24); c.fill(); c.strokeStyle = '#D7ECE7'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = '#0E7C7B'; c.beginPath(); c.arc(97, y + 48, 27, 0, Math.PI * 2); c.fill(); pgTulis(c, String(n + 1), 97, y + 57, pgFont(700, 25), '#ffffff', 'center');
+      pgTulis(c, l[0], 146, y + 43, pgFont(700, 28), '#12312D'); pgTulis(c, l[1], 146, y + 75, pgFont(400, 22), '#4F6B67'); y += 112;
+    });
+    c.fillStyle = '#D3EAE5'; c.fillRect(0, H - 300, W, 300); c.fillStyle = '#0E7C7B'; c.fillRect(0, H - 300, W, 5);
+    pgTulis(c, 'Pindai untuk mengisi', 44, H - 180, pgFont(400, 42, true), '#12312D'); pgTulis(c, o.asesmen ? pgTautanAs().replace('https://', '') : 'PPT Laporan ' + o.jenis + ' di Canva', 44, H - 136, pgFont(400, 24), '#4F6B67');
+    pgTulis(c, 'TEMPS', 44, H - 70, pgFont(400, 36, true), '#0E7C7B'); pgQr(c, o.asesmen ? pgTautanAs() : o.link, W - 284, H - 270, 240);
+  }
+  return cv;
+}
+
+/* ---- dialog ---- */
+async function pgBuka() {
+  PG.info = null; PG.asesmen = true; PG.laporan = true; PG.jenis = '';
+  dlg('<h3>' + esc(tt('Kirim pengingat')) + '</h3><p class="m">' + esc(tt('Memuat…')) + '</p>');
+  var rs = await Promise.all([ambil('nilai_peer_tinjau', {}, {cache: true}), ambil('final_ringkas', fnlData(), {cache: true})]);
+  if (!el('dlg')) { return; }
+  var a = rs[0] && rs[0].kode_hasil === 'OK' ? rs[0].data : null, f = rs[1] && rs[1].kode_hasil === 'OK' ? rs[1].data : null;
+  PG.info = pgInfo(pgSekarang(), a && a.siklus, f && f.periode);
+  PG.asesmen = PG.info.terbuka; PG.jenis = PG.info.jenis;
+  pgForm();
+}
+function pgCek(k, judul, ket, mati) {
+  return '<label class="rd" style="margin:8px 0' + (mati ? ';opacity:.55' : '') + '"><input type="checkbox" style="width:auto;margin:2px 0 0"' + (PG[k] ? ' checked' : '') + (mati ? ' disabled' : '') + ' onchange="PG.' + k + '=this.checked;pgForm()"><span><b>' + esc(tt(judul)) + '</b><br><span class="m">' + esc(tt(ket)) + '</span></span></label>';
+}
+function pgForm() {
+  var i = PG.info; if (!i) { return; }
+  var h = '<h3>' + esc(tt('Kirim pengingat')) + '</h3>' + pgCek('asesmen', 'Asesmen', i.terbuka ? 'Rekan setim, minggu ini' : 'Asesmen sedang tidak dibuka', !i.terbuka) + pgCek('laporan', 'Laporan', 'PPT di Canva');
+  if (PG.laporan) {
+    h += '<div>' + ['Mingguan', 'Bulanan'].map(function (j) { return '<button type="button" class="' + (PG.jenis === j ? '' : 's') + '" aria-pressed="' + (PG.jenis === j) + '" onclick="PG.jenis=\'' + j + '\';pgForm()">' + esc(tt(j)) + '</button>'; }).join(' ') + '</div>' +
+      '<label class="m" for="pgLinkIn">' + esc(tt('Tautan PPT')) + ' *</label><input id="pgLinkIn" type="url" placeholder="https://www.canva.com/..." value="' + esc(pgLink()) + '" oninput="pgSimpanLink(this.value.trim())">';
+  }
+  h += '<p class="m">' + esc(tt('Batas waktu')) + ': <b>' + esc(i.batas + ' ' + i.jam) + '</b></p><p class="m" id="pgGalat" role="alert" hidden></p><div class="rk-wbs"><button type="button" class="rk-wb" onclick="pgPratinjau()"' + (PG.asesmen || PG.laporan ? '' : ' disabled') + '>' + esc(tt('Pratinjau')) + '</button></div>';
+  dlg(h);
+}
+async function pgPratinjau() {
+  var o = {info: PG.info, asesmen: PG.asesmen, laporan: PG.laporan, jenis: PG.jenis, link: pgLink()};
+  if (o.laporan && !pgLinkSah(o.link)) { var e = el('pgGalat'); if (e) { e.textContent = tt('Isi tautan PPT yang diawali https://'); e.hidden = false; } return; }
+  var t = pgTeks(o), jam = rkgJam(); if (PG.url) { try { URL.revokeObjectURL(PG.url); } catch (x) { /* abaikan */ } }
+  var S = PG.kirim = {teks: t, blob: null}; PG.url = '';
+  dlg('<h3>' + esc(tt('Kirim pengingat')) + '</h3><p class="m">' + esc(tt('Pratinjau pesan di grup WhatsApp. Pilih grup tujuan pada langkah berikutnya.')) + '</p>' +
+    '<div class="wa"><div class="wa-h"><div class="wa-av">' + WA_IK.orang + '</div><div class="wa-hn"><b>' + esc(tt('Grup WhatsApp')) + '</b><span>' + esc(tt('Pratinjau pesan')) + '</span></div></div>' +
+    '<div class="wa-b"><div class="wa-m wa-g" id="waG"><div class="wa-gs"></div></div><div class="wa-m wa-t"><div class="wa-tx" style="overflow-wrap:anywhere">' + esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>') + '</div><div class="wa-w">' + jam + ' ' + WA_TICK + '</div></div></div></div>' +
+    '<p class="m" id="rkWaKet" role="status" hidden></p><div class="rk-wbs dlg-bisa-x"><button type="button" class="rk-wb" id="pgBagiBtn" onclick="pgBagikan()" disabled>' + IK_KIRIM + esc(tt('Bagikan ke grup')) + '</button>' +
+    '<button type="button" class="s rk-wb" onclick="pgSalin()">' + IK_SALIN + '<span>' + esc(tt('Salin teks')) + '</span></button><button type="button" class="s rk-wb" id="pgUnduhBtn" onclick="pgUnduh()" disabled>' + IK_UNDUH + esc(tt('Simpan gambar')) + '</button>' +
+    '<button type="button" class="s rk-wb" onclick="pgForm()">' + esc(tt('Kembali')) + '</button></div>');
+  try {
+    await sertMuatSkrip(SRT_LIB.qr, function () { return typeof window.qrcode === 'function'; });
+    try { await Promise.all([document.fonts.load('400 40px "DM Serif Display"'), document.fonts.load('400 24px "DM Sans"'), document.fonts.load('700 24px "DM Sans"')]); } catch (x) { /* pakai fon cadangan */ }
+    var logo = await new Promise(function (ok) { var m = new Image(); m.onload = function () { ok(m); }; m.onerror = function () { ok(null); }; m.src = '/img/ikon-192.png'; });
+    var cv = pgGambar(o, logo), blob = await new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
+    if (PG.kirim !== S || !el('waG') || !blob) { return; }
+    S.blob = blob; PG.url = URL.createObjectURL(blob);
+    el('waG').innerHTML = '<div class="wa-gi"><img alt="' + esc(tt('Kartu pengingat')) + '" src="' + PG.url + '" width="1080" height="1350"><div class="wa-gw">' + jam + ' ' + WA_TICK + '</div></div>';
+  } catch (x) {
+    if (PG.kirim !== S || !el('waG')) { return; }
+    el('waG').remove(); rkKirimKet(tt('Gambar kartu tidak dapat dibuat. Pesan teks tetap bisa dikirim.'));
+  }
+  if (PG.kirim === S) { var b = el('pgBagiBtn'), u = el('pgUnduhBtn'); if (b) { b.disabled = false; } if (u && S.blob) { u.disabled = false; } }
+}
+function pgSalin() {
+  var t = PG.kirim.teks, ok = function () { rkKirimKet(tt('Tersalin')); };
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(ok, function () { rkSalinCadangan(t, ok); }); } else { rkSalinCadangan(t, ok); }
+}
+function pgUnduh() {
+  if (!PG.url) { return; }
+  var a = document.createElement('a'); a.href = PG.url; a.download = 'Pengingat ' + PG.info.sabtu + '.png'; document.body.appendChild(a); a.click(); a.remove();
+  rkKirimKet(tt('Gambar pengingat disimpan.'));
+}
+async function pgBagikan() {
+  var S = PG.kirim, hp = rkHp(), data = null;
+  if (navigator.share) {
+    if (S.blob) { try { var f = new File([S.blob], 'Pengingat ' + PG.info.sabtu + '.png', {type: 'image/png'}); if (navigator.canShare && navigator.canShare({files: [f]})) { data = {files: [f], text: S.teks}; } } catch (e) { data = null; } }
+    if (!data && hp) { data = {text: S.teks}; }
+  }
+  if (data) { if (!hp && S.blob && navigator.clipboard && window.ClipboardItem) { try { navigator.clipboard.write([new ClipboardItem({'image/png': S.blob})]).catch(function () {}); } catch (e) { /* abaikan */ } } navigator.share(data).then(function () { tutupDlg(); }, function () {}); return; }
+  var gbr = false;
+  if (S.blob && navigator.clipboard && window.ClipboardItem) { try { await navigator.clipboard.write([new ClipboardItem({'image/png': S.blob})]); gbr = true; } catch (e) { gbr = false; } }
+  var w = window.open((hp ? 'https://wa.me/?text=' : 'https://web.whatsapp.com/send?text=') + encodeURIComponent(S.teks), '_blank');
+  if (!w) { rkKirimKet(tt('Peramban menahan jendela baru. Izinkan pop-up, atau pakai tombol Salin teks.')); return; }
+  try { w.opener = null; } catch (e) { /* abaikan */ }
+  rkKirimKet(tt(gbr ? 'Gambar kartu disalin. Di WhatsApp Web pilih grup, tekan Ctrl+V, lalu kirim.' : 'Gambar tidak dapat disalin. Pakai tombol Simpan gambar, lalu lampirkan di grup.'));
+}
+Object.assign(KAMUS, {'Kirim pengingat': 'Send reminder', 'Rekan setim, minggu ini': 'Teammates, this week', 'Asesmen sedang tidak dibuka': 'Assessment is not open', 'PPT di Canva': 'Slides in Canva', 'Laporan': 'Report',
+  'Mingguan': 'Weekly', 'Bulanan': 'Monthly', 'Tautan PPT': 'Slides link', 'Batas waktu': 'Deadline', 'Isi tautan PPT yang diawali https://': 'Enter a slides link starting with https://', 'Kartu pengingat': 'Reminder card', 'Gambar pengingat disimpan.': 'Reminder image saved.'});
