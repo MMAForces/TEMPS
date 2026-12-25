@@ -66,7 +66,7 @@ async function praIsi(gen, paksa) {
         pHari = (async function () {
           if (!ok()) { return null; }
           var r = await ambil('rkh_ringkasan', {hari: 'HARI_INI'}, o); if (!ok() || r.kode_hasil !== 'OK') { return null; }
-          RB.cache.HARI_INI = r.data; var tims = r.data.tim || []; if (!RB.tim || !tims.some(function (t) { return t.tim_id === RB.tim; })) { RB.tim = tims.length ? tims[0].tim_id : ''; }
+          RB.cache.HARI_INI = r.data; var tims = r.data.tim || []; if (tims.length && !tims.some(function (t) { return t.tim_id === RB.tim; })) { RB.tim = tims[0].tim_id; }   // Web 1239: hari libur (daftar tim kosong) tidak menghapus tim terpilih
           await praAntre(tims.slice(0, 8).map(function (t) { return function () { return ok() ? rbMuatLihat(t.tim_id, true, 'HARI_INI') : null; }; }), 3);
           return tims;
         })();
@@ -178,7 +178,13 @@ function rbHariSet() {
   tbSet(w, k);
 }
 function rbKal() { rkKalBuka(rbTglTab(), function (iso) { if (iso !== rbTglTab()) { rbHariPilih(iso); } }, []); }
-function rbHariPilih(iso) { RB.tab = iso === rkIsoHariIni() ? 'HARI_INI' : iso; rbGambar(); rbMuat(); }
+function rbPakaiBesok(iso) {   // Web 1239: data BESOK yang sudah dimuat dipakai untuk tanggal yang sama, supaya tidak kembali ke kerangka
+  var b = RB.cache.BESOK; if (!b || b.tanggal !== iso) { return; }
+  if (!RB.cache[iso]) { RB.cache[iso] = b; }
+  RB.lihat = RB.lihat || {}; RB.lihatT = RB.lihatT || {};
+  Object.keys(RB.lihat).forEach(function (k) { if (k.indexOf('BESOK|') !== 0) { return; } var kk = iso + k.slice(5); if (!RB.lihat[kk]) { RB.lihat[kk] = RB.lihat[k]; RB.lihatT[kk] = RB.lihatT[k] || 0; } });
+}
+function rbHariPilih(iso) { RB.tab = iso === rkIsoHariIni() ? 'HARI_INI' : iso; rbPakaiBesok(iso); rbGambar(); rbMuat(); }
 function rbMinta(tab) { return tab === 'HARI_INI' || tab === 'BESOK' ? {hari: tab} : {tanggal: tab}; }
 function rbKartu() {
   return '<div class="kartu" id="rbKartu"><div class="baris lk1" style="cursor:default;border:0"><div class="tile t-blue">' + ikon('rkh') + '</div><div class="grow"><h3 style="margin:0">' + esc(khWm() ? (BAHASA === 'en' ? 'My Work' : 'Pekerjaan Saya') : (BAHASA === 'en' ? 'Team Work' : 'Pekerjaan Tim')) + '</h3></div>' +
@@ -379,6 +385,7 @@ function rbLihatHtml(d, opsi) {   // Staff/Executive: isi seperti kartu RKH (Act
 function rbGambarSt() {
   var w = el('rbIsi'), r = RB.cache[RB.tab]; if (!w) { return; }
   var tims = (r && r.tim) || [];
+  if (tims.length && !tims.some(function (t) { return t.tim_id === RB.tim; })) { RB.tim = tims[0].tim_id; }
   rbHariSet();
   var tb = el('rbTab'); tb.style.display = tims.length > 1 ? 'flex' : 'none'; tb.style.flexWrap = 'wrap';
   tb.innerHTML = tims.length > 1 ? tims.map(function (t) { return '<button type="button" class="' + (RB.tim === t.tim_id ? '' : 's') + '" aria-pressed="' + (RB.tim === t.tim_id) + '" style="padding:6px 16px" onclick="rbPilihTim(\'' + esc(t.tim_id) + '\')">' + esc(t.tim) + '</button>'; }).join('') : '';
@@ -434,7 +441,7 @@ async function rbMuatSt() {
   if (!el('rbIsi') || tab !== RB.tab) { return; }
   if (r.kode_hasil !== 'OK') { if (!lama) { el('rbIsi').innerHTML = '<p class="m">' + esc(pesanHasil(r).teks) + '</p>'; } return; }
   RB.cache[tab] = r.data;
-  var tims = r.data.tim || []; if (!tims.some(function (t) { return t.tim_id === RB.tim; })) { RB.tim = tims.length ? tims[0].tim_id : ''; }
+  var tims = r.data.tim || []; if (tims.length && !tims.some(function (t) { return t.tim_id === RB.tim; })) { RB.tim = tims[0].tim_id; }
   rbGambar();
   await rbMuatLihat(RB.tim);
   rbMuatBesokSt();
