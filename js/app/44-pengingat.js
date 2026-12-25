@@ -1,4 +1,4 @@
-/* TEMPS-Web | js/app/44-pengingat.js | Web 1214 | 25 Des 2026
+/* TEMPS-Web | js/app/44-pengingat.js | Web 1215 | 25 Des 2026
    Beranda Staff dan WM: kartu Asesmen + tombol pengingat (Asesmen dan/atau Weekly/Monthly Report) ke grup WhatsApp, berupa gambar kartu + teks.
    Hanya MEMBACA aksi yang sudah ada: nilai_peer_tinjau (siklus asesmen) dan final_ringkas (Hari Rapat). Tautan report diatur Staff di Konfigurasi (aksi server tautan_report_lihat/_simpan). Selama server belum punya aksi itu, tautan diisi per perangkat. */
 var PG = {asesmen: true, laporan: true, jenis: '', blob: null, url: '', info: null};
@@ -164,7 +164,6 @@ function pgForm() {
   var i = PG.info; if (!i) { return; }
   var h = '<h3>' + esc(tt('Kirim pengingat')) + '</h3><div class="pg-isi dlg-bisa-x"></div>' + pgCek('asesmen', 'Asesmen', i.terbuka ? 'Rekan setim, minggu ini' : 'Asesmen sedang tidak dibuka', !i.terbuka) + pgCek('laporan', pgRep(PG.jenis), 'PPT di Canva');
   if (PG.laporan) {
-    h += '<div>' + ['Mingguan', 'Bulanan'].map(function (j) { return '<button type="button" class="' + (PG.jenis === j ? '' : 's') + '" aria-pressed="' + (PG.jenis === j) + '" onclick="PG.jenis=\'' + j + '\';pgForm()">' + esc(tt(j)) + '</button>'; }).join(' ') + '</div>';
     if (!PG.tautan) { h += '<label class="m" for="pgLinkIn">' + esc(tt('Tautan PPT')) + ' *</label><input id="pgLinkIn" type="url" placeholder="https://..." value="' + esc(pgLink()) + '" oninput="pgSimpanLink(this.value.trim())">'; }
   }
   h += '<p class="m">' + esc(tt('Batas waktu')) + ': <b>' + esc(i.batas + ' ' + i.jam) + '</b></p><p class="m" id="pgGalat" role="alert" hidden></p><div class="rk-wbs"><button type="button" class="rk-wb" onclick="pgPratinjau()"' + (PG.asesmen || PG.laporan ? '' : ' disabled') + '>' + esc(tt('Pratinjau')) + '</button></div>';
