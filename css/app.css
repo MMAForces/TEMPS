@@ -3126,3 +3126,31 @@ details.rb-rk>summary>h4{position:static!important;top:auto!important;margin:0!i
 .pk-t .pk-gs thead tr.pf-g th.kiri{background:var(--hd2)!important}
 .pk-t .pk-gs .pt-cel{display:block;white-space:normal}.pk-t .pk-gs .pt-tm{display:block}
 }
+/* Web 1240: Staff - satu baris pilihan di tab Performance */
+.ps-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;margin-bottom:12px}
+.ps-bar .pt-kel{display:inline-flex;align-items:center;gap:6px}
+/* Web 1240: HP - Daftar Sertifikat jadi kartu + tombol Filter */
+.srm{display:none}
+@media(max-width:900px){
+#srdWadah>.kartu.pf.pk-t:not([aria-busy]){display:none}
+.srm{display:block}
+.srm-jd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 10px}.srm-jd h2{margin:0;flex:1}
+.srm-jd .srd-semua{min-height:36px;padding:6px 14px;margin:0;border-radius:999px;font-size:12.5px;width:auto}
+.srm-f{display:flex;gap:8px;margin-bottom:10px}.srm-f .srd-cw{flex:1;min-width:0;min-height:44px}.srm-f .srd-cari{max-width:none;min-width:0!important;width:100%;font-size:16px}
+.srm-fb{display:flex;align-items:center;gap:7px;width:auto;margin:0;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--solid);color:var(--t);font-weight:700;box-shadow:none}
+.srm-fb svg{width:15px;height:15px}.srm-fb i{font-style:normal;min-width:18px;height:18px;border-radius:9px;background:var(--b);color:#fff;font-size:11px;line-height:18px;text-align:center}.srm-fb i[hidden]{display:none}
+.srm-k{margin:0 0 10px;padding:14px 16px}.srm-k.tunda{background:rgba(245,158,11,.13)}
+.srm-a{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.srm-sk{font-weight:800;color:var(--b)}
+.srm-no{font-weight:600;font-size:13px;overflow-wrap:anywhere;margin:2px 0}
+.srm-k .m{margin:3px 0 0;font-size:12.5px}
+.srm-b{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.srm-pk{font-size:12.5px}
+.srm-ak{display:flex;gap:6px}.srm-ak button{margin:0}.srm-ak button.pf-ik{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}.srm-ak button.pf-ik svg{width:18px;height:18px}.srm-ak button.s{width:auto;min-height:40px;padding:4px 14px}
+}
+.srm-s{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.srm-l{width:100%;max-width:560px;max-height:86vh;overflow-y:auto;overscroll-behavior:contain;background:var(--solid);color:var(--t);border-radius:22px 22px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom))}
+.srm-h{display:flex;align-items:center;justify-content:space-between}.srm-h h3{margin:0}
+.srm-rs{width:auto;margin:0;border:0;background:transparent;color:var(--b);font-weight:700;box-shadow:none;min-height:40px;padding:4px 6px}
+.srm-l h4{margin:12px 0 6px;font-size:12px;color:var(--m)}
+.srm-pl{display:flex;flex-wrap:wrap;gap:7px}.srm-pl button{width:auto;margin:0;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--t);font-weight:600;font-size:13px;box-shadow:none}.srm-pl button.on{background:var(--b);border-color:var(--b);color:#fff}
+.srm-l button.srm-ok{width:100%;margin:16px 0 0;min-height:46px;border-radius:999px}
+.tb-wrap[data-tb="perf"]+.skp-w>.kartu.ps-bar:first-child{position:static}

@@ -6,13 +6,26 @@ var PG_KUNCI = 'temps_ppt_laporan';
 function pgLink() { if (PG.tautan) { return PG.tautan; } try { return localStorage.getItem(PG_KUNCI) || ''; } catch (e) { return PG.link || ''; } }
 function pgSimpanLink(v) { PG.link = v; try { localStorage.setItem(PG_KUNCI, v); } catch (e) { /* abaikan */ } }
 function pgLinkSah(v) { return /^https:\/\/\S+$/.test(v); }
-/* Kartu Konfigurasi Staff: hanya tampil bila server sudah mendukung */
+/* Kartu Konfigurasi Staff "Pengingat Asesmen": tautan report + WM pengingat tetap. Hanya tampil bila server sudah mendukung (CH-260) */
 async function pgKfgMuat() {
   var r = await ambil('tautan_report_lihat', {}, {senyap: true}), w = el('pgKfg');
   if (!w) { return; }
   if (!r || r.kode_hasil !== 'OK') { w.innerHTML = ''; return; }
-  PG.tautan = (r.data && r.data.tautan) || '';
-  w.innerHTML = '<div class="kartu kel"><div class="kel-h"><span class="kel-i">' + ikon('konfigurasi') + '</span><h3>' + esc(tt('Tautan Weekly/Monthly Report')) + '</h3></div><input id="pgKfgIn" type="url" placeholder="https://..." value="' + esc(PG.tautan) + '"><p class="m" id="pgKfgKet" role="status" hidden></p><button type="button" onclick="pgKfgSimpan(this)">' + esc(tt('Simpan')) + '</button></div>';
+  PG.kfg = r.data || {}; PG.tautan = PG.kfg.tautan || ''; pgKfgGambar('');
+}
+function pgKfgGambar(pesan) {
+  var w = el('pgKfg'), d = PG.kfg; if (!w || !d) { return; }
+  var isian = el('pgKfgIn') ? el('pgKfgIn').value : PG.tautan;
+  var opsi = [['', tt('Tidak ada')]].concat((d.anggota || []).map(function (x) { return [x.id, x.nama]; }));
+  w.innerHTML = '<div class="kartu kel"><div class="kel-h"><span class="kel-i">' + ikon('konfigurasi') + '</span><h3>' + esc(tt('Pengingat Asesmen')) + '</h3></div>' +
+    '<label class="m" for="pgKfgIn">' + esc(tt('Tautan Weekly/Monthly Report')) + '</label><input id="pgKfgIn" type="url" placeholder="https://..." value="' + esc(isian) + '"><button type="button" onclick="pgKfgSimpan(this)">' + esc(tt('Simpan')) + '</button>' +
+    '<p class="m" style="margin:14px 0 6px">' + esc(tt('Pengingat tetap')) + '</p>' + ddHtml(tt('Pengingat tetap'), opsi, d.tetap_id || '', 'pgKfgTetap') +
+    '<p class="m" style="margin:8px 0 0">' + esc(tt('Anggota ini selalu melihat tombol Ingatkan rekan saat asesmen dibuka, selain Danton hari itu. Tombol hilang bila asesmen rekan sudah lengkap.')) + '</p>' +
+    '<p class="m" id="pgKfgKet" role="status"' + (pesan ? '' : ' hidden') + '>' + esc(pesan) + '</p></div>';
+}
+async function pgKfgTetap(id) {
+  var r = await tulisAman('pengingat_tetap_simpan', {wm_id: id});
+  if (r.kode_hasil === 'OK') { PG.kfg.tetap_id = id; delete CA[caKunci('tautan_report_lihat', {})]; pgKfgGambar(tt('Pengingat tetap disimpan.')); } else { pgKfgGambar(pesanHasil(r).teks); }
 }
 async function pgKfgSimpan(b) {
   var v = el('pgKfgIn').value.trim(), k = el('pgKfgKet'), kabar = function (t) { k.textContent = t; k.hidden = false; };
@@ -43,7 +56,8 @@ function asmKartu(a) {
   info = pgInfo(pgSekarang(), e && e.siklus, staff && a[1] ? a[1].periode : null);
   var buka = !!(e && e.siklus && e.boleh_ubah && info.terbuka), s = buka ? e.saya : null;
   var wajib = s ? Number(s.jumlah_wajib) || 0 : 0, isiN = s ? Number(s.jumlah_lengkap) || 0 : 0, selesai = wajib > 0 && isiN >= wajib;
-  var danton = !staff && buka && asmDanton(a[2], a[1], info.sabtu);
+  var pg = a[staff ? 2 : 3] || {};   // CH-260: {tetap, peer_lengkap}; kosong bila server lama
+  var danton = !staff && buka && (!!pg.tetap || asmDanton(a[2], a[1], info.sabtu));
   if (!staff && (!buka || (!wajib && !danton))) { return ''; }
   if (!buka) {
     return asmBingkai('Pengingat Tim', '<span class="pn-chip pn-k0">' + esc(tt('Asesmen belum dibuka')) + '</span>',
@@ -59,7 +73,7 @@ function asmKartu(a) {
     '<p class="m" style="margin:8px 0 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>' + (wajib ? isiN + ' / ' + wajib + ' ' + esc(tt(staff ? 'anggota sudah Anda nilai' : 'rekan sudah Anda nilai')) : '') + '</span><span>' + tutup + '</span></p>';
   var t = [];
   if (wajib && !selesai) { t.push(asmTombol(true, isiN ? 'Lanjutkan asesmen' : 'Isi asesmen', "buka('nilai')")); }
-  if (staff || danton) { t.push(asmTombol(false, staff ? 'Ingatkan tim' : 'Ingatkan rekan', 'pgBuka()', true)); }
+  if ((staff || danton) && !pg.peer_lengkap) { t.push(asmTombol(false, staff ? 'Ingatkan tim' : 'Ingatkan rekan', 'pgBuka()', true)); }
   return asmBingkai(staff ? 'Asesmen Tim' : 'Asesmen Rekan', '<span class="pn-chip ' + (selesai ? 'pn-k3' : 'pn-k2') + '">' + esc(selesai ? '✓ ' + tt('Selesai') : tt('Terbuka')) + '</span>', isi, t);
 }
 function pgSekarang() { return new Date(Date.now() + 7 * 3600000).toISOString().replace('T', ' ').substring(0, 19); }   // WIB
@@ -231,3 +245,5 @@ Object.assign(KAMUS, {"Asesmen Rekan": "Peer Assessment", "Asesmen Tim": "Team A
 Object.assign(KAMUS, {'Tautan Weekly/Monthly Report': 'Weekly/Monthly Report link', 'Tautan disimpan.': 'Link saved.'});
 Object.assign(KAMUS, {'ditutup di waktu yang sama.': 'closes at the same time.'});
 Object.assign(KAMUS, {'Ingatkan Team': 'Remind team'});
+Object.assign(KAMUS, {'Pengingat Asesmen': 'Assessment Reminder', 'Pengingat tetap': 'Fixed reminder', 'Tidak ada': 'None', 'Semua anggota': 'All members', 'Pengingat tetap disimpan.': 'Fixed reminder saved.',
+  'Anggota ini selalu melihat tombol Ingatkan rekan saat asesmen dibuka, selain Danton hari itu. Tombol hilang bila asesmen rekan sudah lengkap.': 'This member always sees the Remind peers button while the assessment is open, in addition to the day Danton. The button disappears once peer assessment is complete.'});

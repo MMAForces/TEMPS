@@ -562,8 +562,8 @@ Object.assign(BS_SUMBER, {
 });
 function bsSum(k) { var x = BS_SUMBER[k]; return typeof x === 'function' ? x() : x; }
 BS_SUMBER.asm = function () {   // Web 1212: kartu asesmen (44-pengingat.js)
-  if (khStaff()) { return [['nilai_staff_lihat', function () { return {}; }], ['final_ringkas', function () { return fnlData(); }]]; }
-  return [['nilai_peer_lihat', function () { return {}; }], ['profil_saya', function () { return {}; }], ['jadwal_lihat', function () { return {minggu: jadSenin(hariIniISO())}; }]];
+  if (khStaff()) { return [['nilai_staff_lihat', function () { return {}; }], ['final_ringkas', function () { return fnlData(); }], ['tautan_report_lihat', function () { return {}; }]]; }
+  return [['nilai_peer_lihat', function () { return {}; }], ['profil_saya', function () { return {}; }], ['jadwal_lihat', function () { return {minggu: jadSenin(hariIniISO())}; }], ['tautan_report_lihat', function () { return {}; }]];
 };
 BS_TOLERAN.asm = 1;
 var BS_PERAN = {wm: ['asm', 'skpo', 'tp', 'ping', 'badge'], staff: ['asm', 'aprv'].concat(BS_GRAFIK ? ['khgr'] : [], ['ttim', 'plan', 'perf', 'impr'])};
