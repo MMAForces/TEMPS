@@ -1,4 +1,4 @@
-/* TEMPS-Web | js/app/44-pengingat.js | Web 1218 | 25 Des 2026
+/* TEMPS-Web | js/app/44-pengingat.js | Web 1219 | 25 Des 2026
    Beranda Staff dan WM: kartu Asesmen + tombol pengingat (Asesmen dan/atau Weekly/Monthly Report) ke grup WhatsApp, berupa gambar kartu + teks.
    Hanya MEMBACA aksi yang sudah ada: nilai_peer_tinjau (siklus asesmen) dan final_ringkas (Hari Rapat). Tautan report diatur Staff di Konfigurasi (aksi server tautan_report_lihat/_simpan). Selama server belum punya aksi itu, tautan diisi per perangkat. */
 var PG = {asesmen: true, laporan: true, jenis: '', blob: null, url: '', info: null};
@@ -52,7 +52,7 @@ function asmKartu(a) {
   }
   var teks = selesai ? esc(tt(staff ? 'Semua anggota sudah Anda nilai.' : 'Semua rekan sudah Anda nilai. Terima kasih.'))
     : (!wajib ? esc(tt('Asesmen minggu ini sedang dibuka.')) : esc(tt(staff ? 'Nilai anggota tim Anda untuk minggu' : 'Nilai rekan setim Anda untuk minggu')) + ' <b>' + esc(info.minggu.replace(/ \d{4}$/, '')) + '</b>.');
-  if (staff) { teks += ' ' + esc(tt('Batas')) + ' <b>' + esc(pgRep(info.jenis)) + '</b> ' + esc(tt('sama.')); }
+  if (staff) { teks += ' <b>' + esc(pgRep(info.jenis)) + '</b> ' + esc(tt('ditutup di waktu yang sama.')); }
   var tutup = esc(tt('Ditutup')) + ' <b>' + esc(info.batas.replace('Sabtu', 'Sab') + ' ' + info.jam) + '</b>';
   var isi = '<p style="margin:10px 0 0">' + teks + '</p>' +
     (wajib ? '<div class="pn-brw" style="margin-top:10px"><div class="pn-bar' + (selesai ? ' pn-fin' : '') + '"><i style="width:' + Math.min(100, Math.round(100 * isiN / wajib)) + '%"></i></div></div>' : '') +
@@ -113,7 +113,7 @@ function pgGambar(o, logo) {
   pgTulis(c, judul, x0, 76, pgFont(400, 42, true), '#ffffff'); pgTulis(c, sub, x0, 112, pgFont(400, 22), '#CFEDE9');
   c.font = pgFont(600, 22); var pw = c.measureText(per).width + 44; c.fillStyle = 'rgba(255,255,255,.18)'; rkgRR(c, W - 40 - pw, 49, pw, 52, 26); c.fill(); pgTulis(c, per, W - 40 - pw / 2, 83, pgFont(600, 22), '#ffffff', 'center');
   var y;
-  if (dua) { pgTulis(c, 'Dua hal sebelum ' + (bul ? 'tutup bulan' : 'tutup minggu'), W / 2, 252, pgFont(400, 66, true), '#12312D', 'center'); y = 292; }
+  if (dua) { pgTulis(c, 'Dua tugas penutup ' + (bul ? 'bulan' : 'minggu'), W / 2, 252, pgFont(400, 66, true), '#12312D', 'center'); y = 292; }
   else {
     pgTulis(c, o.asesmen ? 'Sudah isi Asesmen' : 'Sudah update ' + pgRep(o.jenis), W / 2, 262, pgFont(400, 78, true), '#12312D', 'center');
     pgTulis(c, (!o.asesmen && bul ? 'bulan' : 'minggu') + ' ini?', W / 2, 348, pgFont(400, 78, true), '#0E7C7B', 'center'); y = 400;
@@ -222,3 +222,4 @@ Object.assign(KAMUS, {'Kirim pengingat': 'Send reminder', 'Rekan setim, minggu i
   'Mingguan': 'Weekly', 'Bulanan': 'Monthly', 'Tautan PPT': 'Slides link', 'Batas waktu': 'Deadline', 'Isi tautan PPT yang diawali https://': 'Enter a slides link starting with https://', 'Kartu pengingat': 'Reminder card', 'Gambar pengingat disimpan.': 'Reminder image saved.'});
 Object.assign(KAMUS, {"Asesmen Rekan": "Peer Assessment", "Asesmen Tim": "Team Assessment", "Pengingat Tim": "Team Reminder", "Lanjutkan asesmen": "Continue assessment", "Isi asesmen": "Start assessment", "Ingatkan rekan": "Remind peers", "Ingatkan tim": "Remind team", "Asesmen belum dibuka": "Assessment not open yet", "Ingatkan tim di grup WhatsApp untuk mengisi": "Remind the team in the WhatsApp group to fill in", "Semua anggota sudah Anda nilai.": "You have assessed every member.", "Semua rekan sudah Anda nilai. Terima kasih.": "You have assessed every peer. Thank you.", "Asesmen minggu ini sedang dibuka.": "This week's assessment is open.", "Nilai anggota tim Anda untuk minggu": "Assess your team members for week", "Nilai rekan setim Anda untuk minggu": "Assess your teammates for week", "sama.": "uses the same deadline.", "Batas": "The deadline for", "rekan selesai": "peers done", "anggota selesai": "members done"});
 Object.assign(KAMUS, {'Tautan Weekly/Monthly Report': 'Weekly/Monthly Report link', 'Tautan disimpan.': 'Link saved.'});
+Object.assign(KAMUS, {'ditutup di waktu yang sama.': 'closes at the same time.'});
