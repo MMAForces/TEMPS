@@ -112,10 +112,10 @@ function rkSekAktivitas(d) { return rkAktivitasHtml(d, d.rb_judul || (d.final ? 
 function rkBtSegmen(a, d) {   // segmen bar: ok = sudah terplot, no = belum terplot (di jam kerja), luar = di luar jam kerja / istirahat
   var aw = rkMenit(d.pilihan.awal), z = rkMenit(d.pilihan.akhir), L = d.pilihan.langkah, segs = [];
   var jk = d.jam_kerja.map(function (j) { return [rkMenit(j[0]), rkMenit(j[1])]; });
-  var tp = (a.terplot || []).map(function (x) { return [rkMenit(x.mulai), rkMenit(x.selesai)]; });
+  var tp = (a.terplot || []).map(function (x) { return [rkMenit(x.mulai), rkMenit(x.selesai)]; }).concat(rkAktOrang(d, a.id).map(function (x) { return [x.m, x.s]; }));   // Web 1238: kegiatan di luar jam kerja ikut diwarnai
   for (var t = aw; t < z; t += L) {
     var kerja = jk.some(function (j) { return t >= j[0] && t + L <= j[1]; }), ada = tp.some(function (x) { return t < x[1] && x[0] < t + L; });
-    var k = !kerja ? 'luar' : (ada ? 'ok' : 'no'), u = segs[segs.length - 1];
+    var k = !kerja ? (ada ? 'lb' : 'luar') : (ada ? 'ok' : 'no'), u = segs[segs.length - 1];
     if (u && u.k === k) { u.s = t + L; } else { segs.push({m: t, s: t + L, k: k}); }
   }
   return segs;
@@ -151,8 +151,9 @@ function rkSekBelumTerplot(d) {   // CH-100: gantt plot jam kerja SELALU tampil 
   if (!baris.length) { baris = d.celah.map(function (c) { return {c: c, a: {id: c.wm_id, nama: c.nama, terplot: [], tipe: ''}}; }); }
   baris.sort(function (x, y) { return (x.c ? 0 : 1) - (y.c ? 0 : 1) || (x.a.tipe === 'STUDENT' ? 1 : 0) - (y.a.tipe === 'STUDENT' ? 1 : 0) || (x.a.nama.toLowerCase() < y.a.nama.toLowerCase() ? -1 : 1); });
   var mx = 0; baris.forEach(function (b) { mx = Math.max(mx, b.a.nama.length); });
+  var adaLb = baris.some(function (b) { return rkBtSegmen(b.a, d).some(function (g) { return g.k === 'lb'; }); });
   h += (d.celah.length ? '<p class="m">Setiap orang yang diharapkan bekerja harus terplot penuh pada jam kerja sebelum RKH dapat disubmit.</p>' : '<p class="m">Semua ' + d.diharapkan_jumlah + ' anggota tim yang diharapkan bekerja sudah terplot penuh pada jam kerja.</p>') +
-    '<div class="gt-lg gt-lg1" aria-hidden="true"><span><i class="bt-ok"></i>Sudah terplot</span><span><i class="bt-no"></i>Belum terplot</span><span><i class="g3"></i>Di luar jam kerja / istirahat</span></div>' +
+    '<div class="gt-lg gt-lg1" aria-hidden="true"><span><i class="bt-ok"></i>Sudah terplot</span><span><i class="bt-no"></i>Belum terplot</span>' + (adaLb ? '<span><i class="bt-lb"></i>Kegiatan di luar jam kerja</span>' : '') + '<span><i class="g3"></i>Di luar jam kerja / istirahat</span></div>' +
     '<div class="rf-box bt-box' + (baris.length > 16 ? ' bt-rapat2' : (baris.length > 8 ? ' bt-rapat' : '')) + '" style="--nmw:min(46%,' + Math.max(96, Math.round(mx * 8.6 + 62)) + 'px);--nmm:min(40%,' + Math.max(60, Math.round(mx * 7.2 + 28)) + 'px)">' + rkAksiGantt(true);
   baris.forEach(function (b) {
     var bar = rkBtSegmen(b.a, d).map(function (g) {

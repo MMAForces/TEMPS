@@ -466,7 +466,7 @@ function rbOrangSlot(t, x) {   // orang lain yang terlibat pada kegiatan itu dan
   return ids;
 }
 function rbWmSig(t, d) { var sl = rbSlot(t), n = d.tanggal === d.hari_ini ? rbMenitSkrg() : -1, g = sl.map(function (x) { return n >= x.s ? 'L' : (n >= x.m ? 'B' : 'N'); }).join(''); return g + (g.indexOf('B') >= 0 ? ':' + n : ''); }
-function rbPlotWm(t, d) {   // Web 1236: Plot jam kerja di bawah daftar Rincian rencana tim (data sama dengan menu RKH: rkh_lihat)
+function rbPlotWm(t, d) {   // Web 1238: Plot jam kerja sebagai bagian sendiri (sub header seperti Staff) di bawah Rincian rencana tim; data rkh_lihat
   var dl = RB.lihat && RB.lihat[rbKunci(t.tim_id)];
   if (!dl || dl.tanggal !== d.tanggal) { return '<div aria-busy="true">' + skB('36%', 14, ';margin-top:14px') + skB('100%', 190, ';border-radius:14px') + '</div>'; }
   var sv = RK.d; RK.d = dl;
@@ -494,7 +494,7 @@ function rbWm(t, d) {
   var keadaan = '';
   var bukaBtn = '<div style="margin-top:6px"><button class="s" onclick="rbBuka(\'' + esc(d.tanggal) + '\',\'\')">Lihat selengkapnya ›</button></div>';
   return '<div class="rb-k rb-k3"><div class="rb-sw">' + sum + '</div>' + (tl ? '<div class="rb-tw">' + tl + '</div>' : '') +
-    '<details class="rb-k rb-ik"' + (RB.buka ? ' open' : '') + ' ontoggle="RB.buka=this.open"><summary><span class="rb-s"><b>' + esc(BAHASA === 'en' ? 'Team plan details' : 'Rincian rencana tim') + '</b></span><span class="rb-cv" aria-hidden="true">›</span></summary><div class="rb-b">' + keadaan + rkAktivitasHtml({rencana: t.rencana, final: t.final, anggota: t.anggota}, 'RKH Tim') + rbPlotWm(t, d) + bukaBtn + '</div></details></div>';
+    '<details class="rb-k rb-ik"' + (RB.buka ? ' open' : '') + ' ontoggle="RB.buka=this.open"><summary><span class="rb-s"><b>' + esc(BAHASA === 'en' ? 'Team plan details' : 'Rincian rencana tim') + '</b></span><span class="rb-cv" aria-hidden="true">›</span></summary><div class="rb-b">' + keadaan + rkAktivitasHtml({rencana: t.rencana, final: t.final, anggota: t.anggota}, 'RKH Tim') + bukaBtn + '</div></details></div>' + rbPlotWm(t, d);
 }
 
 var RB_AT = 0;

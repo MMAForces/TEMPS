@@ -3109,4 +3109,7 @@ details.rb-rk>.rk-isi,details.rb-rk>.rb-bw{padding-top:8px;grid-template-columns
 /* WEB 1230: tombol kontak pada rincian anggota satu baris */
 .bg-pp .bg-sos{display:flex;flex-wrap:nowrap;gap:8px}.bg-pp .bg-sos .bg-s{flex:1 1 auto;min-width:0;justify-content:center;gap:6px;padding-left:6px;padding-right:6px;margin:0;white-space:nowrap}.bg-pp .bg-sos .bg-s svg{flex:none}.bg-pp .bg-sos .bg-s span{overflow:hidden;text-overflow:ellipsis}@media(max-width:340px){.bg-pp .bg-sos .bg-s span{display:none}}
 @media(max-width:420px){.bg-pp .bg-sos{gap:6px}.bg-pp .bg-sos a.bg-s{font-size:12px;gap:4px;padding-left:4px;padding-right:4px}.bg-pp .bg-sos .bg-s svg{width:16px;height:16px}}
-.rb-b .gt-lg{flex-wrap:wrap}   /* Web 1236: keterangan warna Plot jam kerja di Beranda tidak terpotong di HP */
+#rbKartu .gt-lg{flex-wrap:wrap}   /* Web 1236: keterangan warna Plot jam kerja di Beranda tidak terpotong di HP */
+.gt i.bt-lb,.gt-lg i.bt-lb{background:#2f7de1}.gt i.bt-lb{cursor:default}   /* Web 1238: kegiatan di luar jam kerja */
+details.rb-rk>summary>h4{position:static!important;top:auto!important;margin:0!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}   /* Web 1238: header RKH Tim (buka/tutup) ringkas */
+#rbKartu .rk-sek>h4{padding:10px 8px 8px;background:var(--lkc)!important}   /* Web 1238: sub header Beranda tanpa ruang kosong di atas judul */
