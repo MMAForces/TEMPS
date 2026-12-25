@@ -239,9 +239,16 @@ async function rbMuatAlur(tgl, tim) {
   var lama = JSON.stringify(RB.alur[k] || null); RB.alur[k] = r.data;
   if (JSON.stringify(r.data) !== lama && el('rbIsi')) { if (!rbAutoBesok()) { rbGambar(); } }
 }
+function rbAutoBesokLibur(h) {   // Web 1235: hari libur: pindah ke hari kerja berikutnya begitu RKH-nya sudah disubmit (atau Final)
+  var b = RB.cache.BESOK; if (!b || !b.tanggal || b.tanggal <= h) { return false; }
+  var ts = (b.tim || []).filter(function (t) { return khWm() || t.tim_id === RB.tim; });
+  if (!ts.length || !ts.every(function (t) { return t.status === 'DISUBMIT' || t.status === 'FINAL'; })) { return false; }
+  RB.autoBesok = h; rbHariPilih(b.tanggal); return true;
+}
 function rbAutoBesok() {   // WEB 1128 (Staff), Web 1160 (juga WM): begitu semua laporan hari ini selesai (Activity Report, Daily Report, Submission), kartu Pekerjaan Tim/Pekerjaan Saya pindah sendiri ke hari kerja berikutnya; sekali per hari, jadi pilihan tab manual tidak dipaksa balik
   if (RB.tab !== 'HARI_INI') { return false; }
   var h = rkIsoHariIni(); if (RB.autoBesok === h) { return false; }
+  var c = RB.cache.HARI_INI; if (c && c.tanggal === h && c.hari_kerja === false) { return rbAutoBesokLibur(h); }
   var tim = rbTimSkrg(), a = rbAkhirTimSkrg(); if (!tim || isNaN(a) || rbMenitSkrg() < a) { return false; }
   var al = RB.alur && RB.alur[rbAlurK(h, tim)]; if (!al || !al.ada) { return false; }
   var ls = rbAlurDaftar(al); if (!ls.length || !ls.every(function (x) { return x.done; })) { return false; }
@@ -399,6 +406,7 @@ async function rbMuatBesokSt() {
   var r = await ambil('rkh_ringkasan', {hari: 'BESOK'}, {senyap: true});
   if (r.kode_hasil !== 'OK' || !r.data) { return; }
   var ubah = JSON.stringify(RB.cache.BESOK) !== JSON.stringify(r.data); RB.cache.BESOK = r.data;
+  if (rbAutoBesok()) { return; }
   if (ubah && el('rbIsi') && RB.tab === 'HARI_INI') { rbGambarSt(); }
   if (RB.tim) { await rbMuatLihat(RB.tim, false, 'BESOK'); }
 }
@@ -543,7 +551,13 @@ async function rbMuat() {
   var baru = JSON.stringify(r.data); RB.cache[tab] = r.data;
   if (baru !== (lama ? JSON.stringify(lama) : '')) { rbGambar(); }
   if (r.data.tanggal && r.data.hari_kerja && r.data.tim && r.data.tim[0]) { rbMuatAlur(r.data.tanggal, r.data.tim[0].tim_id); }
+  if (tab === 'HARI_INI' && r.data.hari_kerja === false) { rbMuatBesokLibur(); }
   rbMuatPeng();
+}
+async function rbMuatBesokLibur() {
+  var r = await ambil('rkh_ringkasan', {hari: 'BESOK'}, {senyap: true});
+  if (r.kode_hasil !== 'OK' || !r.data || !el('rbIsi')) { return; }
+  RB.cache.BESOK = r.data; rbAutoBesok();
 }
 /* CH-105: pengingat pelaporan WM (hanya "Hari ini"); setelah semuanya beres, rencana dan gantt RKH esok tampil */
 function rbTandai() {   // CH-122: pengingat laporan harian / Submission yang belum selesai bergaris merah setelah jam kerja (sumber sama dengan badge Beranda dan Submission)
