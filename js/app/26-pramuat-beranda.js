@@ -81,9 +81,9 @@ async function praIsi(gen, paksa) {
       });
     }
     if (khWm()) {   // Index 676: kartu Beranda Working Member (T5.1b-1) di tingkat 2, sesudah rencana kerja
-      P = 2; ca('skor_lihat', {jenis: 'MINGGU'}); ca('peringkat_lihat', {jenis: 'MINGGU', tampilan: 'OVERALL'}); ca('lencana_lihat', {}); ca('task_daftar'); ca('proyek_daftar'); ca('nilai_peer_lihat');
+      P = 2; ca('skor_lihat', {jenis: 'MINGGU'}); ca('peringkat_lihat', {jenis: 'MINGGU', tampilan: 'OVERALL'}); ca('lencana_lihat', {}); ca('task_daftar'); ca('proyek_daftar'); ca('nilai_peer_lihat'); ca('profil_saya');
       if (!rkButuhTim()) { ca('sub_lihat', smData({tanggal: tg})); }
-    } else if (khStaff()) {   // Index 683: kartu Beranda Staff (T5.1b-2) di tingkat 2; nilai_kepatuhan (tingkat 4) dan final_ringkas (tingkat 5) sudah terdaftar di atas
+    } else if (khStaff()) { ca('nilai_staff_lihat');   // Index 683: kartu Beranda Staff (T5.1b-2) di tingkat 2; nilai_kepatuhan (tingkat 4) dan final_ringkas (tingkat 5) sudah terdaftar di atas
       P = 2; ca('tt_antrean'); ca('kor_lihat', ciTimData({})); if (!rkButuhTim()) { ca('sub_daftar', smData({tanggal: tg})); } ca('ta_usulan_daftar'); ca('lok_daftar'); ca('tindakan_hitung'); ca('task_daftar'); ca('proyek_daftar');
       P = 3; ca('pengajuan_staff_daftar'); ca('lapmag_daftar'); ca('is_antrean');   // Index 747 (CH-171): tab Data anggota di menu Approval
     }

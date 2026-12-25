@@ -3046,7 +3046,7 @@ details.rb-rk>summary{list-style:none;cursor:pointer;display:flex;align-items:ce
 details.rb-rk>summary::-webkit-details-marker{display:none}details.rb-rk>summary>h4{flex:1;min-width:0;margin:0}details.rb-rk>summary>.rb-cv{font-size:20px;width:16px;text-align:center}details.rb-rk[open]>summary>.rb-cv{transform:rotate(90deg)}
 details.rb-rk>.rk-isi,details.rb-rk>.rb-bw{padding-top:8px;grid-template-columns:minmax(0,1fr)}details.rb-rk>.rb-bw>.rk-isi{overflow:hidden}
 /* HP, Beranda Staff: Perlu Keputusan yang kosong dan Task dan Project Tim di bawah Pekerjaan Tim; bila ada yang perlu diputuskan, tetap di atas */
-@media (max-width:699px){.bd-w.bd-wm.bd-st .bd-c.c2>#pgBar,.bd-w.bd-wm.bd-st .bd-c.c2>#rbKartu{order:1}.bd-w.bd-wm.bd-st #bs_ttim{order:2}.bd-w.bd-wm.bd-st #bs_aprv:not(:has(.perlu)){order:8}.bd-w.bd-wm.bd-st #bs_impr,.bd-w.bd-wm.bd-st #bs_khgr,.bd-w.bd-wm.bd-st #bs_plan,.bd-w.bd-wm.bd-st .bd-c.c3>*{order:3}}
+@media (max-width:699px){.bd-w.bd-wm.bd-st .bd-c.c2>#bs_asm,.bd-w.bd-wm.bd-st .bd-c.c2>#rbKartu{order:1}.bd-w.bd-wm.bd-st #bs_ttim{order:2}.bd-w.bd-wm.bd-st #bs_aprv:not(:has(.perlu)){order:8}.bd-w.bd-wm.bd-st #bs_impr,.bd-w.bd-wm.bd-st #bs_khgr,.bd-w.bd-wm.bd-st #bs_plan,.bd-w.bd-wm.bd-st .bd-c.c3>*{order:3}}
 @media (min-width:900px){.bd-wm .bd-c details.rb-rk>summary{top:calc(var(--hh,68px) + var(--angh,0px) + var(--pino,0px) + var(--lk1,44px) + 11px)}}
 @media (max-width:699px){.bd-w.bd-wm.bd-st .bd-c>.sko1{order:1}.bd-w.bd-wm.bd-st .bd-c>.sko2{order:2}.bd-w.bd-wm.bd-st .bd-c>.sko3{order:3}.bd-w.bd-wm.bd-st .bd-c>.sko8{order:8}}
 /* Web 1191: Nilai waktu kirim bersegmen + pop up isi laporan; Unduh di pratinjau dokumen jadi teal saat disorot */
@@ -3059,7 +3059,7 @@ details.rb-rk>.rk-isi,details.rb-rk>.rb-bw{padding-top:8px;grid-template-columns
 .ina-pw>.ina-ud:active,.ina-pw>.ina-ud:focus-visible{background:var(--b);color:var(--onb);border-color:transparent}
 .dlg>div:has(.nw-isi){background:var(--solid)!important}
 .spj{margin-bottom:14px}.spj-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}.spj-hd h2{margin:0}.spj-it{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px 12px;border:1px solid var(--line,rgba(128,128,128,.28));border-radius:14px;cursor:pointer;font-weight:400}.spj-it.on{border-color:var(--b)}.spj-it input{width:18px;height:18px;flex:0 0 auto;margin:0;accent-color:var(--b)}.spj-it span:first-of-type{flex:1 1 auto;min-width:0;text-align:left}.spj-gl{color:#d9534f}.spj-ol{margin:8px 0;padding-left:20px}.spj>button{margin-top:6px}
-.dlg>div:has(.spj-ol){background:var(--solid)!important}.dlg>div:has(.pg-isi){background:var(--solid)!important}
+.dlg>div:has(.spj-ol){background:var(--solid)!important}.dlg>div:has(.pg-isi){background:var(--solid)!important}#bs_asm:empty{display:none}.bd-w.bd-wm:not(.bd-st) .bd-c>#bs_asm{order:-1}
 /* Web 1202: asesmen tanpa tombol Simpan; status simpan menggantikan chip (HP); skala ringkas; tombol Lanjut */
 .pn-rgk{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0 6px;font-size:12px}.pn-rgk .pn-dt{flex:none}.pn-skl[hidden]{display:none}.pn-skl{margin:0 0 10px}
 .pn-svM{display:none}.pn-sembunyi{}@media(max-width:899px){.pn-svM:not(:empty){display:inline-flex}.pn-lh .pn-chip.pn-sembunyi{display:none}.pn-w .pn-fh #pnSv{display:none}}

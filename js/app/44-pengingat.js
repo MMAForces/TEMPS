@@ -1,11 +1,48 @@
-/* TEMPS-Web | js/app/44-pengingat.js | Web 1211 | 25 Des 2026
-   Beranda Staff: tombol Kirim pengingat (Asesmen dan/atau Laporan Mingguan/Bulanan) ke grup WhatsApp, berupa gambar kartu + teks.
+/* TEMPS-Web | js/app/44-pengingat.js | Web 1212 | 25 Des 2026
+   Beranda Staff dan WM: kartu Asesmen + tombol pengingat (Asesmen dan/atau Laporan Mingguan/Bulanan) ke grup WhatsApp, berupa gambar kartu + teks.
    Hanya MEMBACA aksi yang sudah ada: nilai_peer_tinjau (siklus asesmen) dan final_ringkas (Hari Rapat). Tautan PPT disimpan di perangkat ini saja (tidak ditanam di kode). */
 var PG = {asesmen: true, laporan: true, jenis: '', blob: null, url: '', info: null};
 var PG_KUNCI = 'temps_ppt_laporan';
 var PG_HR = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], PG_BL = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-function pgTombol() {
-  return '<button type="button" id="pgBar" class="rk-wb" style="width:100%;margin:0;justify-content:center;display:flex;align-items:center;gap:9px;min-height:46px" onclick="pgBuka()">' + IK_KIRIM + esc(tt('Kirim pengingat')) + '</button>';
+/* Web 1212: kartu asesmen Beranda (sumber data lewat BS_SUMBER.asm). WM: hanya saat asesmen dibuka; tombol Ingatkan rekan hanya untuk Danton hari itu (Jumat libur: Danton Sabtu). */
+function asmHariBuka() { var d = new Date(pgSekarang().substring(0, 10) + 'T00:00:00Z').getUTCDay(); return d === 5 || d === 6; }
+function asmDanton(jad, saya, sabtu) {
+  if (!jad || !jad.hari || !saya || !saya.person_id) { return false; }
+  var hari = pgSekarang().substring(0, 10), cari = function (t) { return jad.hari.filter(function (x) { return x.tanggal === t; })[0]; };
+  var x = cari(hari) || (hari === rkGeser(sabtu, -1) ? cari(sabtu) : null);
+  return !!(x && x.danton && x.danton.id === saya.person_id);
+}
+function asmTombol(utama, teks, klik, ikonKirim) {
+  return '<button type="button" class="' + (utama ? '' : 's ') + 'rk-wb" style="flex:1 1 0;min-width:0;margin:0;padding-left:6px;padding-right:6px;white-space:nowrap;font-size:clamp(11.5px,3.4vw,13.5px);display:flex;justify-content:center;align-items:center;gap:6px;min-height:46px" onclick="' + klik + '">' +
+    (ikonKirim ? '<span style="display:inline-flex;width:16px;height:16px;flex:none">' + IK_KIRIM + '</span>' : '') + esc(tt(teks)) + '</button>';
+}
+function asmBingkai(judul, chip, isi, tombol) {
+  return '<div class="kartu"><div class="bd-h lk1"><div class="tile t-yellow">' + ikon('tugas') + '</div><h3>' + esc(tt(judul)) + '</h3><span style="flex:1"></span>' + chip + '</div>' + isi +
+    (tombol.length ? '<div style="display:flex;gap:8px;margin-top:12px">' + tombol.join('') + '</div>' : '') + '</div>';
+}
+function asmKartu(a) {
+  var staff = khStaff(), d = a[0], info, e = d ? pnEfektif(d) : null;
+  info = pgInfo(pgSekarang(), e && e.siklus, staff && a[1] ? a[1].periode : null);
+  var buka = !!(e && e.siklus && e.boleh_ubah && info.terbuka), s = buka ? e.saya : null;
+  var wajib = s ? Number(s.jumlah_wajib) || 0 : 0, isiN = s ? Number(s.jumlah_lengkap) || 0 : 0, selesai = wajib > 0 && isiN >= wajib;
+  var danton = !staff && buka && asmDanton(a[2], a[1], info.sabtu);
+  if (!staff && (!buka || (!wajib && !danton))) { return ''; }
+  if (!buka) {
+    return asmBingkai('Pengingat tim', '<span class="pn-chip pn-k0">' + esc(tt('Asesmen belum dibuka')) + '</span>',
+      '<p style="margin:10px 0 0">' + esc(tt('Ingatkan tim di grup WhatsApp untuk mengisi')) + ' <b>' + esc(tt('Laporan ' + info.jenis)) + '</b>.</p><p class="m" style="margin:8px 0 0">' + esc(tt('Batas waktu')) + ': <b>' + esc(info.batas + ' ' + info.jam) + '</b></p>',
+      [asmTombol(false, 'Ingatkan tim', 'pgBuka()', true)]);
+  }
+  var teks = selesai ? esc(tt(staff ? 'Semua anggota sudah Anda nilai.' : 'Semua rekan sudah Anda nilai. Terima kasih.'))
+    : (!wajib ? esc(tt('Asesmen minggu ini sedang dibuka.')) : esc(tt(staff ? 'Nilai anggota tim Anda untuk minggu' : 'Nilai rekan setim Anda untuk minggu')) + ' <b>' + esc(info.minggu.replace(/ \d{4}$/, '')) + '</b>.');
+  if (staff) { teks += ' ' + esc(tt('Batas')) + ' <b>' + esc(tt('Laporan ' + info.jenis)) + '</b> ' + esc(tt('sama.')); }
+  var tutup = esc(tt('Ditutup')) + ' <b>' + esc(info.batas.replace('Sabtu', 'Sab') + ' ' + info.jam) + '</b>';
+  var isi = '<p style="margin:10px 0 0">' + teks + '</p>' +
+    (wajib ? '<div class="pn-brw" style="margin-top:10px"><div class="pn-bar' + (selesai ? ' pn-fin' : '') + '"><i style="width:' + Math.min(100, Math.round(100 * isiN / wajib)) + '%"></i></div></div>' : '') +
+    '<p class="m" style="margin:8px 0 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>' + (wajib ? isiN + ' / ' + wajib + ' ' + esc(tt(staff ? 'anggota selesai' : 'rekan selesai')) : '') + '</span><span>' + tutup + '</span></p>';
+  var t = [];
+  if (wajib && !selesai) { t.push(asmTombol(true, isiN ? 'Lanjutkan asesmen' : 'Isi asesmen', "buka('nilai')")); }
+  if (staff || danton) { t.push(asmTombol(false, staff ? 'Ingatkan tim' : 'Ingatkan rekan', 'pgBuka()', true)); }
+  return asmBingkai(staff ? 'Asesmen tim' : 'Asesmen rekan', '<span class="pn-chip ' + (selesai ? 'pn-k3' : 'pn-k2') + '">' + esc(selesai ? '✓ ' + tt('Selesai') : tt('Terbuka')) + '</span>', isi, t);
 }
 function pgSekarang() { return new Date(Date.now() + 7 * 3600000).toISOString().replace('T', ' ').substring(0, 19); }   // WIB
 function pgTglPendek(t) { return +t.substring(8, 10) + ' ' + PG_BL[+t.substring(5, 7) - 1]; }
@@ -32,9 +69,9 @@ function pgLinkSah(v) { return /^https:\/\/\S+$/.test(v); }
 
 /* Pesan grup selalu berbahasa Indonesia */
 function pgTeks(o) {
-  var i = o.info, dua = o.asesmen && o.laporan, per = o.laporan && o.jenis === 'Bulanan' && !o.asesmen ? i.bulan : 'Minggu ' + i.minggu;
+  var i = o.info, dua = o.asesmen && o.laporan, per = o.laporan && o.jenis === 'Bulanan' && !o.asesmen ? i.bulan : (dua ? i.minggu : 'Minggu ' + i.minggu);
   var lap = 'Laporan ' + o.jenis, rapat = 'Rapat ' + o.jenis, batas = '*' + i.batas + ' pukul ' + i.jam + '*';
-  var judul = dua ? 'PENGINGAT ' + (o.jenis === 'Bulanan' ? 'ASESMEN DAN LAPORAN BULANAN' : 'MINGGUAN') : (o.asesmen ? 'PENGINGAT ASESMEN' : 'PENGINGAT ' + lap.toUpperCase());
+  var judul = dua ? 'PENGINGAT ' + o.jenis.toUpperCase() : (o.asesmen ? 'PENGINGAT ASESMEN' : 'PENGINGAT ' + lap.toUpperCase());
   var t = '*' + judul + '*\n' + per + '\n\n';
   if (dua) { t += 'Teman-teman, mohon diselesaikan sebelum ' + batas + ':\n\n*1. Asesmen rekan setim*\n' + pgTautanAs() + '\n\n*2. ' + lap + '* (bahan evaluasi ' + rapat + ')\n' + o.link; }
   else if (o.asesmen) { t += 'Teman-teman, Asesmen rekan setim sudah dibuka.\nMohon diisi sebelum ' + batas + '.\n\nIsi di sini:\n' + pgTautanAs(); }
@@ -97,7 +134,7 @@ function pgGambar(o, logo) {
 async function pgBuka() {
   PG.info = null; PG.asesmen = true; PG.laporan = true; PG.jenis = '';
   dlg('<h3>' + esc(tt('Kirim pengingat')) + '</h3><p class="m">' + esc(tt('Memuat…')) + '</p>');
-  var rs = await Promise.all([ambil('nilai_peer_tinjau', {}), ambil('final_ringkas', fnlData(), {cache: true})]);
+  var st = khStaff(), rs = await Promise.all([ambil(st ? 'nilai_peer_tinjau' : 'nilai_peer_lihat', {}), st ? ambil('final_ringkas', fnlData(), {cache: true}) : null]);   // WM: Hari Rapat = Sabtu terakhir bulan
   if (!el('dlg')) { return; }
   var a = rs[0] && rs[0].kode_hasil === 'OK' ? rs[0].data : null, f = rs[1] && rs[1].kode_hasil === 'OK' ? rs[1].data : null;
   PG.info = pgInfo(pgSekarang(), a && a.siklus, f && f.periode);
@@ -167,3 +204,4 @@ async function pgBagikan() {
 }
 Object.assign(KAMUS, {'Kirim pengingat': 'Send reminder', 'Rekan setim, minggu ini': 'Teammates, this week', 'Asesmen sedang tidak dibuka': 'Assessment is not open', 'PPT di Canva': 'Slides in Canva', 'Laporan': 'Report',
   'Mingguan': 'Weekly', 'Bulanan': 'Monthly', 'Tautan PPT': 'Slides link', 'Batas waktu': 'Deadline', 'Isi tautan PPT yang diawali https://': 'Enter a slides link starting with https://', 'Kartu pengingat': 'Reminder card', 'Gambar pengingat disimpan.': 'Reminder image saved.'});
+Object.assign(KAMUS, {"Asesmen rekan": "Peer assessment", "Asesmen tim": "Team assessment", "Pengingat tim": "Team reminder", "Lanjutkan asesmen": "Continue assessment", "Isi asesmen": "Start assessment", "Ingatkan rekan": "Remind peers", "Ingatkan tim": "Remind team", "Asesmen belum dibuka": "Assessment not open yet", "Ingatkan tim di grup WhatsApp untuk mengisi": "Remind the team in the WhatsApp group to fill in", "Semua anggota sudah Anda nilai.": "You have assessed every member.", "Semua rekan sudah Anda nilai. Terima kasih.": "You have assessed every peer. Thank you.", "Asesmen minggu ini sedang dibuka.": "This week's assessment is open.", "Nilai anggota tim Anda untuk minggu": "Assess your team members for week", "Nilai rekan setim Anda untuk minggu": "Assess your teammates for week", "sama.": "uses the same deadline.", "Batas": "The deadline for", "rekan selesai": "peers done", "anggota selesai": "members done"});
