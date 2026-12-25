@@ -1464,10 +1464,25 @@ async function snPeerMuat() {
   if (!SN.siklus && r.data.siklus) { caAlias('nilai_peer_tinjau', {}, {siklus_id: r.data.siklus.id}); }
   SN.p = r.data; if (baru !== tua) { snPeerGambar(); }
 }
-function snFoto(id, nama) { return fotoAvt(awalNama(nama), {id: id, ada_foto: true}); }
+var SN_ORANG = {};   // WEB 1225: jenis kelamin dan ada/tidaknya foto diambil dari data tim yang sudah termuat (warna inisial)
+function snOrangPindai(x, dalam) {
+  if (!x || typeof x !== 'object' || dalam > 12) { return; }
+  if (Array.isArray(x)) { x.forEach(function (v) { snOrangPindai(v, dalam + 1); }); return; }
+  var id = x.id || x.person_id || x.wm_id;
+  if (id && typeof x.jk === 'string' && x.jk) { var o = SN_ORANG[id] || (SN_ORANG[id] = {}); o.jk = x.jk; if (typeof x.ada_foto === 'boolean') { o.ada_foto = x.ada_foto; } }
+  Object.keys(x).forEach(function (k) { snOrangPindai(x[k], dalam + 1); });
+}
+function snOrangKumpul() { Object.keys(CA).forEach(function (k) { var c = CA[k]; if (c && c.r && c.r.data) { snOrangPindai(c.r.data, 0); } }); }
+function snOrangKurang() { return ((SN.p && SN.p.anggota) || []).some(function (a) { return !SN_ORANG[a.dinilai_id] || a.peer.some(function (x) { return !SN_ORANG[x.penilai_id]; }); }); }
+async function snOrangLengkapi() {
+  var r = await ambil('tim_saya', {}, {senyap: true});
+  if (r.kode_hasil === 'OK') { snOrangPindai(r.data, 0); if (el('snWadah') && SN.tab === 'peer') { snPeerGambar(true); } }
+}
+function snFoto(id, nama) { var o = SN_ORANG[id] || {}; return fotoAvt(awalNama(nama), {id: id, ada_foto: o.ada_foto !== false, jk: o.jk}); }
 function snAngka(n) { return esc(String(n).replace('.', ',')); }
-function snPeerGambar() {   // WEB 1223: satu kartu per orang yang dinilai (terlipat); penilai menjorok di dalamnya
+function snPeerGambar(tanpaLengkapi) {   // WEB 1223: satu kartu per orang yang dinilai (terlipat); penilai menjorok di dalamnya
   var w = el('snWadah'), d = SN.p; if (!w || !d) { return; }
+  snOrangKumpul();
   var h = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Tinjau Peer')) + '</h2><span class="grow"></span>' + snPilihSiklus(d.pilihan, d.siklus && d.siklus.id) + '</div>' +
     '<p class="m" style="margin:6px 0 0">' + esc(tt('Ketuk nama untuk melihat penilainya.')) + '</p></div>';
   if (!d.siklus) { h += '<div class="kartu"><p class="m">' + esc(tt('Belum ada siklus asesmen.')) + '</p></div>'; }
@@ -1480,6 +1495,7 @@ function snPeerGambar() {   // WEB 1223: satu kartu per orang yang dinilai (terl
       '<div class="sn-dl"' + (buka ? '' : ' hidden') + '><p>' + esc(tt('Penilai')) + '</p><div class="sn-grp">' + (a.peer.length ? a.peer.map(snPeerBaris).join('') : '<div class="m">' + esc(tt('Belum ada asesmen Peer yang lengkap.')) + '</div>') + '</div></div></div>';
   });
   w.innerHTML = h;
+  if (!tanpaLengkapi && snOrangKurang()) { snOrangLengkapi(); }
   try { fotoMuat(); } catch (e) { }
 }
 function snGerak(d, buka) {   // WEB 1224: daftar penilai membuka/menutup dengan animasi tinggi

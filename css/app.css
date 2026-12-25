@@ -3098,3 +3098,5 @@ details.rb-rk>.rk-isi,details.rb-rk>.rb-bw{padding-top:8px;grid-template-columns
 .rk-hd .rk-ha .rk-ik,.pj-hd .rk-ha .rk-ik,.sm-hd .rk-ha .rk-ik,.pj-lh .pn-st .rk-ha>button.rk-ik{width:32px;height:32px;min-width:32px;min-height:32px;padding:0}
 .sn-br{min-height:40px}.sn-br .sn-tb{position:relative;width:30px;height:30px;min-width:30px}.sn-tb svg{width:15px;height:15px}.sn-tb::after{content:'';position:absolute;inset:-5px}
 .sn-br{padding-right:8px}
+/* WEB 1225: inisial berwarna menurut jenis kelamin tetap terlihat di atas latar bidang */
+.sn-o .avt.jl{background:#cfe2fb;color:#1d4a82}.sn-o .avt.jp{background:#fbd3e3;color:#86274f}
