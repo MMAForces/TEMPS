@@ -1,4 +1,4 @@
-/* TEMPS-Web | js/app/44-pengingat.js | Web 1220 | 25 Des 2026
+/* TEMPS-Web | js/app/44-pengingat.js | Web 1222 | 25 Des 2026
    Beranda Staff dan WM: kartu Asesmen + tombol pengingat (Asesmen dan/atau Weekly/Monthly Report) ke grup WhatsApp, berupa gambar kartu + teks.
    Hanya MEMBACA aksi yang sudah ada: nilai_peer_tinjau (siklus asesmen) dan final_ringkas (Hari Rapat). Tautan report diatur Staff di Konfigurasi (aksi server tautan_report_lihat/_simpan). Selama server belum punya aksi itu, tautan diisi per perangkat. */
 var PG = {asesmen: true, laporan: true, jenis: '', blob: null, url: '', info: null};
@@ -178,9 +178,9 @@ async function pgPratinjau() {
   dlg('<h3 class="pg-isi">' + esc(tt('Kirim pengingat')) + '</h3><p class="m">' + esc(tt('Pratinjau pesan di grup WhatsApp. Pilih grup tujuan pada langkah berikutnya.')) + '</p>' +
     '<div class="wa"><div class="wa-h"><div class="wa-av">' + WA_IK.orang + '</div><div class="wa-hn"><b>' + esc(tt('Grup WhatsApp')) + '</b><span>' + esc(tt('Pratinjau pesan')) + '</span></div></div>' +
     '<div class="wa-b"><div class="wa-m wa-g" id="waG"><div class="wa-gs"></div></div><div class="wa-m wa-t"><div class="wa-tx" style="overflow-wrap:anywhere">' + esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>') + '</div><div class="wa-w">' + jam + ' ' + WA_TICK + '</div></div></div></div>' +
-    '<p class="m" id="rkWaKet" role="status" hidden></p><div class="rk-wbs dlg-bisa-x"><button type="button" class="rk-wb" id="pgBagiBtn" onclick="pgBagikan()" disabled>' + IK_KIRIM + esc(tt('Bagikan ke grup')) + '</button>' +
-    '<button type="button" class="s rk-wb" onclick="pgSalin()">' + IK_SALIN + '<span>' + esc(tt('Salin teks')) + '</span></button><button type="button" class="s rk-wb" id="pgUnduhBtn" onclick="pgUnduh()" disabled>' + IK_UNDUH + esc(tt('Simpan gambar')) + '</button>' +
-    '<button type="button" class="s rk-wb" onclick="pgForm()">' + esc(tt('Kembali')) + '</button></div>');
+    '<p class="m" id="rkWaKet" role="status" hidden></p><div class="rk-wbs dlg-bisa-x" style="flex-wrap:nowrap">' +
+    '<button type="button" class="s rk-wb" id="pgSalinGbr" style="flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;padding-left:6px;padding-right:6px;gap:6px;font-size:clamp(11.5px,3.4vw,13.5px)" onclick="pgSalinGambar()" disabled>' + IK_SALIN + '<span>' + esc(tt('Copy gambar')) + '</span></button>' +
+    '<button type="button" class="rk-wb" id="pgBagiBtn" style="flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;padding-left:6px;padding-right:6px;gap:6px;font-size:clamp(11.5px,3.4vw,13.5px)" onclick="pgBagikan()" disabled>' + IK_KIRIM + esc(tt('Ingatkan Team')) + '</button></div>');
   try {
     await sertMuatSkrip(SRT_LIB.qr, function () { return typeof window.qrcode === 'function'; });
     try { await Promise.all([document.fonts.load('400 40px "DM Serif Display"'), document.fonts.load('400 24px "DM Sans"'), document.fonts.load('700 24px "DM Sans"')]); } catch (x) { /* pakai fon cadangan */ }
@@ -193,33 +193,34 @@ async function pgPratinjau() {
     if (PG.kirim !== S || !el('waG')) { return; }
     el('waG').remove(); rkKirimKet(tt('Gambar kartu tidak dapat dibuat. Pesan teks tetap bisa dikirim.'));
   }
-  if (PG.kirim === S) { var b = el('pgBagiBtn'), u = el('pgUnduhBtn'); if (b) { b.disabled = false; } if (u && S.blob) { u.disabled = false; } }
+  if (PG.kirim === S) { var b = el('pgBagiBtn'), u = el('pgSalinGbr'); if (b) { b.disabled = false; } if (u && S.blob) { u.disabled = false; } }
 }
-function pgSalin() {
-  var t = PG.kirim.teks, ok = function () { rkKirimKet(tt('Tersalin')); };
-  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(ok, function () { rkSalinCadangan(t, ok); }); } else { rkSalinCadangan(t, ok); }
+async function pgSalinGambar() {
+  var S = PG.kirim; if (!S || !S.blob) { return; }
+  var ok = await rkTulisPapan(S.blob);
+  if (!ok) { pgUnduh(); rkKirimKet(tt('Gambar tidak bisa disalin di peramban ini, jadi disimpan ke perangkat.')); return; }
+  var b = el('pgSalinGbr'); if (b) { b.innerHTML = IK_CEK + '<span>' + esc(tt('Tersalin')) + '</span>'; clearTimeout(PG.salinT); PG.salinT = setTimeout(function () { var x = el('pgSalinGbr'); if (x) { x.innerHTML = IK_SALIN + '<span>' + esc(tt('Copy gambar')) + '</span>'; } }, 1800); }
 }
 function pgUnduh() {
   if (!PG.url) { return; }
   var a = document.createElement('a'); a.href = PG.url; a.download = 'Pengingat ' + PG.info.sabtu + '.png'; document.body.appendChild(a); a.click(); a.remove();
   rkKirimKet(tt('Gambar pengingat disimpan.'));
 }
-async function pgBagikan() {
-  var S = PG.kirim, hp = rkHp(), data = null;
-  if (navigator.share) {
+async function pgBagikan() {   // WEB 1222: gambar disalin; HP: lembar bagikan (gambar + teks); komputer: tautan wa.me
+  var S = PG.kirim, salin = rkTulisPapan(S.blob), data = null;
+  if (rkHp() && navigator.share) {
     if (S.blob) { try { var f = new File([S.blob], 'Pengingat ' + PG.info.sabtu + '.png', {type: 'image/png'}); if (navigator.canShare && navigator.canShare({files: [f]})) { data = {files: [f], text: S.teks}; } } catch (e) { data = null; } }
-    if (!data && hp) { data = {text: S.teks}; }
+    if (!data) { data = {text: S.teks}; }
+    navigator.share(data).then(function () { tutupDlg(); }, function () {}); return;
   }
-  if (data) { if (!hp && S.blob && navigator.clipboard && window.ClipboardItem) { try { navigator.clipboard.write([new ClipboardItem({'image/png': S.blob})]).catch(function () {}); } catch (e) { /* abaikan */ } } navigator.share(data).then(function () { tutupDlg(); }, function () {}); return; }
-  var gbr = false;
-  if (S.blob && navigator.clipboard && window.ClipboardItem) { try { await navigator.clipboard.write([new ClipboardItem({'image/png': S.blob})]); gbr = true; } catch (e) { gbr = false; } }
-  var w = window.open((hp ? 'https://wa.me/?text=' : 'https://web.whatsapp.com/send?text=') + encodeURIComponent(S.teks), '_blank');
-  if (!w) { rkKirimKet(tt('Peramban menahan jendela baru. Izinkan pop-up, atau pakai tombol Salin teks.')); return; }
+  var disalin = await salin, w = window.open('https://wa.me/?text=' + encodeURIComponent(S.teks), '_blank');
+  if (!w) { rkKirimKet(tt('Peramban menahan jendela baru. Izinkan pop-up untuk TEMPS, lalu tekan lagi.')); return; }
   try { w.opener = null; } catch (e) { /* abaikan */ }
-  rkKirimKet(tt(gbr ? 'Gambar kartu disalin. Di WhatsApp Web pilih grup, tekan Ctrl+V, lalu kirim.' : 'Gambar tidak dapat disalin. Pakai tombol Simpan gambar, lalu lampirkan di grup.'));
+  rkKirimKet(tt(disalin ? 'Teks sudah terisi dan gambar tersalin. Pilih grup, tempel gambar (Ctrl+V), lalu kirim.' : 'Teks sudah terisi. Gambar tidak tersalin: tekan Copy gambar, lalu tempel di grup.'));
 }
 Object.assign(KAMUS, {'Kirim pengingat': 'Send reminder', 'Rekan setim, minggu ini': 'Teammates, this week', 'Asesmen sedang tidak dibuka': 'Assessment is not open', 'PPT di Canva': 'Slides in Canva', 'Laporan': 'Report',
   'Mingguan': 'Weekly', 'Bulanan': 'Monthly', 'Tautan PPT': 'Slides link', 'Batas waktu': 'Deadline', 'Isi tautan PPT yang diawali https://': 'Enter a slides link starting with https://', 'Kartu pengingat': 'Reminder card', 'Gambar pengingat disimpan.': 'Reminder image saved.'});
 Object.assign(KAMUS, {"Asesmen Rekan": "Peer Assessment", "Asesmen Tim": "Team Assessment", "Pengingat Tim": "Team Reminder", "Lanjutkan asesmen": "Continue assessment", "Isi asesmen": "Start assessment", "Ingatkan rekan": "Remind peers", "Ingatkan tim": "Remind team", "Asesmen belum dibuka": "Assessment not open yet", "Ingatkan tim di grup WhatsApp untuk mengisi": "Remind the team in the WhatsApp group to fill in", "Semua anggota sudah Anda nilai.": "You have assessed every member.", "Semua rekan sudah Anda nilai. Terima kasih.": "You have assessed every peer. Thank you.", "Asesmen minggu ini sedang dibuka.": "This week's assessment is open.", "Nilai anggota tim Anda untuk minggu": "Assess your team members for week", "Nilai rekan setim Anda untuk minggu": "Assess your teammates for week", "sama.": "uses the same deadline.", "Batas": "The deadline for", "rekan selesai": "peers done", "anggota selesai": "members done"});
 Object.assign(KAMUS, {'Tautan Weekly/Monthly Report': 'Weekly/Monthly Report link', 'Tautan disimpan.': 'Link saved.'});
 Object.assign(KAMUS, {'ditutup di waktu yang sama.': 'closes at the same time.'});
+Object.assign(KAMUS, {'Ingatkan Team': 'Remind team'});
