@@ -86,7 +86,7 @@ function pgTautanAs() { return location.origin + '/assessment'; }
 function pgTeks(o) {
   var i = o.info, dua = o.asesmen && o.laporan, per = o.laporan && o.jenis === 'Bulanan' && !o.asesmen ? i.bulan : (dua ? i.minggu : 'Minggu ' + i.minggu);
   var lap = pgRep(o.jenis), batas = '*' + i.batas + ' pukul ' + i.jam + '*';
-  var judul = dua ? (o.jenis === 'Bulanan' ? 'REMINDER!' : 'PENGINGAT MINGGUAN') : (o.asesmen ? 'PENGINGAT ASESMEN' : 'PENGINGAT ' + lap.toUpperCase());
+  var judul = dua ? 'REMINDER!' : (o.asesmen ? 'PENGINGAT ASESMEN' : 'PENGINGAT ' + lap.toUpperCase());
   var t = '*' + judul + '*\n' + per + '\n\n';
   if (dua) { t += 'Teman-teman, mohon diselesaikan sebelum ' + batas + ':\n\n*1. Asesmen rekan setim*\n' + pgTautanAs() + '\n\n*2. ' + lap + '*\n' + o.link; }
   else if (o.asesmen) { t += 'Teman-teman, Asesmen rekan setim sudah dibuka.\nMohon diisi sebelum ' + batas + '.\n\nIsi di sini:\n' + pgTautanAs(); }
@@ -106,7 +106,7 @@ function pgKaki(c, W, H, logo, bul) {   // WEB 1224: kaki gambar seperti gambar 
   var y = H - 96, xi = W - 44 - 60;
   c.save(); c.shadowColor = 'rgba(11,79,77,.35)'; c.shadowBlur = 14; c.shadowOffsetY = -6; c.fillStyle = '#D3EAE5'; c.fillRect(0, y, W, 96); c.restore();
   c.fillStyle = '#0E7C7B'; c.fillRect(0, y, W, 5);
-  pgTulis(c, bul ? 'Reminder!' : 'Pengingat Mingguan', 44, y + 43, pgFont(600, 26), '#12312D'); pgTulis(c, 'Abaikan jika sudah mengisinya.', 44, y + 75, pgFont(400, 21), '#4F6B67');
+  pgTulis(c, 'Reminder!', 44, y + 43, pgFont(600, 26), '#12312D'); pgTulis(c, 'Abaikan jika sudah mengisinya.', 44, y + 75, pgFont(400, 21), '#4F6B67');
   if (logo) { c.save(); rkgRR(c, xi, y + 20, 60, 60, 15); c.clip(); c.drawImage(logo, xi, y + 20, 60, 60); c.restore(); }
   pgTulis(c, 'TEMPS', xi - 15, y + 49, pgFont(400, 39, true), '#0E7C7B', 'right'); pgTulis(c, 'Team Management & Performance System', xi - 15, y + 78, pgFont(400, 17), '#4F6B67', 'right');
 }
@@ -115,13 +115,13 @@ function pgGambar(o, logo) {
   var c = cv.getContext('2d'), g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#EEF7F5'); g.addColorStop(1, '#ffffff'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.textBaseline = 'alphabetic';
   g = c.createLinearGradient(0, 0, W, 150); g.addColorStop(0, '#0B4F4D'); g.addColorStop(1, '#0E7C7B'); c.fillStyle = g; c.fillRect(0, 0, W, 150);
   var x0 = 44; if (logo) { c.save(); rkgRR(c, 44, 29, 92, 92, 22); c.clip(); c.drawImage(logo, 44, 29, 92, 92); c.restore(); x0 = 158; }
-  var bul = o.jenis === 'Bulanan', judul = dua ? (bul ? 'Reminder!' : 'Pengingat Mingguan') : (o.asesmen ? 'Asesmen Mingguan' : pgRep(o.jenis));
+  var bul = o.jenis === 'Bulanan', judul = dua ? 'Reminder!' : (o.asesmen ? 'Asesmen Mingguan' : pgRep(o.jenis));
   var sub = dua ? 'Asesmen dan ' + pgRep(o.jenis) : (o.asesmen ? 'Penilaian rekan setim (Peer)' : 'PPT di Canva');
   var per = !o.asesmen && bul ? i.bulan : i.minggu;
   pgTulis(c, judul, x0, 76, pgFont(400, 42, true), '#ffffff'); pgTulis(c, sub, x0, 112, pgFont(400, 22), '#CFEDE9');
   c.font = pgFont(600, 22); var pw = c.measureText(per).width + 44; c.fillStyle = 'rgba(255,255,255,.18)'; rkgRR(c, W - 40 - pw, 49, pw, 52, 26); c.fill(); pgTulis(c, per, W - 40 - pw / 2, 83, pgFont(600, 22), '#ffffff', 'center');
   var y;
-  if (dua) { pgTulis(c, bul ? 'Tugas Bulanan' : 'Dua Tugas Mingguan', W / 2, 252, pgFont(400, 66, true), '#12312D', 'center'); y = 292; }
+  if (dua) { pgTulis(c, 'Tugas ' + (bul ? 'Bulanan' : 'Mingguan'), W / 2, 252, pgFont(400, 66, true), '#12312D', 'center'); y = 292; }
   else {
     pgTulis(c, o.asesmen ? 'Sudah isi Asesmen' : 'Sudah update ' + pgRep(o.jenis), W / 2, 262, pgFont(400, 78, true), '#12312D', 'center');
     pgTulis(c, (!o.asesmen && bul ? 'bulan' : 'minggu') + ' ini?', W / 2, 348, pgFont(400, 78, true), '#0E7C7B', 'center'); y = 400;
