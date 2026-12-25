@@ -3161,3 +3161,5 @@ details.rb-rk>summary>h4{position:static!important;top:auto!important;margin:0!i
 .skp-d>summary::after{grid-column:3;grid-row:1}.skp-d>summary>.skp-ch{grid-column:1/-1;grid-row:2;gap:4px}.skp-d>summary>.skp-ch:empty{display:none}.skp-d>summary .pn-chip{font-size:11px;padding:2px 8px}
 .skp-d .rb-wi>.skp-g,.skp-d .rb-wi>.skp-k{padding:4px 10px 10px}.skp-d .skp-g{gap:8px}.skp-w .skp-d .skp-g>.kartu.skp-c{padding:12px 14px;margin:0;border-radius:14px}.skp-d .skp-sk{font-size:24px;margin:2px 0}
 .pk-t .pk-lintas{padding-bottom:0}
+/* Web 1243: judul kartu di dalam kartu anggota tidak menempel. Saat kartu dibuka, wadahnya overflow:hidden sehingga judul sticky (lk-a) terdorong turun lalu melompat balik. */
+.skp-d .kartu>.lk1{position:relative!important;top:auto!important}
