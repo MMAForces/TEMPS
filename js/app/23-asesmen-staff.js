@@ -1482,11 +1482,20 @@ function snPeerGambar() {   // WEB 1223: satu kartu per orang yang dinilai (terl
   w.innerHTML = h;
   try { fotoMuat(); } catch (e) { }
 }
+function snGerak(d, buka) {   // WEB 1224: daftar penilai membuka/menutup dengan animasi tinggi
+  if (d._gerak) { d._gerak.cancel(); d._gerak = null; }
+  if (!d.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { d.hidden = !buka; return; }
+  d.hidden = false;
+  var penuh = {height: d.offsetHeight + 'px', paddingTop: '8px', paddingBottom: '10px', opacity: 1}, nol = {height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0};
+  d.style.overflow = 'hidden';
+  var a = d._gerak = d.animate(buka ? [nol, penuh] : [penuh, nol], {duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)'});
+  a.onfinish = function () { d._gerak = null; d.style.overflow = ''; if (!buka) { d.hidden = true; } };
+}
 function snPeerLipat(tombol, id) {
   var k = tombol.parentNode, buka = !k.classList.contains('buka');
-  Array.prototype.forEach.call(document.querySelectorAll('#snWadah .sn-o.buka'), function (x) { x.classList.remove('buka'); x.querySelector('.sn-dl').hidden = true; x.querySelector('.sn-kp').setAttribute('aria-expanded', 'false'); });
+  Array.prototype.forEach.call(document.querySelectorAll('#snWadah .sn-o.buka'), function (x) { x.classList.remove('buka'); snGerak(x.querySelector('.sn-dl'), false); x.querySelector('.sn-kp').setAttribute('aria-expanded', 'false'); });
   SN.buka = buka ? id : '';
-  if (buka) { k.classList.add('buka'); k.querySelector('.sn-dl').hidden = false; tombol.setAttribute('aria-expanded', 'true'); }
+  if (buka) { k.classList.add('buka'); snGerak(k.querySelector('.sn-dl'), true); tombol.setAttribute('aria-expanded', 'true'); }
 }
 var SN_IK_SEMBUNYI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.9 10.9 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-2.6 3.4M6.6 6.6C3.9 8.4 2.5 12 2.5 12s3.5 7 9.5 7c1.6 0 3-.5 4.2-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 var SN_IK_BATAL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>';

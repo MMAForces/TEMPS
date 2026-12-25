@@ -3092,3 +3092,9 @@ details.rb-rk>.rk-isi,details.rb-rk>.rb-bw{padding-top:8px;grid-template-columns
 .sn-bk{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}.sn-sk{font-weight:700;font-size:13.5px;background:var(--chip);border-radius:99px;padding:2px 9px}
 .sn-br .sn-tb{width:44px;height:44px;min-height:0;margin:0;padding:0;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;background:transparent;border:1px solid var(--fline);box-shadow:none;color:var(--t)}.sn-br .sn-tb.m{color:#c0392b}
 .sn-km{flex-basis:100%;font-size:12.5px;opacity:.75;padding:0 6px 5px 38px;overflow-wrap:anywhere}
+.sn-pn{transition:transform .26s ease,margin .26s ease}
+/* WEB 1224: tombol bulat harus bulat sempurna (aturan umum tombol memberi min-height 38-40px) dan tombol Tinjau Peer seukuran foto kecil */
+.pj-i,.pf-ik,.pf-pb button,.sj-fb button{min-height:0}
+.rk-hd .rk-ha .rk-ik,.pj-hd .rk-ha .rk-ik,.sm-hd .rk-ha .rk-ik,.pj-lh .pn-st .rk-ha>button.rk-ik{width:32px;height:32px;min-width:32px;min-height:32px;padding:0}
+.sn-br{min-height:40px}.sn-br .sn-tb{position:relative;width:30px;height:30px;min-width:30px}.sn-tb svg{width:15px;height:15px}.sn-tb::after{content:'';position:absolute;inset:-5px}
+.sn-br{padding-right:8px}

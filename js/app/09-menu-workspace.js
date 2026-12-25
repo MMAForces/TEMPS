@@ -484,7 +484,7 @@ async function fotoMuat() {
   ids = ids.slice(0, 60);
   ids.forEach(function (id) { FOTO_MINTA[id] = 1; });
   for (var j = 0; j < ids.length; j += 12) {
-    var r = await ambil('foto_kecil', {ids: ids.slice(j, j + 12)});
+    var r = await ambil('foto_kecil', {ids: ids.slice(j, j + 12)}, {senyap: true});
     if (r.kode_hasil === 'OK' && r.data) { fotoTerima(r.data); fotoTempel(); }
   }
 }

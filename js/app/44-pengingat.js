@@ -1,4 +1,4 @@
-/* TEMPS-Web | js/app/44-pengingat.js | Web 1222 | 25 Des 2026
+/* TEMPS-Web | js/app/44-pengingat.js | Web 1224 | 25 Des 2026
    Beranda Staff dan WM: kartu Asesmen + tombol pengingat (Asesmen dan/atau Weekly/Monthly Report) ke grup WhatsApp, berupa gambar kartu + teks.
    Hanya MEMBACA aksi yang sudah ada: nilai_peer_tinjau (siklus asesmen) dan final_ringkas (Hari Rapat). Tautan report diatur Staff di Konfigurasi (aksi server tautan_report_lihat/_simpan). Selama server belum punya aksi itu, tautan diisi per perangkat. */
 var PG = {asesmen: true, laporan: true, jenis: '', blob: null, url: '', info: null};
@@ -47,7 +47,7 @@ function asmKartu(a) {
   if (!staff && (!buka || (!wajib && !danton))) { return ''; }
   if (!buka) {
     return asmBingkai('Pengingat Tim', '<span class="pn-chip pn-k0">' + esc(tt('Asesmen belum dibuka')) + '</span>',
-      '<p style="margin:10px 0 0">' + esc(tt('Ingatkan tim di grup WhatsApp untuk mengisi')) + ' <b>' + esc(pgRep(info.jenis)) + '</b>.</p><p class="m" style="margin:8px 0 0">' + esc(tt('Batas waktu')) + ': <b>' + esc(info.batas + ' ' + info.jam) + '</b></p>',
+      '<p style="margin:10px 0 0">' + esc(tt('Ingatkan tim di grup WhatsApp untuk mengisi')) + ' <b>' + esc(pgRep(info.jenis)) + '</b>.</p><p class="m" style="margin:8px 0 0">' + esc(tt('Deadline')) + ': <b>' + esc(info.batas + ' ' + info.jam) + '</b></p>',
       [asmTombol(false, 'Ingatkan tim', 'pgBuka()', true)]);
   }
   var teks = selesai ? esc(tt(staff ? 'Semua anggota sudah Anda nilai.' : 'Semua rekan sudah Anda nilai. Terima kasih.'))
@@ -102,6 +102,14 @@ function pgQr(c, teks, x, y, sisi) {
 function pgFont(w, px, serif) { return w + ' ' + px + 'px ' + (serif ? '"DM Serif Display",serif' : '"DM Sans",sans-serif'); }
 function pgTulis(c, s, x, y, font, warna, rata) { c.font = font; c.fillStyle = warna; c.textAlign = rata || 'left'; c.fillText(s, x, y); }
 function pgBaris(c, s, x, y, lebar, lh, font, warna, rata) { c.font = font; rkgWrap(c, s, lebar).forEach(function (b, i) { pgTulis(c, b, x, y + i * lh, font, warna, rata); }); return y + rkgWrap(c, s, lebar).length * lh; }
+function pgKaki(c, W, H, logo, bul) {   // WEB 1224: kaki gambar seperti gambar RKH: keterangan di kiri, logo + TEMPS di kanan
+  var y = H - 96, xi = W - 44 - 60;
+  c.save(); c.shadowColor = 'rgba(11,79,77,.35)'; c.shadowBlur = 14; c.shadowOffsetY = -6; c.fillStyle = '#D3EAE5'; c.fillRect(0, y, W, 96); c.restore();
+  c.fillStyle = '#0E7C7B'; c.fillRect(0, y, W, 5);
+  pgTulis(c, 'Pengingat ' + (bul ? 'Bulanan' : 'Mingguan'), 44, y + 43, pgFont(600, 26), '#12312D'); pgTulis(c, 'Abaikan jika sudah mengisinya.', 44, y + 75, pgFont(400, 21), '#4F6B67');
+  if (logo) { c.save(); rkgRR(c, xi, y + 20, 60, 60, 15); c.clip(); c.drawImage(logo, xi, y + 20, 60, 60); c.restore(); }
+  pgTulis(c, 'TEMPS', xi - 15, y + 49, pgFont(400, 39, true), '#0E7C7B', 'right'); pgTulis(c, 'Team Management & Performance System', xi - 15, y + 78, pgFont(400, 17), '#4F6B67', 'right');
+}
 function pgGambar(o, logo) {
   var i = o.info, dua = o.asesmen && o.laporan, cv = document.createElement('canvas'), W = 1080, H = 1350; cv.width = W; cv.height = H;
   var c = cv.getContext('2d'), g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#EEF7F5'); g.addColorStop(1, '#ffffff'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.textBaseline = 'alphabetic';
@@ -119,30 +127,29 @@ function pgGambar(o, logo) {
     pgTulis(c, (!o.asesmen && bul ? 'bulan' : 'minggu') + ' ini?', W / 2, 348, pgFont(400, 78, true), '#0E7C7B', 'center'); y = 400;
   }
   c.fillStyle = '#0E3F3C'; rkgRR(c, 44, y, W - 88, 140, 30); c.fill();
-  pgTulis(c, dua ? 'Batas waktu keduanya' : 'Batas waktu', 90, y + 52, pgFont(400, 24), '#BFE5E0'); pgTulis(c, i.batas, 90, y + 110, pgFont(400, 50, true), '#ffffff'); pgTulis(c, i.jam, W - 90, y + 95, pgFont(700, 62), '#FFD97A', 'right');
+  pgTulis(c, dua ? 'Deadline keduanya' : 'Deadline', 90, y + 52, pgFont(400, 24), '#BFE5E0'); pgTulis(c, i.batas, 90, y + 110, pgFont(400, 50, true), '#ffffff'); pgTulis(c, i.jam, W - 90, y + 95, pgFont(700, 62), '#FFD97A', 'right');
   y += 168;
   var lapIsi = bul ? 'Rangkuman kegiatan dan capaian bulan ini.' : 'Kegiatan dan progres minggu ini.';
   if (dua) {
     [['Asesmen', 'Nilai setiap rekan setim Anda.', 'Jujur, berdasarkan kejadian minggu ini.', pgTautanAs(), 'Pindai untuk menilai'],
       [pgRep(o.jenis), 'Isi slide bagian Anda.', lapIsi, o.link, 'Pindai untuk mengisi']].forEach(function (s) {
-      c.fillStyle = '#ffffff'; rkgRR(c, 44, y, W - 88, 336, 30); c.fill(); c.strokeStyle = '#D7ECE7'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = '#ffffff'; rkgRR(c, 44, y, W - 88, 352, 30); c.fill(); c.strokeStyle = '#D7ECE7'; c.lineWidth = 2; c.stroke();
       pgTulis(c, s[0], 82, y + 86, pgFont(400, 44, true), '#12312D'); var t = pgBaris(c, s[1], 82, y + 146, 610, 40, pgFont(400, 28), '#12312D'); pgBaris(c, s[2], 82, t + 16, 610, 34, pgFont(400, 24), '#4F6B67');
-      c.strokeStyle = '#D7ECE7'; rkgRR(c, 730, y + 20, 262, 262, 20); c.stroke(); pgQr(c, s[3], 732, y + 22, 258); pgTulis(c, s[4], 861, y + 316, pgFont(700, 22), '#0E7C7B', 'center'); y += 364;
+      c.strokeStyle = '#D7ECE7'; rkgRR(c, 730, y + 20, 262, 262, 20); c.stroke(); pgQr(c, s[3], 732, y + 22, 258); pgTulis(c, s[4], 861, y + 316, pgFont(700, 22), '#0E7C7B', 'center'); y += 380;
     });
-    c.fillStyle = '#D3EAE5'; c.fillRect(0, H - 96, W, 96); c.fillStyle = '#0E7C7B'; c.fillRect(0, H - 96, W, 5); pgTulis(c, 'TEMPS', W / 2, H - 34, pgFont(400, 36, true), '#0E7C7B', 'center');
+    pgKaki(c, W, H, logo, bul);
   } else {
-    var langkah = o.asesmen ? [['Buka menu Asesmen di TEMPS', 'Lewat tautan atau kode QR di bawah'], ['Nilai setiap rekan di daftar', 'Jujur, berdasarkan kejadian minggu ini'], ['Pastikan statusnya lengkap', 'Sebelum batas waktu di atas']]
+    var langkah = o.asesmen ? [['Buka menu Asesmen di TEMPS', 'Lewat tautan atau kode QR di bawah'], ['Nilai setiap rekan di daftar', 'Jujur, berdasarkan kejadian minggu ini'], ['Pastikan statusnya lengkap', 'Sebelum deadline di atas']]
       : [['Buka PPT di Canva', 'Lewat tautan atau kode QR di bawah'], ['Isi slide bagian Anda', lapIsi], ['Periksa kembali', 'Pastikan sudah lengkap sebelum rapat']];
     langkah.forEach(function (l, n) {
       c.fillStyle = '#ffffff'; rkgRR(c, 44, y, W - 88, 96, 24); c.fill(); c.strokeStyle = '#D7ECE7'; c.lineWidth = 2; c.stroke();
       c.fillStyle = '#0E7C7B'; c.beginPath(); c.arc(97, y + 48, 27, 0, Math.PI * 2); c.fill(); pgTulis(c, String(n + 1), 97, y + 57, pgFont(700, 25), '#ffffff', 'center');
       pgTulis(c, l[0], 146, y + 43, pgFont(700, 28), '#12312D'); pgTulis(c, l[1], 146, y + 75, pgFont(400, 22), '#4F6B67'); y += 112;
     });
-    c.fillStyle = '#D3EAE5'; c.fillRect(0, H - 300, W, 300); c.fillStyle = '#0E7C7B'; c.fillRect(0, H - 300, W, 5);
-    pgTulis(c, 'Pindai untuk mengisi', 44, H - 180, pgFont(400, 42, true), '#12312D'); pgTulis(c, o.asesmen ? pgTautanAs().replace('https://', '') : 'PPT ' + pgRep(o.jenis) + ' di Canva', 44, H - 136, pgFont(400, 24), '#4F6B67');
-    pgTulis(c, 'TEMPS', 44, H - 70, pgFont(400, 36, true), '#0E7C7B'); pgQr(c, o.asesmen ? pgTautanAs() : o.link, W - 284, H - 270, 240);
+    pgTulis(c, 'Pindai untuk mengisi', 44, H - 244, pgFont(400, 42, true), '#12312D'); pgTulis(c, o.asesmen ? pgTautanAs().replace('https://', '') : 'PPT ' + pgRep(o.jenis) + ' di Canva', 44, H - 196, pgFont(400, 24), '#4F6B67');
+    pgQr(c, o.asesmen ? pgTautanAs() : o.link, W - 284, H - 350, 240);
+    pgKaki(c, W, H, logo, bul);
   }
-  pgTulis(c, 'Abaikan jika sudah mengisinya.', W / 2, H - (dua ? 134 : 365), pgFont(400, 28), '#4F6B67', 'center');
   return cv;
 }
 
@@ -167,7 +174,7 @@ function pgForm() {
   if (PG.laporan) {
     if (!PG.tautan) { h += '<label class="m" for="pgLinkIn">' + esc(tt('Tautan PPT')) + ' *</label><input id="pgLinkIn" type="url" placeholder="https://..." value="' + esc(pgLink()) + '" oninput="pgSimpanLink(this.value.trim())">'; }
   }
-  h += '<p class="m">' + esc(tt('Batas waktu')) + ': <b>' + esc(i.batas + ' ' + i.jam) + '</b></p><p class="m" id="pgGalat" role="alert" hidden></p><div class="rk-wbs"><button type="button" class="rk-wb" onclick="pgPratinjau()"' + (PG.asesmen || PG.laporan ? '' : ' disabled') + '>' + esc(tt('Pratinjau')) + '</button></div>';
+  h += '<p class="m">' + esc(tt('Deadline')) + ': <b>' + esc(i.batas + ' ' + i.jam) + '</b></p><p class="m" id="pgGalat" role="alert" hidden></p><div class="rk-wbs"><button type="button" class="rk-wb" onclick="pgPratinjau()"' + (PG.asesmen || PG.laporan ? '' : ' disabled') + '>' + esc(tt('Pratinjau')) + '</button></div>';
   dlg(h);
 }
 async function pgPratinjau() {
