@@ -3154,3 +3154,10 @@ details.rb-rk>summary>h4{position:static!important;top:auto!important;margin:0!i
 .srm-pl{display:flex;flex-wrap:wrap;gap:7px}.srm-pl button{width:auto;margin:0;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--t);font-weight:600;font-size:13px;box-shadow:none}.srm-pl button.on{background:var(--b);border-color:var(--b);color:#fff}
 .srm-l button.srm-ok{width:100%;margin:16px 0 0;min-height:46px;border-radius:999px}
 .tb-wrap[data-tb="perf"]+.skp-w>.kartu.ps-bar:first-child{position:static}
+/* Web 1242: kartu anggota Performance ringkas (nama + skor satu baris, label di bawahnya) */
+.skp-w{gap:8px}.skp-w>details.kartu.skp-d{padding:0;margin:0;border-radius:18px}
+.skp-w>details.skp-d>summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:10px;row-gap:4px;padding:10px 14px}
+.skp-d>summary>.grow{display:none}.skp-d>summary>.skp-nm{grid-column:1;grid-row:1;overflow-wrap:anywhere}.skp-d>summary>.skp-sc{grid-column:2;grid-row:1;font-size:18px;min-width:0}
+.skp-d>summary::after{grid-column:3;grid-row:1}.skp-d>summary>.skp-ch{grid-column:1/-1;grid-row:2;gap:4px}.skp-d>summary>.skp-ch:empty{display:none}.skp-d>summary .pn-chip{font-size:11px;padding:2px 8px}
+.skp-d .rb-wi>.skp-g,.skp-d .rb-wi>.skp-k{padding:4px 10px 10px}.skp-d .skp-g{gap:8px}.skp-w .skp-d .skp-g>.kartu.skp-c{padding:12px 14px;margin:0;border-radius:14px}.skp-d .skp-sk{font-size:24px;margin:2px 0}
+.pk-t .pk-lintas{padding-bottom:0}

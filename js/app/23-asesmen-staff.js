@@ -238,7 +238,6 @@ function pkGambarMemuat() {   // hanya isi tabel yang kerangka; judul dan pemili
 function pkGambar() {
   var w = el('skpWadah'), d = PK.d; if (!w || !d) { return; }
   var wm = khWm(), mg = d.minggu || [], kol = mg.length + 2 + (wm ? 1 : 0), h = pkKepala(d, d.periode, mg, d.tampilan, d.tim || '', false);
-  if (d.lintas_tertutup && !d.tersembunyi) { h += '<tr><td colspan="' + kol + '" class="pt-cat"><div class="pk-ct">' + esc(tt('Overall lintas tim dibuka setelah semua Staff mengumumkan hasil bulanan. Saat ini yang tampil Overall tim sendiri.')) + '</div></td></tr>'; }
   if (!d.baris.length) { h += '<tr><td colspan="' + kol + '" class="pt-cat"><div class="pk-ct">' + esc(tt('Belum ada peserta peringkat untuk tampilan ini.')) + '</div></td></tr>'; }
   d.baris.forEach(function (x) {
     h += '<tr class="pf-mg' + (x.sendiri ? ' pt-sd' : '') + '"><td class="kiri"><div class="pt-cel"><span class="pt-nm"><b>' + esc(x.nama) + '</b>' + (x.sendiri ? ' <span class="m">(' + esc(tt('Anda')) + ')</span>' : '') + '</span>' + (x.tim_nama ? '<span class="pt-tm">' + esc(tt('Tim')) + ': ' + esc(x.tim_nama) + '</span>' : '') + '</div></td>' +
@@ -246,7 +245,8 @@ function pkGambar() {
       (d.tersembunyi ? '<td class="pt-c sub-kol"><span class="m">' + esc(tt('Menunggu pengumuman')) + '</span></td>' : pkSel(x.bulan, false, true)) + (wm ? pkAksi(x, d.periode) : '') + '</tr>';
   });
   var gs = w.querySelector('.pk-gs'), geser = gs ? gs.scrollLeft : 0;   // Web 1240: posisi geser tabel dipertahankan saat digambar ulang
-  w.innerHTML = h + '</tbody></table></div><p class="m pf-cat">' + esc(tt('Setiap kolom minggu adalah peringkat pada minggu itu. Overall adalah peringkat bulan; sebelum pengumuman (reveal) hasil bulan tidak ditampilkan kepada Working Member.')) + '</p></div>';
+  var lintas = d.lintas_tertutup && !d.tersembunyi ? '<p class="m pf-cat pk-lintas">' + esc(tt('Overall lintas tim dibuka setelah semua Staff mengumumkan hasil bulanan. Saat ini yang tampil Overall tim sendiri.')) + '</p>' : '';   // Web 1242: catatan di bawah tabel
+  w.innerHTML = h + '</tbody></table></div>' + lintas + '<p class="m pf-cat">' + esc(tt('Setiap kolom minggu adalah peringkat pada minggu itu. Overall adalah peringkat bulan; sebelum pengumuman (reveal) hasil bulan tidak ditampilkan kepada Working Member.')) + '</p></div>';
   if (geser) { w.querySelector('.pk-gs').scrollLeft = geser; }
 }
 Object.assign(KAMUS, {'Tim': 'Team', 'Nama': 'Name', 'Sementara': 'Provisional', 'Menunggu pengumuman': 'Awaiting announcement', 'Overall lintas tim dibuka setelah semua Staff mengumumkan hasil bulanan. Saat ini yang tampil Overall tim sendiri.': 'Cross-team Overall opens after all Staff announce the monthly results. Your own team Overall is shown for now.', 'Setiap kolom minggu adalah peringkat pada minggu itu. Overall adalah peringkat bulan; sebelum pengumuman (reveal) hasil bulan tidak ditampilkan kepada Working Member.': 'Each week column is the ranking for that week. Overall is the month ranking; before the announcement (reveal) the monthly result is not shown to Working Members.'});
@@ -1328,7 +1328,7 @@ function skpIndikator(daftar, ind, bobotKet) {
 }
 function skpRincian(r, d) {   // tiga bagian: Attendance, Submission, Assessment -> [{judul, bobot, skor, isi}]
   var k = r.komponen || {}, a = k.attendance || {}, s = k.submission || {}, n = s.n || {}, as = k.assessment || {}, pe = as.peer || {}, sf = as.staff || {}, bo = d.bobot || {}, bs = bo.submission || [], ba = bo.assessment || [], bk = bo.akhir || [];
-  var att = '<div class="m skp-k">' + esc((a.hari_bernilai || 0) + ' ' + tt('hari kerja bernilai')) + '</div>';
+  var att = '<div class="pn-bar skp-b"><i style="width:' + (a.skor === null || a.skor === undefined ? 0 : Math.max(0, Math.min(100, Number(a.skor)))) + '%"></i></div><div class="m skp-k">' + esc((a.hari_bernilai || 0) + ' ' + tt('hari kerja bernilai')) + '</div>';
   var sub = skpBaris('RKH', s.rkh, bs[0], n.rkh ? n.rkh + ' ' + tt('hari') : tt('Tidak ada data')) + skpBaris('Activity Report', s.ar, bs[1], n.ar ? n.ar + ' ' + tt('butir') : tt('Tidak ada data')) +
     skpBaris('Daily Report', s.dr, bs[2], n.dr ? n.dr + ' ' + tt('hari') : tt('Tidak ada data')) + skpBaris(tt('Pencatatan Admin'), s.admin, bs[3], n.admin ? n.admin + ' ' + tt('hari') : tt('Tidak ada data'));
   var peerKet = pe.n ? pe.n + ' ' + tt('penilai') : tt('Belum ada asesmen');
