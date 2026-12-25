@@ -3113,3 +3113,16 @@ details.rb-rk>.rk-isi,details.rb-rk>.rb-bw{padding-top:8px;grid-template-columns
 .gt i.bt-lb,.gt-lg i.bt-lb{background:#2f7de1}.gt i.bt-lb{cursor:default}   /* Web 1238: kegiatan di luar jam kerja */
 details.rb-rk>summary>h4{position:static!important;top:auto!important;margin:0!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}   /* Web 1238: header RKH Tim (buka/tutup) ringkas */
 #rbKartu .rk-sek>h4{padding:10px 8px 8px;background:var(--lkc)!important}   /* Web 1238: sub header Beranda tanpa ruang kosong di atas judul */
+/* Web 1240: HP - tabel Peringkat digeser ke samping; judul+filter diam; kolom Nama menempel di kiri */
+@media(max-width:900px){
+.pk-t .pk-gs{overflow-x:auto;container-type:inline-size;overscroll-behavior-x:contain}
+.pk-t .pk-gs:has(.dd.buka){min-height:360px}
+.pk-t .pk-gs .pf-jb{position:sticky;left:16px;width:calc(100cqw - 32px);flex-wrap:wrap;align-items:center;padding:12px 0 10px}
+.pk-t .pk-gs .pf-jb h2{width:100%}.pk-t .pk-gs .pf-jb .grow,.pk-t .pk-gs .pf-jb .pt-sp{display:none}
+.pk-t .pk-ct{position:sticky;left:16px;width:calc(100cqw - 32px)}
+.pk-t .pk-gs td.kiri,.pk-t .pk-gs thead tr.pf-g th.kiri{position:sticky!important;left:0;top:auto!important;z-index:2!important;width:122px;min-width:122px!important;max-width:122px;white-space:normal}
+.pk-t .pk-gs td.kiri{background:var(--solid);padding-left:12px}
+.pk-t .pk-gs tr.pt-sd td.kiri{background:linear-gradient(rgba(15,122,106,.10),rgba(15,122,106,.10)),var(--solid)}
+.pk-t .pk-gs thead tr.pf-g th.kiri{background:var(--hd2)!important}
+.pk-t .pk-gs .pt-cel{display:block;white-space:normal}.pk-t .pk-gs .pt-tm{display:block}
+}

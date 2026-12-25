@@ -224,7 +224,7 @@ function pkKepala(d, per, mg, tampilan, tim, memuat) {   // judul + pemilih di k
   if (d.group && d.group.bebas && d.group.daftar && d.group.daftar.length > 1) { kel.push('<span class="pt-kel"><span class="pt-lb">Group:</span>' + ddHtml('Group Department', d.group.daftar.map(function (g) { return [g.id, g.nama]; }), d.group.pilih, 'pkPilihGroup') + '</span>'); }
   kel.push('<span class="pt-kel"><span class="pt-lb">' + esc(tt('Bulan')) + ':</span>' + ddHtml(tt('Bulan'), l.length ? l.map(function (b) { return [b, skpPeriodeTeks('BULAN', b)]; }) : [[per, skpPeriodeTeks('BULAN', per)]], per, 'pkPilihBulan') + '</span>');   // Web 967: pemilih bulan berupa dropdown
   var sel = kel.join('<span class="pt-sp" aria-hidden="true">|</span>'), kol = mg.length + 2 + (wm ? 1 : 0);
-  return '<div class="kartu pf pk-t"' + (memuat ? ' aria-busy="true"' : '') + '><table class="pf-t"><thead>' +
+  return '<div class="kartu pf pk-t"' + (memuat ? ' aria-busy="true"' : '') + '><div class="pk-gs"><table class="pf-t"><thead>' +
     '<tr class="pf-jd"><th colspan="' + kol + '"><div class="pf-jb"><h2>' + esc(tt('Peringkat')) + '</h2><span class="grow"></span>' + sel + '</div></th></tr>' +
     '<tr class="pf-g"><th class="kiri" rowspan="2">' + esc(tt('Nama')) + '</th><th colspan="' + (mg.length + 1) + '" class="sub-kol">' + esc(skpPeriodeTeks('BULAN', per)) + '</th>' + (wm ? '<th rowspan="2" class="sub-kol">' + esc(tt('Dokumen')) + '</th>' : '') + '</tr>' +
     '<tr class="pf-k">' + mg.map(function (t, n) { return '<th class="' + (n === 0 ? 'sub-kol' : '') + (t === d.minggu_ini ? ' ini' : '') + '">' + esc(pfMinggu(t)) + (t === d.minggu_ini ? '<br><span class="w">' + esc(tt('minggu ini')) + '</span>' : '') + '</th>'; }).join('') + '<th class="sub-kol">Overall</th></tr></thead><tbody>';
@@ -233,19 +233,21 @@ function pkGambarMemuat() {   // hanya isi tabel yang kerangka; judul dan pemili
   var w = el('skpWadah'), d = PK.d; if (!w || !d) { return; }
   var per = PK.periode || d.periode, mg = per === d.periode ? (d.minggu || []) : [], kol = mg.length + 2 + (khWm() ? 1 : 0), sk = '', i;
   for (i = 0; i < 8; i++) { sk += '<tr><td colspan="' + kol + '" style="padding:6px 8px"><i class="sk-b" style="display:block;height:20px;width:100%;margin:0;border-radius:8px"></i></td></tr>'; }
-  w.innerHTML = pkKepala(d, per, mg, PK.tampilan, pkTimEf(), true) + sk + '</tbody></table></div>';
+  w.innerHTML = pkKepala(d, per, mg, PK.tampilan, pkTimEf(), true) + sk + '</tbody></table></div></div>';
 }
 function pkGambar() {
   var w = el('skpWadah'), d = PK.d; if (!w || !d) { return; }
   var wm = khWm(), mg = d.minggu || [], kol = mg.length + 2 + (wm ? 1 : 0), h = pkKepala(d, d.periode, mg, d.tampilan, d.tim || '', false);
-  if (d.lintas_tertutup && !d.tersembunyi) { h += '<tr><td colspan="' + kol + '" class="pt-cat">' + esc(tt('Overall lintas tim dibuka setelah semua Staff mengumumkan hasil bulanan. Saat ini yang tampil Overall tim sendiri.')) + '</td></tr>'; }
-  if (!d.baris.length) { h += '<tr><td colspan="' + kol + '" class="pt-cat">' + esc(tt('Belum ada peserta peringkat untuk tampilan ini.')) + '</td></tr>'; }
+  if (d.lintas_tertutup && !d.tersembunyi) { h += '<tr><td colspan="' + kol + '" class="pt-cat"><div class="pk-ct">' + esc(tt('Overall lintas tim dibuka setelah semua Staff mengumumkan hasil bulanan. Saat ini yang tampil Overall tim sendiri.')) + '</div></td></tr>'; }
+  if (!d.baris.length) { h += '<tr><td colspan="' + kol + '" class="pt-cat"><div class="pk-ct">' + esc(tt('Belum ada peserta peringkat untuk tampilan ini.')) + '</div></td></tr>'; }
   d.baris.forEach(function (x) {
     h += '<tr class="pf-mg' + (x.sendiri ? ' pt-sd' : '') + '"><td class="kiri"><div class="pt-cel"><span class="pt-nm"><b>' + esc(x.nama) + '</b>' + (x.sendiri ? ' <span class="m">(' + esc(tt('Anda')) + ')</span>' : '') + '</span>' + (x.tim_nama ? '<span class="pt-tm">' + esc(tt('Tim')) + ': ' + esc(x.tim_nama) + '</span>' : '') + '</div></td>' +
       mg.map(function (t, n) { return pkSel(x.minggu[t], t === d.minggu_ini, n === 0); }).join('') +
       (d.tersembunyi ? '<td class="pt-c sub-kol"><span class="m">' + esc(tt('Menunggu pengumuman')) + '</span></td>' : pkSel(x.bulan, false, true)) + (wm ? pkAksi(x, d.periode) : '') + '</tr>';
   });
-  w.innerHTML = h + '</tbody></table><p class="m pf-cat">' + esc(tt('Setiap kolom minggu adalah peringkat pada minggu itu. Overall adalah peringkat bulan; sebelum pengumuman (reveal) hasil bulan tidak ditampilkan kepada Working Member.')) + '</p></div>';
+  var gs = w.querySelector('.pk-gs'), geser = gs ? gs.scrollLeft : 0;   // Web 1240: posisi geser tabel dipertahankan saat digambar ulang
+  w.innerHTML = h + '</tbody></table></div><p class="m pf-cat">' + esc(tt('Setiap kolom minggu adalah peringkat pada minggu itu. Overall adalah peringkat bulan; sebelum pengumuman (reveal) hasil bulan tidak ditampilkan kepada Working Member.')) + '</p></div>';
+  if (geser) { w.querySelector('.pk-gs').scrollLeft = geser; }
 }
 Object.assign(KAMUS, {'Tim': 'Team', 'Nama': 'Name', 'Sementara': 'Provisional', 'Menunggu pengumuman': 'Awaiting announcement', 'Overall lintas tim dibuka setelah semua Staff mengumumkan hasil bulanan. Saat ini yang tampil Overall tim sendiri.': 'Cross-team Overall opens after all Staff announce the monthly results. Your own team Overall is shown for now.', 'Setiap kolom minggu adalah peringkat pada minggu itu. Overall adalah peringkat bulan; sebelum pengumuman (reveal) hasil bulan tidak ditampilkan kepada Working Member.': 'Each week column is the ranking for that week. Overall is the month ranking; before the announcement (reveal) the monthly result is not shown to Working Members.'});
 
