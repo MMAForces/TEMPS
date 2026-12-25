@@ -1,4 +1,4 @@
-/* TEMPS-Web | js/app/44-pengingat.js | Web 1216 | 25 Des 2026
+/* TEMPS-Web | js/app/44-pengingat.js | Web 1217 | 25 Des 2026
    Beranda Staff dan WM: kartu Asesmen + tombol pengingat (Asesmen dan/atau Weekly/Monthly Report) ke grup WhatsApp, berupa gambar kartu + teks.
    Hanya MEMBACA aksi yang sudah ada: nilai_peer_tinjau (siklus asesmen) dan final_ringkas (Hari Rapat). Tautan report diatur Staff di Konfigurasi (aksi server tautan_report_lihat/_simpan). Selama server belum punya aksi itu, tautan diisi per perangkat. */
 var PG = {asesmen: true, laporan: true, jenis: '', blob: null, url: '', info: null};
@@ -91,7 +91,7 @@ function pgTeks(o) {
   if (dua) { t += 'Teman-teman, mohon diselesaikan sebelum ' + batas + ':\n\n*1. Asesmen rekan setim*\n' + pgTautanAs() + '\n\n*2. ' + lap + '*\n' + o.link; }
   else if (o.asesmen) { t += 'Teman-teman, Asesmen rekan setim sudah dibuka.\nMohon diisi sebelum ' + batas + '.\n\nIsi di sini:\n' + pgTautanAs(); }
   else { t += 'Teman-teman, jangan lupa update ' + lap + ' masing-masing ya.\nMohon diisi sebelum ' + batas + '.\n\nIsi di sini:\n' + o.link; }
-  return t + '\n\nTerima kasih.';
+  return t + '\n\nAbaikan jika sudah mengisinya.\nTerima kasih.';
 }
 function pgQr(c, teks, x, y, sisi) {
   var q = window.qrcode(0, 'M'); q.addData(teks); q.make();
@@ -142,6 +142,7 @@ function pgGambar(o, logo) {
     pgTulis(c, 'Pindai untuk mengisi', 44, H - 180, pgFont(400, 42, true), '#12312D'); pgTulis(c, o.asesmen ? pgTautanAs().replace('https://', '') : 'PPT ' + pgRep(o.jenis) + ' di Canva', 44, H - 136, pgFont(400, 24), '#4F6B67');
     pgTulis(c, 'TEMPS', 44, H - 70, pgFont(400, 36, true), '#0E7C7B'); pgQr(c, o.asesmen ? pgTautanAs() : o.link, W - 284, H - 270, 240);
   }
+  pgTulis(c, 'Abaikan jika sudah mengisinya.', W / 2, H - (dua ? 134 : 365), pgFont(400, 28), '#4F6B67', 'center');
   return cv;
 }
 
