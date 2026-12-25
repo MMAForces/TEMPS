@@ -118,11 +118,11 @@ function pnKartuStatus() {   // satu kartu; isinya mengikuti keadaan minggu berj
     : (s.jumlah_lengkap >= s.jumlah_wajib ? '' : esc(tt('Asesmen ditutup.')) + ' ' + s.jumlah_lengkap + ' / ' + s.jumlah_wajib + ' ' + esc(tt(pnS() ? 'anggota dinilai' : 'rekan dinilai')) + '.');
   var lengkap = s.jumlah_wajib > 0 && s.jumlah_lengkap >= s.jumlah_wajib;   // Index 531: biru = sudah final (lengkap); hijau = masih berjalan
   var tutupH = '<span class="m pn-tt">' + esc(BAHASA === 'en' ? 'Closes' : 'Ditutup') + ' <b>' + esc(pnTutupTeks(sk.tutup)) + '</b></span>';
-  var kananB = lengkap ? '<span class="pn-chip pn-k3 pn-sud">✓ ' + esc(tt('Sudah mengisi semua')) + '</span>'
+  var kananB = lengkap ? '<span class="pn-chip pn-k3 pn-sud">✓ ' + esc(tt('Penilaian Anda lengkap')) + '</span>'
     : (buka && pnSisa(now, sk.tutup) ? '<span class="pn-cdw"><span class="pn-cdl">' + esc(tt('Sisa waktu')) + '</span>' + tkCdHtml(String(sk.tutup).substring(0, 16), true) + '</span>' : '');
   return '<div class="kartu">' + judul + chip + '</div>' + (baris ? '<div class="m" style="margin-top:6px">' + baris + '</div>' : '') +
     '<div class="pn-brw"><div class="pn-bar' + (lengkap ? ' pn-fin' : (!buka ? ' pn-off' : '')) + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pr + '"><i style="width:' + pr + '%"></i></div>' + tutupH + '</div>' +   // Index 531: 'Ditutup ...' di ujung kanan baris bar; keterangan + hitung mundur di baris bawah
-    '<div class="m pn-brs"><span>' + s.jumlah_lengkap + ' / ' + s.jumlah_wajib + ' ' + esc(tt(pnS() ? 'anggota selesai' : 'rekan selesai')) + '</span>' + kananB + '</div>' + pnAnon('pn-an-m') + '</div>';
+    '<div class="m pn-brs"><span>' + s.jumlah_lengkap + ' / ' + s.jumlah_wajib + ' ' + esc(tt(pnS() ? 'anggota sudah Anda nilai' : 'rekan sudah Anda nilai')) + '</span>' + kananB + '</div>' + pnAnon('pn-an-m') + '</div>';
 }
 function pnTambah(tgl, n) { var d = new Date(tgl + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().substring(0, 10); }
 function pnGambar() {
