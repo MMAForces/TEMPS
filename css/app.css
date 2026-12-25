@@ -2434,6 +2434,7 @@ button{vertical-align:middle}
 .lm-kb{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}.lm-kb button{margin:0;flex:none}
 .lm-nilai{font-weight:700;font-size:15px}.lm-besar{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:24px;margin:2px 0}
 .lm-tl{color:var(--e);font-weight:600}
+.lm-pimpin{margin:10px 0}.lm-pimpin .cap{margin-top:8px}.lm-pp{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}.lm-pp b{min-width:0;overflow-wrap:anywhere}.lm-pimpin .lm-pp{align-items:center;border-top:0;padding:0}.lm-pimpin .lm-pp b{flex:1}.lm-pa{display:flex;align-items:center;gap:8px;flex:none}
 .lm-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px;align-items:start}.lm-kol{min-width:0}
 @media(min-width:900px){.lm-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
 .lm-kembali button{margin:4px 0 0;min-height:34px;padding:6px 14px;font-size:12.5px}
@@ -3035,6 +3036,30 @@ body.gulir header::after{opacity:1}}
 @media(max-width:899px){.pj-mg .pj-mc:not(:has(.pj-mx)){padding-right:12px}}
 /* CH-244: Unduh di pojok kanan bawah pratinjau sertifikat/raport; keterangan dan tanggal terbit satu baris */
 .ina-pw{position:relative}.ina-pw>.ina-ud{position:absolute;right:8px;bottom:8px;margin:0;z-index:2;background:var(--solid);box-shadow:0 4px 12px rgba(0,0,0,.22)}
+
+/* Web 1184: tinjauan Laporan Magang (Approval) */
+.ap-lm{padding:12px 0;border-top:1px solid var(--line)}.ap-lmb{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.ap-lmb>button{flex:1;min-width:130px}.ap-lmp{margin-top:8px}
+@media(max-width:600px){.ap-lm .lm-fi{flex-wrap:wrap}.ap-lm .lm-fn{flex:1 1 70%}.ap-lm .lm-fi>button{flex:1}}
+@media(max-width:600px){.lm-grid .lm-fn{flex:1 1 70%}.lm-grid .lm-fi>button{flex:1;margin:0}}
+/* Web 1189: Beranda Staff: daftar RKH Tim bisa dibuka/ditutup; barisnya menempel tepat di bawah header kartu Pekerjaan Tim */
+details.rb-rk>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 8px;border-radius:0 0 14px 14px;position:sticky;top:calc(var(--hh,68px) + var(--angh,0px) + var(--pino,0px) + var(--lk1,44px) - 1px);z-index:5;background:var(--lkc)}
+details.rb-rk>summary::-webkit-details-marker{display:none}details.rb-rk>summary>h4{flex:1;min-width:0;margin:0}details.rb-rk>summary>.rb-cv{font-size:20px;width:16px;text-align:center}details.rb-rk[open]>summary>.rb-cv{transform:rotate(90deg)}
+details.rb-rk>.rk-isi,details.rb-rk>.rb-bw{padding-top:8px;grid-template-columns:minmax(0,1fr)}details.rb-rk>.rb-bw>.rk-isi{overflow:hidden}
+/* HP, Beranda Staff: Perlu Keputusan yang kosong dan Task dan Project Tim di bawah Pekerjaan Tim; bila ada yang perlu diputuskan, tetap di atas */
+@media (max-width:699px){.bd-w.bd-wm.bd-st .bd-c.c2>#rbKartu{order:1}.bd-w.bd-wm.bd-st #bs_ttim{order:2}.bd-w.bd-wm.bd-st #bs_aprv:not(:has(.perlu)){order:8}.bd-w.bd-wm.bd-st #bs_impr,.bd-w.bd-wm.bd-st #bs_khgr,.bd-w.bd-wm.bd-st #bs_plan,.bd-w.bd-wm.bd-st .bd-c.c3>*{order:3}}
+@media (min-width:900px){.bd-wm .bd-c details.rb-rk>summary{top:calc(var(--hh,68px) + var(--angh,0px) + var(--pino,0px) + var(--lk1,44px) + 11px)}}
+@media (max-width:699px){.bd-w.bd-wm.bd-st .bd-c>.sko1{order:1}.bd-w.bd-wm.bd-st .bd-c>.sko2{order:2}.bd-w.bd-wm.bd-st .bd-c>.sko3{order:3}.bd-w.bd-wm.bd-st .bd-c>.sko8{order:8}}
+/* Web 1191: Nilai waktu kirim bersegmen + pop up isi laporan; Unduh di pratinjau dokumen jadi teal saat disorot */
+.nw-s{margin-top:14px}.nw-h{display:flex;justify-content:space-between;gap:10px;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:14px}
+.nw-r{display:flex;gap:12px;align-items:flex-start;padding:8px 0;font-size:13px}.nw-r>.grow{min-width:0;flex:1}.nw-j{display:block}.nw-v{white-space:nowrap}.nw-r.nw-t .m,.nw-r.nw-t .nw-v{color:#b4540a}
+.nw-g{display:grid;grid-template-columns:1fr;column-gap:28px;align-items:start}@media(min-width:900px){.nw-g{grid-template-columns:1fr 1fr}}
+.nw-btn{width:100%;margin-top:14px}
+.nw-isi>h4,.nw-isi .kartu>h3{margin:14px 0 8px;font-size:15px;position:static!important;padding:0!important;background:none!important;box-shadow:none!important}.nw-isi .kartu{background:none;border:0;box-shadow:none;padding:0;margin:0;-webkit-backdrop-filter:none;backdrop-filter:none}.nw-isi .ak-t,.nw-isi .ak-gh{position:static!important}
+@media(hover:hover){.ina-pw>.ina-ud:hover{background:var(--b);color:var(--onb);border-color:transparent}}
+.ina-pw>.ina-ud:active,.ina-pw>.ina-ud:focus-visible{background:var(--b);color:var(--onb);border-color:transparent}
+.dlg>div:has(.nw-isi){background:var(--solid)!important}
+.spj{margin-bottom:14px}.spj-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}.spj-hd h2{margin:0}.spj-it{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px 12px;border:1px solid var(--line,rgba(128,128,128,.28));border-radius:14px;cursor:pointer;font-weight:400}.spj-it.on{border-color:var(--b)}.spj-it input{width:18px;height:18px;flex:0 0 auto;margin:0;accent-color:var(--b)}.spj-it span:first-of-type{flex:1 1 auto;min-width:0;text-align:left}.spj-gl{color:#d9534f}.spj-ol{margin:8px 0;padding-left:20px}.spj>button{margin-top:6px}
+.dlg>div:has(.spj-ol){background:var(--solid)!important}
 /* Web 1202: asesmen tanpa tombol Simpan; status simpan menggantikan chip (HP); skala ringkas; tombol Lanjut */
 .pn-rgk{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0 6px;font-size:12px}.pn-rgk .pn-dt{flex:none}.pn-skl[hidden]{display:none}.pn-skl{margin:0 0 10px}
 .pn-svM{display:none}.pn-sembunyi{}@media(max-width:899px){.pn-svM:not(:empty){display:inline-flex}.pn-lh .pn-chip.pn-sembunyi{display:none}.pn-w .pn-fh #pnSv{display:none}}

@@ -383,7 +383,7 @@ function angHitung() {
   });
   document.querySelectorAll('.kartu').forEach(function (k) {
     var h = null, c = k.children, i; for (i = 0; i < c.length; i++) { if (c[i].classList.contains('lk1') || c[i].classList.contains('rk-hd')) { h = c[i]; break; } }
-    if (h) { k.style.setProperty('--lk1', (k.closest('.bd-w') ? 0 : h.offsetHeight) + 'px'); }   // Beranda lebar: header kartu tidak menempel, jadi judul bagian menempel di tepi atas area gulir (bukan melayang di bawahnya)
+    if (h) { k.style.setProperty('--lk1', (k.closest('.bd-w:not(.bd-wm)') && window.innerWidth >= 1280 ? 0 : h.offsetHeight) + 'px'); }   // Beranda lebar: header kartu tidak menempel, jadi judul bagian menempel di tepi atas area gulir (bukan melayang di bawahnya)
   });
 }
 function lkTandai() {   // header yang sedang menempel ditandai .lkn; hanya saat itu celah dan sudutnya ditutup warna latar halaman, dihitung sesuai posisinya di layar (Web 1162)

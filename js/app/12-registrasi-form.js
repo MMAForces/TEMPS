@@ -123,5 +123,5 @@ function kartuMenunggu(tgl) {   // T1.81: kartu menunggu persetujuan dirapikan
   return '<div class="tunggu"><div class="tg-i">' + '<svg viewBox="0 0 24 24" aria-hidden="true">' + BI_SVG.pasir + '</svg></div><span class="pill p-wait" style="position:static">Menunggu</span>' +
     '<h3>Menunggu persetujuan</h3><p class="m">Pendaftaran Anda sudah kami terima dan sedang ditinjau Administrator.</p>' +
     (tgl ? '<div class="tg-b"><span class="m">Dikirim</span><b>' + esc(tgl) + '</b></div>' : '') +
-    '<div class="tg-n">Data tidak dapat diubah selama menunggu. Anda akan menerima kabar setelah ada keputusan.</div></div>';
+    '<div class="tg-n">Data tidak dapat diubah selama menunggu. Kabar keputusan dikirim lewat email; periksa juga folder spam.</div></div>';
 }

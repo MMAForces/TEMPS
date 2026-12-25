@@ -24,8 +24,8 @@ function pilihJenisDaftar() {
     '<div id="dfSub" class="dfsub' + (j === 'STUDENT' ? ' buka' : '') + '"><div class="dfsub-i"><p>Jenis institusi</p>' +
     rdOpsi('ri', 'PERGURUAN_TINGGI', 'Mahasiswa Perguruan Tinggi', 'Magang/PKL atau Penelitian', i === 'PERGURUAN_TINGGI', true) +
     rdOpsi('ri', 'SEKOLAH_MENENGAH', 'Siswa Sekolah Menengah', 'SMA/SMK (PKL)', i === 'SEKOLAH_MENENGAH', true) + '</div></div>' +
-    '<button id="dfLanjut" onclick="lanjutDaftar()"' + ((j === 'EMPLOYEE' || (j === 'STUDENT' && i)) ? '' : ' disabled') + '>Lanjutkan pendaftaran</button></div>' +
-    '<div class="kartu kl-baris"><p class="m">Staff atau Executive? Hubungi Administrator.</p><button class="s" onclick="keluar()">Keluar</button></div>';
+    '<button id="dfLanjut" onclick="lanjutDaftar()"' + ((j === 'EMPLOYEE' || (j === 'STUDENT' && i)) ? '' : ' disabled') + '>Lanjutkan pendaftaran</button>' +
+    '<div class="kl-baris kl-gabung"><p class="m">Staff atau Executive? Hubungi Administrator.</p><button class="s" onclick="keluar()">Keluar</button></div></div>';
   el('dfIsi').innerHTML = h;
 }
 function dfPilihJenis() {

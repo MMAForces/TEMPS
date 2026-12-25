@@ -92,13 +92,19 @@ function pjGrupBuka(k) {   // Nonaktif dan Selesai tertutup secara bawaan (kecua
   return !(k === 'INACTIVE' || (k === 'COMPLETED' && PJ.saring !== 'SELESAI'));
 }
 function pjLipat(k) { PJ.lipat = PJ.lipat || {}; PJ.lipat[k] = pjGrupBuka(k); pjDaftarGambar(); }
+/* Web 1194: Project milik sendiri selalu di atas; di dalam tiap bagian, yang perlu tindakan dulu lalu yang terbaru. */
+function pjMilikSaya(p) { return p.hak !== 'REPO' && (!!p.peran_saya || p.hak === 'PEMILIK'); }
+function pjBanding(x, y) {
+  return (pjMilikSaya(y) - pjMilikSaya(x)) || ((TND_P || {})[y.id] ? 1 : 0) - ((TND_P || {})[x.id] ? 1 : 0) ||
+    String(y.urut || '').localeCompare(String(x.urut || '')) || String(x.nama).localeCompare(String(y.nama), 'id');
+}
 function pjGrupHtml(daftar) {
   var g = {}, h = '';
   PJ_URUT.forEach(function (k) { g[k] = []; });
   daftar.forEach(function (p) { (g[p.status] || g.NOT_STARTED).push(p); });
   PJ_URUT.forEach(function (k) {
     var a = g[k]; if (!a.length) { return; }
-    a.sort(function (x, y) { var px = (TND_P || {})[x.id] ? 1 : 0, py = (TND_P || {})[y.id] ? 1 : 0; return (py - px) || String(x.nama).localeCompare(String(y.nama), 'id'); });
+    a.sort(pjBanding);
     var buka = pjGrupBuka(k), lipat = (k === 'INACTIVE' || k === 'COMPLETED'), t = esc(tt(PJ_STATUS[k][0])) + ' <span class="dk-gn">' + a.length + '</span>';
     h += '<div class="dk-sec">' + (lipat ? '<button type="button" class="dk-gh dk-gl' + (buka ? ' buka' : '') + '" aria-expanded="' + buka + '" onclick="pjLipat(\'' + k + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>' + t + '</button>' : '<div class="dk-gh">' + t + '</div>');
     if (buka) { h += '<div class="pj-g">' + a.map(pjKartu).join('') + '</div>'; }
@@ -209,7 +215,10 @@ function pjTimBaris(d, r) {
   if (d.bisa_ubah_tim && !r.berlaku_sampai && r.status !== 'DITOLAK' && r.peran !== 'LEADER') { tbh('jadikanLeader', 'Jadikan Leader', 'pjLeaderBuka' + q); tbh('keluarkan', 'Keluarkan', 'pjKeluarBuka' + q); }
   if (r.bisa_putus) { tbh('selesai', 'Putuskan permohonan', 'pjPutusBukaDetail' + q); }
   if (r.bisa_tarik) { tbh('keluarkan', 'Tarik anggota', 'pjTarikBuka' + q); }
-  (PJ.mnAng = PJ.mnAng || {})[r.person_id] = menu;
+  // CH-254: Project Ditunda dicantumkan di sertifikat Student (dicentang Staff pemilik sebelum sertifikat terbit)
+  if (r.di_sertifikat) { chip += '<span class="pn-chip pn-k2">' + esc(tt('Di sertifikat')) + '</span>'; }
+  if (r.bisa_cantum) { tbh('sertifikat', r.di_sertifikat ? 'Batal cantumkan di sertifikat' : 'Cantumkan di sertifikat', 'pjCantumBuka' + q); }
+  PJ.mnAng = PJ.mnAng || {}; if (menu.length || !r.berlaku_sampai) { PJ.mnAng[r.person_id] = menu; }
   var aksi = menu.length ? '<button type="button" class="pj-mx" aria-haspopup="menu" aria-label="' + esc(tt('Aksi anggota')) + ' ' + esc(r.nama) + '" onclick="pjAngMenu(event' + ",'" + esc(r.person_id) + "')\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"12\" r=\"1.8\"/><circle cx=\"12\" cy=\"12\" r=\"1.8\"/><circle cx=\"19\" cy=\"12\" r=\"1.8\"/></svg></button>" : '';
   var ld = r.peran === 'LEADER', pot = '<span class="pj-pn ' + (ld ? 'pj-pl' : 'pj-pm') + '" title="' + esc(ld ? 'Leader' : tt('Anggota')) + '" aria-label="' + esc(ld ? 'Leader' : tt('Anggota')) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ld ? IB_IKON.jadikanLeader : '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>') + '</svg></span>';
   return '<div class="pj-mc"><div class="pj-av">' + fotoAvt(awalNama(r.nama), {id: r.person_id, ada_foto: r.ada_foto, jk: r.jk}) + pot + '</div><div><b>' + esc(r.nama) + '</b> <span class="m">' + (r.tipe === 'STUDENT' ? 'Student' : r.tipe === 'EMPLOYEE' ? 'Employee' : '') + '</span><div class="m pj-ms">' + esc(r.peran === 'LEADER' ? 'Leader' : 'Member') + ' · ' + esc(tt('Staff')) + ': ' + esc(r.pengampu.nama || '–') + '</div></div>' + (chip ? '<div class="pj-mk">' + chip + '</div>' : '') + aksi + '</div>';
@@ -232,13 +241,13 @@ function pjDetailGambar() {
     '<div class="pj-ha">' + pjChip(d.status) + (d.hanya_lihat ? '<span class="pn-chip pn-k0">' + esc(tt('Hanya lihat')) + '</span>' : '') + (d.butuh_leader ? '<span class="pn-chip pn-k1">' + esc(tt('Butuh Leader')) + '</span>' : '') + (d.bisa_ubah_info ? pjIb('ubah', 'Ubah judul dan tujuan', 'pjInfoBuka()') : '') + (arsip && !d.hanya_lihat ? '<button type="button" style="margin:0" onclick="inaKerjakan(\'' + esc(d.id || PJ.id) + '\')">' + esc(tt('Kerjakan Project')) + '</button>' : '') +
     (d.bisa_selesai ? pjIb('selesai', 'Selesaikan Project', 'pjSelesaiBuka()', true) : '') + (d.bisa_batal_selesai ? pjIb('batalSelesai', 'Batalkan penyelesaian', 'pjBatalSelesaiBuka()') : '') +
     ((d.aksi_status || []).indexOf('INACTIVE') >= 0 ? pjIb('jeda', 'Nonaktifkan Project', 'pjNonaktifBuka()') : '') + ((d.aksi_status || []).indexOf('AKTIF_KEMBALI') >= 0 ? pjIb('lanjut', 'Aktifkan kembali', 'pjAktifBuka()', true) : '') + '</div></div></div>' +
-    (d.status === 'INACTIVE' && d.alasan_inactive ? '<div class="pj-bn"><b>' + esc(tt(d.alasan_inactive.jenis === 'POSTPONED' ? 'Ditunda' : 'Dibatalkan')) + '</b> · ' + esc(d.alasan_inactive.alasan) + '</div>' : '') + pjBukaHtml(d);   // CH-234
+    (d.status === 'INACTIVE' && d.alasan_inactive ? '<div class="pj-bn"><b>' + esc(tt(d.alasan_inactive.jenis === 'POSTPONED' ? 'Ditunda' : 'Dibatalkan')) + '</b> · ' + esc(d.alasan_inactive.alasan) + ((d.tim || []).some(function (r) { return r.bisa_cantum && !r.di_sertifikat; }) ? '<br><span class="m">' + esc(tt('Agar nama Project ini tercantum di sertifikat Student, buka menu titik tiga di namanya.')) + '</span>' : '') + '</div>' : '') + pjBukaHtml(d);   // CH-234
   var ring = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Ringkasan')) + '</h2>' + ((d.status === 'NOT_STARTED' || d.status === 'ON_PROGRESS') && d.deadline ? '<span class="grow"></span>' + tkCdHtml(d.deadline, true) : '') + '</div>' +
     baris(tt('Kategori'), esc(d.category || '–')) + baris(tt('Staff pemilik'), esc(d.pemilik.nama)) + baris('Leader', d.leader ? esc(d.leader.nama) : '–') + baris(tt('Anggota aktif'), String(d.jumlah_anggota)) +
     baris(tt('Activity'), String(d.jumlah_activity || 0)) + baris(tt('Timeline Project'), bl && bl.mulai ? pjTglTeks(bl.mulai) + ' → ' + pjTglTeks(bl.selesai) : '–') +
     '<div class="dk-rg"><span class="m">' + esc(tt('Progress')) + '</span>' + pjKProg(pr) + '</div></div>';
   var tim = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Project Team')) + '</h2><span class="grow"></span>' + (d.bisa_ubah_tim ? pjIb('tambahAnggota', 'Tambah anggota', 'pjTambahBuka()', true) : '') + '</div>' +
-    ((function (aktif) { return aktif.length ? '<div class="pj-mg">' + aktif.map(function (r) { return pjTimBaris(d, r); }).join('') + '</div>' : null; })((d.tim || []).filter(function (r) { return !r.berlaku_sampai; }).map(function (r, i) { return {r: r, i: i}; }).sort(function (a, b) { return (a.r.peran === 'LEADER' ? 0 : 1) - (b.r.peran === 'LEADER' ? 0 : 1) || a.i - b.i; }).map(function (x) { return x.r; })) || '<p class="m">' + esc(tt('Belum ada anggota.')) + '</p>') + '</div>';
+    ((function (aktif) { return aktif.length ? '<div class="pj-mg">' + aktif.map(function (r) { return pjTimBaris(d, r); }).join('') + '</div>' : null; })((d.tim || []).filter(function (r) { return !r.berlaku_sampai || r.di_sertifikat || r.bisa_cantum; }).map(function (r, i) { return {r: r, i: i}; }).sort(function (a, b) { return (a.r.peran === 'LEADER' ? 0 : 1) - (b.r.peran === 'LEADER' ? 0 : 1) || a.i - b.i; }).map(function (x) { return x.r; })) || '<p class="m">' + esc(tt('Belum ada anggota.')) + '</p>') + '</div>';
   var nanti = '<div id="pjRenW" class="pj-w">' + pjRenIsi() + '</div>';
   var dariSk = !!w.querySelector('.sk');
   w.innerHTML = kep + '<div class="pj-g pj-g0">' + ring + '<div class="pj-kol">' + tim + '<div id="pjBnW">' + (arsip ? '' : pjBanHtml(PJ.ren)) + '</div></div></div>' + nanti + '<div id="pjPyW" class="pj-c2"></div>';

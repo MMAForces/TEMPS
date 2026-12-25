@@ -128,9 +128,10 @@ async function sertPratinjau(i) {
     if (el('sfPrev')) { el('sfPrev').innerHTML = '<iframe class="srt-pv" src="' + url + '" title="' + esc(tt('Pratinjau PDF')) + '"></iframe><p class="m"><a href="' + url + '" target="_blank" rel="noopener">' + esc(tt('Buka di tab baru')) + '</a></p>'; }
   } catch (e) { if (el('sfPrev')) { el('sfPrev').innerHTML = '<p class="m">' + esc(tt('Tidak dapat membuat PDF')) + ': ' + esc(e.message) + '</p>'; } }
 }
-function sertKonfirmasi(i) {
-  SRT.pend = sertBaca(i);   // isian dibaca SEKARANG: layar konfirmasi menggantikan isi dialog
+function sertKonfirmasi(i, lanjut) {
+  if (!lanjut) { SRT.pend = sertBaca(i); }   // isian dibaca SEKARANG: layar konfirmasi menggantikan isi dialog
   if (!SRT.pend) { var p = el('sfPrev'); if (p) { p.innerHTML = '<p class="m">' + esc(tt('Lengkapi nama, tanggal mulai, selesai, dan tanggal terbit.')) + '</p>'; } return; }
+  if (!lanjut && spjPeringatan(i)) { return; }
   var ul = !!SRT.pend.meta.ganti_id;
   dlgLanjut('<h3>' + esc(tt(ul ? 'Terbitkan ulang' : 'Terbitkan')) + '</h3><p class="m">' + esc(ul ? tt('Sertifikat lama akan DITARIK (tidak berlaku lagi) dan diganti sertifikat baru dengan kode verifikasi baru:') + ' ' + SRT.pend.meta.ganti_nomor + '. ' + tt('Lanjutkan?') : tt('Nomor dikunci saat terbit dan tidak bisa diubah. Lanjutkan menerbitkan?')) + '</p>' +
     '<div class="srt-b"><button type="button" id="sfBYa" onclick="sertTerbit(' + i + ')">' + esc(tt(ul ? 'Ya, tarik dan terbitkan ulang' : 'Ya, terbitkan')) + '</button><button type="button" class="s" onclick="dlgKembali()">' + esc(tt('Kembali')) + '</button></div>');
@@ -295,7 +296,8 @@ function sertSayaRangka() { return skKartu('<div class="sk-hd" style="margin-bot
 async function sertSayaMuat() {   // Web 1157: tab Sertifikat & Raport WM aktif = kartu yang sama dengan akun Inactive (keputusan pemilik 22 Des 2026)
   var w = el('skpWadah'); if (!w) { return; }
   SRT.sub = 'BULANAN';
-  w.innerHTML = '<div id="inaDok"></div>';
+  w.innerHTML = '<div id="spjWadah"></div><div id="inaDok"></div>';
+  spjMuat();
   if (!Object.keys(INA_PV).length) { try { await inaPvMuat(); } catch (e) { } if (!el('inaDok') || SKP.jenis !== 'SERTIFIKAT') { return; } }
   inaDokMuat();
 }
@@ -831,7 +833,7 @@ function sertRiwayatIsi(x) {   // garis waktu seperti riwayat Project: per tangg
     var per = /^\d{4}-\d{2}$/.test(r.periode || '') ? sertBlnUi(r.periode) : (/^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/.test(r.periode || '') ? r.periode.split('..').map(sertTglUi).join(' – ') : (r.periode || ''));
     var wt = String(r.waktu_terbit || r.tanggal_terbit || '').replace(' ', 'T'), wc = String(r.dicabut_pada || '').replace(' ', 'T');
     ev.push({w: wt, k: 'terbit', judul: tt('Terbit'), nomor: r.nomor, per: per, alasan: ''});
-    (r.perbarui || []).forEach(function (u) { ev.push({w: String(u.waktu || '').replace(' ', 'T'), k: 'perbarui', judul: tt('Skor diperbarui') + (u.versi ? ' (' + tt('versi') + ' ' + u.versi + ')' : ''), nomor: r.nomor, per: per, alasan: ''}); });
+    (r.perbarui || []).forEach(function (u) { ev.push({w: String(u.waktu || '').replace(' ', 'T'), k: 'perbarui', judul: tt(u.sebab === 'PROJECT' ? 'Project diperbarui' : 'Skor diperbarui') + (u.versi ? ' (' + tt('versi') + ' ' + u.versi + ')' : ''), nomor: r.nomor, per: per, alasan: ''}); });
     if (r.status === 'DICABUT') { ev.push({w: wc || wt, k: 'cabut', judul: tt('Dicabut'), nomor: r.nomor, per: per, alasan: r.alasan_cabut || ''}); }
   });
   ev.sort(function (a, c) { return a.w < c.w ? 1 : (a.w > c.w ? -1 : (a.k === c.k ? 0 : (a.k === 'cabut' ? -1 : 1))); });
@@ -908,10 +910,19 @@ function lmLangkahHtml(d) {
   return h + '</div>';
 }
 function lmPeriode(d) { return tt('Masa magang') + ' ' + tglPendek(d.masa.mulai) + ' ' + tt('s.d.') + ' ' + tglPendek(d.masa.selesai); }
+/* Web 1186 (CH-247): Leader Project yang belum selesai diberi tahu Laporan Magang bisa jadi tidak diperlukan, beserta Project yang dipimpin. */
+function lmDipimpinHtml(d) {
+  var l = (d && d.final_lain && d.final_lain.dipimpin) || [];
+  if (!l.some(function (x) { return x.status !== 'COMPLETED'; })) { return ''; }
+  var ok = d.status === 'DISETUJUI';
+  return '<div class="pita lm-pimpin" role="note"><div><b>' + esc(tt(ok ? 'Ini bukan Laporan Akhir Project; Project masih berjalan.' : 'Ini bukan laporan Project.')) + '</b></div>' + (ok ? '' : '<div>' + esc(tt('Kalau semua Project yang kamu pimpin selesai, Laporan Magang tidak diperlukan.')) + '</div>') + '<div class="cap">' + esc(tt('Project yang kamu pimpin')) + '</div>' +
+    l.map(function (x) { return '<div class="lm-pp"><b>' + esc(x.nama) + '</b>' + '<span class="lm-pa">' + pjChipX(PJ_STATUS, x.status) + (x.id ? '<button type="button" class="s lm-mini" onclick="lmBukaProject(\'' + esc(x.id) + '\')">' + esc(tt('Buka Project')) + '</button>' : '') + '</span></div>'; }).join('') + '</div>';
+}
+function lmBukaProject(id) { PJ.id = id; PJ.det = null; PJ.ren = null; buka('project'); }
 function lmKartuBeranda(d) {
-  if (!lmAda(d) || d.status === 'DISETUJUI') { return ''; }
+  if (!lmAda(d) || (d.status === 'DISETUJUI' && !lmDipimpinHtml(d))) { return ''; }
   var p = lmPil(d), f = lmInfo(d);
-  return '<div class="kartu lm-k"><div class="lm-kh"><div style="min-width:0"><h3 style="margin:0">' + esc(tt('Laporan Magang')) + '</h3><div class="cap">' + esc(lmPeriode(d)) + '</div></div><span class="pill ' + p[0] + '">' + esc(tt(p[1])) + '</span></div>' + lmLangkahHtml(d) +
+  return '<div class="kartu lm-k"><div class="lm-kh"><div style="min-width:0"><h3 style="margin:0">' + esc(tt('Laporan Magang')) + '</h3><div class="cap">' + esc(lmPeriode(d)) + '</div></div><span class="pill ' + p[0] + '">' + esc(tt(p[1])) + '</span></div>' + lmLangkahHtml(d) + lmDipimpinHtml(d) +
     '<div class="lm-kb"><div style="min-width:0"><div class="lm-nilai">' + esc(f.nilai) + '</div><div class="cap' + (f.telat ? ' lm-tl' : '') + '">' + esc(tt(f.label) + (f.sub ? ' · ' + tt(f.sub) : '')) + '</div></div><button type="button" onclick="lmBuka()">' + esc(tt('Buka')) + '</button></div></div>';
 }
 function lmSlot() { return '<div id="lmBeranda">' + ((lmPeran() && !LM.tolak) ? lmKartuBeranda(lmCache()) : '') + '</div>'; }
@@ -951,6 +962,7 @@ function lmIsiHtml(d) {
   }
   var p = lmPil(d), f = lmInfo(d), ed = d.boleh_ubah;
   h += '<div class="kartu"><div class="lm-kh"><div style="min-width:0"><div class="cap">' + esc(lmPeriode(d)) + '</div></div><span class="pill ' + p[0] + '">' + esc(tt(p[1])) + '</span></div>' + lmLangkahHtml(d) + '</div>';
+  h += lmDipimpinHtml(d);
   h += '<div class="lm-grid"><div class="lm-kol">';
   h += '<div class="kartu"><div class="cap">' + esc(tt(f.label)) + '</div><div class="lm-nilai lm-besar">' + esc(f.nilai) + '</div>' + (f.sub ? '<div class="' + (f.telat ? 'lm-tl' : 'm') + '">' + esc(tt(f.sub)) + '</div>' : '') + '<div class="cap" style="margin-top:6px">' + esc(tt('Keterlambatan tidak memengaruhi skor dan tidak ada sanksi.')) + '</div></div>';
   if (d.status === 'DIKEMBALIKAN' && d.catatan) { h += '<div class="pita" role="status"><b>' + esc(tt('Catatan Staff pengampu')) + '</b><div style="margin-top:3px">' + esc(d.catatan) + '</div></div>'; }
@@ -1033,7 +1045,8 @@ function lmAjukanBuka() {
   if (!d.jumlah_berkas) { lmGalatTampil(tt('Tambahkan minimal satu berkas dulu.')); return; }
   LM.ketukan = uuid();
   var rev = d.status === 'DIKEMBALIKAN', f = lmInfo(d);
-  dlg('<h3>' + esc(tt(rev ? 'Ajukan revisi laporan?' : 'Ajukan laporan?')) + '</h3><p class="m">' + esc(tt('Setelah diajukan, berkas tidak bisa diubah sampai Staff pengampu menyetujui atau mengembalikan laporan. Hitungan batas berhenti selama laporan ditinjau.')) + '</p>' +
+  var pimpin = ((d.final_lain && d.final_lain.dipimpin) || []).some(function (x) { return x.status !== 'COMPLETED'; });
+  dlg('<h3>' + esc(tt(rev ? 'Ajukan revisi laporan?' : 'Ajukan laporan?')) + '</h3>' + (pimpin ? '<div class="pita" role="alert"><b>' + esc(tt('Ini bukan laporan Project.')) + '</b><div class="cap">' + esc(tt('Laporan Akhir Project diunggah di halaman Project.')) + '</div></div>' : '') + '<p class="m">' + esc(tt('Setelah diajukan, berkas tidak bisa diubah sampai Staff pengampu menyetujui atau mengembalikan laporan. Hitungan batas berhenti selama laporan ditinjau.')) + '</p>' +
     (f.telat ? '<p class="m">' + esc(tt(f.sub) + '. ' + tt('Tidak ada sanksi dan tidak memengaruhi skor.')) + '</p>' : '') +
     '<div class="galat" id="lmDGalat" role="alert"></div><button id="lmKirim" onclick="lmAksi(\'lapmag_ajukan\',{})">' + esc(tt('Ajukan')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
 }
@@ -1062,3 +1075,79 @@ Object.assign(KAMUS, {'Penerima': 'Recipient', 'Periode': 'Period', 'Kode verifi
 Object.assign(KAMUS, {"Alasan wajib diisi (minimal 5 huruf).": "A reason is required (at least 5 letters).", "Bebaskan…": "Waive…", "Belum ada berkas.": "No files yet.", "Belum ada permintaan perpanjangan.": "No extension requests yet.", "Berkas laporan": "Report files", "Buang berkas?": "Discard file?", "Cari…": "Search…", "Catatan Staff": "Staff note", "Catatan Staff pengampu": "Supervising Staff note", "Hapus pilihan": "Clear selection", "Keterlambatan tidak memengaruhi skor dan tidak ada sanksi.": "Lateness does not affect the score and there is no penalty.", "Kirim permintaan": "Send request", "Laporan Magang": "Internship Report", "Laporan Magang hanya untuk Student.": "The Internship Report is for Students only.", "Masa magang": "Internship period", "Mengunggah": "Uploading", "PDF, Word, Excel, PowerPoint, CSV, atau gambar. Maksimal 20 MB per berkas, total 50 MB.": "PDF, Word, Excel, PowerPoint, CSV, or images. Maximum 20 MB per file, 50 MB in total.", "Perpanjangan waktu": "Time extension", "Pilih semua": "Select all", "Riwayat belum bisa dimuat.": "History could not be loaded.", "Setelah diajukan, berkas tidak bisa diubah sampai Staff pengampu menyetujui atau mengembalikan laporan. Hitungan batas berhenti selama laporan ditinjau.": "Once submitted, the files cannot be changed until the supervising Staff approves or returns the report. The deadline count pauses while the report is under review.", "Sisa tempat": "Slots left", "Staff pengampu akan memutuskan. Permintaan boleh diajukan lagi bila masih perlu.": "The supervising Staff will decide. You may request again if still needed.", "Tambahkan minimal satu berkas dulu.": "Add at least one file first.", "Tarik berkas ke sini atau pilih berkas": "Drag files here or choose files", "Tidak ada sanksi dan tidak memengaruhi skor.": "No penalty and no effect on the score.", "Total ukuran berkas laporan maksimal": "Total report file size maximum", "Ya, buang": "Yes, discard", "berkas per laporan": "files per report", "menunggu terbit": "awaiting issue", "s.d.": "to"});   // Web 982: teks Daftar Sertifikat dan Laporan Magang yang belum punya terjemahan
 
 Object.assign(KAMUS, {'Sertifikat & Raport': 'Certificates & Report Cards', 'Daftar Sertifikat & Raport': 'Certificates & Report Cards List', 'Raport Bulanan': 'Monthly Report Card', 'Raport bulanan': 'Monthly report card', 'Unduh Raport': 'Download report card', 'Raport bulan yang sudah dibuka (Reveal) bisa kamu unduh.': 'Report cards for months already revealed can be downloaded.'});   // Web 988: istilah Raport = Report Card (beda dari Final Report/Laporan Magang)
+Object.assign(KAMUS, {'Kalau semua Project yang kamu pimpin selesai, Laporan Magang tidak diperlukan.': 'If every Project you lead is completed, the internship report is not needed.', 'Project yang kamu pimpin': 'Projects you lead'});
+
+/* ---------- CH-253: Project yang dicetak di sertifikat (paling banyak 3). Student memilih; Staff diingatkan bila Student belum memilih. ---------- */
+var SPJ = {d: null, pil: null, sibuk: false, galat: '', info: ''};
+function spjGambar() {
+  var w = el('spjWadah'); if (!w) { return; }
+  var d = SPJ.d;
+  if (!d || !d.tampil) { w.innerHTML = ''; return; }
+  var pil = SPJ.pil || d.terpilih, pimpin = d.project.some(function (p) { return p.pimpin; });
+  var sama = pil.slice().sort().join() === d.terpilih.slice().sort().join();
+  w.innerHTML = '<div class="kartu spj"><div class="spj-hd"><h2>' + esc(tt('Project di sertifikat')) + '</h2><span class="pn-chip pn-k0">' + pil.length + ' / ' + d.maks + '</span></div>' +
+    '<p class="m">' + esc(tt(pimpin ? 'Pilih paling banyak 3, minimal 1 yang kamu pimpin. Bisa diganti kapan saja.' : 'Pilih paling banyak 3. Bisa diganti kapan saja.')) + '</p>' +
+    d.project.map(function (p) {
+      var on = pil.indexOf(p.id) >= 0;
+      return '<label class="spj-it' + (on ? ' on' : '') + '"><input type="checkbox"' + (on ? ' checked' : '') + (SPJ.sibuk ? ' disabled' : '') + ' onchange="spjUbah(\'' + esc(p.id) + '\',this.checked)"><span>' + esc(p.nama) + '</span>' + (p.pimpin ? '<span class="pn-chip pn-k2">' + esc(tt('Dipimpin')) + '</span>' : '') + '</label>';
+    }).join('') +
+    (d.terbit ? '<p class="m">' + esc(tt('Sertifikat sudah terbit. Bila diganti, nomor dan kode verifikasi tetap; unduh ulang PDF untuk tampilan baru.')) + '</p>' : (!d.sudah && sama ? '<p class="m">' + esc(tt('Belum kamu pilih. Yang tercentang adalah urutan otomatis.')) + '</p>' : '')) +
+    (SPJ.galat ? '<p class="m spj-gl" role="alert">' + esc(tt(SPJ.galat)) + '</p>' : '') + (SPJ.info ? '<p class="m" role="status">' + esc(tt(SPJ.info)) + '</p>' : '') +
+    '<button type="button" id="spjB" onclick="spjSimpan()"' + (SPJ.sibuk || (sama && (d.sudah || d.terbit)) ? ' disabled' : '') + '>' + esc(tt(SPJ.sibuk ? 'Menyimpan…' : 'Simpan pilihan')) + '</button></div>';
+}
+async function spjMuat() {
+  if (!el('spjWadah')) { return; }
+  var c = CA[caKunci('sertifikat_project_lihat', {})];
+  if (c && c.r && c.r.kode_hasil === 'OK') { SPJ.d = c.r.data; }
+  spjGambar();
+  var r = await ambil('sertifikat_project_lihat', {});
+  if (!r || r.kode_hasil !== 'OK' || !el('spjWadah')) { return; }
+  if (JSON.stringify(r.data) !== JSON.stringify(SPJ.d) || !el('spjWadah').children.length) { SPJ.d = r.data; spjGambar(); }
+}
+function spjUbah(id, on) {
+  var d = SPJ.d; if (!d || SPJ.sibuk) { return; }
+  var pil = (SPJ.pil || d.terpilih).filter(function (x) { return x !== id; });
+  SPJ.galat = ''; SPJ.info = '';
+  if (on) { if (pil.length >= d.maks) { SPJ.galat = 'Sudah 3 Project. Hapus satu centang dulu.'; } else { pil.push(id); } }
+  SPJ.pil = pil; spjGambar();
+}
+async function spjSimpan() {
+  var d = SPJ.d; if (!d || SPJ.sibuk) { return; }
+  var pil = SPJ.pil || d.terpilih, pimpin = d.project.some(function (p) { return p.pimpin; });
+  SPJ.info = '';
+  if (!pil.length) { SPJ.galat = 'Pilih minimal 1 Project.'; spjGambar(); return; }
+  if (pimpin && !d.project.some(function (p) { return p.pimpin && pil.indexOf(p.id) >= 0; })) { SPJ.galat = 'Minimal 1 Project yang kamu pimpin harus tetap tercantum.'; spjGambar(); return; }
+  SPJ.sibuk = true; SPJ.galat = ''; spjGambar();
+  var r; try { r = await panggil('sertifikat_project_simpan', {ids: pil}); } catch (e) { r = {kode_hasil: 'GALAT_JARINGAN', data: {alasan: e.message}}; }
+  SPJ.sibuk = false;
+  if (!r || r.kode_hasil !== 'OK') { SPJ.galat = pesanHasil(r).teks; spjGambar(); return; }
+  SPJ.d = Object.assign({}, d, {terpilih: r.data.terpilih, sudah: true}); SPJ.pil = null; SPJ.info = 'Pilihan disimpan.'; spjGambar();
+  if (r.data.diperbarui && r.data.diperbarui.length) {   // isi sertifikat berubah: buang gambar dan PDF lama, lalu muat ulang daftar
+    Object.keys(INA_PV).forEach(function (k) { delete INA_PV[k]; }); Object.keys(INA_DOC).forEach(function (k) { delete INA_DOC[k]; }); inaPvSimpanTunda();
+    var w = el('inaDok'); if (w) { w.innerHTML = ''; inaDokMuat(); }
+  }
+}
+function bukaSertProject() { SKP.jenis = 'SERTIFIKAT'; SKP.d = null; buka('performa'); }
+
+/* Staff: sebelum menerbitkan sertifikat Student yang punya lebih dari 3 Project dan belum dipilih */
+function spjPeringatan(i) {
+  var b = SRT.d.baris[i], p = b && b.pilih_project;
+  if (!p || p.sudah || !(p.jumlah > 3)) { return false; }
+  dlgLanjut('<h3>' + esc(tt('Student belum memilih Project')) + '</h3><p class="m">' + esc((b.nama || '') + ' · ' + p.jumlah + ' ' + tt('Project selesai. Yang akan tercetak (urutan otomatis):')) + '</p><ol class="spj-ol">' +
+    p.cetak.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ol><p class="m">' + esc(tt('Student tetap bisa menggantinya setelah terbit.')) + '</p><div id="spjIng"></div>' +
+    '<div class="srt-b"><button type="button" class="s" id="spjBI" onclick="spjIngatkan(' + i + ')">' + esc(tt('Ingatkan Student dulu')) + '</button><button type="button" onclick="sertKonfirmasi(' + i + ',true)">' + esc(tt('Terbitkan sekarang')) + '</button><button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button></div>');
+  return true;
+}
+async function spjIngatkan(i) {
+  var b = SRT.d.baris[i], btn = el('spjBI'), o = el('spjIng'); if (!b || !o || (btn && btn.disabled)) { return; }
+  if (btn) { btn.disabled = true; }
+  var r; try { r = await panggil('sertifikat_project_ingatkan', {person_id: b.person_id}); } catch (e) { r = {kode_hasil: 'GALAT_JARINGAN', data: {alasan: e.message}}; }
+  if (!el('spjIng')) { return; }
+  if (!r || r.kode_hasil !== 'OK') { if (btn) { btn.disabled = false; } o.innerHTML = '<p class="m spj-gl">' + esc(pesanHasil(r).teks) + '</p>'; return; }
+  o.innerHTML = '<p class="m" role="status">' + esc(tt(r.data.sudah ? 'Student sudah diingatkan hari ini.' : 'Pengingat terkirim ke Student.')) + '</p>';
+}
+Object.assign(KAMUS, {'Project di sertifikat': 'Projects on certificate', 'Pilih paling banyak 3, minimal 1 yang kamu pimpin. Bisa diganti kapan saja.': 'Pick up to 3, at least 1 that you lead. You can change it any time.', 'Pilih paling banyak 3. Bisa diganti kapan saja.': 'Pick up to 3. You can change it any time.',
+  'Dipimpin': 'Led', 'Sertifikat sudah terbit. Bila diganti, nomor dan kode verifikasi tetap; unduh ulang PDF untuk tampilan baru.': 'The certificate is already issued. Changing this keeps the number and verification code; download the PDF again to see it.', 'Belum kamu pilih. Yang tercentang adalah urutan otomatis.': 'Not chosen yet. The ticked ones are the automatic order.',
+  'Simpan pilihan': 'Save choice', 'Pilihan disimpan.': 'Choice saved.', 'Sudah 3 Project. Hapus satu centang dulu.': 'Already 3 projects. Untick one first.', 'Pilih minimal 1 Project.': 'Pick at least 1 project.', 'Minimal 1 Project yang kamu pimpin harus tetap tercantum.': 'At least 1 project you lead must stay listed.',
+  'Student belum memilih Project': 'The student has not chosen projects', 'Project selesai. Yang akan tercetak (urutan otomatis):': 'completed projects. These will be printed (automatic order):', 'Student tetap bisa menggantinya setelah terbit.': 'The student can still change them after issue.', 'Ingatkan Student dulu': 'Remind student first', 'Terbitkan sekarang': 'Issue now', 'Pengingat terkirim ke Student.': 'Reminder sent to the student.', 'Student sudah diingatkan hari ini.': 'The student was already reminded today.', 'Project diperbarui': 'Projects updated'});
+Object.assign(KAMUS, {'Ini bukan laporan Project.': 'This is not a Project report.', 'Ini bukan Laporan Akhir Project; Project masih berjalan.': 'This is not the Project Final Report; the Project is still running.', 'Laporan Akhir Project diunggah di halaman Project.': 'The Project Final Report is uploaded on the Project page.'});

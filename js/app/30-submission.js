@@ -168,16 +168,13 @@ function smKepala() {   // header lengket seperti RKH: "Hari ini ▾"; di kanan:
   if (k) { k = '<span class="sm-dk">' + k + '</span>'; }
   if (d && d.dibuka && d.hak.isi) { k = '<span class="pn-sv" id="smSv" role="status" aria-live="polite"></span>' + (cl ? '<span class="sm-dk">' + cl + '</span>' : '') + k + '<button type="button" class="rk-tb" id="smKirimB" onclick="smKonfirmSubmit()">Submit</button>'; }
   var put = !!(d && d.hak && d.hak.putus), tun = put ? (+d.usulan_tertunda || 0) : 0;   // Index 642: tombol review Staff pindah ke header (seperti Submit); usulan activity yang belum diputuskan = Approve mati + keterangan di bawah tombol
-  if (put) { k += '<button type="button" class="rk-tb" id="smApproveB"' + (tun ? ' disabled title="' + esc(tt('Putuskan dulu usulan activity baru di Katalog Technical Activity.')) + '"' : '') + ' onclick="smApproveDlg()">Approve</button><button type="button" class="rk-tb s" id="smRevisiB" onclick="smRevisiDlg()">Revision…</button>'; }
+  if (put) { k += '<button type="button" class="rk-tb" id="smApproveB"' + (tun ? ' disabled title="' + esc(tt('Putuskan dulu usulan activity baru di Approval.')) + '"' : '') + ' onclick="smApproveDlg()">Approve</button><button type="button" class="rk-tb s" id="smRevisiB" onclick="smRevisiDlg()">Revision…</button>'; }
   setTimeout(function () { try { smTombolSubmit(); } catch (e) { /* abaikan */ } }, 0);
   var cat = '';   // Web 1175: keterangan "Draf boleh disimpan…" dihapus (permintaan pemilik 23 Des)
-  var bn = tun ? '<button type="button" class="sm-bn" onclick="smKeKatalog()" role="status"><span>' + esc('Ada ' + tun + ' usulan activity baru yang belum diputuskan. Putuskan dulu di Katalog Technical Activity sebelum Approve.') + '</span><b>' + esc(tt('Buka Katalog')) + ' ›</b></button>' : '';   // Skema 1 (pemilik 27 Nov): banner satu baris di bawah baris judul, dapat diklik ke Katalog
+  var bn = tun ? '<button type="button" class="sm-bn" onclick="smKeKatalog()" role="status"><span>' + esc('Ada ' + tun + ' usulan activity baru yang belum diputuskan. Putuskan dulu di Approval sebelum Approve.') + '</span><b>' + esc(tt('Buka Approval')) + ' ›</b></button>' : '';   // Skema 1 (pemilik 27 Nov): banner satu baris di bawah baris judul, dapat diklik ke Katalog
   return '<div class="rk-hd sm-hd">' + rkHdIsi('sm', k ? '<div class="sm-ka"><div class="rk-ha">' + k + '</div>' + cat + '</div>' : '', hp) + '</div>' + bn;
 }
-function smKeKatalog() {   // Katalog Technical Activity Staff ada di menu Profil; gulir ke bagiannya setelah termuat
-  buka('profil'); var n = 0;
-  (function t() { var w = el('katWadah'); if (w && w.children.length) { try { w.scrollIntoView({behavior: 'smooth', block: 'start'}); } catch (e) { w.scrollIntoView(); } return; } if (++n < 50) { setTimeout(t, 150); } })();
-}
+function smKeKatalog() { apBuka('KAT'); }   // CH-250: usulan diputuskan di Approval > Katalog & Lokasi (sejak Index 788 tidak lagi ada di Profil)
 
 // ----- v190: roda jam (jam | menit) -----
 var JM = {el: null, jam: 0, mnt: 0};
@@ -211,8 +208,8 @@ function jmOk() {
   jmTutup();
 }
 function jmKosong() { var i = JM.el; if (i) { i.value = ''; i.dispatchEvent(new Event('input', {bubbles: true})); i.dispatchEvent(new Event('change', {bubbles: true})); } jmTutup(); }
-KAMUS_POLA.push([new RegExp("^Ada (\\d+) usulan activity baru yang belum diputuskan\\. Putuskan dulu di Katalog Technical Activity sebelum Approve\\.$"), "There are $1 new activity proposals not yet decided. Decide them in the Technical Activity Catalog before Approve."]);
-Object.assign(KAMUS, {"Buka Katalog": "Open Catalog", "Putuskan dulu usulan activity baru di Katalog Technical Activity.": "Decide the new activity proposals in the Technical Activity Catalog first.", "Approve menghitung nilai dan mengunci Submission. Revision mengembalikannya ke pengisi dengan alasan.": "Approve calculates the score and locks the Submission. Revision returns it to the filler with a reason.", "belum lengkap": "incomplete", "Belum dapat Submit": "Cannot submit yet", "Sedang menyimpan…": "Saving…", "Sampai 3 sesi dalam sehari.": "Up to 3 sessions per day.", "Belum ada waktu. Pilih jam mulai sampai selesai.": "No time yet. Pick a start and end time.", "Lengkapi dulu hal berikut sebelum Submit:": "Please complete the following before submitting:", "Kembali ke form": "Back to the form", "alasan tidak terlaksana wajib diisi": "reason for Not Run is required", "waktu kirim wajib diisi karena sudah dicentang direkap": "send time is required because it is ticked as recapped", "PIC wajib diisi": "PIC is required", "Terlaksana": "Running", "Tidak terlaksana": "Not Run", "Alasan tidak terlaksana": "Not Run reason", "Jumlah aktivitas": "Number of activities", "Orang": "People", "Deadline (WIB)": "Deadline (WIB)", "Waktu dan Planning": "Time and Planning", "Planning bukan komponen nilai.": "Planning is not a score component.", "Draf boleh disimpan kapan pun. Submit mengunci form sampai Staff memutuskan.": "Drafts can be saved anytime. Submit locks the form until Staff decides.", "Submit pertama": "First submit", "Submit terakhir": "Last submit", "Waktu dinilai": "Time scored", "Activity Report terakhir": "Last Activity Report", "Submit Admin Harian": "Daily Admin Submit", "Planning accuracy": "Planning accuracy", "Unplanned": "Unplanned"});
+KAMUS_POLA.push([new RegExp("^Ada (\\d+) usulan activity baru yang belum diputuskan\\. Putuskan dulu di Approval sebelum Approve\\.$"), "There are $1 new activity proposals not yet decided. Decide them in Approval before Approve."]);
+Object.assign(KAMUS, {"Buka Approval": "Open Approval", "Putuskan dulu usulan activity baru di Approval.": "Decide the new activity proposals in Approval first.", "Approve menghitung nilai dan mengunci Submission. Revision mengembalikannya ke pengisi dengan alasan.": "Approve calculates the score and locks the Submission. Revision returns it to the filler with a reason.", "belum lengkap": "incomplete", "Belum dapat Submit": "Cannot submit yet", "Sedang menyimpan…": "Saving…", "Sampai 3 sesi dalam sehari.": "Up to 3 sessions per day.", "Belum ada waktu. Pilih jam mulai sampai selesai.": "No time yet. Pick a start and end time.", "Lengkapi dulu hal berikut sebelum Submit:": "Please complete the following before submitting:", "Kembali ke form": "Back to the form", "alasan tidak terlaksana wajib diisi": "reason for Not Run is required", "waktu kirim wajib diisi karena sudah dicentang direkap": "send time is required because it is ticked as recapped", "PIC wajib diisi": "PIC is required", "Terlaksana": "Running", "Tidak terlaksana": "Not Run", "Alasan tidak terlaksana": "Not Run reason", "Jumlah aktivitas": "Number of activities", "Orang": "People", "Deadline (WIB)": "Deadline (WIB)", "Waktu dan Planning": "Time and Planning", "Planning bukan komponen nilai.": "Planning is not a score component.", "Draf boleh disimpan kapan pun. Submit mengunci form sampai Staff memutuskan.": "Drafts can be saved anytime. Submit locks the form until Staff decides.", "Submit pertama": "First submit", "Submit terakhir": "Last submit", "Waktu dinilai": "Time scored", "Activity Report terakhir": "Last Activity Report", "Submit Admin Harian": "Daily Admin Submit", "Planning accuracy": "Planning accuracy", "Unplanned": "Unplanned"});
 Object.assign(KAMUS, {"Belum ada Submission.": "No Submission yet.", "Submit Staff": "Staff submitted", "Kembali ke daftar Submission": "Back to Submission list", "Perlu tindakan Anda": "Needs your action", "Terbaru": "Latest", "Belum ada Submission": "No Submission yet", "Menunggu Staff": "Awaiting Staff", "Perlu tindakan": "Needs action", "Giliran Anda": "Your turn", "Giliran Anda (isi sebagai Staff)": "Your turn (fill in as Staff)", "Menunggu keputusan Anda": "Awaiting your decision", "Nilai Admin 0 · Staff yang mengisi": "Admin score 0 · Staff fills in", "Admin tidak Submit": "Admin did not Submit", "Belum disubmit": "Not submitted yet", "terlambat": "late", "tepat waktu": "on time", "Deadline Submit Admin": "Admin Submit deadline", "Buka": "Open", "Kemarin": "Yesterday", "Kembali ke daftar?": "Back to list?", "Kembali": "Back", "Tetap di sini": "Stay here", "Belum ada hari kerja.": "No working days yet.", "Semua": "All", "Approved": "Approved"});
 Object.assign(KAMUS, {"Isi sebagai Staff": "Fill in as Staff", "Tidak ada Submission pada pilihan ini.": "No Submission in this selection.", "Admin Harian": "Daily Admin", "Submission": "Submission", "Daftar": "List"});
 function smLompatCelah() {   // Index 536: lompat ke isian yang masih kosong (waktu kirim / PIC activity RUNNING, lalu waktu Daily Report)
@@ -407,27 +404,46 @@ function smStatus(s) {
   var db = c.querySelector('.smDlB'); if (db) { db.style.display = run ? '' : 'none'; }
   smHitung();
 }
-function smNilaiHtml(d) {
+function smNilaiHtml(d) {   // Web 1191: satu kartu bersegmen (RKH, Activity Report, Daily Report, Admin Submission); isi laporan dibuka lewat pop up
   var n = d.nilai; if (!n) { return ''; }
-  var nm = {}; d.rencana.concat(d.tambahan).forEach(function (x) { nm[x.ref] = x; });
+  var nm = {}, semua = d.rencana.concat(d.tambahan); semua.forEach(function (x) { nm[x.ref] = x; });
   var TKET = {T1: 'tidak dikirim dan tidak direkap', T2: 'ada activity yang belum direkap di Daily Report (nilai minimum)', T3: 'Daily Report tidak dikirim'};
-  var baris = function (judul, sub, v, tanda) { return '<div class="baris" style="cursor:default;align-items:flex-start"><div class="grow"><b>' + esc(judul) + '</b><div class="m">' + esc(sub) + '</div></div><div><b>' + esc(ciNilai(v)) + '</b>' + (tanda ? '<div class="m">' + esc(tanda) + '</div>' : '') + '</div></div>'; };
-  var h = '<div class="kartu"><h3 class="lk1">Nilai waktu kirim</h3><p class="m">Dihitung saat Approve. 100 bila tepat waktu; turun sampai batas minimum bila terlambat.</p>';
-  n.ar.forEach(function (a) {
-    var x = nm[a.ref];
-    h += baris('Activity Report · ' + a.nama, 'PIC ' + (x ? x.pic_nama : '—') + ' · kirim ' + (a.kirim || '—') + ' · deadline ' + a.tenggat + (a.telat ? ' · terlambat ' + durTeks(a.telat) : ''), a.nilai, a.tanda ? 'Tanda: ' + (TKET[a.tanda] || a.tanda) : '');
-  });
-  if (n.dr) { h += baris('Daily Report · Danton ' + (d.danton.nama || ''), 'kirim ' + (n.dr.kirim || '—') + ' · deadline ' + n.dr.tenggat + (n.dr.telat ? ' · terlambat ' + durTeks(n.dr.telat) : ''), n.dr.nilai, n.dr.tanda ? 'Tanda: ' + (TKET[n.dr.tanda] || n.dr.tanda) : ''); }
-  if (n.rkh) { h += baris('RKH · Danton', 'kirim ' + (n.rkh.kirim || 'tidak disubmit') + ' · deadline ' + n.rkh.tenggat, n.rkh.nilai, ''); }
-  if (n.admin) { h += baris('Pencatatan Admin Harian · ' + (d.admin_harian.nama || ''), 'Submit dinilai ' + (n.admin.kirim || '—') + ' · deadline ' + n.admin.tenggat + (n.admin.telat ? ' · terlambat ' + durTeks(n.admin.telat) : ''), n.admin.nilai, n.admin.ket === 'TIDAK_SUBMIT' ? 'Tidak Submit' : ''); }
-  return h + '</div>';
+  var baris = function (judul, sub, v, tanda, telat) { return '<div class="nw-r' + (telat ? ' nw-t' : '') + '"><div class="grow"><span class="nw-j">' + esc(judul) + '</span><div class="m">' + esc(sub) + '</div>' + (tanda ? '<div class="m">' + esc(tanda) + '</div>' : '') + '</div><span class="nw-v">' + esc(v) + '</span></div>'; };
+  var seg = function (judul, angka, isi) { return '<div class="nw-s"><div class="nw-h"><b>' + esc(judul) + '</b><b>' + esc(angka) + '</b></div>' + isi + '</div>'; };
+  var lambat = function (o) { return o.telat ? ' · ' + tt('terlambat') + ' ' + durTeks(o.telat) : ''; };
+  var tanda = function (o) { return o.tanda ? 'Tanda: ' + (TKET[o.tanda] || o.tanda) : ''; };
+  var h = '<div class="kartu"><h3 class="lk1">' + esc(tt('Nilai waktu kirim')) + '</h3><p class="m">' + esc(tt('Dihitung saat Approve. 100 bila tepat waktu; turun sampai batas minimum bila terlambat.')) + '</p>';
+  if (n.rkh) { h += seg('RKH', ciNilai(n.rkh.nilai), baris('Danton' + (d.danton.nama ? ' · ' + d.danton.nama : ''), 'kirim ' + (n.rkh.kirim || 'tidak disubmit') + ' · deadline ' + n.rkh.tenggat, ciNilai(n.rkh.nilai), '', false)); }
+  var batal = semua.filter(function (x) { return x.status === 'NOT_RUN'; });
+  if (n.ar.length || batal.length) {
+    var rata = n.ar.length ? n.ar.reduce(function (t, a) { return t + Number(a.nilai); }, 0) / n.ar.length : null;
+    h += seg('Activity Report (' + (n.ar.length + batal.length) + ')', rata === null ? '—' : tt('Rata-rata') + ' ' + ciNilai(Math.round(rata * 10) / 10), '<div class="nw-g">' + n.ar.map(function (a) {
+      var x = nm[a.ref];
+      return baris(a.nama, 'PIC ' + (x ? x.pic_nama : '—') + ' · kirim ' + (a.kirim || '—') + ' · deadline ' + a.tenggat + lambat(a), ciNilai(a.nilai), tanda(a), a.telat);
+    }).join('') + batal.map(function (x) { return baris(x.sub || x.nama, tt('Tidak terlaksana') + ' · ' + tt('tidak dinilai'), '—', '', false); }).join('') + '</div>');
+  }
+  if (n.dr) { h += seg('Daily Report', ciNilai(n.dr.nilai), baris('Danton' + (d.danton.nama ? ' · ' + d.danton.nama : ''), 'kirim ' + (n.dr.kirim || '—') + ' · deadline ' + n.dr.tenggat + lambat(n.dr), ciNilai(n.dr.nilai), tanda(n.dr), n.dr.telat)); }
+  if (n.admin) { h += seg('Admin Submission', ciNilai(n.admin.nilai), baris('Admin Harian' + (d.admin_harian.nama ? ' · ' + d.admin_harian.nama : ''), 'Submit ' + (n.admin.kirim || '—') + ' · deadline ' + n.admin.tenggat + lambat(n.admin), ciNilai(n.admin.nilai), n.admin.ket === 'TIDAK_SUBMIT' ? 'Tidak Submit' : '', n.admin.telat)); }
+  return h + (d.status === 'APPROVED' && !d.hak.isi ? '<button type="button" class="s nw-btn" onclick="smLaporanDlg()">' + esc(tt('Lihat isi laporan')) + '</button>' : '') + '</div>';
+}
+function smAvOrang(o) { return o && o.id ? '<span class="sm-ao">' + fotoAvt(awalNama(o.nama), o) + '<b>' + esc(o.nama || '—') + '</b></span>' : '<b>—</b>'; }
+function smLaporanDlg() {   // Web 1191: isi Activity Report dan Daily Report saat sudah Approved
+  var d = SM.d; if (!d) { return; }
+  dlg('<h3 class="dlg-bisa-x">' + esc(tt('Isi laporan')) + '</h3><div class="nw-isi"><h4>Activity Report (' + d.rencana.length + ')</h4>' + (d.rencana.length ? smKelompok(d.rencana, 'R', d, false) : '<p class="m">' + esc(tt('Tidak ada activity pada RKH Final.')) + '</p>') + '</div>' +
+    (d.daily_report.ada_danton ? '<div class="nw-isi">' + smDrKartu(d, false, smAvOrang) + '</div>' : '') + '<button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button>');
+}
+function smDrKartu(d, edit, smAv) {
+  var h2 = '';
+    h2 += '<div class="kartu"><h3 class="sm-h lk1">Daily Report</h3><div class="sm-dp">' + smAv(d.danton) + '<span class="m">Danton</span></div>' + (edit && !d.tanda_daily_report.aktif ? '<div><label for="smDr">Waktu kirim Daily Report</label><input type="text" readonly class="jm-in" id="smDr" data-judul="Waktu kirim Daily Report" placeholder="--:--" onclick="jmBuka(this)" value="' + esc(d.daily_report.waktu_kirim) + '" oninput="SM.kotor=true"></div>' :
+      '<p class="m">Deadline daily report: <b id="smDrDl" style="font-weight:inherit">' + esc(d.daily_report.tenggat) + '</b> WIB</p>') + '<div class="sm-dd">' + (edit && !d.tanda_daily_report.aktif ? '<span class="pill sm-dl" style="position:static;margin:0">Deadline daily report <b id="smDrDl">' + esc(d.daily_report.tenggat) + '</b> WIB</span>' : '<span class="pill sm-dl" style="position:static;margin:0">Waktu kirim <b>' + esc(d.daily_report.waktu_kirim || '—') + '</b>' + (d.daily_report.waktu_kirim ? ' WIB' : '') + '</span>') + ' <span class="pill p-ok" id="smDrNilai" style="position:static" hidden></span></div></div>';
+  return h2;
 }
 function smGambar() {
   if (SJ.inl) { document.removeEventListener('keydown', sjEsc, true); SJ.inl = null; SJ.ed = null; SJ.seret = ''; var pj = el('smJamPop'); if (pj) { pj.remove(); } }   // pop up waktu ikut hilang bila form digambar ulang
   var d = SM.d, w = el('smWadah'); if (!w || !d || SM.mode !== 'form') { return; }
   SM.kotor = false; var dariSk = !!w.querySelector('.sk'); w.className = '';
   var edit = d.hak.isi, st = SM_STATUS[d.status] || ['p-off', d.status];
-  var smAv = function (o) { return o && o.id ? '<span class="sm-ao">' + fotoAvt(awalNama(o.nama), o) + '<b>' + esc(o.nama || '—') + '</b></span>' : '<b>—</b>'; };
+  var smAv = smAvOrang, ringkas = d.status === 'APPROVED' && !!d.nilai && !edit;   // Web 1191: Approved = Activity Report dan Daily Report digantikan kartu Nilai waktu kirim
   var perlu = d.status === 'REVISION' && edit && d.hak.pengisi === 'ADMIN_HARIAN' ? ' perlu' : '';
   var h = '<div id="smForm" class="sm-w" oninput="SM.kotor=true;smHitung();smOtomatis()" onchange="SM.kotor=true;smHitung();smOtomatis()">' +
     '<div class="kartu rk-k1 sm-k sm-top' + perlu + '">' + smKepala() + '' + '</div>';
@@ -450,17 +466,17 @@ function smGambar() {
   var kiri = '<div class="kartu sm-kiri"><h3 class="sm-h lk1">Activity Report (' + d.rencana.length + ')</h3>' + (d.rencana.length ? smKelompok(d.rencana, 'R', d, edit) : '<p class="m">Tidak ada activity pada RKH Final.</p>') + '</div>';
   var kanan = '', kanDr = '';
   if (d.daily_report.ada_danton) {
-    kanDr += '<div class="kartu"><h3 class="sm-h lk1">Daily Report</h3><div class="sm-dp">' + smAv(d.danton) + '<span class="m">Danton</span></div>' + (edit && !d.tanda_daily_report.aktif ? '<div><label for="smDr">Waktu kirim Daily Report</label><input type="text" readonly class="jm-in" id="smDr" data-judul="Waktu kirim Daily Report" placeholder="--:--" onclick="jmBuka(this)" value="' + esc(d.daily_report.waktu_kirim) + '" oninput="SM.kotor=true"></div>' :
-      '<p class="m">Deadline daily report: <b id="smDrDl" style="font-weight:inherit">' + esc(d.daily_report.tenggat) + '</b> WIB</p>') + '<div class="sm-dd">' + (edit && !d.tanda_daily_report.aktif ? '<span class="pill sm-dl" style="position:static;margin:0">Deadline daily report <b id="smDrDl">' + esc(d.daily_report.tenggat) + '</b> WIB</span>' : '<span class="pill sm-dl" style="position:static;margin:0">Waktu kirim <b>' + esc(d.daily_report.waktu_kirim || '—') + '</b>' + (d.daily_report.waktu_kirim ? ' WIB' : '') + '</span>') + ' <span class="pill p-ok" id="smDrNilai" style="position:static" hidden></span></div></div>';
+    kanDr += smDrKartu(d, edit, smAv);
   }
   if (edit || d.tambahan.length) {
     kanan = '<div class="kartu sm-tb' + (d.tambahan.length ? '' : ' sm-tb0') + '" id="smTamb"><h3 class="sm-h sm-hb lk1"><span>Aktivitas tambahan (' + d.tambahan.length + ')</span>' +
       (edit ? pjIb('tambah', 'Aktivitas tambahan', 'smTambahDlg()') : '') + '</h3>' + (d.tambahan.length ? smKelompok(d.tambahan, 'T', d, edit) : '') + '</div>';
   }
   kanan += kanDr;   // Index 559: Aktivitas tambahan di atas, Daily Report di bawah
-  h += '<div class="sm-gr">' + kiri + (kanan ? '<div class="sm-kanan">' + kanan + '</div>' : '') + '</div>';
+  if (ringkas) { h += smNilaiHtml(d) + (d.tambahan.length ? kanan.substring(0, kanan.length - kanDr.length) : ''); }
+  else { h += '<div class="sm-gr">' + kiri + (kanan ? '<div class="sm-kanan">' + kanan + '</div>' : '') + '</div>'; }
   h += '</div>';
-  h += smTanda(d) + smNilaiHtml(d);
+  h += smTanda(d) + (ringkas ? '' : smNilaiHtml(d));
   if (d.riwayat && d.riwayat.length) {
     h += '<div class="kartu"><h3 class="lk1">Riwayat (' + d.riwayat.length + ')</h3><ol class="pj-tl">' + d.riwayat.map(function (r, ri) {   // Index 573: garis waktu seperti riwayat Project/Task
       var a = /^TANDA_(T1|T2|CABUT)$/.test(r.jenis) ? String(r.alasan).substring(String(r.alasan).indexOf('|') + 1) : r.alasan;
@@ -984,3 +1000,5 @@ async function smPutus(k) {
   if (r.kode_hasil === 'BERUBAH') { tutupDlg(); smMuat(true); return; }
   khPesan('smGalatD', pesanHasil(r).teks); if (b) { b.disabled = false; }
 }
+
+Object.assign(KAMUS, {'Lihat isi laporan': 'View report content', 'Isi laporan': 'Report content', 'Rata-rata': 'Average', 'tidak dinilai': 'not scored', 'terlambat': 'late', 'Nilai waktu kirim': 'Submission time score'});

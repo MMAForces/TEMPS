@@ -15,7 +15,7 @@ function apAngka() {   // jumlah yang menunggu per tab, dari data yang sudah dim
   if (admApp()) { return {REG: PEND.registrasi || 0, AKUN: (PEND.perubahan || 0) + (PEND.aktivasi || 0), PND: PEND.pendamping || 0, OPS: PEND.ditahan || 0}; }
   var a = KH.antre && KH.antre.menunggu ? KH.antre.menunggu.length : 0, ko = (KO.d && KO.kunci === ciTimKunci() && KO.d.menunggu) ? KO.d.menunggu.length : 0;
   var lok = (LOK.d || []).filter(function (x) { return x.status === 'PENDING'; }).length;
-  return {KEH: a + ko, LAP: AP.nSub || 0, KAT: ((KAT.usul || []).length) + lok, PRJ: TND.project || 0, PRF: AP.nPrf || 0, PER: MS.nTim || 0};
+  return {KEH: a + ko, LAP: (AP.nSub || 0) + (AP.nLm || 0), KAT: ((KAT.usul || []).length) + lok, PRJ: TND.project || 0, PRF: AP.nPrf || 0, PER: MS.nTim || 0};
 }
 function apSegarAngka() {
   var n = apAngka(), tot = 0;
@@ -24,7 +24,7 @@ function apSegarAngka() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-aptab="' + k + '"]'), function (b) { var v = n[k] > 99 ? '99+' : String(n[k]); if (b.textContent !== v) { b.textContent = v; } b.hidden = !(n[k] > 0); });   // hanya menulis bila berubah: penulisan memicu pemantau lagi
   });
   var r = el('apRingkas'); if (!r) { return; }
-  var nama = admApp() ? {REG: 'Registrasi (pendaftar baru)', AKUN: 'Akun (perubahan data dan aktivasi ulang)', PND: 'Pendamping (usulan pendamping untuk Student)', OPS: 'Operasi (jadwal yang ditahan)'} : {KEH: 'Kehadiran (Tidak Hadir dan koreksi)', LAP: 'Laporan (Submission menunggu review)', KAT: 'Katalog & Lokasi (usulan Main/Sub/Category dan lokasi)', PRJ: 'Project (anggota lintas tim, revisi Timeline, Laporan Akhir)', PRF: 'Data anggota (perubahan nama, nomor induk, pendidikan)', PER: 'Perubahan periode (usulan perpanjang, percepat, koreksi dari Student)'};
+  var nama = admApp() ? {REG: 'Registrasi (pendaftar baru)', AKUN: 'Akun (perubahan data dan aktivasi ulang)', PND: 'Pendamping (usulan pendamping untuk Student)', OPS: 'Operasi (jadwal yang ditahan)'} : {KEH: 'Kehadiran (Tidak Hadir dan koreksi)', LAP: 'Laporan (Submission dan Laporan Magang menunggu keputusan)', KAT: 'Katalog & Lokasi (usulan Main/Sub/Category dan lokasi)', PRJ: 'Project (anggota lintas tim, revisi Timeline, Laporan Akhir, perpanjangan deadline)', PRF: 'Data anggota (perubahan nama, nomor induk, pendidikan)', PER: 'Perubahan periode (usulan perpanjang, percepat, koreksi dari Student)'};
   var h = '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Ringkasan')) + ' ' + (tot ? '<span class="pill p-wait" style="position:static">' + tot + '</span>' : '') + '</h3>' +
     (tot ? '<p class="m">' + esc(tt('Yang menunggu keputusan Anda. Ketuk satu kelompok untuk membukanya.')) + '</p>' : '<p class="m">' + esc(tt('Tidak ada yang menunggu keputusan Anda.')) + '</p>') +
     '<div class="ap-kt">' + Object.keys(nama).map(function (k) {   // Index 670: kelompok berupa kartu-kartu kecil di dalam kartu Ringkasan
@@ -82,7 +82,7 @@ function tampilApproval() {
   el('isi').innerHTML = kepala(wsJudul('approval')) + apTabBar() +
     '<div class="ap-w"><div id="apRingkas"></div>' +
     '<div id="apPKeh" hidden><div id="khTT"></div><div id="khIS"></div><div class="kartu" id="apKor"><div id="koWadah"></div></div></div>' +
-    '<div id="apPLap" hidden><div id="apSub">' + (AP.h.sub || '') + '</div></div>' +
+    '<div id="apPLap" hidden><div id="apSub">' + (AP.h.sub || '') + '</div><div id="apLm">' + (AP.h.lm || '') + '</div></div>' +
     '<div id="apPKat" hidden><div id="apLok">' + (AP.h.lok || '') + '</div><div id="apKat">' + (AP.h.kat || '') + '</div></div>' +
     '<div id="apPPrj" hidden><div id="apPrj">' + (AP.h.prj || '') + '</div></div>' +
     '<div id="apPPrf" hidden><div id="apPrf">' + (AP.h.prf || '') + '</div></div>' +
@@ -90,12 +90,12 @@ function tampilApproval() {
     '<div id="apPRwy" hidden><div id="apRwy">' + (AP.h.rwy || '') + '</div></div></div>';
   if (KO.d && KO.kunci === ciTimKunci() && el('koWadah')) { el('koWadah').innerHTML = koTimHtml(); }   // dari memori seketika, lalu disinkron senyap
   apTampilPanel(); apSegarAngka();
-  khMuatTT(); isMuat(); koMuat(); apMuatSub(); apMuatKat(); apMuatLok(); apMuatPrj(); apMuatPrf(); apMuatPer(); apMuatRwy(); apPantau();
+  khMuatTT(); isMuat(); koMuat(); apMuatSub(); apMuatLm(); apMuatKat(); apMuatLok(); apMuatPrj(); apMuatPrf(); apMuatPer(); apMuatRwy(); apPantau();
 }
 /* tanda 'Perlu tindakan' pada kartu menu Approval: kartu yang berisi hitungan menunggu (pil) diberi bingkai merah; hilang bila antrean kosong */
 var AP_OBS = null;
 function apTandai() {
-  Array.prototype.forEach.call(document.querySelectorAll('#khTT>.kartu, #apKor, #apSub>.kartu, #apKat>.kartu, #apLok>.kartu, #apPrj>.kartu, #apPrf>.kartu, #apPer>.kartu, #apReg>.kartu, #apAkun>.kartu, #apPnd>.kartu, #apOps>.kartu'), function (c) {
+  Array.prototype.forEach.call(document.querySelectorAll('#khTT>.kartu, #apKor, #apSub>.kartu, #apLm>.kartu, #apKat>.kartu, #apLok>.kartu, #apPrj>.kartu, #apPrf>.kartu, #apPer>.kartu, #apReg>.kartu, #apAkun>.kartu, #apPnd>.kartu, #apOps>.kartu'), function (c) {
     var ada = !!c.querySelector('h3 .pill.p-wait, b + .pill.p-wait');
     c.classList.toggle('perlu', ada);
   });
@@ -153,18 +153,18 @@ function apPrjGambar() {
   var w = el('apPrj'); if (!w) { return; }
   var mg = PJ.menunggu || [], J = (TND_X && TND_X.pj_jenis) || {}, nm = {}, lain = [], tot = 0;
   (PJ.daftar || []).forEach(function (p) { nm[p.id] = p.nama; });
-  Object.keys(J).forEach(function (id) { var j = J[id], n = (j.revisi || 0) + (j.pembaruan || 0) + (j.laporan || 0); if (n > 0) { lain.push({id: id, j: j, n: n}); tot += n; } });
+  Object.keys(J).forEach(function (id) { var j = J[id], n = (j.revisi || 0) + (j.pembaruan || 0) + (j.laporan || 0) + (j.perpanjangan || 0); if (n > 0) { lain.push({id: id, j: j, n: n}); tot += n; } });
   lain.sort(function (a, b) { return String(nm[a.id] || '').localeCompare(String(nm[b.id] || ''), 'id'); });
   var pil = function (n) { return n ? ' <span class="pill p-wait" style="position:static">' + n + '</span>' : ''; };
   var h1 = '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Anggota lintas tim')) + pil(mg.length) + '</h3>' +
     (mg.length ? '<p class="m">' + esc(tt('Anggota dari tim lain yang diajukan masuk ke Project Anda.')) + '</p>' + mg.map(function (x, i) {
       return '<div class="baris" style="cursor:default;align-items:flex-start;flex-wrap:wrap"><div class="grow"><b>' + esc(x.nama) + '</b><div class="m">' + esc(x.project) + ' · ' + esc(tt('diajukan')) + ' ' + esc(x.pemohon.nama) + '</div></div><button type="button" onclick="pjPutusBuka(' + i + ')">' + esc(tt('Putuskan')) + '</button></div>';
     }).join('') : '<p class="m">' + esc(tt('Tidak ada anggota lintas tim yang menunggu.')) + '</p>') + '</div>';
-  var lb = {revisi: tt('Revisi Timeline'), pembaruan: tt('Pembaruan Laporan Akhir'), laporan: tt('Review Laporan Akhir')};
+  var lb = {revisi: tt('Revisi Timeline'), pembaruan: tt('Pembaruan Laporan Akhir'), laporan: tt('Review Laporan Akhir'), perpanjangan: tt('Perpanjangan deadline')};
   var h2 = '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Perlu keputusan di halaman Project')) + pil(tot) + '</h3>' +
     (lain.length ? '<p class="m">' + esc(tt('Buka Project lalu putuskan di dalamnya.')) + '</p>' + lain.map(function (x) {
       return '<div class="baris" style="cursor:default;align-items:flex-start;flex-wrap:wrap"><div class="grow"><b>' + esc(nm[x.id] || tt('Project')) + '</b><div class="skp-ch" style="margin-top:4px">' +
-        ['revisi', 'pembaruan', 'laporan'].filter(function (j) { return x.j[j]; }).map(function (j) { return '<span class="pn-chip pn-k1">' + esc(lb[j]) + '</span>'; }).join('') + '</div></div><button type="button" class="s" onclick="apBukaProject(\'' + esc(x.id) + '\')">' + esc(tt('Buka Project')) + '</button></div>';
+        ['revisi', 'pembaruan', 'laporan', 'perpanjangan'].filter(function (j) { return x.j[j]; }).map(function (j) { return '<span class="pn-chip pn-k1">' + esc(lb[j]) + '</span>'; }).join('') + '</div></div><button type="button" class="s" onclick="apBukaProject(\'' + esc(x.id) + '\')">' + esc(tt('Buka Project')) + '</button></div>';
     }).join('') : '<p class="m">' + esc(tt('Tidak ada Project yang menunggu keputusan Anda.')) + '</p>') + '</div>';
   w.innerHTML = h1 + h2; AP.h.prj = w.innerHTML; apSegarAngka();
 }
@@ -492,3 +492,90 @@ function katContoh() {
   katKetBaru();
   dlg('<h3>Muat contoh katalog</h3><p class="m">Menambahkan contoh Category, Main, dan Sub (mis. Insectarium: Rearing, Breeding). Yang sudah ada tidak digandakan; Anda bebas mengubah atau menonaktifkannya.</p><div class="galat" id="katG" role="alert"></div><button id="katKirim" onclick="katKirim(\'ta_muat_contoh\',{})">Muat</button> <button class="s" onclick="tutupDlg()">Batal</button>');
 }
+/* Web 1184 (M24-BR-16..19): tinjauan Laporan Magang oleh Staff pengampu, di tab Laporan. Data: lapmag_daftar; tulis: lapmag_putuskan, lapmag_perpanjangan_putuskan; berkas: lapmag_unduh + student_id. */
+var LMS = {daftar: [], ketukan: ''};
+async function apMuatLm() {
+  var w = el('apLm'); if (!w) { return; }
+  var ce = CA[caKunci('lapmag_daftar', {})];
+  if (!w.innerHTML && !(ce && !ce.wajib)) { w.innerHTML = skKartu(skKartuKepala('46%') + skB('72%', 12, ';margin:0 0 8px') + skBaris2(2, '120px')); }   // kerangka hanya bila belum ada cache
+  var r = await ambil('lapmag_daftar', {}); if (!el('apLm')) { return; }
+  if (r.kode_hasil !== 'OK') { if (w.querySelector('.sk')) { w.innerHTML = AP.h.lm || ''; } return; }
+  LMS.daftar = r.data.daftar || []; apLmGambar();
+}
+function apLmPerlu(x) { if (x.final_lain && x.final_lain.project_completed) { return 0; } return (x.status === 'DIAJUKAN' ? 1 : 0) + (x.perpanjangan || []).length; }
+function apLmGambar() {
+  var w = el('apLm'); if (!w) { return; }
+  var l = LMS.daftar, perlu = l.filter(apLmPerlu), n = perlu.reduce(function (s, x) { return s + apLmPerlu(x); }, 0);
+  var lain = l.filter(function (x) { var f = x.final_lain || {}; return !apLmPerlu(x) && (x.status === 'DISETUJUI' || (!f.project_completed && (x.status !== 'BELUM_DIAJUKAN' || !f.dibebaskan))); });
+  AP.nLm = n;
+  var h = '';
+  if (l.length) {
+    h = '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Laporan Magang')) + (n ? ' <span class="pill p-wait" style="position:static">' + n + '</span>' : '') + '</h3>' +
+      (perlu.length ? perlu.map(apLmItem).join('') : '<p class="m">' + esc(tt('Tidak ada Laporan Magang yang menunggu keputusan Anda.')) + '</p>') +
+      (lain.length ? '<h4 class="rb-h" style="margin:14px 0 4px">' + esc(tt('Status anggota lain')) + '</h4>' + lain.map(function (x) {
+        var p = lmPil(x);
+        return '<div class="baris" style="cursor:default;gap:10px"><div class="grow"><b>' + esc(x.nama) + '</b><div class="m">' + esc(x.batas ? tt('Batas') + ' ' + tglPendek(x.batas) : lmPeriode(x)) + '</div>' + (x.status === 'DISETUJUI' && x.batal ? '<button type="button" class="s lm-mini" style="margin-top:6px" onclick="apLmBatalBuka(' + pjQ(x.student_id) + ')">' + esc(tt('Batalkan persetujuan')) + '</button>' : '') + '</div><span class="pill ' + p[0] + '" style="position:static;flex:none">' + esc(tt(x.status === 'BELUM_DIAJUKAN' && !x.hari_lewat ? 'Belum diajukan' : p[1])) + '</span></div>';
+      }).join('') : '') + '</div>';
+  }
+  AP.h.lm = h;
+  if (w.getAttribute('data-h') !== h || (!h && w.innerHTML)) { w.setAttribute('data-h', h); w.innerHTML = h; }   // tidak berubah: jangan gambar ulang
+  apSegarAngka();
+}
+function apLmItem(x) {
+  var sid = pjQ(x.student_id), h = '<div class="ap-lm"><div class="lm-kh"><div style="min-width:0"><b>' + esc(x.nama) + '</b><div class="m">' + esc((x.institusi ? x.institusi + ' · ' : '') + lmPeriode(x)) + '</div></div>' +
+    '<span class="pill p-wait" style="position:static;flex:none">' + esc(tt(x.status === 'DIAJUKAN' ? 'Menunggu tinjauan' : 'Minta perpanjangan')) + '</span></div>';
+  if (x.status === 'DIAJUKAN') {
+    if (x.tingkat_saat_diajukan && x.tingkat_saat_diajukan !== 'NORMAL') { h += '<div class="m lm-tl">' + esc(tt(x.tingkat_saat_diajukan === 'TERLAMBAT_BERAT' ? 'Diajukan terlambat berat' : 'Diajukan terlambat')) + '</div>'; }
+    (x.berkas || []).forEach(function (b) {
+      var q = '{bid:' + pjQ(b.bid) + ',lampiran_id:' + pjQ(b.bid) + ',student_id:' + sid + '}';
+      h += '<div class="lm-fi"><span class="pj-ex">' + esc((pjEkstensi(b.nama) || 'file').toUpperCase()) + '</span><div class="lm-fn"><div class="lm-fnm" title="' + esc(b.nama) + '">' + esc(b.nama) + '</div><div class="cap">' + esc(pjUk(b.ukuran)) + '</div></div>' +
+        '<button type="button" class="s lm-mini" onclick="pjLihatBerkas(\'lapmag_unduh\',' + q + ',this)">' + esc(tt('Lihat')) + '</button><button type="button" class="s lm-mini" onclick="pjUnduhBerkas(\'lapmag_unduh\',' + q + ',this)">' + esc(tt('Unduh')) + '</button></div>';
+    });
+    var bj = ((x.final_lain && x.final_lain.dipimpin) || []).filter(function (p) { return p.status !== 'COMPLETED'; });
+    if (bj.length) { h += '<div class="pita" role="note">' + esc(tt('Perhatian: Student ini memimpin Project yang belum selesai. Pastikan berkasnya Laporan Magang, bukan laporan Project.')) + '<div class="cap">' + esc(bj.map(function (p) { return p.nama; }).join(', ')) + '</div></div>'; }
+    h += '<div class="ap-lmb"><button type="button" onclick="apLmBuka(' + sid + ',\'SETUJU\')">' + esc(tt('Setujui')) + '</button><button type="button" class="s" onclick="apLmBuka(' + sid + ',\'KEMBALIKAN\')">' + esc(tt('Kembalikan')) + '</button></div>';
+  }
+  (x.perpanjangan || []).forEach(function (p) {
+    h += '<div class="ap-lmp"><div><b>+' + p.hari + ' ' + esc(tt('hari')) + '</b> <span class="m">' + esc(tt(p.jenis === 'REVISI' ? 'untuk revisi' : 'untuk pengajuan')) + (x.batas ? ' · ' + esc(tt('batas sekarang') + ' ' + tglPendek(x.batas)) : '') + '</span></div><div class="m">' + esc(tt('Alasan') + ': ' + p.alasan) + '</div>' +
+      '<div class="ap-lmb"><button type="button" onclick="apLmBuka(' + sid + ',\'SETUJU\',' + pjQ(p.id) + ')">' + esc(tt('Setujui perpanjangan')) + '</button><button type="button" class="s" onclick="apLmBuka(' + sid + ',\'TOLAK\',' + pjQ(p.id) + ')">' + esc(tt('Tolak')) + '</button></div></div>';
+  });
+  return h + '</div>';
+}
+/* Web 1194 (CH-255): Staff membatalkan persetujuan Laporan Magang; sertifikat yang bergantung padanya ikut ditarik. */
+function apLmBatalBuka(sid) {
+  var x = LMS.daftar.filter(function (y) { return y.student_id === sid; })[0]; if (!x || !x.batal) { return; }
+  LMS.ketukan = uuid();
+  var tarik = x.batal.ikut_tarik, no = (x.batal.nomor || []).join(', ');
+  dlg('<h3>' + esc(tt('Batalkan persetujuan?')) + '</h3><p class="m">' + esc(x.nama + '. ' + tt('Laporan dikembalikan ke Student untuk diperbaiki.')) + '</p>' +
+    (tarik ? '<div class="pita" role="alert"><b>' + esc(tt('Sertifikat ikut ditarik') + ': ' + no) + '</b><div class="cap">' + esc(tt('Kode QR-nya langsung tidak berlaku.')) + '</div></div>' : (no ? '<p class="m">' + esc(tt('Sertifikat tetap berlaku karena syaratnya terpenuhi lewat jalur lain.') + ' (' + no + ')') + '</p>' : '')) +
+    '<label for="lmsAl">' + esc(tt('Alasan')) + ' <span>*</span></label><textarea id="lmsAl" rows="3" maxlength="300"></textarea><div class="galat" id="lmsG" role="alert"></div>' +
+    '<button id="lmsKirim" class="dg" onclick="apLmBatalKirim(' + pjQ(sid) + ',' + (tarik ? 'true' : 'false') + ')">' + esc(tt(tarik ? 'Batalkan dan tarik sertifikat' : 'Batalkan persetujuan')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Tutup')) + '</button>');
+}
+async function apLmBatalKirim(sid, tarik) {
+  var b = el('lmsKirim'), g = el('lmsG'), al = (el('lmsAl').value || '').trim(); g.textContent = '';
+  if (al.length < 5) { g.textContent = tt('Alasan wajib diisi (minimal 5 huruf).'); el('lmsAl').focus(); return; }
+  b.disabled = true; b.classList.add('sibuk');
+  var r = await tulisAman('lapmag_batal_setuju', {student_id: sid, alasan: al, tarik: tarik, kode_ketukan: LMS.ketukan});
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); await apMuatLm(); segarTindakan(true); apMuatRwy(); return; }
+  LMS.ketukan = uuid(); b.disabled = false; b.classList.remove('sibuk'); g.textContent = pesanHasil(r).teks;
+}
+function apLmBuka(sid, kep, pid) {
+  var x = LMS.daftar.filter(function (y) { return y.student_id === sid; })[0]; if (!x) { return; }
+  LMS.ketukan = uuid();
+  var judul = pid ? (kep === 'SETUJU' ? 'Setujui perpanjangan?' : 'Tolak perpanjangan?') : (kep === 'SETUJU' ? 'Setujui Laporan Magang?' : 'Kembalikan Laporan Magang');
+  var ket = pid ? '' : (kep === 'SETUJU' ? 'Syarat laporan akhir untuk sertifikat menjadi terpenuhi.' : 'Student memperbaiki lalu mengajukan ulang.');
+  var wajib = kep === 'KEMBALIKAN';
+  dlg('<h3>' + esc(tt(judul)) + '</h3><p class="m">' + esc(x.nama) + (ket ? '. ' + esc(tt(ket)) : '') + '</p><label for="lmsCat">' + esc(tt(wajib ? 'Catatan perbaikan' : 'Catatan (opsional)')) + (wajib ? ' <span>*</span>' : '') + '</label><textarea id="lmsCat" rows="3" maxlength="1000"></textarea>' +
+    '<div class="galat" id="lmsG" role="alert"></div><button id="lmsKirim"' + (kep === 'TOLAK' ? ' class="dg"' : '') + ' onclick="apLmKirim(' + pjQ(sid) + ',' + pjQ(kep) + ',' + pjQ(pid || '') + ')">' + esc(tt(kep === 'SETUJU' ? 'Setujui' : (kep === 'TOLAK' ? 'Tolak' : 'Kembalikan'))) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
+}
+async function apLmKirim(sid, kep, pid) {
+  var b = el('lmsKirim'), g = el('lmsG'), c = (el('lmsCat').value || '').trim(); g.textContent = '';
+  if (kep === 'KEMBALIKAN' && c.length < 5) { g.textContent = tt('Catatan perbaikan wajib diisi (minimal 5 huruf).'); el('lmsCat').focus(); return; }
+  b.disabled = true; b.classList.add('sibuk');
+  var data = {student_id: sid, keputusan: kep, catatan: c, kode_ketukan: LMS.ketukan};
+  if (pid) { data.perpanjangan_id = pid; }
+  var r = await tulisAman(pid ? 'lapmag_perpanjangan_putuskan' : 'lapmag_putuskan', data);
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); await apMuatLm(); segarTindakan(true); apMuatRwy(); return; }
+  LMS.ketukan = uuid(); b.disabled = false; b.classList.remove('sibuk'); g.textContent = pesanHasil(r).teks;
+}
+Object.assign(KAMUS, {'Perhatian: Student ini memimpin Project yang belum selesai. Pastikan berkasnya Laporan Magang, bukan laporan Project.': 'Note: this student leads an unfinished Project. Make sure the file is an internship report, not a Project report.', 'Batalkan persetujuan': 'Revoke approval', 'Batalkan persetujuan?': 'Revoke approval?', 'Laporan dikembalikan ke Student untuk diperbaiki.': 'The report goes back to the student for revision.', 'Sertifikat ikut ditarik': 'The certificate will also be withdrawn', 'Kode QR-nya langsung tidak berlaku.': 'Its QR code stops being valid immediately.', 'Sertifikat tetap berlaku karena syaratnya terpenuhi lewat jalur lain.': 'The certificate stays valid because the requirement is met another way.', 'Batalkan dan tarik sertifikat': 'Revoke and withdraw certificate', 'Alasan wajib diisi (minimal 5 huruf).': 'A reason is required (at least 5 letters).', 'Tidak ada Laporan Magang yang menunggu keputusan Anda.': 'No internship reports are waiting for your decision.', 'Status anggota lain': 'Other members', 'Belum diajukan': 'Not submitted', 'Batas': 'Due', 'Minta perpanjangan': 'Extension request', 'Diajukan terlambat': 'Submitted late', 'Diajukan terlambat berat': 'Submitted very late', 'Kembalikan': 'Return', 'untuk revisi': 'for revision', 'untuk pengajuan': 'for submission', 'batas sekarang': 'current due date', 'Setujui perpanjangan': 'Approve extension', 'Setujui perpanjangan?': 'Approve extension?', 'Tolak perpanjangan?': 'Reject extension?', 'Setujui Laporan Magang?': 'Approve internship report?', 'Kembalikan Laporan Magang': 'Return internship report', 'Syarat laporan akhir untuk sertifikat menjadi terpenuhi.': 'The final report requirement for the certificate will be met.', 'Student memperbaiki lalu mengajukan ulang.': 'The student revises and submits again.', 'Catatan perbaikan': 'Revision note', 'Catatan (opsional)': 'Note (optional)', 'Catatan perbaikan wajib diisi (minimal 5 huruf).': 'A revision note is required (at least 5 letters).', 'Laporan (Submission dan Laporan Magang menunggu keputusan)': 'Reports (Submissions and internship reports awaiting decision)'});

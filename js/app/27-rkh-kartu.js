@@ -76,7 +76,8 @@ function rkAvTumpuk(pm, ids, namaDari, maks) {   // avatar anggota bertumpuk (ma
   return '<span class="avs" aria-hidden="true">' + tampil.map(function (id) { return rkAv(pm, id, namaDari && namaDari[id]); }).join('') + (sisa > 0 ? '<div class="avt mo">+' + sisa + '</div>' : '') + '</span>';
 }
 function rkAktivitasHtml(d, judul, picAtas) {   // daftar Activity direncanakan per kategori (dipakai menu RKH dan Beranda WM)
-  var h = '<div class="rk-sek"><h4' + (d.rb_kanan ? ' style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"' : '') + '>' + (d.rb_penuh ? esc(d.rb_penuh) : esc(judul) + ' (' + d.rencana.length + ')' + (d.rb_suf ? esc(d.rb_suf) : '')) + (d.rb_kanan ? '<span style="margin-left:auto;font-weight:500">' + d.rb_kanan + '</span>' : '') + '</h4>';
+  var lp = d.rb_lipat && d.rencana.length ? d.rb_lipat : '';   // Beranda Staff: daftar RKH bisa dibuka/ditutup, bawaan tertutup
+  var h = (lp ? '<details class="rk-sek rb-rk"' + (RB.rkh[lp] ? ' open' : '') + ' ontoggle="RB.rkh[\'' + lp + '\']=this.open"><summary>' : '<div class="rk-sek">') + '<h4' + (d.rb_kanan ? ' style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"' : '') + '>' + (d.rb_penuh ? esc(d.rb_penuh) : esc(judul) + ' (' + d.rencana.length + ')' + (d.rb_suf ? esc(d.rb_suf) : '')) + (d.rb_kanan ? '<span style="margin-left:auto;font-weight:500">' + d.rb_kanan + '</span>' : '') + '</h4>' + (lp ? '<span class="rb-cv" aria-hidden="true">›</span></summary><div class="rk-isi">' : '');
   if (!d.rencana.length) { return h + '<p class="m">Belum ada rencana untuk tanggal ini.</p></div>'; }
   var grup = [], peta = {}, pm = rkPetaOrang(d);
   var nU = function (v) { return v === undefined || v === null ? 9999 : v; };   // CH-104: urutan Main/Sub mengikuti urutan katalog Staff
@@ -105,7 +106,7 @@ function rkAktivitasHtml(d, judul, picAtas) {   // daftar Activity direncanakan 
     });
     h += '</div>';
   });
-  return h + '</div>';
+  return h + (lp ? '</div></details>' : '</div>');
 }
 function rkSekAktivitas(d) { return rkAktivitasHtml(d, d.rb_judul || (d.final ? 'Activity direncanakan' : 'Rencana activity'), true); }
 function rkBtSegmen(a, d) {   // segmen bar: ok = sudah terplot, no = belum terplot (di jam kerja), luar = di luar jam kerja / istirahat

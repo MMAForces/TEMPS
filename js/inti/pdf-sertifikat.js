@@ -118,10 +118,10 @@ function sertBlokQrDesain(d, o, xPx, yPx) {   // kotak QR 88 px + teks verifikas
   sertT(d, 'Kode : ' + (o.kode || '—'), x, yPx + 60, 10.5, SRT_SANS, SRT_BADAN);
 }
 function sertBlokTtdDesain(d, o) {   // kota + tanggal, ruang tanda tangan, garis, nama, jabatan (pusat x 650 px)
-  var p = (o.penanda && o.penanda[0]) || {}, tengah = 650;
+  var p = (o.penanda && o.penanda[0]) || {}, tengah = o.isi && o.isi.project_cetak && o.isi.project_cetak.length > 1 ? 760 : 650;   // CH-253: bergeser ke kanan bila daftar Project lebih dari satu
   sertT(d, (o.kota ? o.kota + ', ' : '') + sertTgl(o.tanggal_terbit), tengah, 628, 12, SRT_SANS, SRT_BADAN, {align: 'center'});
   sertT(d, p.nama || '', tengah, 731, 17, SRT_SERIF_B, SRT_TINTA, {align: 'center'});
-  sertKotak(d, 520, 738, 260, 2, SRT_EMAS_GARIS);
+  sertKotak(d, tengah - 130, 738, 260, 2, SRT_EMAS_GARIS);
   sertT(d, p.jabatan || '', tengah, 752, 11.5, SRT_SANS, SRT_MUTED, {align: 'center'});
   sertGambarFit(d, p.ttd_data, tengah - 130, 606, 260, 128);   // tanda tangan besar, boleh menimpa tanggal di atas dan nama di bawah (digambar terakhir)
 }
@@ -129,6 +129,23 @@ function sertNamaBesar(d, nama) {   // nama lengkap: tebal, muat satu baris (men
   var uk = 52; d.setFont('times', 'bold');
   while (uk > 30) { d.setFontSize(sertP(uk)); if (d.getTextWidth(String(nama)) / 0.75 <= 650) { break; } uk -= 2; }
   sertT(d, nama, 130, 388, uk, SRT_SERIF_B, SRT_TINTA);
+}
+// CH-253: paling banyak 3 Project. Dokumen lama tanpa project_cetak tetap mencetak satu Project seperti semula.
+function sertProjectCetak(x) { var l = x.project_cetak && x.project_cetak.length ? x.project_cetak : (x.project || []).slice(0, 1); return l.slice(0, 3); }
+function sertDaftarProject(d, daftar, x, lebar) {
+  var l = daftar.length ? daftar : ['–'];
+  d.setFont('times', 'bold');
+  if (l.length === 1) {
+    var u = 20;
+    while (u > 11) { d.setFontSize(sertP(u)); if (d.getTextWidth(String(l[0])) / 0.75 <= lebar) { break; } u -= 0.5; }
+    sertT(d, l[0], x, 574, u, SRT_SERIF_B, SRT_HIJAU); return;
+  }
+  var uk = 16, baris;
+  var susun = function () { d.setFontSize(sertP(uk)); baris = []; l.forEach(function (n, i) { d.splitTextToSize(String(n), sertP(lebar - 18)).forEach(function (t, k) { baris.push([k ? '' : (i + 1) + '.', t]); }); }); };
+  susun();
+  while (uk > 13 && baris.length > l.length) { uk -= 0.5; susun(); }
+  while (uk > 10 && baris.length * uk * 1.22 > 74) { uk -= 0.5; susun(); }
+  baris.forEach(function (t, i) { var y = 568 + i * (baris.length <= 3 ? uk * 1.45 : uk * 1.22); if (t[0]) { sertT(d, t[0], x, y, uk, SRT_SERIF_B, SRT_HIJAU); } sertT(d, t[1], x + 18, y, uk, SRT_SERIF_B, SRT_HIJAU); });
 }
 function sertHalStudent(d, o) {
   var x = o.isi, skor = (x.skor !== null && x.skor !== undefined) ? String(x.skor) : '–';
@@ -148,23 +165,23 @@ function sertHalStudent(d, o) {
   sertPar(d, pen ? ('telah menyelesaikan kegiatan penelitian di ' + lokasi + ' pada periode ' + periode + ', dengan menunjukkan sikap disiplin, bertanggung jawab, dan aktif dalam kegiatan yang diberikan.')
     : ('atas partisipasinya dalam kegiatan ' + (x.keterlibatan || 'magang') + ' di ' + lokasi + ' pada ' + periode + ', dengan menunjukkan sikap disiplin, bertanggung jawab, dan aktif dalam kegiatan yang diberikan.'), 130, 458, 650, 17, SRT_BADAN, 1.6, SRT_SANS);
   if (ringkas) {   // Ringkas: tanpa SKOR AKHIR; PROJECT naik ke kolom kiri
-    sertT(d, 'PROJECT', 130, 570, 11, SRT_SANS_B, SRT_MUTED, null, 2);
-    sertT(d, (x.project && x.project[0]) || '–', 130, 600, 20, SRT_SERIF_B, SRT_HIJAU);
-    sertBlokQrDesain(d, o, 130, 666); sertBlokTtdDesain(d, o);
+    sertT(d, 'PROJECT', 130, 544, 11, SRT_SANS_B, SRT_MUTED, null, 2);
+    sertDaftarProject(d, sertProjectCetak(x), 130, sertProjectCetak(x).length > 1 ? 492 : 620);
+    sertBlokQrDesain(d, o, 130, 678); sertBlokTtdDesain(d, o);
     return;
   }
-  sertT(d, 'SKOR AKHIR', 130, 570, 11, SRT_SANS_B, SRT_MUTED, null, 2);
+  sertT(d, 'SKOR AKHIR', 130, 544, 11, SRT_SANS_B, SRT_MUTED, null, 2);
   d.setFont('times', 'bold'); d.setFontSize(sertP(34));
   var lebarSkor = d.getTextWidth(skor) / 0.75;
-  sertT(d, skor, 130, 606, 34, SRT_SERIF_B, SRT_EMAS);
+  sertT(d, skor, 130, 580, 34, SRT_SERIF_B, SRT_EMAS);
   var adaSkor = x.skor !== null && x.skor !== undefined && x.skor !== '';   // Web 1090: tanpa bulan berskor (tim yang baru memakai TEMPS) cukup "–", tanpa "/ 100" dan tanpa "per tanggal"
-  if (adaSkor) { sertT(d, '/ 100', 130 + lebarSkor + 4, 606, 13, SRT_SANS, SRT_MUTED); }
-  if (adaSkor && x.skor_per) { sertT(d, 'per ' + sertTgl(x.skor_per), 130, 632, 9.5, SRT_SANS, SRT_MUTED); }
+  if (adaSkor) { sertT(d, '/ 100', 130 + lebarSkor + 4, 580, 13, SRT_SANS, SRT_MUTED); }
+  if (adaSkor && x.skor_per) { sertT(d, 'per ' + sertTgl(x.skor_per), 130, 604, 9.5, SRT_SANS, SRT_MUTED); }
   var garis = 130 + lebarSkor + 46;
-  sertKotak(d, garis, 566, 1, 46, [201, 195, 179]);
-  sertT(d, 'PROJECT', garis + 27, 570, 11, SRT_SANS_B, SRT_MUTED, null, 2);
-  sertT(d, (x.project && x.project[0]) || '–', garis + 27, 600, 20, SRT_SERIF_B, SRT_HIJAU);
-  sertBlokQrDesain(d, o, 130, 666); sertBlokTtdDesain(d, o);
+  sertKotak(d, garis, 540, 1, 64, [201, 195, 179]);
+  sertT(d, 'PROJECT', garis + 27, 544, 11, SRT_SANS_B, SRT_MUTED, null, 2);
+  sertDaftarProject(d, sertProjectCetak(x), garis + 27, sertProjectCetak(x).length > 1 ? 630 - (garis + 27) - 8 : 750 - garis);
+  sertBlokQrDesain(d, o, 130, 678); sertBlokTtdDesain(d, o);
 }
 function sertHalPaklaring(d, o) {
   var x = o.isi;

@@ -173,7 +173,7 @@ async function tampilSiklus(pesan) {
       (x.sejak ? '<div class="m">Sejak ' + tglPendek(x.sejak) + '</div>' : '') + (x.jenis && JENIS_INAKTIF[x.jenis] ? '<div class="m">' + esc('Jenis: ' + JENIS_INAKTIF[x.jenis]) + '</div>' : '') + (x.alasan ? '<div class="m">' + esc('Alasan: ' + x.alasan) + '</div>' : '') +
       (x.pengajuan ? '<div style="margin-top:6px"><span class="pill p-wait" style="position:static">Mengajukan aktivasi ulang</span><div class="m">' + esc(x.pengajuan.alasan) + '</div>' +
         (x.pengajuan.periode_mulai ? '<div class="m">' + esc('Periode: ' + x.pengajuan.periode_mulai + ' s.d. ' + x.pengajuan.periode_selesai) + '</div>' : '') + '</div>' : '') +
-      '<div style="margin-top:8px"><button onclick="skBukaAktif(' + i + ')">Aktifkan ulang</button>' + (x.tipe === 'STUDENT' ? ' <button class="s" onclick="skBukaPeriode(\'' + esc(x.person_id) + '\')">Ubah periode…</button>' : '') + (x.pengajuan ? ' <button class="s" onclick="skBukaTolak(' + i + ')">Tolak pengajuan</button>' : '') + '</div></div></div>';
+      '<div style="margin-top:8px"><button onclick="skBukaAktif(' + i + ')">Aktifkan ulang</button>' + (x.tipe === 'EMPLOYEE' ? ' <button class="s" onclick="skBukaTanggal(\'' + esc(x.person_id) + '\')">Koreksi tanggal…</button>' : '') + '' + (x.tipe === 'STUDENT' ? ' <button class="s" onclick="skBukaPeriode(\'' + esc(x.person_id) + '\')">Ubah periode…</button>' : '') + (x.pengajuan ? ' <button class="s" onclick="skBukaTolak(' + i + ')">Tolak pengajuan</button>' : '') + '</div></div></div>';
   });
   h += '</div><div class="kartu"><h3>Penonaktifan terjadwal</h3>';
   if (!d.terjadwal.length) { h += '<p class="m">Tidak ada yang terjadwal.</p>'; }
@@ -185,6 +185,47 @@ async function tampilSiklus(pesan) {
   });
   el('isi').innerHTML = h + '</div>';
 }
+/* Web 1194 (CH-255): Administrator membetulkan tanggal masuk/berakhir Employee yang dipakai Surat Paklaring. */
+async function skBukaTanggal(id) {
+  dlg('<h3>Koreksi tanggal</h3><p class="m">Memuat…</p>');
+  var r = await ambil('siklus_tanggal_lihat', {person_id: id}, {langsung: true});
+  if (r.kode_hasil !== 'OK') { dlg('<h3>Koreksi tanggal</h3><p class="galat">' + esc(pesanHasil(r).teks) + '</p><button class="s" onclick="tutupDlg()">Tutup</button>'); return; }
+  var d = r.data; SK.ketukan.tgl = uuid();
+  dlg('<h3>Koreksi tanggal</h3><p class="m">' + esc(d.nama) + '. Tanggal ini dipakai Surat Paklaring.</p>' +
+    (d.terbit.length ? '<div class="pita" role="alert">' + esc('Paklaring ' + d.terbit.join(', ') + ' sudah terbit dan tidak berubah sendiri. Setelah koreksi, minta Staff menerbitkan ulang.') + '</div>' : '') +
+    '<label for="skTm">Tanggal masuk</label>' + tglF('skTm', d.tanggal_masuk, '', false, SK.d.hari) + '<label for="skTb">Tanggal berakhir</label>' + tglF('skTb', d.tanggal_berakhir, '', false, SK.d.hari) +
+    '<label for="skTa">Alasan <span>*</span></label><textarea id="skTa" rows="3" maxlength="300"></textarea><div class="galat" id="skGT" role="alert"></div>' +
+    '<button id="skTk" onclick="skSimpanTanggal(\'' + esc(id) + '\')">Simpan</button> <button class="s" onclick="tutupDlg()">Batal</button>');
+}
+async function skSimpanTanggal(id) {
+  var g = el('skGT'), b = el('skTk'); g.textContent = '';
+  var al = (el('skTa').value || '').trim();
+  if (al.length < 5) { g.textContent = 'Alasan wajib diisi (minimal 5 huruf).'; el('skTa').focus(); return; }
+  b.disabled = true; b.classList.add('sibuk');
+  var r = await tulisAman('siklus_tanggal_koreksi', {person_id: id, tanggal_masuk: el('skTm').value, tanggal_berakhir: el('skTb').value, alasan: al, kode_ketukan: SK.ketukan.tgl});
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); tampilSiklus('Tanggal diperbarui.'); return; }
+  SK.ketukan.tgl = uuid(); b.disabled = false; b.classList.remove('sibuk'); g.textContent = pesanHasil(r).teks;
+}
+/* Web 1197: tampilkan hari kerja terakhir dan peringatkan bila sertifikat sudah terbit (keputusan pemilik 24 Des). */
+var AKI = {};
+async function akhiriInfo(orang, tgl, wadah, aksi) {
+  var w = el(wadah), o = el(orang), t = el(tgl); if (!w || !t) { return; }
+  var id = o ? o.value : orang;
+  if (!t._aki) { t._aki = 1; new MutationObserver(function () { akhiriInfoGambar(tgl, wadah); }).observe(t, {attributes: true, attributeFilter: ['value']}); }   // pemilih tanggal hanya mengisi value kolom tersembunyi (tanpa event)
+  AKI = {id: id, dok: []}; akhiriInfoGambar(tgl, wadah);
+  if (!id) { return; }
+  var r = await ambil(aksi, {person_id: id}, {langsung: true, senyap: true});
+  if (r.kode_hasil === 'OK' && AKI.id === id) { AKI.dok = r.data.dokumen || []; akhiriInfoGambar(tgl, wadah); }
+}
+function hariSebelum(iso) { var p = String(iso).split('-'); return new Date(Date.UTC(+p[0], p[1] - 1, +p[2] - 1)).toISOString().slice(0, 10); }
+function akhiriInfoGambar(tgl, wadah) {
+  var w = el(wadah), t = el(tgl); if (!w || !t) { return; }
+  if (!AKI.id || !/^\d{4}-\d{2}-\d{2}$/.test(t.value)) { w.innerHTML = ''; return; }
+  var akhir = hariSebelum(t.value), kena = AKI.dok.filter(function (d) { return d.sampai > akhir; });
+  w.innerHTML = '<p class="m" style="margin:6px 0">' + esc(tt('Hari kerja terakhir') + ': ') + '<b>' + esc(tglPendek(akhir)) + '</b></p>' +
+    (kena.length ? '<div class="pita" role="alert">' + esc(tt('Sertifikat sudah terbit dan periodenya akan berubah, jadi perlu diterbitkan ulang') + ': ' + kena.map(function (d) { return d.nomor; }).join(', ')) + '</div>' : '');
+}
+Object.assign(KAMUS, {'Hari kerja terakhir': 'Last working day', 'Sertifikat sudah terbit dan periodenya akan berubah, jadi perlu diterbitkan ulang': 'A certificate is already issued and its period will change, so it must be reissued'});
 function skKet(k) { SK.ketukan[k] = SK.ketukan[k] || uuid(); return SK.ketukan[k]; }
 async function skBatal(i) {
   var x = SK.d.terjadwal[i], g = el('skGB_' + i); g.textContent = '';
@@ -199,11 +240,12 @@ function skBukaTandai() {
   dlg('<h3>Nonaktifkan akun</h3><p class="m">Akun menjadi Inactive pada tanggal efektif; peran dan penempatan ditutup. Student juga menjadi Inactive otomatis setelah masa magang berakhir.</p>' +
     '<label for="skOrang">Orang <span>*</span></label><select id="skOrang" onchange="skGantiOrang()">' + opt + '</select>' +
     '<div id="skBlokJenis" hidden><label for="skJenis" id="skLJenis">Jenis penonaktifan Student <span>*</span></label><select id="skJenis"><option value="">Pilih…</option><option value="MUNDUR">Mundur (tanpa Sertifikat)</option><option value="BERAKHIR_AWAL">Masa berakhir lebih awal (tetap menempuh alur Sertifikat)</option></select><div class="galat" id="skGJenis" role="alert"></div></div>' +
-    '<label for="skTgl">Tanggal efektif</label>' + tglF('skTgl', SK.d.hari, SK.d.hari) + '<div class="galat" id="skGTgl" role="alert"></div>' +
+    '<label for="skTgl">Tanggal efektif</label>' + tglF('skTgl', SK.d.hari, SK.d.hari) + '<div class="galat" id="skGTgl" role="alert"></div><div id="skInfo"></div>' +
     '<label for="skAlasan">Alasan <span>*</span></label><textarea id="skAlasan" rows="3" maxlength="200" placeholder="Tulis alasan (maks. 200 karakter)"></textarea><div class="galat" id="skGAlasan" role="alert"></div>' +
     '<div class="galat" id="skGalat" role="alert"></div><button id="skKirim" onclick="skTandai()">Nonaktifkan</button> <button class="s" onclick="tutupDlg()">Batal</button>');
 }
 function skGantiOrang() {
+  akhiriInfo('skOrang', 'skTgl', 'skInfo', 'siklus_cek_lihat');
   var id = el('skOrang').value, x = SK.d.kandidat.filter(function (k) { return k.person_id === id; })[0];
   var stu = x && x.tipe === 'STUDENT', emp = x && x.tipe === 'EMPLOYEE';
   el('skBlokJenis').hidden = !(stu || emp);
@@ -365,7 +407,7 @@ function arLencanaHtml(d) {
   var k = arKoleksi(d), bln = lcnKoleksiHtml(k, 'BULANAN', tt('Bulanan (resmi)')), mgg = lcnKoleksiHtml(k, 'MINGGUAN', tt('Mingguan'));
   return '<div class="kartu"><div class="ar-jd"><h2>' + esc(tt('Lencana')) + '</h2><span class="grow"></span>' + (k.length ? '<span class="pn-chip pn-k0">' + k.length + ' ' + esc(tt('jenis')) + '</span>' : '') + '</div>' +
     ((bln || mgg) ? bln + mgg : '<p class="m" style="margin:10px 0 0">' + esc(tt('Belum ada lencana.')) + '</p>') +
-    '<p class="m lc-cap" style="margin:12px 0 0">' + esc(tt('Lencana mingguan dikunci tiap Sabtu 23:59. Lencana bulanan muncul setelah pengumuman (reveal) hasil bulanan.')) + '</p></div>';
+    '<p class="m lc-cap" style="margin:12px 0 0">' + esc(tt('Lencana mingguan tampil Sementara tiap Sabtu 13:00, lalu final setelah semua Submission minggu itu disetujui. Lencana bulanan muncul setelah pengumuman (reveal) hasil bulanan.')) + '</p></div>';
 }
 
 /* ---- Tab Kehadiran / Daily Log Activity / Task / Project (semua bulan sekaligus; tombol unduh arsip: arPeriodeHtml + arUnduh tetap disimpan, belum ditampilkan) ---- */
@@ -412,7 +454,7 @@ function arTaskHtml(d) {
   AR.dl.task = sm.task;
   return '<div class="kartu">' + arKartuJudul('Task', sm.task.length) + '<div class="ar-g2">' + arTask({task: sm.task}, true) + '</div></div>';
 }
-function arDetil(j, i) { AR.dt = {j: j, i: i}; if (j === 'project' && arInaktif() && AR.dl.project && AR.dl.project[i]) { AR.dt.id = AR.dl.project[i].id; } arGambar(); window.scrollTo(0, 0); }
+function arDetil(j, i) { AR.dt = {j: j, i: i}; if (j === 'project' && arInaktif() && AR.dl.project && AR.dl.project[i] && !AR.dl.project[i].keluar) { AR.dt.id = AR.dl.project[i].id; } arGambar(); window.scrollTo(0, 0); }
 function arKembaliDt() { AR.dt = null; arGambar(); }
 function arDetilKepala(judul, sub, chip) { return '<div class="kartu pj-hd"><div class="pj-hr">' + pjIb('kembali', 'Daftar', 'arKembaliDt()') + '<div class="pj-hn"><h2>' + esc(judul) + '</h2><p class="pj-t">' + esc(sub) + '</p></div><div class="pj-ha">' + chip + '</div></div></div>'; }
 function arTaskDetil(x) {
@@ -427,13 +469,13 @@ function arTaskDetil(x) {
 }
 function arProjectDetil(x) {
   var baris = function (k, v) { return '<div class="pj-r"><span class="m">' + esc(k) + '</span><span>' + v + '</span></div>'; }, bl = x.baseline;
-  var kep = '<div class="kartu pj-hd"><div class="pj-hr">' + pjIb('kembali', 'Daftar', 'arKembaliDt()') + '<div class="pj-hn"><h2>' + esc(x.nama) + '</h2>' + (x.tujuan ? '<p class="pj-t" title="' + esc(x.tujuan) + '">' + esc(x.tujuan) + '</p>' : '') + '</div><div class="pj-ha">' + pjChip(x.status) + '</div></div></div>';
+  var kep = '<div class="kartu pj-hd"><div class="pj-hr">' + pjIb('kembali', 'Daftar', 'arKembaliDt()') + '<div class="pj-hn"><h2>' + esc(x.nama) + '</h2>' + (x.tujuan ? '<p class="pj-t" title="' + esc(x.tujuan) + '">' + esc(x.tujuan) + '</p>' : '') + '</div><div class="pj-ha">' + (x.keluar ? '<span class="pill p-off" style="position:static;flex:none">' + esc(tt('Terlibat sampai') + ' ' + tglPendek(x.keluar)) + '</span>' : pjChip(x.status)) + '</div></div></div>';
   var ring = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Ringkasan')) + '</h2></div>' +
-    baris(tt('Kategori'), esc(x.category || '–')) + baris(tt('Staff pemilik'), esc((x.pemilik && x.pemilik.nama) || '–')) + baris('Leader', x.leader ? esc(x.leader.nama) : '–') + baris(tt('Anggota aktif'), String(x.jumlah_anggota || 0)) +
-    baris(tt('Activity'), String(x.jumlah_activity || 0)) + baris(tt('Timeline Project'), bl && bl.mulai ? pjTglTeks(bl.mulai) + ' → ' + pjTglTeks(bl.selesai) : '–') +
+    baris(tt('Kategori'), esc(x.category || '–')) + baris(tt('Staff pemilik'), esc((x.pemilik && x.pemilik.nama) || '–')) + baris('Leader', x.leader ? esc(x.leader.nama) : '–') + baris(tt(x.keluar ? 'Anggota saat itu' : 'Anggota aktif'), String(x.jumlah_anggota || 0)) +
+    baris(tt('Activity'), String(x.jumlah_activity || 0)) + (x.keluar ? '' : baris(tt('Timeline Project'), bl && bl.mulai ? pjTglTeks(bl.mulai) + ' → ' + pjTglTeks(bl.selesai) : '–')) +
     baris(tt('Peran Anda'), esc(x.peran === 'LEADER' ? 'Leader' : 'Member')) + baris(tt('Bergabung'), (x.dari ? esc(tglPendek(x.dari)) : '–') + (x.sampai ? ' – ' + esc(tglPendek(x.sampai)) : '')) +
-    '<div class="dk-rg"><span class="m">' + esc(tt('Progress')) + '</span>' + pjKProg(x.progress) + '</div></div>';
-  var tim = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Project Team')) + '</h2></div><div class="pj-mg">' + (x.tim_ringkas || []).map(function (r) { r.pengampu = r.pengampu || {nama: ''}; return pjTimBaris({}, r); }).join('') + '</div></div>';
+    (x.keluar ? '<p class="m" style="margin-top:8px">' + esc(tt('Progress saat Anda keluar') + ': ' + (x.progress_keluar === null || x.progress_keluar === undefined ? 'N/A' : pjPct(x.progress_keluar))) + '</p>' + '<p class="m">' + esc(tt('Keadaan setelah Anda keluar tidak ditampilkan.')) + '</p></div>' : '<div class="dk-rg"><span class="m">' + esc(tt('Progress')) + '</span>' + pjKProg(x.progress) + '</div></div>');
+  var tim = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt(x.keluar ? 'Project Team saat itu' : 'Project Team')) + '</h2></div><div class="pj-mg">' + (x.tim_ringkas || []).map(function (r) { r.pengampu = r.pengampu || {nama: ''}; return pjTimBaris({}, r); }).join('') + '</div></div>';
   return kep + '<div class="pj-g pj-g0">' + ring + '<div class="pj-kol">' + tim + '</div></div>';
 }
 var AR_PS = {ACTIVE: ['p-wait', 'Berjalan'], ONGOING: ['p-wait', 'Berjalan'], READY: ['p-wait', 'Siap'], DONE: ['p-ok', 'Selesai'], COMPLETED: ['p-ok', 'Selesai'], INACTIVE: ['p-off', 'Tidak aktif'], CANCELLED: ['p-off', 'Dibatalkan']};
@@ -443,8 +485,8 @@ function arProjKartu(p, ix) {
   sub.push(esc(tt('Leader')) + ': ' + (p.leader ? esc(p.leader.nama) : '<b>' + esc(tt('belum ada')) + '</b>'));
   sub.push(p.jumlah_anggota + ' ' + esc(tt('anggota')));
   var tanda = p.peran ? '<span class="pn-chip pn-k0">' + esc(p.peran === 'LEADER' ? 'Leader' : 'Member') + '</span>' : '';
-  return '<button type="button" class="kartu pj-k" onclick="arDetil(\'project\',' + ix + ')"><div class="pn-st"><h2>' + esc(p.nama) + '</h2><span class="grow"></span>' + pjChip(p.status) + '</div>' +
-    '<p class="m pj-s">' + sub.join(' · ') + '</p>' + (p.tujuan ? '<p class="pj-t">' + esc(p.tujuan) + '</p>' : '') + (tanda ? '<div class="skp-ch" style="margin-top:8px">' + tanda + '</div>' : '') + pjKProg(p.progress) + pjKTim(p.tim_ringkas) + '</button>';
+  return '<button type="button" class="kartu pj-k" onclick="arDetil(\'project\',' + ix + ')"><div class="pn-st"><h2>' + esc(p.nama) + '</h2><span class="grow"></span>' + (p.keluar ? '<span class="pill p-off" style="position:static;flex:none">' + esc(tt('Terlibat sampai') + ' ' + tglPendek(p.keluar)) + '</span>' : pjChip(p.status)) + '</div>' +
+    '<p class="m pj-s">' + sub.join(' · ') + '</p>' + (p.tujuan ? '<p class="pj-t">' + esc(p.tujuan) + '</p>' : '') + (tanda ? '<div class="skp-ch" style="margin-top:8px">' + tanda + '</div>' : '') + (p.keluar ? '<p class="m" style="margin-top:8px">' + esc(tt('Progress saat Anda keluar') + ': ' + (p.progress_keluar === null || p.progress_keluar === undefined ? 'N/A' : pjPct(p.progress_keluar))) + '</p>' : pjKProg(p.progress)) + pjKTim(p.tim_ringkas) + '</button>';
 }
 function arProjectHtml(d) {
   var l = d.project || [];
@@ -698,7 +740,7 @@ function inaPer(x) {   // periode dalam satu tahun: tahun cukup di tanggal akhir
 function inaDokRangka() { var k = '', i; for (i = 0; i < 3; i++) { k += '<div class="ina-k">' + skB('100%', 170, ';border-radius:12px;margin:0 0 10px') + skB('60%', 16) + skB('40%', 12, ';margin:6px 0 0') + '</div>'; } return '<div class="kartu ina-sec" aria-hidden="true"><div class="ina-hd">' + skB('160px', 24, ';margin:0') + '</div><div class="ina-g">' + k + '</div></div><span class="sr-only" role="status">' + esc(tt('Memuat…')) + '</span>'; }
 function tampilSertRaportIna() {
   SKP.jenis = 'SERTIFIKAT';
-  el('isi').innerHTML = kepala(tt('Sertifikat & Raport')) + '<div id="inaDok"></div>';
+  el('isi').innerHTML = kepala(tt('Sertifikat & Raport')) + '<div id="spjWadah"></div><div id="inaDok"></div>'; spjMuat();
   inaDokMuat();
 }
 async function inaDokMuat() {
@@ -821,3 +863,5 @@ Object.assign(KAMUS, {"Periode": "Period", "Performance": "Performance", "jenis"
 /* CH-243 */ Object.assign(KAMUS, {"Aksi anggota": "Member actions", "Ubah batas tetap Leader": "Change Leader retention date", "Ubah batas tetap anggota": "Change member retention date", "Batalkan tetap Leader": "Cancel Leader retention", "Batalkan tetap anggota": "Cancel member retention", "Batalkan tetap Leader?": "Cancel Leader retention?", "Batalkan tetap anggota?": "Cancel member retention?", "Ya, batalkan": "Yes, cancel it", "Periodenya berakhir": "Their period ends", "Pilih tanggal sesudahnya agar tanda ini berpengaruh.": "Pick a later date for this mark to take effect.", "Pilih tanggal batasnya.": "Pick the end date.", "Tanggal batas paling cepat hari ini.": "The end date can be today at the earliest."});
 /* CH-244 */ Object.assign(KAMUS, {"Tetap Member": "Stays Member", "s.d.": "until", "Ubah batas tetap Member": "Change Member retention date", "Batalkan tetap Member": "Cancel Member retention", "Tetap Member sampai selesai?": "Stay as Member until finished?", "Batalkan tetap Member?": "Cancel Member retention?", "Ditandai tetap Leader": "Marked as stays Leader", "Ditandai tetap Member": "Marked as stays Member", "Batas tetap Leader diubah": "Leader retention date changed", "Batas tetap Member diubah": "Member retention date changed", "Tetap Leader dibatalkan": "Leader retention cancelled", "Tetap Member dibatalkan": "Member retention cancelled", "Ditandai oleh": "Marked by", "Dibatalkan oleh": "Cancelled by", "Diubah oleh": "Changed by", "diubah menjadi": "changed to"});
 /* CH-241 */ Object.assign(KAMUS, {"Bulan tercatat": "Months recorded", "Dokumen terbit": "Documents issued", "Project diikuti": "Projects joined", "Tidak aktif sejak": "Inactive since", "Status Akun": "Account Status", "Kehadiran Selama Periode": "Attendance over the Period", "Project yang Masih Diikuti": "Projects You Are Still In", "Aktivitas per Bulan": "Monthly Activity", "Sertifikat dan Raport": "Certificates and Report Cards", "Riwayat Penilaian": "Assessment History", "Tidak aktif": "Inactive", "Data dan sertifikat kamu tetap tersimpan. Kamu dapat mengajukan aktivasi ulang kepada Administrator.": "Your data and certificates remain stored. You can request reactivation from the Administrator.", "Belum ada pengajuan aktivasi ulang.": "No reactivation request yet.", "Alasan": "Reason", "hadir": "present", "Tanpa keterangan": "Without notice", "hari kerja selama periode": "working days in the period", "Belum ada data kehadiran.": "No attendance data yet.", "Hari hadir": "Days present", "Buka Arsip Kerja": "Open Work Archive", "Belum ada skor bulanan yang final.": "No final monthly score yet.", "Skor bulanan yang sudah final": "Final monthly scores", "Lihat semua": "View all", "Buka Project": "Open Project", "Belum bisa dimuat. Muat ulang halaman untuk mencoba lagi.": "Could not load. Reload the page to try again."});
+
+/* CH-249 */ Object.assign(KAMUS, {"Terlibat sampai": "Involved until", "Anggota saat itu": "Members at that time", "Progress saat Anda keluar": "Progress when you left", "Keadaan setelah Anda keluar tidak ditampilkan.": "What happened after you left is not shown.", "Project Team saat itu": "Project Team at that time"});

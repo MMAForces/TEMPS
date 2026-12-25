@@ -264,6 +264,11 @@ function pjEkHsl(h, s, l, a) {
 }
 function pjEkPr(x) { if (x === null || x === undefined || isNaN(x)) { return ''; } return x <= 50 ? 'sm' : x < 80 ? 'sy' : x <= 100 ? 'sg' : 'sb'; }
 /* susun tata letak: daftar bentuk (kotak, teks, pil, segitiga) yang dipakai PNG dan PDF sehingga hasilnya sama */
+function pjEkTim(d) {   // PIC dan daftar Member untuk judul unduhan (PNG, PDF, Excel)
+  var tim = (d.tim || []).filter(function (r) { return !r.berlaku_sampai && r.status !== 'MENUNGGU' && r.status !== 'DITOLAK'; });
+  var mem = tim.filter(function (r) { return r.peran !== 'LEADER' && r.nama; }).map(function (r) { return r.nama; });
+  return {pic: d.leader && d.leader.nama ? d.leader.nama : '–', member: mem.length > 1 ? mem.slice(0, -1).join(', ') + ' & ' + mem[mem.length - 1] : (mem[0] || '')};
+}
 function pjEkKepala(d, bl, TW) {   // Web 1168: susunan tulisan di atas tabel; nama member yang panjang dilanjutkan ke baris berikutnya
   var tim = (d.tim || []).filter(function (r) { return !r.berlaku_sampai && r.status !== 'MENUNGGU' && r.status !== 'DITOLAK'; });
   var pic = d.leader && d.leader.nama ? d.leader.nama : '–';
@@ -490,7 +495,9 @@ function pjXlStil() {
   var fo = ['<font><sz val="10"/><name val="Arial"/></font>'], fi = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'], bo = ['<border><left/><right/><top/><bottom/><diagonal/></border>'], nf = [], xf = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'], dx = [], kc = {};
   var id = function (a, x) { var i = a.indexOf(x); if (i < 0) { a.push(x); i = a.length - 1; } return i; };
   var bs = function (t, b) { return b ? '<' + t + ' style="' + b[0] + '"><color rgb="FF' + b[1].slice(1) + '"/></' + t + '>' : '<' + t + '/>'; };
+  var def = {};
   var api = {
+    plus: function (i, ex) { var o = JSON.parse(JSON.stringify(def[i] || {})), kk; for (kk in ex) { o[kk] = ex[kk]; } return api.s(o); },
     s: function (o) {
       var k = JSON.stringify(o); if (kc[k] !== undefined) { return kc[k]; }
       var f = id(fo, '<font>' + (o.b ? '<b/>' : '') + '<sz val="' + (o.sz || 10) + '"/><color rgb="FF' + (o.c || '#12312D').slice(1) + '"/><name val="Arial"/></font>'),
@@ -498,7 +505,7 @@ function pjXlStil() {
         L = ['thin', '#E3EFED'], b = id(bo, '<border>' + bs('left', o.bL || L) + bs('right', o.bR || L) + bs('top', o.bT || L) + bs('bottom', o.bB || L) + '<diagonal/></border>'),
         nm = 0; if (o.fmt) { var j = nf.indexOf(o.fmt); if (j < 0) { nf.push(o.fmt); j = nf.length - 1; } nm = 164 + j; }
       xf.push('<xf numFmtId="' + nm + '" fontId="' + f + '" fillId="' + fl + '" borderId="' + b + '" xfId="0" applyFont="1" applyFill="1" applyBorder="1"' + (nm ? ' applyNumberFormat="1"' : '') + ' applyAlignment="1"><alignment horizontal="' + (o.al || 'left') + '" vertical="center"' + (o.wrap ? ' wrapText="1"' : '') + '/></xf>');
-      kc[k] = xf.length - 1; return kc[k];
+      kc[k] = xf.length - 1; def[kc[k]] = o; return kc[k];
     },
     d: function (fill, font, bold, borderL) { dx.push('<dxf>' + (font || bold ? '<font>' + (bold ? '<b/>' : '') + (font ? '<color rgb="FF' + font.slice(1) + '"/>' : '') + '</font>' : '') + (fill ? '<fill><patternFill><bgColor rgb="FF' + fill.slice(1) + '"/></patternFill></fill>' : '') + (borderL ? '<border><left style="medium"><color rgb="FF' + borderL.slice(1) + '"/></left></border>' : '') + '</dxf>'); return dx.length - 1; },
     xml: function () {
@@ -526,6 +533,12 @@ function pjXlBuat(n, d, o) {
   var rows = {}, merges = [], hid = {}, cf = [];
   var cell = function (rr, c, st, kind, val, f) {
     var a = L(c) + rr, x;
+    if (rr >= 8 && rr <= rL && c <= R[5]) {   // Web 1193: garis tebal sama dengan PNG/PDF: keliling tabel, bawah kepala tabel, dan batas kolom kiri dengan bulan pertama
+      var tb = {}, MB = ['medium', C.MO];
+      if (c === 1) { tb.bL = MB; } if (c === R[5]) { tb.bR = MB; } if (c === 6) { tb.bR = MB; } if (c === 7) { tb.bL = MB; }
+      if (rr === 8) { tb.bT = MB; } if (rr === rL) { tb.bB = MB; } if (rr === 10) { tb.bB = MB; } if (rr === rOv) { tb.bT = MB; }
+      for (var ada in tb) { st = ST.plus(st, tb); break; }
+    }
     if (kind === 't') { x = '<c r="' + a + '" s="' + st + '" t="inlineStr"><is><t xml:space="preserve">' + pjXlEsc(val) + '</t></is></c>'; }
     else if (kind === 'n') { x = '<c r="' + a + '" s="' + st + '"><v>' + val + '</v></c>'; }
     else if (kind === 'b') { x = '<c r="' + a + '" s="' + st + '"/>'; }
@@ -544,11 +557,16 @@ function pjXlBuat(n, d, o) {
   var nb = function (ex) { return mix({f: GR, bL: ['none', C.BG], bR: ['none', C.BG], bT: ['none', C.BG], bB: ['none', C.BG]}, ex); };
   /* judul: blok abu-abu 4 baris seperti contoh; "Minggu ini" di kanan judul */
   var sGt = ST.s(nb({b: 1, sz: 15, c: C.T})), sMl = ST.s(nb({b: 1, c: C.M, al: 'right'})), sLb = ST.s(nb({b: 1, c: C.T})), sVl = ST.s(nb({b: 1, c: C.T}));
-  cell(1, 1, sGt, 't', 'GANTT CHART'); cell(1, 2, sGt, 'b'); cell(1, 3, sGt, 'b'); m('A1', 'C1');
+  cell(1, 1, sGt, 't', 'Gantt chart'); cell(1, 2, sGt, 'b'); cell(1, 3, sGt, 'b'); m('A1', 'C1');
   cell(1, 4, sMl, 't', tt('Minggu ini') + ' (' + tt('Senin') + ')'); cell(1, 5, sMl, 'b'); m('D1', 'E1');
   cell(1, 6, ST.s({b: 1, c: C.NOW, al: 'center', fmt: 'dd mmm yyyy', f: WH, bL: BD, bR: BD, bT: BD, bB: BD}), 'f', now ? pjXlSerial(now) : 0, 'TODAY()-WEEKDAY(TODAY(),3)');
-  var info = [['Judul Project', d.nama || ''], ['PIC', d.leader && d.leader.nama ? d.leader.nama : '–'], [tt('Timeline Project'), bl ? pjTglK(bl.mulai) + ' ' + bl.mulai.slice(0, 4) + ' s.d. ' + pjTglK(bl.selesai) + ' ' + bl.selesai.slice(0, 4) : tt('belum diatur')]];
-  info.forEach(function (x, j) { var rr = 2 + j; cell(rr, 1, sLb, 't', x[0]); cell(rr, 2, sLb, 'b'); m('A' + rr, 'B' + rr); cell(rr, 3, sVl, 't', ': ' + x[1]); for (q = 4; q <= 6; q++) { cell(rr, q, sVl, 'b'); } m('C' + rr, 'F' + rr); });
+  /* judul sama dengan PNG/PDF (Web 1193): Project Title, Project Member (PIC dan Member), Project Timeline, tanggal disimpan */
+  var tm = pjEkTim(d), info = [['Project Title', d.nama || ''], ['Project Member', 'PIC ➜ ' + tm.pic + (tm.member ? '  |  Member ➜ ' + tm.member : '')], ['Project Timeline', bl ? pjTglK(bl.mulai) + ' ' + bl.mulai.slice(0, 4) + ' s.d. ' + pjTglK(bl.selesai) + ' ' + bl.selesai.slice(0, 4) : tt('belum diatur')]];
+  var sVw = ST.s(nb({c: C.T, wrap: 1})), sLn = ST.s(nb({c: C.T}));
+  info.forEach(function (x, j) { var rr = 2 + j, sv = j ? sVw : ST.s(nb({b: 1, c: C.T, wrap: 1})); cell(rr, 1, j ? sLn : sLb, 't', x[0]); cell(rr, 2, sLb, 'b'); m('A' + rr, 'B' + rr); cell(rr, 3, sv, 't', ': ' + x[1]); for (q = 4; q <= 6; q++) { cell(rr, q, sv, 'b'); } m('C' + rr, 'F' + rr); });
+  var hr = new Date(), simp = tt('Disimpan') + ': ' + hr.getDate() + ' ' + pjTglK(hr.getFullYear() + '-' + pad2(hr.getMonth() + 1) + '-' + pad2(hr.getDate())).split(' ')[1] + ' ' + hr.getFullYear();
+  var sSp = ST.s({c: C.M, al: 'right', bL: ['none', C.BG], bR: ['none', C.BG], bT: ['none', C.BG], bB: ['none', C.BG]});
+  cell(1, R[0], sSp, 't', simp); for (q = 1; q < 6; q++) { cell(1, R[q], sSp, 'b'); } m(L(R[0]) + '1', L(R[5]) + '1');
   /* baris bantu tersembunyi: urutan, penanda, tanggal */
   var sB = ST.s({});
   for (i = 0; i < N; i++) { [pc[i], ac[i]].forEach(function (c, j) { cell(5, c, sB, 'n', i + 1); cell(6, c, sB, 't', j ? 'A' : 'P'); cell(7, c, sB, 'n', pjXlSerial(mg[i])); }); }
@@ -657,7 +675,12 @@ function pjXlBuat(n, d, o) {
   cell(rOv, R[1], sOP, 'b'); cell(rOv, R[2], sOP, 'b'); m(L(R[0]) + rOv, L(R[2]) + rOv);
   cell(rOv, R[3], sOP, 'f', pr.overall === null || pr.overall === undefined ? 'N/A' : pr.overall, K ? 'IF(COUNT(' + hoR + ')=0,"N/A",ROUND(AVERAGE(' + hoR + '),1))' : '"N/A"');
   cell(rOv, R[4], sOP, 'b'); cell(rOv, R[5], sOP, 'b'); m(L(R[3]) + rOv, L(R[5]) + rOv);
-  var lr = rL;
+  var lr = rL + 6;
+  /* legenda warna (seperti PNG/PDF) */
+  var polos = {bL: ['none', C.BG], bR: ['none', C.BG], bT: ['none', C.BG], bB: ['none', C.BG]};
+  [[tt('Timeline Project'), GTL], [tt('Minggu ini'), '#E7E2FB'], [tt('Rencana'), C.ST.sy[0]], [tt('Dikerjakan, belum tercapai'), C.ST.sm[0]], [tt('Tercapai'), C.ST.sg[0]]].forEach(function (x, j) {
+    cell(rL + 2 + j, 2, ST.s({f: x[1], bL: BD, bR: BD, bT: BD, bB: BD}), 'b'); cell(rL + 2 + j, 3, ST.s(mix({c: C.T}, polos)), 't', x[0]);
+  });
   /* conditional formatting */
   var dG = ST.d(C.ST.sg[0], C.ST.sg[1]), dY = ST.d(C.ST.sy[0], C.ST.sy[1]), dM = ST.d(C.ST.sm[0], C.ST.sm[1]), dB = ST.d(C.ST.sb[0], C.ST.sb[1]), dNow = ST.d('#E7E2FB', C.NOW, true), dBd = ST.d(null, null, false, C.NOW), pri = 1;
   var rule = function (f, dxf) { return '<cfRule type="expression" dxfId="' + dxf + '" priority="' + (pri++) + '"><formula>' + pjXlEsc(f) + '</formula></cfRule>'; };
@@ -686,9 +709,9 @@ function pjXlBuat(n, d, o) {
   ca(R[0], R[5], 9.5); ca(R[5] + 1, lastCol, 8, ' hidden="1"');
   /* baris */
   var rk = Object.keys(rows).map(Number).sort(function (x, y) { return x - y; });
-  var sd = rk.map(function (rr) { return '<row r="' + rr + '"' + (hid[rr] ? ' hidden="1"' : '') + (rr === 1 ? ' ht="26" customHeight="1"' : rr === 8 ? ' ht="20" customHeight="1"' : (rr === 2 || rr === 3 || rr === 4 || rr === 9 || rr === 10) ? ' ht="18" customHeight="1"' : '') + '>' + Object.keys(rows[rr]).map(Number).sort(function (x, y) { return x - y; }).map(function (cc) { return rows[rr][cc]; }).join('') + '</row>'; }).join('');
+  var sd = rk.map(function (rr) { return '<row r="' + rr + '"' + (hid[rr] ? ' hidden="1"' : '') + (rr === 1 ? ' ht="26" customHeight="1"' : rr === 8 ? ' ht="20" customHeight="1"' : (rr === 2 || rr === 3) ? ' ht="' + 18 * Math.max(1, Math.ceil((info[rr - 2][1].length + 2) / ((wAct + 34) * 0.95))) + '" customHeight="1"' : (rr === 4 || rr === 9 || rr === 10) ? ' ht="18" customHeight="1"' : '') + '>' + Object.keys(rows[rr]).map(Number).sort(function (x, y) { return x - y; }).map(function (cc) { return rows[rr][cc]; }).join('') + '</row>'; }).join('');
   var dv = K ? '<dataValidations count="1"><dataValidation type="list" allowBlank="0" showErrorMessage="1" showInputMessage="1" promptTitle="Jenis angka" prompt="' + pjXlEsc((tt('Mingguan') + ': ' + tt('isi hanya yang dikerjakan pada minggu itu; total = jumlah semua minggu (contoh 20, 30, 25 → total 75).') + ' ' + tt('Kumulatif') + ': ' + tt('isi nilai total yang sudah tercapai sampai minggu itu; tidak boleh turun (contoh 20, 50, 75 → total 75).')).slice(0, 255)) + '" errorTitle="Jenis" error="' + pjXlEsc(tt('Pilih Mingguan atau Kumulatif')) + '." sqref="F' + r1 + ':F' + rL + '"><formula1>"' + tt('Mingguan') + ',' + tt('Kumulatif') + '"</formula1></dataValidation></dataValidations>' : '';
-  var sh = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><outlinePr summaryRight="1"/><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:' + L(lastCol) + rL + '"/>' +
+  var sh = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><outlinePr summaryRight="1"/><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:' + L(lastCol) + lr + '"/>' +
     '<sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane xSplit="6" ySplit="10" topLeftCell="G11" activePane="bottomRight" state="frozen"/><selection pane="bottomRight" activeCell="G11" sqref="G11"/></sheetView></sheetViews>' +
     '<sheetFormatPr defaultRowHeight="15" outlineLevelCol="1"/><cols>' + cols.join('') + '</cols><sheetData>' + sd + '</sheetData>' +
     '<mergeCells count="' + merges.length + '">' + merges.map(function (x) { return '<mergeCell ref="' + x + '"/>'; }).join('') + '</mergeCells>' + cf.join('') + dv +
@@ -1045,6 +1068,7 @@ var KL_IKON = {
   batal: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'
 };
 var IB_IKON = {
+  sertifikat: '<rect x="3.5" y="4" width="17" height="12" rx="2"/><path d="M7.5 8h9M7.5 11.5h5"/><path d="M14.5 15.5v5l2-1.4 2 1.4v-5"/>',
   ubahBanyak: '<path d="M3 7.5h4.5M3 12.5h4.5M3 18.5h18"/><g transform="translate(6.4 -.6) scale(.82)"><path vector-effect="non-scaling-stroke" d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path vector-effect="non-scaling-stroke" d="M13.5 6.5l4 4"/></g>',   /* Index 614: pensil berdaftar = ubah beberapa sekaligus (beda dari pensil polos Ubah per baris) */
   tambah: '<path d="M12 5v14M5 12h14"/>',
   batal: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
