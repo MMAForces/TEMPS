@@ -241,8 +241,12 @@ async function rbMuatAlur(tgl, tim) {
 }
 function rbAutoBesokLibur(h) {   // Web 1235: hari libur: pindah ke hari kerja berikutnya begitu RKH-nya sudah disubmit (atau Final)
   var b = RB.cache.BESOK; if (!b || !b.tanggal || b.tanggal <= h) { return false; }
-  var ts = (b.tim || []).filter(function (t) { return khWm() || t.tim_id === RB.tim; });
-  if (!ts.length || !ts.every(function (t) { return t.status === 'DISUBMIT' || t.status === 'FINAL'; })) { return false; }
+  var sudah = function (t) { return t.status === 'DISUBMIT' || t.status === 'FINAL'; }, semua = b.tim || [];
+  // Web 1237: di hari libur daftar tim "hari ini" kosong sehingga RB.tim kosong; Staff: pakai tim yang sedang tampil, bila belum ada: tim pertama yang sudah disubmit
+  var ts = khWm() ? semua : semua.filter(function (t) { return t.tim_id === RB.tim; });
+  if (!ts.length) { ts = semua.filter(sudah).slice(0, 1); }
+  if (!ts.length || !ts.every(sudah)) { return false; }
+  if (!khWm()) { RB.tim = ts[0].tim_id; }
   RB.autoBesok = h; rbHariPilih(b.tanggal); return true;
 }
 function rbAutoBesok() {   // WEB 1128 (Staff), Web 1160 (juga WM): begitu semua laporan hari ini selesai (Activity Report, Daily Report, Submission), kartu Pekerjaan Tim/Pekerjaan Saya pindah sendiri ke hari kerja berikutnya; sekali per hari, jadi pilihan tab manual tidak dipaksa balik
