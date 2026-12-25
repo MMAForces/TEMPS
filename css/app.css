@@ -3104,3 +3104,5 @@ details.rb-rk>.rk-isi,details.rb-rk>.rb-bw{padding-top:8px;grid-template-columns
 .sn-br{gap:6px 8px;padding:8px 10px;border-color:var(--line);background:color-mix(in srgb,var(--solid) 70%,transparent);font-size:12px}.sn-br .sn-bk{font-weight:700}.sn-br .sn-km{flex-basis:100%;margin:0;padding:6px 10px;line-height:1.45;font-size:12px;opacity:1;border:1px solid var(--line);border-radius:10px;background:var(--solid)}
 .sn-br .sn-bk{flex:1 1 0;min-width:0;line-height:1.7}.sn-br .sn-bk .pn-chip,.sn-br .sn-bk .sn-sk{display:inline-block;margin-left:4px;vertical-align:middle;line-height:1.4}
 .sn-dl{background:color-mix(in srgb,#0f766e 9%,transparent)}
+.pn-j.pn-pd b{display:inline;padding:0;margin:0;font-size:inherit;line-height:inherit;border-radius:0;background:none;color:inherit;white-space:normal}.pn-j.pn-pd p{margin:6px 0 0;opacity:.75;font-size:.92em}
+.pn-j.pn-pd{background:color-mix(in srgb,#0f766e 9%,transparent)}

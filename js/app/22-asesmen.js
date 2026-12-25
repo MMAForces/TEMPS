@@ -202,10 +202,10 @@ function pnForm() {
 function pnCatatanStaff(x) {   // keterangan peran pada form Staff Assessment: penanggung jawab / pendamping (CH-084, M10-BR-72)
   var h = '', bs = (PN.d && PN.d.bobot_student) || [50, 50];
   if (x.peran === 'PENDAMPING') {
-    return '<div class="pn-j" style="margin:8px 0">' + esc(tt('Anda menilai sebagai pendamping.')) + ' ' + esc(tt('Penanggung jawab')) + ': <b>' + esc(x.pj_nama || '') + '</b>. ' + esc(tt('Hanya Anda yang melihat masukan Anda; penanggung jawab melihat rincian per pendamping. Menilai bersifat sukarela.')) + '</div>';
+    return '<div class="pn-j pn-pd" style="margin:8px 0"><div><b>' + esc(tt('Anda menilai sebagai pendamping.')) + '</b></div><div>' + esc(tt('Penanggung jawab')) + ': <b>' + esc(x.pj_nama || '') + '</b></div><p>' + esc(tt('Hanya Anda yang melihat masukan Anda; penanggung jawab melihat rincian per pendamping. Menilai bersifat sukarela.')) + '</p></div>';
   }
   if (x.pendamping && x.pendamping.length) {
-    h += '<div class="pn-j" style="margin:8px 0">' + esc(tt('Masukan pendamping')) + ': ' + x.pendamping.map(function (q) { return '<b>' + esc(q.nama) + '</b> (' + (q.skor === null ? esc(tt('draft')) : esc(String(q.skor))) + ')'; }).join(', ') + '. ' +
+    h += '<div class="pn-j pn-pd" style="margin:8px 0">' + esc(tt('Masukan pendamping')) + ': ' + x.pendamping.map(function (q) { return '<b>' + esc(q.nama) + '</b> (' + (q.skor === null ? esc(tt('draft')) : esc(String(q.skor))) + ')'; }).join(', ') + '. ' +
       esc(tt('Komponen Student dihitung')) + ' ' + bs[0] + '% ' + esc(tt('nilai Anda')) + ' + ' + bs[1] + '% ' + esc(tt('rata-rata pendamping')) + '.' + (x.menunggu_pj ? ' <b>' + esc(tt('Hasil menunggu asesmen Anda.')) + '</b>' : '') + '</div>';
   }
   return h;
