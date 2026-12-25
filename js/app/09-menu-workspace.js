@@ -577,14 +577,15 @@ function bgPopHtml(e, kin, lcn) {
   if (e.l === '2') { b += bgBaris('Department', e.dep && e.dep.nama); }
   if (e.l === '3') { b += bgBaris('Department', e.dep && e.dep.nama) + bgBaris('Jumlah anggota', o.jumlah_anggota !== undefined ? String(o.jumlah_anggota) : ''); }
   if (isWm) {
-    b += bgBaris('Department', e.dep && e.dep.nama) + bgBaris('Penanggung jawab (Staff)', e.staff && orgNama(e.staff));
+    b += bgBaris('Department', e.dep && e.dep.nama) + bgBaris(e.l === '4.2' ? 'Staff penanggung jawab' : 'Staff atasan', e.staff && orgNama(e.staff));
     if (e.l === '4.2') {
       b += bgBaris('Pendamping', (o.pendamping || []).join(', ')) + bgBaris('Jenis keterlibatan', bgKet(o.keterlibatan)) +
         bgBaris('Periode', o.periode_mulai && o.periode_selesai ? o.periode_mulai + ' – ' + o.periode_selesai : '') +
         bgBaris('Institusi', o.institusi) + bgBaris('Fakultas', o.fak) + bgBaris('Jurusan', o.jur) + bgBaris('Jenjang', o.jenjang);
     }
   }
-  b += bgBaris('Pendidikan terakhir', o.pend) + bgBaris('Kab/Kota', o.kota) + bgBaris('Provinsi', o.provinsi) + bgBaris('Jenis kelamin', o.jk) + bgBaris('Tanggal lahir', bgLahir(o.lahir));
+  var pend = /^(PERGURUAN_TINGGI|SEKOLAH_MENENGAH)$/.test(String(o.pend || '')) ? (e.l === '4.2' ? '' : tt(o.pend === 'PERGURUAN_TINGGI' ? 'Perguruan Tinggi' : 'Sekolah Menengah')) : o.pend;   // kode jenis institusi tidak ditampilkan mentah
+  b += bgBaris('Pendidikan terakhir', pend) + bgBaris('Kab/Kota', o.kota) + bgBaris('Provinsi', o.provinsi) + bgBaris('Jenis kelamin', o.jk) + bgBaris('Tanggal lahir', bgLahir(o.lahir));
   h += '<div class="kartu bg-info">' + (b || '<span class="m">' + esc(tt('Belum ada informasi.')) + '</span>') + '</div>';
   h += bgTombol(o);
   if (isWm) { h += '<div class="kartu bg-kin"><h4 style="margin:0 0 8px">' + esc(tt('Kinerja ringkas')) + '</h4><div id="bgKin">' + (kin || bgKinRangka()) + '</div></div>'; }
@@ -795,4 +796,4 @@ async function bbBatalKirim() {
   var g2 = el('bbGalat'); if (g2) { g2.textContent = pesanHasil(r).teks; }
 }
 
-Object.assign(KAMUS, {'Kinerja ringkas': 'Performance summary', 'Lencana pengakuan': 'Recognition badges', 'Bulan terakhir': 'Latest month', 'Belum dibuka': 'Not revealed yet', 'Belum diperingkat': 'Not ranked yet', 'sementara': 'provisional', 'Belum ada informasi.': 'No information yet.', 'Penanggung jawab (Staff)': 'Responsible (Staff)', 'Pendamping': 'Mentor', 'Jenis keterlibatan': 'Involvement type', 'Periode': 'Period', 'Institusi': 'Institution', 'Fakultas': 'Faculty', 'Jurusan': 'Major', 'Jenjang': 'Level', 'Pendidikan terakhir': 'Latest education', 'Kab/Kota': 'City/Regency', 'Provinsi': 'Province', 'Jenis kelamin': 'Gender', 'Tanggal lahir': 'Birth date', 'Jumlah anggota': 'Members', 'Belum ada lencana.': 'No badges yet.', 'Minggu ini': 'This week', 'Peringkat': 'Rank'});
+Object.assign(KAMUS, {'Kinerja ringkas': 'Performance summary', 'Lencana pengakuan': 'Recognition badges', 'Bulan terakhir': 'Latest month', 'Belum dibuka': 'Not revealed yet', 'Belum diperingkat': 'Not ranked yet', 'sementara': 'provisional', 'Belum ada informasi.': 'No information yet.', 'Penanggung jawab (Staff)': 'Responsible (Staff)', 'Staff atasan': 'Supervising Staff', 'Staff penanggung jawab': 'Responsible Staff', 'Pendamping': 'Mentor', 'Jenis keterlibatan': 'Involvement type', 'Periode': 'Period', 'Institusi': 'Institution', 'Fakultas': 'Faculty', 'Jurusan': 'Major', 'Jenjang': 'Level', 'Pendidikan terakhir': 'Latest education', 'Kab/Kota': 'City/Regency', 'Provinsi': 'Province', 'Jenis kelamin': 'Gender', 'Tanggal lahir': 'Birth date', 'Jumlah anggota': 'Members', 'Belum ada lencana.': 'No badges yet.', 'Minggu ini': 'This week', 'Peringkat': 'Rank'});
