@@ -1,4 +1,4 @@
-/* TEMPS-Web | js/app/44-pengingat.js | Web 1219 | 25 Des 2026
+/* TEMPS-Web | js/app/44-pengingat.js | Web 1220 | 25 Des 2026
    Beranda Staff dan WM: kartu Asesmen + tombol pengingat (Asesmen dan/atau Weekly/Monthly Report) ke grup WhatsApp, berupa gambar kartu + teks.
    Hanya MEMBACA aksi yang sudah ada: nilai_peer_tinjau (siklus asesmen) dan final_ringkas (Hari Rapat). Tautan report diatur Staff di Konfigurasi (aksi server tautan_report_lihat/_simpan). Selama server belum punya aksi itu, tautan diisi per perangkat. */
 var PG = {asesmen: true, laporan: true, jenis: '', blob: null, url: '', info: null};
@@ -113,7 +113,7 @@ function pgGambar(o, logo) {
   pgTulis(c, judul, x0, 76, pgFont(400, 42, true), '#ffffff'); pgTulis(c, sub, x0, 112, pgFont(400, 22), '#CFEDE9');
   c.font = pgFont(600, 22); var pw = c.measureText(per).width + 44; c.fillStyle = 'rgba(255,255,255,.18)'; rkgRR(c, W - 40 - pw, 49, pw, 52, 26); c.fill(); pgTulis(c, per, W - 40 - pw / 2, 83, pgFont(600, 22), '#ffffff', 'center');
   var y;
-  if (dua) { pgTulis(c, 'Dua tugas penutup ' + (bul ? 'bulan' : 'minggu'), W / 2, 252, pgFont(400, 66, true), '#12312D', 'center'); y = 292; }
+  if (dua) { pgTulis(c, 'Dua Tugas ' + (bul ? 'Bulanan' : 'Mingguan'), W / 2, 252, pgFont(400, 66, true), '#12312D', 'center'); y = 292; }
   else {
     pgTulis(c, o.asesmen ? 'Sudah isi Asesmen' : 'Sudah update ' + pgRep(o.jenis), W / 2, 262, pgFont(400, 78, true), '#12312D', 'center');
     pgTulis(c, (!o.asesmen && bul ? 'bulan' : 'minggu') + ' ini?', W / 2, 348, pgFont(400, 78, true), '#0E7C7B', 'center'); y = 400;
