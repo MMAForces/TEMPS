@@ -59,7 +59,7 @@ async function praIsi(gen, paksa) {
     P = 5; if (fnlBoleh()) { ca('final_ringkas', {}); } if (khStaff()) { ca('panggung_data', {}); }   // 5 BULANAN: skor, peringkat, final, lencana
     tp(function () { return ok() ? lvDenyut() : null; }); if (khStaff()) { tp(function () { return ok() ? lvSiapStaff() : null; }); }   // T3.8b: status tayang live (tombol Tonton) + Staff: siapkan langkah tayang lebih dulu
     if (khStaff()) { ca('sertifikat_daftar'); ca('sertifikat_bulanan_daftar'); ca('sertifikat_semua_daftar_staff'); ca('sertifikat_riwayat_semua'); ca('aset_dok_lihat'); } else if (khWm()) { ca('sertifikat_project_lihat'); ca('sertifikat_saya'); ca('sertifikat_saya_daftar'); ca('raport_bulanan_saya'); } ca('skor_lihat', {jenis: 'BULAN'}); ca('peringkat_lihat', {jenis: 'BULAN', tampilan: 'OVERALL'}); if (!khWm()) { ca('lencana_lihat', {}); }   // T3.3b: menu Performance; T3.7c: tab Lencana
-    if (khWm()) { P = 2; isi('rkh_ringkasan', {hari: 'HARI_INI'}, function (d) { RB.cache.HARI_INI = d; }); isi('rkh_pengingat_saya', {}, function (d) { rkSkew(d); RB.peng = d; }); ca('task_daftar'); ca('proyek_daftar'); ca('tindakan_hitung'); }   // kartu Rencana Kerja Harian di Beranda; Index 691: bahan pengingat Task dan Project
+    if (khWm()) { P = 2; isi('rkh_ringkasan', {hari: 'HARI_INI'}, function (d) { RB.cache.HARI_INI = d; if (d.hari_kerja && d.tim && d.tim[0]) { RB.tim = d.tim[0].tim_id; rbMuatLihat(RB.tim, true, 'HARI_INI'); } }); isi('rkh_pengingat_saya', {}, function (d) { rkSkew(d); RB.peng = d; }); ca('task_daftar'); ca('proyek_daftar'); ca('tindakan_hitung'); }   // kartu Rencana Kerja Harian di Beranda; Index 691: bahan pengingat Task dan Project
     else {
       P = 2; var pHari = null;
       tp(function () {   // Beranda Staff/Executive: ringkasan hari ini + tiap tim
@@ -462,6 +462,12 @@ function rbOrangSlot(t, x) {   // orang lain yang terlibat pada kegiatan itu dan
   return ids;
 }
 function rbWmSig(t, d) { var sl = rbSlot(t), n = d.tanggal === d.hari_ini ? rbMenitSkrg() : -1, g = sl.map(function (x) { return n >= x.s ? 'L' : (n >= x.m ? 'B' : 'N'); }).join(''); return g + (g.indexOf('B') >= 0 ? ':' + n : ''); }
+function rbPlotWm(t, d) {   // Web 1236: Plot jam kerja di bawah daftar Rincian rencana tim (data sama dengan menu RKH: rkh_lihat)
+  var dl = RB.lihat && RB.lihat[rbKunci(t.tim_id)];
+  if (!dl || dl.tanggal !== d.tanggal) { return '<div aria-busy="true">' + skB('36%', 14, ';margin-top:14px') + skB('100%', 190, ';border-radius:14px') + '</div>'; }
+  var sv = RK.d; RK.d = dl;
+  try { return rkSekBelumTerplot(dl); } finally { RK.d = sv; }
+}
 function rbWm(t, d) {
   var sl = rbSlot(t), pm = rkPetaOrang(t), hariIni = d.tanggal === d.hari_ini, n = hariIni ? rbMenitSkrg() : -1, namaD = {};
   (t.anggota || []).forEach(function (a) { namaD[a.id] = a.nama; });
@@ -484,12 +490,25 @@ function rbWm(t, d) {
   var keadaan = '';
   var bukaBtn = '<div style="margin-top:6px"><button class="s" onclick="rbBuka(\'' + esc(d.tanggal) + '\',\'\')">Lihat selengkapnya ›</button></div>';
   return '<div class="rb-k rb-k3"><div class="rb-sw">' + sum + '</div>' + (tl ? '<div class="rb-tw">' + tl + '</div>' : '') +
-    '<details class="rb-k rb-ik"' + (RB.buka ? ' open' : '') + ' ontoggle="RB.buka=this.open"><summary><span class="rb-s"><b>' + esc(BAHASA === 'en' ? 'Team plan details' : 'Rincian rencana tim') + '</b></span><span class="rb-cv" aria-hidden="true">›</span></summary><div class="rb-b">' + keadaan + rkAktivitasHtml({rencana: t.rencana, final: t.final, anggota: t.anggota}, 'RKH Tim') + bukaBtn + '</div></details></div>';
+    '<details class="rb-k rb-ik"' + (RB.buka ? ' open' : '') + ' ontoggle="RB.buka=this.open"><summary><span class="rb-s"><b>' + esc(BAHASA === 'en' ? 'Team plan details' : 'Rincian rencana tim') + '</b></span><span class="rb-cv" aria-hidden="true">›</span></summary><div class="rb-b">' + keadaan + rkAktivitasHtml({rencana: t.rencana, final: t.final, anggota: t.anggota}, 'RKH Tim') + rbPlotWm(t, d) + bukaBtn + '</div></details></div>';
 }
 
+var RB_AT = 0;
+function rbTahanGulir(sm) {   // Web 1236: tanpa ini peramban "menambat" kartu di bawah, sehingga layar terlempar ke akhir isi yang baru dibuka
+  var h = document.documentElement, b = document.body; h.style.overflowAnchor = 'none'; b.style.overflowAnchor = 'none';
+  clearTimeout(RB_AT); RB_AT = setTimeout(function () { h.style.overflowAnchor = ''; b.style.overflowAnchor = ''; }, 800);
+  var y0 = sm.getBoundingClientRect().top, akhir = Date.now() + 700, henti = false, stop = function () { henti = true; };   // posisi judul dikunci selama animasi; sentuhan/roda pengguna menghentikannya
+  ['touchstart', 'wheel'].forEach(function (n) { window.addEventListener(n, stop, {once: true, passive: true}); });
+  (function jaga() {
+    var e = sm.isConnected ? sm : document.querySelector('#rbKartu details.rb-ik>summary'); if (henti || !e) { return; }
+    var geser = e.getBoundingClientRect().top - y0; if (Math.abs(geser) >= 1) { window.scrollBy(0, geser); }
+    if (Date.now() < akhir) { requestAnimationFrame(jaga); }
+  })();
+}
 document.addEventListener('click', function (e) {   // CH-102: detail kartu Rencana Kerja Harian (WM) membuka/menutup dengan tinggi beranimasi (grid 0fr -> 1fr: tinggi mengikuti isi, tidak ada ukuran tetap)
   var sm = e.target && e.target.closest && e.target.closest('details.rb-k>summary, details.rw-d>summary, details.skp-d>summary, details.rb-rk>summary'); if (!sm) { return; }
   var d = sm.parentNode, c = d.querySelector(':scope>.rb-bw>*, :scope>.rb-b, :scope>.rw-i, :scope>.rk-isi'); if (!c) { return; }
+  rbTahanGulir(sm);
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
   e.preventDefault();
   var w = c.parentNode; if (!w.classList.contains('rb-bw')) { w = document.createElement('div'); w.className = 'rb-bw'; c.parentNode.insertBefore(w, c); w.appendChild(c); }
@@ -551,6 +570,7 @@ async function rbMuat() {
   var baru = JSON.stringify(r.data); RB.cache[tab] = r.data;
   if (baru !== (lama ? JSON.stringify(lama) : '')) { rbGambar(); }
   if (r.data.tanggal && r.data.hari_kerja && r.data.tim && r.data.tim[0]) { rbMuatAlur(r.data.tanggal, r.data.tim[0].tim_id); }
+  if (r.data.tanggal && r.data.hari_kerja && r.data.tim && r.data.tim[0]) { RB.tim = r.data.tim[0].tim_id; rbMuatLihat(RB.tim); }
   if (tab === 'HARI_INI' && r.data.hari_kerja === false) { rbMuatBesokLibur(); }
   rbMuatPeng();
 }
