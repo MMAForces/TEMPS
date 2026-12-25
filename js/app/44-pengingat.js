@@ -1,4 +1,4 @@
-/* TEMPS-Web | js/app/44-pengingat.js | Web 1217 | 25 Des 2026
+/* TEMPS-Web | js/app/44-pengingat.js | Web 1218 | 25 Des 2026
    Beranda Staff dan WM: kartu Asesmen + tombol pengingat (Asesmen dan/atau Weekly/Monthly Report) ke grup WhatsApp, berupa gambar kartu + teks.
    Hanya MEMBACA aksi yang sudah ada: nilai_peer_tinjau (siklus asesmen) dan final_ringkas (Hari Rapat). Tautan report diatur Staff di Konfigurasi (aksi server tautan_report_lihat/_simpan). Selama server belum punya aksi itu, tautan diisi per perangkat. */
 var PG = {asesmen: true, laporan: true, jenis: '', blob: null, url: '', info: null};
@@ -46,7 +46,7 @@ function asmKartu(a) {
   var danton = !staff && buka && asmDanton(a[2], a[1], info.sabtu);
   if (!staff && (!buka || (!wajib && !danton))) { return ''; }
   if (!buka) {
-    return asmBingkai('Pengingat tim', '<span class="pn-chip pn-k0">' + esc(tt('Asesmen belum dibuka')) + '</span>',
+    return asmBingkai('Pengingat Tim', '<span class="pn-chip pn-k0">' + esc(tt('Asesmen belum dibuka')) + '</span>',
       '<p style="margin:10px 0 0">' + esc(tt('Ingatkan tim di grup WhatsApp untuk mengisi')) + ' <b>' + esc(pgRep(info.jenis)) + '</b>.</p><p class="m" style="margin:8px 0 0">' + esc(tt('Batas waktu')) + ': <b>' + esc(info.batas + ' ' + info.jam) + '</b></p>',
       [asmTombol(false, 'Ingatkan tim', 'pgBuka()', true)]);
   }
@@ -60,7 +60,7 @@ function asmKartu(a) {
   var t = [];
   if (wajib && !selesai) { t.push(asmTombol(true, isiN ? 'Lanjutkan asesmen' : 'Isi asesmen', "buka('nilai')")); }
   if (staff || danton) { t.push(asmTombol(false, staff ? 'Ingatkan tim' : 'Ingatkan rekan', 'pgBuka()', true)); }
-  return asmBingkai(staff ? 'Asesmen tim' : 'Asesmen rekan', '<span class="pn-chip ' + (selesai ? 'pn-k3' : 'pn-k2') + '">' + esc(selesai ? '✓ ' + tt('Selesai') : tt('Terbuka')) + '</span>', isi, t);
+  return asmBingkai(staff ? 'Asesmen Tim' : 'Asesmen Rekan', '<span class="pn-chip ' + (selesai ? 'pn-k3' : 'pn-k2') + '">' + esc(selesai ? '✓ ' + tt('Selesai') : tt('Terbuka')) + '</span>', isi, t);
 }
 function pgSekarang() { return new Date(Date.now() + 7 * 3600000).toISOString().replace('T', ' ').substring(0, 19); }   // WIB
 function pgTglPendek(t) { return +t.substring(8, 10) + ' ' + PG_BL[+t.substring(5, 7) - 1]; }
