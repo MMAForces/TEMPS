@@ -146,14 +146,14 @@ function tampilLainnya() {
 function tampilKonfigurasiStaff() {
   KAT.pemilik = ''; KAT.d = null; KAT.usul = null;
   el('isi').innerHTML = kepala('Konfigurasi') + '<div class="kel-grid">' +
-    '<div id="katWadah"></div><div id="lokWadah"></div><div id="rkgWadah"></div><div id="ttdWadah"></div>' +
+    '<div id="katWadah"></div><div id="lokWadah"></div><div id="rkgWadah"></div><div id="pgKfg"></div><div id="ttdWadah"></div>' +
     '<div class="kartu kel"><div class="kel-h"><span class="kel-i">' + ikon('konfigurasi') + '</span><h3>Titik lokasi kerja</h3></div><div id="khTitik"></div></div>' +
     '<div class="kartu kel"><div class="kel-h"><span class="kel-i">' + ikon('konfigurasi') + '</span><h3>Kategori dan pendamping</h3></div>' +
     '<div class="baris" role="button" tabindex="0" onclick="pjMstBuka()"><div class="grow"><b>Kelola kategori Project</b></div></div>' +
     '<div class="baris" role="button" tabindex="0" onclick="buka(\'tim\')"><div class="grow"><b>Pendamping Student</b><div class="m">Dikelola dari menu Tim Saya</div></div></div></div>' +
     '</div><div id="katRiwBawah"></div>';
   el('isi').dataset.akar = '1';
-  katMuat(true); lokMuat(); rkgMuat(); khMuatTitik(); ttdMuat();
+  katMuat(true); lokMuat(); rkgMuat(); khMuatTitik(); ttdMuat(); pgKfgMuat();
 }
 
 function tampilAkun() {
