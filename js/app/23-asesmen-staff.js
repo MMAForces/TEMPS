@@ -1519,11 +1519,10 @@ function snPeerBaris(x) {
   var bt = x.status === 'DIBATALKAN', i = esc(x.id);
   var tb = function (jenis, ikon, label, kelas) { return '<button type="button" class="sn-tb' + kelas + '" title="' + esc(tt(label)) + '" aria-label="' + esc(tt(label) + ': ' + x.penilai_nama) + '" onclick="snAksiBuka(\'' + jenis + '\',\'' + i + '\')">' + ikon + '</button>'; };
   return '<div class="sn-br' + (bt ? ' sn-bt' : '') + '">' + snFoto(x.penilai_id, x.penilai_nama) + '<div class="sn-bk">' + esc(x.penilai_nama) +
-    '</div>' +
-    (bt ? '<span class="pn-chip pn-k0">' + esc(tt('Dibatalkan')) + '</span>' : '') + (x.skor !== null ? '<span class="sn-sk">' + snAngka(x.skor) + '</span>' : '') +
+    (bt ? ' <span class="pn-chip pn-k0">' + esc(tt('Dibatalkan')) + '</span>' : '') + (x.skor !== null ? ' <span class="sn-sk">' + snAngka(x.skor) + '</span>' : '') + '</div>' +
     (!bt && x.komentar && !x.disembunyikan ? tb('SEMBUNYI', SN_IK_SEMBUNYI, 'Sembunyikan komentar', '') : '') + (!bt ? tb('BATAL', SN_IK_BATAL, 'Batalkan asesmen', ' m') : '') +
-    (x.komentar ? '<div class="sn-km">“' + esc(x.komentar) + '”' + (x.disembunyikan ? ' · <b>' + esc(tt('Disembunyikan dari yang dinilai')) + '</b>' : '') + '</div>' : '') +
-    (x.alasan ? '<div class="sn-km">' + esc(tt('Alasan')) + ': ' + esc(x.alasan) + '</div>' : '') + '</div>';
+    (x.komentar ? '<div class="m sn-km">' + esc(tt('Catatan')) + ' : ' + esc(x.komentar) + (x.disembunyikan ? ' · <b>' + esc(tt('Disembunyikan dari yang dinilai')) + '</b>' : '') + '</div>' : '') +
+    (x.alasan ? '<div class="m sn-km">' + esc(tt('Alasan')) + ' : ' + esc(x.alasan) + '</div>' : '') + '</div>';
 }
 function snAksiBuka(jenis, id) {
   SN.ket[jenis] = uuid(); var b = jenis === 'BATAL';
