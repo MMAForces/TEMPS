@@ -3082,3 +3082,13 @@ details.rb-rk>.rk-isi,details.rb-rk>.rb-bw{padding-top:8px;grid-template-columns
 .skc>.skc-1,.skc>.skc-3{background:linear-gradient(90deg,rgba(14,124,123,.10) 0,rgba(14,124,123,.22) 50%,rgba(14,124,123,.10) 100%);background-size:220% 100%;animation:skK 1.5s linear infinite}
 :root[data-tema="gelap"] .skc>.skc-1,:root[data-tema="gelap"] .skc>.skc-3{background:linear-gradient(90deg,rgba(255,255,255,.06) 0,rgba(255,255,255,.15) 50%,rgba(255,255,255,.06) 100%);background-size:220% 100%}
 @media (prefers-reduced-motion:reduce){.skc>i{animation:none!important}}
+/* WEB 1223: Tinjau Peer */
+.kartu.sn-o{padding:0;overflow:hidden}.kartu.sn-o.buka{border-color:var(--p,#16807a);box-shadow:0 0 0 1px var(--p,#16807a)}
+.sn-o .sn-kp{all:unset;box-sizing:border-box;display:flex;width:100%;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;color:var(--t)}.sn-o .sn-kp:focus-visible{outline:2px solid var(--p,#16807a);outline-offset:-3px}
+.sn-kp .avt{width:46px;height:46px}.avt img{width:100%;height:100%;object-fit:cover}.sn-nm{flex:1;min-width:0}.sn-nm b{display:block;font-size:16px;overflow-wrap:anywhere}.sn-nm small,.sn-rt small,.sn-bk small{display:block;font-size:12px;opacity:.75}
+.sn-rt{text-align:right}.sn-rt b{display:block;font-size:19px}.sn-pn{width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);opacity:.6;flex:none;margin-bottom:4px}.sn-o.buka .sn-pn{transform:rotate(225deg);margin:4px 0 0}
+.sn-dl{padding:8px 10px 10px 20px;background:var(--chip)}.sn-dl>p{margin:0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7}.sn-grp{border-left:2px solid var(--fline);padding-left:8px}
+.sn-br{flex-wrap:wrap;display:flex;align-items:center;gap:8px;min-height:48px;background:var(--field);border:1px solid var(--fline);border-radius:12px;padding:3px 3px 3px 8px;margin-top:6px}.sn-br.sn-bt{opacity:.65}.sn-br .avt{width:30px;height:30px;font-size:13px}
+.sn-bk{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}.sn-sk{font-weight:700;font-size:13.5px;background:var(--chip);border-radius:99px;padding:2px 9px}
+.sn-br .sn-tb{width:44px;height:44px;min-height:0;margin:0;padding:0;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;background:transparent;border:1px solid var(--fline);box-shadow:none;color:var(--t)}.sn-br .sn-tb.m{color:#c0392b}
+.sn-km{flex-basis:100%;font-size:12.5px;opacity:.75;padding:0 6px 5px 38px;overflow-wrap:anywhere}

@@ -1464,29 +1464,41 @@ async function snPeerMuat() {
   if (!SN.siklus && r.data.siklus) { caAlias('nilai_peer_tinjau', {}, {siklus_id: r.data.siklus.id}); }
   SN.p = r.data; if (baru !== tua) { snPeerGambar(); }
 }
-function snPeerGambar() {
+function snFoto(id, nama) { return fotoAvt(awalNama(nama), {id: id, ada_foto: true}); }
+function snAngka(n) { return esc(String(n).replace('.', ',')); }
+function snPeerGambar() {   // WEB 1223: satu kartu per orang yang dinilai (terlipat); penilai menjorok di dalamnya
   var w = el('snWadah'), d = SN.p; if (!w || !d) { return; }
   var h = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Tinjau Peer')) + '</h2><span class="grow"></span>' + snPilihSiklus(d.pilihan, d.siklus && d.siklus.id) + '</div>' +
-    '<p class="m" style="margin:6px 0 0">' + esc(tt('Anda dapat membatalkan satu asesmen Peer atau menyembunyikan komentarnya dari yang dinilai. Alasan wajib dan tercatat di audit. Penilai tidak diberi tahu.')) + '</p></div>';
+    '<p class="m" style="margin:6px 0 0">' + esc(tt('Ketuk nama untuk melihat penilainya.')) + '</p></div>';
   if (!d.siklus) { h += '<div class="kartu"><p class="m">' + esc(tt('Belum ada siklus asesmen.')) + '</p></div>'; }
   else if (!d.anggota.length) { h += '<div class="kartu"><p class="m">' + esc(tt('Tidak ada anggota pada daftar asesmen Anda untuk siklus ini.')) + '</p></div>'; }
   d.anggota.forEach(function (a) {
-    h += '<div class="kartu"><div class="pn-st"><b>' + esc(a.nama) + '</b><span class="grow"></span><span class="pn-chip ' + (a.jumlah_valid ? 'pn-k2' : 'pn-k0') + '">' + a.jumlah_valid + ' ' + esc(tt('penilai valid')) + (a.rata !== null ? ' · ' + esc(tt('rata-rata')) + ' ' + String(a.rata).replace('.', ',') : '') + '</span></div>';
-    if (!a.peer.length) { h += '<div class="m" style="margin-top:6px">' + esc(tt('Belum ada asesmen Peer yang lengkap.')) + '</div>'; }
-    a.peer.forEach(function (x) { h += snPeerBaris(x); });
-    h += '</div>';
+    var id = esc(a.dinilai_id), buka = SN.buka === a.dinilai_id;
+    h += '<div class="kartu sn-o' + (buka ? ' buka' : '') + '"><button type="button" class="sn-kp" aria-expanded="' + buka + '" onclick="snPeerLipat(this,\'' + id + '\')">' + snFoto(a.dinilai_id, a.nama) +
+      '<span class="sn-nm"><b>' + esc(a.nama) + '</b><small>' + esc(a.jumlah_valid ? tt('Dinilai oleh') + ' ' + a.jumlah_valid + ' ' + tt('rekan') : tt('Belum ada asesmen Peer yang lengkap.')) + '</small></span>' +
+      (a.rata !== null ? '<span class="sn-rt"><b>' + snAngka(a.rata) + '</b><small>' + esc(tt('rata-rata')) + '</small></span>' : '') + '<i class="sn-pn" aria-hidden="true"></i></button>' +
+      '<div class="sn-dl"' + (buka ? '' : ' hidden') + '><p>' + esc(tt('Penilai')) + '</p><div class="sn-grp">' + (a.peer.length ? a.peer.map(snPeerBaris).join('') : '<div class="m">' + esc(tt('Belum ada asesmen Peer yang lengkap.')) + '</div>') + '</div></div></div>';
   });
   w.innerHTML = h;
+  try { fotoMuat(); } catch (e) { }
 }
+function snPeerLipat(tombol, id) {
+  var k = tombol.parentNode, buka = !k.classList.contains('buka');
+  Array.prototype.forEach.call(document.querySelectorAll('#snWadah .sn-o.buka'), function (x) { x.classList.remove('buka'); x.querySelector('.sn-dl').hidden = true; x.querySelector('.sn-kp').setAttribute('aria-expanded', 'false'); });
+  SN.buka = buka ? id : '';
+  if (buka) { k.classList.add('buka'); k.querySelector('.sn-dl').hidden = false; tombol.setAttribute('aria-expanded', 'true'); }
+}
+var SN_IK_SEMBUNYI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.9 10.9 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-2.6 3.4M6.6 6.6C3.9 8.4 2.5 12 2.5 12s3.5 7 9.5 7c1.6 0 3-.5 4.2-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+var SN_IK_BATAL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>';
 function snPeerBaris(x) {
   var bt = x.status === 'DIBATALKAN', i = esc(x.id);
-  var h = '<div class="sn-pr' + (bt ? ' sn-bt' : '') + '"><div class="pn-st"><b>' + esc(x.penilai_nama) + '</b><span class="grow"></span>' + (bt ? '<span class="pn-chip pn-k0">' + esc(tt('Dibatalkan')) + '</span>' : '') + (x.skor !== null ? '<span class="pn-chip pn-k2">' + esc(String(x.skor).replace('.', ',')) + '</span>' : '') + '</div>';
-  if (x.komentar) { h += '<div class="m">“' + esc(x.komentar) + '”' + (x.disembunyikan ? ' · <b>' + esc(tt('Disembunyikan dari yang dinilai')) + '</b>' : '') + '</div>'; }
-  if (x.alasan) { h += '<div class="m">' + esc(tt('Alasan')) + ': ' + esc(x.alasan) + '</div>'; }
-  if (!bt) {
-    h += '<div class="sn-ac">' + (x.komentar && !x.disembunyikan ? '<button type="button" class="s" onclick="snAksiBuka(\'SEMBUNYI\',\'' + i + '\')">' + esc(tt('Sembunyikan komentar')) + '</button>' : '') + '<button type="button" class="s" onclick="snAksiBuka(\'BATAL\',\'' + i + '\')">' + esc(tt('Batalkan asesmen')) + '</button></div>';
-  }
-  return h + '</div>';
+  var tb = function (jenis, ikon, label, kelas) { return '<button type="button" class="sn-tb' + kelas + '" title="' + esc(tt(label)) + '" aria-label="' + esc(tt(label) + ': ' + x.penilai_nama) + '" onclick="snAksiBuka(\'' + jenis + '\',\'' + i + '\')">' + ikon + '</button>'; };
+  return '<div class="sn-br' + (bt ? ' sn-bt' : '') + '">' + snFoto(x.penilai_id, x.penilai_nama) + '<div class="sn-bk">' + esc(x.penilai_nama) +
+    '</div>' +
+    (bt ? '<span class="pn-chip pn-k0">' + esc(tt('Dibatalkan')) + '</span>' : '') + (x.skor !== null ? '<span class="sn-sk">' + snAngka(x.skor) + '</span>' : '') +
+    (!bt && x.komentar && !x.disembunyikan ? tb('SEMBUNYI', SN_IK_SEMBUNYI, 'Sembunyikan komentar', '') : '') + (!bt ? tb('BATAL', SN_IK_BATAL, 'Batalkan asesmen', ' m') : '') +
+    (x.komentar ? '<div class="sn-km">“' + esc(x.komentar) + '”' + (x.disembunyikan ? ' · <b>' + esc(tt('Disembunyikan dari yang dinilai')) + '</b>' : '') + '</div>' : '') +
+    (x.alasan ? '<div class="sn-km">' + esc(tt('Alasan')) + ': ' + esc(x.alasan) + '</div>' : '') + '</div>';
 }
 function snAksiBuka(jenis, id) {
   SN.ket[jenis] = uuid(); var b = jenis === 'BATAL';
@@ -1547,3 +1559,4 @@ function snPatuhGambar() {
   });
   w.innerHTML = h;
 }
+Object.assign(KAMUS, {'Ketuk nama untuk melihat penilainya.': 'Tap a name to see the raters.', 'Dinilai oleh': 'Rated by', 'rekan': 'peers', 'Penilai': 'Raters'});
