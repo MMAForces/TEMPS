@@ -3168,3 +3168,5 @@ details.rb-rk>summary>h4{position:static!important;top:auto!important;margin:0!i
 :root[data-tema="gelap"] .sn-mn.kurang small{color:#FBBF24}
 /* Web 1246: linimasa: beri jarak bila jam selesai satu blok berbeda dari jam mulai blok berikutnya (dua titik tidak mepet) */
 .rb-bl+.rb-bl:not(.rb-sm){margin-top:26px}
+/* Web 1247: Tinjau Peer: garis pemisah antara keterangan (kiri) dan nilai rata-rata */
+.sn-kp .sn-rt{align-self:stretch;display:flex;flex-direction:column;justify-content:center;flex:none;min-width:58px;padding-left:12px;border-left:1px solid var(--line)}
