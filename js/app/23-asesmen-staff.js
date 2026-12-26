@@ -653,7 +653,8 @@ function bpMain() {
 }
 var AW_PAL = [[255, 214, 110], [255, 214, 110], [255, 236, 170], [70, 215, 200], [70, 215, 200], [225, 255, 250]];
 function awKurang() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches); }
-function awRingan() { try { return (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 2; } catch (e) { return false; } }
+function awRingan() { try { if (window.matchMedia && matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 900) { return true; }   // HP: efek berat bikin sebagian tombol/teks tidak tergambar
+  return (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 2; } catch (e) { return false; } }
 function bpFx(canvas, opt) {   // partikel: bokeh, percikan, serpihan wajik, konfeti (dipakai bumper dan lapis tayangan)
   opt = opt || {};
   var ctx = canvas.getContext('2d'), w = 0, h = 0, parts = [], last = performance.now(), ringan = !!opt.ringan, pal = opt.pal || AW_PAL, ro = null,
