@@ -466,7 +466,7 @@ function lvBuatLapis(peran) {
 }
 function lvTutup(tanpaDenyut) {
   clearTimeout(LV.tm); clearTimeout(LV.tg); lvTikHenti(); lvBhBatal(); LV.tm = 0; LV.tg = 0; LV.peran = ''; PG.anim++;
-  if (LV.fx) { LV.fx.mati = true; LV.fx = null; } awPadHenti(); AWS.on = !AWS.bisu;
+  if (LV.fx) { LV.fx.mati = true; LV.fx = null; } awPadHenti(); AWS.on = !AWS.bisu; AWS.adegan = ''; AWS.n = 0;
   try { var d = document; if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); } } catch (e) {}
   var L = el('lvL'); if (L) { L.classList.add('keluar'); setTimeout(function () { var m = el('lvL'); if (m && LV.peran === '') { m.remove(); } }, 220); }
   document.body.classList.remove('pnt-o'); document.removeEventListener('keydown', lvKey);
@@ -647,7 +647,7 @@ function bpMain() {
   var kartu = bpKartu(), box = el('bpHost'), at = 0, jalan = function (n) {
     if (!box || !el('lvBump')) { return; }
     var c = kartu[n], bb = el('lvBump'); if (bb) { bb.classList.toggle('fin', !!c.fin); } bpFlash(); bpPilar(!!c.fin); if (BP.fx) { BP.fx.boost = c.fin ? 3 : 1.5; if (c.fin && !BP.kurang) { BP.fx.burst(50); } }
-    box.innerHTML = bpHtml(c); var k = box.querySelector('.bp-card'); void k.offsetWidth; k.classList.add('in');
+    box.innerHTML = bpHtml(c); var k = box.querySelector('.bp-card'); void k.offsetWidth; k.classList.add('in'); awEfek('dentum', c.fin ? .9 : .6);
     if (c.fin) { if (BP.pesan) { lvBumper(true, BP.pesan, BP.persen); } }
     BP.tm.push(setTimeout(function () { var x = box.querySelector('.bp-card'); if (x && !BP.selesai) { x.classList.add('out'); } }, c.d - 550));
     BP.tm.push(setTimeout(function () { if (!BP.selesai) { jalan((n + 1) % kartu.length); } }, c.d));   // berulang selama data belum siap, seperti layar tunggu
@@ -699,7 +699,7 @@ function bpFx(canvas, opt) {   // partikel: bokeh, percikan, serpihan wajik, kon
 }
 /* T3.8e: Award Night. Lapis cahaya di belakang semua adegan (3 sorot, kerucut, rangka lampu, kanvas), adegan -> data-sc/data-n/data-cd, reveal (kilat, konfeti, tirai), piala/medali, suara sintetis (mati secara bawaan). */
 KAMUS["Minimalkan"] = "Minimize"; KAMUS["Lanjutkan tayangan"] = "Resume broadcast"; KAMUS["Reveal berlangsung · Tonton"] = "Reveal in progress · Watch"; KAMUS["Nyalakan suara"] = "Turn sound on"; KAMUS["Matikan suara"] = "Turn sound off";
-var AWS = {on: true, bisu: false, diam: false, c: null, pad: null};   // suara menyala bawaan; baru terdengar sesudah ada sentuhan (aturan peramban)
+var AWS = {on: true, bisu: false, diam: false, c: null, pad: null, adegan: '', n: 0};   // suara menyala bawaan; baru terdengar sesudah ada sentuhan (aturan peramban)
 function awRig() { var r = '', i; for (i = 0; i < 12; i++) { r += '<i></i>'; } return '<div class="aw-rig">' + r + '</div>'; }
 function awStageHtml() {
   return '<div class="aw-st" aria-hidden="true"><div class="aw-bg"></div><div class="aw-bm aw-b1"></div><div class="aw-bm aw-b2"></div><div class="aw-bm aw-b3"></div><div class="aw-cone"></div><canvas class="aw-fx"></canvas>' + awRig() + '<div class="aw-vig"></div></div>' +
@@ -720,32 +720,53 @@ function awCtx() {
   if (AWS.c && AWS.c.state === 'suspended') { try { AWS.c.resume(); } catch (e) {} }
   return AWS.c;
 }
-function awNada(f, t0, dur, vol, tipe) {
-  var c = AWS.c; if (!c) { return; } var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
-  o.type = tipe || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .05);
+function awPutar(buf, o) {   // o: vol, ulang (panjang putaran, dtk), tunda, dari (mulai dari detik ke-), muncul (dtk)
+  var c = AWS.c, s = c.createBufferSource(), g = c.createGain(), t = c.currentTime + (o.tunda || 0), v = o.vol || 1;
+  s.buffer = buf; if (o.ulang) { s.loop = true; s.loopStart = MSK.AWAL; s.loopEnd = MSK.AWAL + o.ulang; }
+  g.gain.value = .0001; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + (o.muncul || .01)); s.connect(g); g.connect(c.destination);
+  s.start(t, o.ulang ? MSK.AWAL : (o.dari || 0)); return {s: s, g: g, t: t};
 }
-function awPutar(buf, ulang, vol) {
-  var c = AWS.c, s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.loop = !!ulang; if (ulang) { s.loopStart = MSK.AWAL; s.loopEnd = MSK.AWAL + MSK.PANJANG; }
-  g.gain.setValueAtTime(.0001, c.currentTime); g.gain.linearRampToValueAtTime(vol, c.currentTime + (ulang ? 1.5 : .01)); s.connect(g); g.connect(c.destination); s.start(0, ulang ? MSK.AWAL : 0); return {s: s, g: g};
+function awRedam(x, tau) {   // meredupkan lalu menghentikan satu lapis suara
+  if (!x || !AWS.c) { return; }
+  try { var t = AWS.c.currentTime; if (x.t > t) { x.s.stop(); return; } x.g.gain.cancelScheduledValues(t); x.g.gain.setTargetAtTime(.0001, t, tau); x.s.stop(t + tau * 6); } catch (e) {}
 }
-function awChime(n) {   // fanfare juara; iringan direndahkan sebentar supaya fanfare menonjol
-  if (!AWS.on || LV.mini || !awCtx()) { return; }
-  var kapan = Date.now();
-  MSK.juara(n).then(function (buf) {
-    if (Date.now() - kapan > 1500) { return; }   // unduhan terlambat: fanfare tidak diputar lepas dari adegannya
-    if (!AWS.on || LV.mini || !AWS.c) { return; } awPutar(buf, false, 1);
-    var p = AWS.pad; if (p && p.g) { var t = AWS.c.currentTime; p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(.18, t, .08); p.g.gain.setTargetAtTime(.6, t + (n === 1 ? 3.6 : 2.2), .6); }
-  });
+function awMain(nama, o, gen) {   // memutar /audio/nama; dibatalkan bila adegan sudah berganti (gen) sebelum berkas siap
+  var p = AWS.pad, kapan = Date.now(); if (!p) { return; }
+  MSK.muat(nama).then(function (buf) {
+    if (AWS.pad !== p || (gen !== undefined && gen !== p.gen) || !AWS.on || LV.mini || !AWS.c) { return; }
+    var telat = (Date.now() - kapan) / 1000;
+    if (o.pas) {   // hitung mundur: puncaknya harus jatuh tepat di detik pemenang muncul (LV.at)
+      var sisa = (LV.at - lvNow()) / 1000 - o.pas; if (sisa < -o.pas + .2) { return; }
+      o.tunda = Math.max(0, sisa); o.dari = Math.max(0, -sisa);
+    } else if (!o.ulang && telat > 1.5) { return; }   // unduhan terlambat: efek tidak diputar lepas dari adegannya
+    var x = awPutar(buf, o); if (gen !== undefined) { p.lapis.push(x); }
+  }).catch(function () {});
+}
+function awEfek(nama, vol) { if (AWS.pad && AWS.on && !LV.mini) { awMain(nama, {vol: vol || 1}); } }
+// Susunan musik per adegan. Berkas panjang berulang (ulang) menyusul bunyi pembukanya (tunda).
+function awMusik(sc, n, lanjutan) {
+  var p = AWS.pad; if (!p) { return; }
+  var gen = ++p.gen, i; for (i = 0; i < p.lapis.length; i++) { awRedam(p.lapis[i], sc === 'reveal' ? .06 : .22); } p.lapis = [];
+  var satu = function (nama, vol, o) { o = o || {}; o.vol = vol; awMain(nama, o, gen); };
+  var putar = function (nama, vol, tunda, muncul) { awMain(nama, {vol: vol, ulang: MSK.PANJANG[nama], tunda: tunda || 0, muncul: muncul || 1.2}, gen); };
+  if (sc === 'judul') { if (!lanjutan) { satu('judul', .95); } putar('latar', .6, lanjutan ? 0 : 5.6, 2); }
+  else if (sc === 'intro') { if (!lanjutan) { satu('intro', .9); } putar('tegang', .75, lanjutan ? 0 : 3.6, 1.2); }
+  else if (sc === 'cd') { var l = LV.cur, D = l && l.cd > 4 ? 6 : 4; if (LV.at && lvNow() < LV.at) { satu('hitung' + D, 1, {pas: D}); } else { putar('tegang', .7); } }
+  else if (sc === 'reveal') { if (!lanjutan) { satu('juara' + (n === 1 || n === 2 ? n : 3), 1); } putar('rekap', .32, lanjutan ? 0 : (n === 1 ? 9.5 : 4.8), 2.5); }
+  else if (sc === 'recap') { putar('rekap', .85, 0, .8); }
+  else if (sc === 'badges') { putar('lencana', .8, .3, 1); }
+  else if (sc === 'papan') { if (!lanjutan) { satu('papan', .95); } putar('rekap', .4, lanjutan ? 0 : 9, 2.5); }
+  else { putar('tunggu', .7, 0, 1.5); }
 }
 function awPadMulai() {
   if (AWS.pad || !awCtx()) { return; }
-  [1, 2, 3].forEach(function (n) { MSK.juara(n).catch(function () {}); });
-  var p = AWS.pad = {}; MSK.ulang().then(function (buf) { if (AWS.pad !== p) { return; } var x = awPutar(buf, true, .6); p.s = x.s; p.g = x.g; }).catch(function () { if (AWS.pad === p) { AWS.pad = null; } });
+  var p = AWS.pad = {gen: 0, lapis: []};
+  MSK.SEMUA.forEach(function (x) { MSK.muat(x).catch(function () {}); });
+  AWS.c.onstatechange = function () { if (AWS.pad === p && AWS.c.state === 'running' && !p.jalan) { p.jalan = true; awMusik(AWS.adegan, AWS.n, true); } };   // peramban baru mengizinkan suara: selaraskan ulang dengan adegan
+  p.jalan = AWS.c.state === 'running'; awMusik(AWS.adegan, AWS.n, true);
 }
 function awPadHenti() {
-  var p = AWS.pad; if (!p) { return; } AWS.pad = null; if (!p.s) { return; }
-  try { var t = AWS.c.currentTime; p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(.0001, t, .25); p.s.stop(t + 1.5); } catch (e) {}
+  var p = AWS.pad; if (!p) { return; } AWS.pad = null; p.lapis.forEach(function (x) { awRedam(x, .25); });
 }
 function awSnUpdate() {
   var bs = document.querySelectorAll('.aw-sn'), i; for (i = 0; i < bs.length; i++) { bs[i].classList.toggle('on', AWS.on); bs[i].setAttribute('aria-pressed', AWS.on ? 'true' : 'false'); bs[i].setAttribute('aria-label', tt(AWS.on ? 'Matikan suara' : 'Nyalakan suara')); }
@@ -773,16 +794,18 @@ function awReveal(n, hidup) {
     if (!el('lvL')) { return; }
     if (fl && !diam) { fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); }
     if (LV.fx && !diam) { LV.fx.boost = 3; LV.fx.burst(n === 1 ? 150 : (n === 2 ? 80 : 55), 'emas'); if (n === 1) { setTimeout(function () { if (LV.fx && !LV.fx.mati) { LV.fx.burst(90, 'emas'); } }, 900); setTimeout(function () { if (LV.fx && !LV.fx.mati) { LV.fx.burst(60, 'emas'); } }, 1900); } }
-    awChime(n);
+    awMusik('reveal', n);
   };
-  if (n === 1 && hidup && !diam) { var tr = el('awTirai'); if (tr) { tr.classList.remove('go'); void tr.offsetWidth; tr.classList.add('go'); setTimeout(function () { tr.classList.remove('go'); }, 1900); } setTimeout(pop, 450); } else { pop(); }
+  if (n === 1 && hidup && !diam) { awEfek('dentum', .9); var tr = el('awTirai'); if (tr) { tr.classList.remove('go'); void tr.offsetWidth; tr.classList.add('go'); setTimeout(function () { tr.classList.remove('go'); }, 1900); } setTimeout(pop, 450); } else { pop(); }
 }
 function awPasang(l) {   // menandai adegan di lapis tayangan supaya lampu, sorot, dan kerucut berganti sesuai adegan
   var L = el('lvL'); if (!L) { return; } var a = awAdegan(l), k = LV.step + ':' + a.sc, lama = L.getAttribute('data-awk') || '';
   L.setAttribute('data-sc', a.sc); L.setAttribute('data-n', a.n || 0); if (a.sc !== 'cd') { L.removeAttribute('data-cd'); }
   if (k === lama) { return; } L.setAttribute('data-awk', k);
   if (LV.fx) { LV.fx.boost = a.sc === 'reveal' ? 2.5 : 1; }
+  var dari = lama.split(':')[1] || ''; AWS.adegan = a.sc; AWS.n = a.n;
   if (a.sc === 'reveal') { awReveal(a.n, lama === LV.step + ':cd'); }
+  else { if (dari && a.sc !== 'cd' && a.sc !== 'bumper') { awEfek('geser', .7); } if (dari || a.sc !== 'bumper') { awMusik(a.sc, a.n); } }
 }
 function lvBumper(on, pesan, persen) {
   var L = el('lvL'); if (!L) { return; } var b = el('lvBump');
@@ -1084,7 +1107,10 @@ function acUrut(cand, N, seed) {
   for (i = 0; i < N; i++) { out.push(a[i % a.length]); }
   return out;
 }
-function awKlik(k, N) { if (!AWS.on || LV.mini || !awCtx()) { return; } awNada(380 + 520 * (k / Math.max(1, N)), 0, .07, .07, 'triangle'); }
+function awKlik(k, N) {   // petikan pendek tiap nama berganti, makin tinggi mendekati akhir
+  var p = AWS.pad; if (!p || !AWS.on || LV.mini) { return; }
+  MSK.muat('detik').then(function (buf) { if (AWS.pad !== p) { return; } var x = awPutar(buf, {vol: .35}); x.s.playbackRate.value = .8 + .7 * (k / Math.max(1, N)); }).catch(function () {});
+}
 function acTampil(m, k, N, dur) {
   var av = el('acAv'), nm = el('acNm'), g = el('acGrp'); if (!av || !nm) { return; }
   av.innerHTML = fotoAvt(String(m.nama || '?').trim().charAt(0).toUpperCase(), {id: m.id, ada_foto: m.ada_foto, jk: m.jk}); nm.textContent = m.nama; nm.classList.remove('ac-pra');
