@@ -20,25 +20,25 @@ var TAMU = (function () {
     clearTimeout(putar);
     var w = el('tamu'); if (!w || w.hidden) { return; }
     var k = [
-      {top: tt('Live dari TEMPS'), big: 'REVEAL TIME', s1: tt('Sebulan kerja keras,'), s2: tt('saatnya dibuka')},
+      {o: ['t'], top: tt('Live dari TEMPS'), big: 'REVEAL TIME', s1: tt('Sebulan kerja keras,'), s2: tt('saatnya dibuka')},
       {top: tt('Hasil bulanan'), big: tt('Peringkat squad'), s1: tt('Bukan cuma angka,'), s2: tt('ini cerita kerja kerasmu')},
-      {top: tt('The Golden'), big: 'THREE', s1: tt('Juara #3 · #2 · #1'), s2: tt('Siapa yang masuk?')},
+      {o: ['n2', 'n1', 'n3'], top: tt('The Golden'), big: 'THREE', s1: tt('Juara #3 · #2 · #1'), s2: tt('Siapa yang masuk?')},
       {top: tt('Skor akhir'), big: '3 PILAR', s1: 'Attendance · Submission', s2: 'Assessment'},
       {top: tt('Seluruh tim'), big: 'LEADERBOARD', s1: tt('Podium dan papan peringkat'), s2: tt('Di mana posisimu?')},
       {top: tt('Hampir mulai'), big: 'STAY TUNED', tag: tt('Jangan ke mana-mana')}
     ];
     var box = w.querySelector('.tamu-krt'), dot = w.querySelector('.tamu-ttk'), d = '', i;
-    box.innerHTML = bpHtml(k[n]); var c = box.querySelector('.bp-card'); void c.offsetWidth; c.classList.add('in');
+    box.innerHTML = bpHtml(k[n]); lv3dJalan(box); var c = box.querySelector('.bp-card'); void c.offsetWidth; c.classList.add('in');
     for (i = 0; i < k.length; i++) { d += '<i' + (i === n ? ' class="on"' : '') + '></i>'; } dot.innerHTML = d;
     putar = setTimeout(function () { c.classList.add('out'); putar = setTimeout(function () { giliran((n + 1) % k.length); }, 550); }, 3600);
   }
   function gambar(pesan) {
     var w = el('tamu');
     if (!w) { w = document.createElement('div'); w.id = 'tamu'; w.className = 'tamu'; document.body.appendChild(w); }
-    w.innerHTML = panggung() + '<section class="tamu-info aw-' + (awRingan() ? 'ringan' : 'penuh') + '" aria-hidden="true"><div class="tamu-krt"></div><div class="tamu-ttk"></div></section><form class="tamu-k" novalidate><div class="tamu-merek"><img src="/api/ikon?u=192" alt="" width="46" height="46" onerror="this.onerror=null;this.src=\'/img/ikon-192.png\'"><b>TEMPS</b></div>' + '<div class="tamu-piala">' + awIkon('piala') + '</div><p>' + esc(tt('Masukkan kode tayangan dari Staff.')) + '</p>' +
+    w.innerHTML = panggung() + '<section class="tamu-info aw-' + (awRingan() ? 'ringan' : 'penuh') + '" aria-hidden="true"><div class="tamu-krt"></div><div class="tamu-ttk"></div></section><form class="tamu-k" novalidate><div class="tamu-merek"><img src="/api/ikon?u=192" alt="" width="46" height="46" onerror="this.onerror=null;this.src=\'/img/ikon-192.png\'"><b>TEMPS</b></div>' + '<div class="tamu-piala">' + lv3d('t', 250) + '</div><p>' + esc(tt('Masukkan kode tayangan dari Staff.')) + '</p>' +
       '<input id="tamuKode" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" aria-label="' + esc(tt('Kode tayangan')) + '">' +
       '<button type="submit" id="tamuOk">' + esc(tt('Tonton')) + '</button><p class="tamu-ps" role="alert">' + esc(pesan || '') + '</p>' + (akun ? '<button type="button" class="tamu-btl" onclick="TAMU.batal()">' + esc(tt('Batal')) + '</button>' : '') + '</form>';
-    w.hidden = false;
+    w.hidden = false; lv3dJalan(w);
     giliran(0);
     var i = el('tamuKode'), f = w.querySelector('form');
     i.addEventListener('input', function () { var a = i.value.replace(/\D/g, '').slice(0, 6); i.value = a.length > 3 ? a.slice(0, 3) + ' ' + a.slice(3) : a; });

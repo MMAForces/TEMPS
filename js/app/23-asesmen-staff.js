@@ -626,6 +626,7 @@ async function lvIkut() {
 }
 // Bumper: saat masuk, seluruh adegan (isi juara/podium/papan masih terkunci), kunci yang sudah boleh dibuka, dan foto anggota dimuat lebih dulu. Sesudahnya hanya nomor adegan dan jam yang disinkronkan.
 var BP = {tm: [], bebas: false, fx: null, tutup: false};
+setTimeout(function () { try { if (el('lvPill') || el('lvL')) { lv3dMuat(); } } catch (e) {} }, 4000);
 function bpBesar(t) {   // ukuran huruf besar mengikuti kata terpanjang (seperti Ranking From Assesment)
   var kata = String(t).split(/\s+/), lg = Math.max.apply(null, kata.map(function (x) { return x.length; })), k = lg > 9 ? 9 / lg : 1, n = String(t).length > 16 ? .8 : 1;
   return 'clamp(' + Math.round(34 * k) + 'px,' + (11 * k * n).toFixed(2) + 'vw,' + Math.round(120 * k * n) + 'px)';
@@ -633,15 +634,15 @@ function bpBesar(t) {   // ukuran huruf besar mengikuti kata terpanjang (seperti
 function bpKartu() {
   var bln = LV.bulanPill ? skpPeriodeTeks('BULAN', LV.bulanPill) : '';
   return [
-    {d: 3400, top: tt('Live dari TEMPS'), big: 'REVEAL TIME', s1: tt('Sebulan kerja keras,'), s2: tt('saatnya dibuka')},
+    {d: 3400, o: ['t'], top: tt('Live dari TEMPS'), big: 'REVEAL TIME', s1: tt('Sebulan kerja keras,'), s2: tt('saatnya dibuka')},
     {d: 3400, top: tt('Hasil bulanan'), big: bln || tt('Peringkat squad'), s1: tt('Bukan cuma angka,'), s2: tt('ini cerita kerja kerasmu'), r: true},
-    {d: 3400, top: tt('The Golden'), big: 'THREE', s1: tt('Juara #3 · #2 · #1'), s2: tt('Siapa yang masuk?')},
+    {d: 3400, o: ['n2', 'n1', 'n3'], top: tt('The Golden'), big: 'THREE', s1: tt('Juara #3 · #2 · #1'), s2: tt('Siapa yang masuk?')},
     {d: 3400, top: tt('Skor akhir'), big: '3 PILAR', s1: 'Attendance · Submission', s2: 'Assessment', r: true},
-    {d: 4600, top: tt('Hampir mulai'), big: 'STAY TUNED', tag: tt('Jangan ke mana-mana'), fin: true}
+    {d: 4600, o: ['t'], top: tt('Hampir mulai'), big: 'STAY TUNED', tag: tt('Jangan ke mana-mana'), fin: true}
   ];
 }
 function bpHtml(c) {
-  return '<div class="bp-card' + (c.r ? ' r' : '') + '"><div class="bp-blk"><div class="bp-top' + (c.top.length > 16 ? ' lg' : '') + '">' + esc(c.top) + '</div><div class="bp-big" style="font-size:' + bpBesar(c.big) + '">' + esc(c.big) + '</div><span class="bp-lens"></span>' +
+  return '<div class="bp-card' + (c.r ? ' r' : '') + '"><div class="bp-blk">' + (c.o ? '<div class="t-ob' + (c.o.length > 1 ? ' tiga' : '') + '">' + c.o.map(function (k, q) { return lv3d(k, 200 + q * 180); }).join('') + '</div>' : '') + '<div class="bp-top' + (c.top.length > 16 ? ' lg' : '') + '">' + esc(c.top) + '</div><div class="bp-big" style="font-size:' + bpBesar(c.big) + '">' + esc(c.big) + '</div><span class="bp-lens"></span>' +
     (c.tag ? '<div class="bp-tag">' + esc(c.tag) + '</div>' : '') + (c.s1 ? '<div class="bp-s1">' + esc(c.s1) + '</div>' : '') + (c.s2 ? '<div class="bp-s2">' + esc(c.s2) + '</div>' : '') +
     (c.fin ? '<div class="bp-load"><div class="bp-bar"><b id="lvBumpBar"></b></div><div class="bp-tx" id="lvBumpTx" aria-live="polite"></div></div>' : '') + '</div></div>';
 }
@@ -653,7 +654,7 @@ function bpMain() {
   var kartu = bpKartu(), box = el('bpHost'), at = 0, jalan = function (n) {
     if (!box || !el('lvBump')) { return; }
     var c = kartu[n], bb = el('lvBump'); if (bb) { bb.classList.toggle('fin', !!c.fin); } bpFlash(); bpPilar(!!c.fin); if (BP.fx) { BP.fx.boost = c.fin ? 3 : 1.5; if (c.fin && !BP.kurang) { BP.fx.burst(50); } }
-    box.innerHTML = bpHtml(c); var k = box.querySelector('.bp-card'); void k.offsetWidth; k.classList.add('in'); awEfek('dentum', c.fin ? .9 : .6);
+    box.innerHTML = bpHtml(c); lv3dJalan(box); var k = box.querySelector('.bp-card'); void k.offsetWidth; k.classList.add('in'); awEfek('dentum', c.fin ? .9 : .6);
     if (c.fin) { if (BP.pesan) { lvBumper(true, BP.pesan, BP.persen); } }
     BP.tm.push(setTimeout(function () { var x = box.querySelector('.bp-card'); if (x && !BP.selesai) { x.classList.add('out'); } }, c.d - 550));
     BP.tm.push(setTimeout(function () { if (!BP.selesai) { jalan((n + 1) % kartu.length); } }, c.d));   // berulang selama data belum siap, seperti layar tunggu
@@ -954,14 +955,14 @@ function lvJuaraKartu(x, ac) {   // ac = true: kerangka untuk animasi acak nama 
   var h = '<div class="pnt-c lv-ta' + (ac ? ' lv-ac' : '') + '"' + (ac ? ' id="acKartu"' : '') + '><div class="pnt-hd ' + pgMedali(n) + '">' + awIkon(n === 1 ? 'piala' : 'medali', ' sm') + '<span class="pnt-rank">#' + n + '</span>' +
     (ac ? '<div class="ac-grp" id="acGrp">' + avt + nm + '</div><div class="ac-slot"><p class="pnt-sub ac-tg">' + esc(n === 1 ? tt('And the crown goes to…') : tt('And the award goes to…')) + '</p>' + skor + '</div>' : avt + nm + skor) +
     '<p class="pnt-kecil' + hx + '">' + esc(tt('Skor akhir')) + '</p></div>';
-  if ((x.lencana || []).length) { h += '<div class="pnt-ln' + hx + '">' + x.lencana.map(function (l) { return '<span class="pnt-lc">' + esc(l.nama) + (l.tier ? ' · ' + esc(l.tier) : '') + '</span>'; }).join('') + '</div>'; }
+  if ((x.lencana || []).length) { h += '<div class="pnt-ln' + hx + '">' + x.lencana.map(function (l) { return '<span class="pnt-lc">' + lvLencana(l.kode, l.tier) + '<span>' + esc(l.nama) + (l.tier ? '<small>' + esc(l.tier) + '</small>' : '') + '</span></span>'; }).join('') + '</div>'; }
   return h + '<div class="pnt-gr' + hx + '">' + ko.map(function (k) { return '<div class="pnt-kr"><span>' + esc(k[0]) + '</span>' + pgBar(k[1], 100) + '<b>' + skpAngka(k[1]) + '</b></div>'; }).join('') + '</div><p class="lv-sel' + hx + '">' + esc(n === 1 ? tt('Selamat! The main character of the month.') : tt('Selamat! Kerja kerasmu kelihatan.')) + '</p></div>';
 }
 function lvPodium(top3) {
   var per = {}; top3.forEach(function (x) { per[x.nomor] = per[x.nomor] || x; });
   var kol = function (n) {
     var x = per[n]; if (!x) { return '<div class="lv-pk"></div>'; }
-    return '<div class="lv-pk ' + pgMedali(n) + ' lv-t' + n + '"><div class="pnt-av">' + fotoAvt(String(x.nama || '?').trim().charAt(0).toUpperCase(), {id: x.id, ada_foto: x.ada_foto, jk: x.jk}) + '</div><b>' + esc(x.nama) + '</b><span>' + skpAngka(x.skor) + '</span><div class="lv-bk"><em>' + n + '</em></div></div>';
+    return '<div class="lv-pk ' + pgMedali(n) + ' lv-t' + n + '"><div class="pnt-av">' + fotoAvt(String(x.nama || '?').trim().charAt(0).toUpperCase(), {id: x.id, ada_foto: x.ada_foto, jk: x.jk}) + '</div><b>' + esc(x.nama) + '</b><span>' + skpAngka(x.skor) + '</span><div class="lv-bk"><img src="' + T3.url('p' + n) + '" alt=""><em class="t-sr">' + n + '</em></div></div>';
   };
   return '<div class="lv-pod">' + kol(2) + kol(1) + kol(3) + '</div>';
 }
@@ -969,13 +970,14 @@ function lvIsi(l) {
   if (l.tipe === 'bumper') { return ''; }
   if (l.tipe === 'judul') {
     var per = l.periode || {};
-    return '<div class="pnt-c pnt-pusat"><p class="pnt-kecil">' + esc(tt('Monthly Recap')) + '</p><h1>' + esc(skpPeriodeTeks('BULAN', l.bulan)) + '</h1><p class="pnt-sub">' + esc(tt('Squad')) + ' ' + esc(l.staff_nama || '') + ' · ' + l.jumlah + ' ' + esc(tt('anggota')) + '</p>' +
+    var jd = String(skpPeriodeTeks('BULAN', l.bulan)), th = /^(.*) (\d{4})$/.exec(jd);
+    return '<div class="pnt-c pnt-pusat t-jd"><svg class="t-ck" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="100" cy="100" r="98" stroke-width=".35"/><circle cx="100" cy="100" r="88" stroke-width="2.4" stroke-dasharray=".5 4.107"/><path d="M100 22a78 78 0 0 1 78 78M100 178a78 78 0 0 1-78-78" stroke-width=".9"/></svg><p class="pnt-kecil">' + esc(tt('Monthly Recap')) + '</p><h1>' + esc(th ? th[1] : jd) + '</h1>' + (th ? '<p class="t-th">' + th[2] + '</p>' : '') + '<p class="pnt-sub">' + esc(tt('Squad')) + ' ' + esc(l.staff_nama || '') + ' · ' + l.jumlah + ' ' + esc(tt('anggota')) + '</p>' +
       (per.awal && per.akhir ? '<p class="pnt-kecil">' + esc(pnTglPendek(per.awal) + ' – ' + pnTglPendek(per.akhir)) + '</p>' : '') + '<p class="pnt-petunjuk">' + esc(LV.peran === 'STAFF' ? tt('Tekan Lanjut buat mulai') : tt('Nunggu Staff mulai…')) + '</p></div>';
   }
   if (l.tipe === 'intro') {
     var n1 = l.nomor === 1, sub = n1 ? tt('Siapa yang jadi puncak?') : (l.nomor === 2 ? tt('Siapa yang menyusul?') : tt('Siapa yang bakal masuk podium?')),
       desc = n1 ? tt('Juara #1 · skor akhir tertinggi di tim bulan ini.') + '</p><p class="pnt-kecil">' + esc(tt('The main character of the month.')) : (l.nomor === 2 ? tt('Runner-up. Tinggal satu langkah lagi ke puncak.') : tt('Tiga besar skor akhir bulan ini. Konsisten itu keren.'));
-    return '<div class="pnt-c pnt-pusat">' + awIkon(n1 ? 'piala' : 'medali', ' lg') + '<p class="pnt-kecil">' + esc(n1 ? tt('The Grand Finale') : tt('Coming up next')) + '</p><h1 class="lv-big">' + esc(tt('Juara')) + ' #' + l.nomor + '</h1><p class="pnt-sub">' + esc(sub) + '</p><p class="pnt-kecil">' + (n1 ? desc : esc(desc)) + '</p></div>';
+    return '<div class="pnt-c pnt-pusat t-in t-n' + l.nomor + '"><div class="t-tx"><p class="pnt-kecil">' + esc(n1 ? tt('The Grand Finale') : tt('Coming up next')) + '</p><h1 class="lv-big">' + esc(tt('Juara')) + '<span class="t-sr"> #' + l.nomor + '</span></h1><p class="pnt-sub">' + esc(sub) + '</p><p class="pnt-kecil">' + (n1 ? desc : esc(desc)) + '</p></div>' + lv3d('n' + (l.nomor === 1 || l.nomor === 2 ? l.nomor : 3), 200) + '</div>';
   }
   if (l.tipe === 'juara') {
     var hitung = l.tersembunyi || (l.hitung && LV.at && lvNow() < LV.at);   // data pemenang sudah dimuat; layar menahannya sampai waktu reveal (disinkronkan server): selama itu nama anggota diacak
@@ -983,21 +985,21 @@ function lvIsi(l) {
     return lvJuaraKartu(l.anggota);
   }
   if (l.tipe === 'recap') {
-    return '<div class="pnt-c">' + awIkon('piala', '') + '<h2 class="pnt-jd">' + esc(tt('The Golden Three')) + '</h2><p class="pnt-kecil lv-ket">' + esc(tt('Standing ovation buat mereka')) + '</p>' + lvPodium(l.top3 || []) + '</div>';
+    return '<div class="pnt-c t-rc"><h2 class="pnt-jd">' + esc(tt('The Golden Three')) + '</h2><p class="pnt-kecil lv-ket">' + esc(tt('Standing ovation buat mereka')) + '</p>' + lvPodium(l.top3 || []) + '</div>';
   }
   if (l.tipe === 'badges') {
     if (l.tersembunyi || !l.pemegang) { return '<div class="pnt-c pnt-pusat"><p class="pnt-kecil">' + esc(tt('Badge Holders')) + '</p><div class="lv-n lv-pra">…</div></div>'; }
     var kt = l.pemegang.map(function (x, qi) {
       var chips = x.lencana.map(function (b) {
-        return '<button type="button" class="bh-c' + (b.tier ? ' t-' + String(b.tier).toLowerCase() : '') + '"' + (b.makna ? ' data-mk="' + esc(b.makna) + '" onclick="lvBhTap(this)"' : '') + '>' + esc(b.nama) + (b.tier ? '<small>' + esc(b.tier) + '</small>' : '') + '</button>';
+        return '<button type="button" class="bh-c' + (b.tier ? ' t-' + String(b.tier).toLowerCase() : '') + '"' + (b.makna ? ' data-mk="' + esc(b.makna) + '" onclick="lvBhTap(this)"' : '') + '>' + lvLencana(b.kode, b.tier) + '<span>' + esc(b.nama) + '</span>' + (b.tier ? '<small>' + esc(b.tier) + '</small>' : '') + '</button>';
       }).join('');
       return '<div class="bh-k" style="--i:' + Math.min(qi, 14) + '"><div class="bh-hd"><div class="pnt-av">' + fotoAvt(String(x.nama || '?').trim().charAt(0).toUpperCase(), {id: x.id, ada_foto: x.ada_foto, jk: x.jk}) + '</div><b>' + esc(x.nama) + '</b><span>' + x.lencana.length + ' ' + esc(tt('badge')) + '</span></div><div class="bh-cs">' + chips + '</div></div>';
     }).join('');
     return '<div class="pnt-c lv-bhs">' + awIkon('medali', '') + '<p class="pnt-kecil">' + esc(tt('Diakui bulan ini')) + '</p><h2 class="pnt-jd">' + esc(tt('Badge Holders')) + '</h2><div class="bh-g">' + kt + '</div></div>';
   }
-  var b = '<div class="pnt-c"><h2 class="pnt-jd">' + esc(tt('Leaderboard')) + '</h2><p class="pnt-kecil lv-ket">' + esc(tt('Setiap usaha ikut dihitung')) + '</p><ol class="pnt-dr">';
+  var b = '<div class="pnt-c t-pp"><h2 class="pnt-jd">' + esc(tt('Leaderboard')) + '</h2><p class="pnt-kecil lv-ket">' + esc(tt('Setiap usaha ikut dihitung')) + '</p><ol class="pnt-dr' + ((l.baris || []).length > 7 ? ' dua' : '') + '" style="--r:' + Math.ceil((l.baris || []).length / 2) + '">';
   (l.baris || []).forEach(function (x, qi) {
-    b += '<li style="--i:' + Math.min(qi, 12) + '" class="' + (x.nomor ? pgMedali(x.nomor) : 'pnt-tk') + '"><span class="pnt-no">' + (x.nomor ? x.nomor : '–') + '</span><span class="pnt-nm">' + esc(x.nama) + (x.nomor ? '<small>' + esc(tt('Attendance')) + ' ' + skpAngka(x.att) + ' · ' + esc(tt('Submission')) + ' ' + skpAngka(x.sub) + ' · ' + esc(tt('Assessment')) + ' ' + skpAngka(x.ass) + '</small>' : '<small>' + esc(tt('Belum masuk peringkat')) + '</small>') + '</span><b>' + skpAngka(x.skor) + '</b></li>';
+    b += '<li style="--i:' + Math.min(qi, 12) + ';--v:' + Math.max(0, Math.min(100, Number(x.skor) || 0)) + '" class="' + (x.nomor ? pgMedali(x.nomor) : 'pnt-tk') + '"><span class="pnt-no">' + (x.nomor ? x.nomor : '–') + '</span><span class="pnt-nm">' + esc(x.nama) + (x.nomor ? '<small>' + esc(tt('Attendance')) + ' ' + skpAngka(x.att) + ' · ' + esc(tt('Submission')) + ' ' + skpAngka(x.sub) + ' · ' + esc(tt('Assessment')) + ' ' + skpAngka(x.ass) + '</small>' : '<small>' + esc(tt('Belum masuk peringkat')) + '</small>') + '</span><b>' + skpAngka(x.skor) + '</b></li>';
   });
   return b + '</ol></div>';
 }
@@ -1074,7 +1076,7 @@ function lvRender() {
   lvAtSesuai();
   if (l.tipe === 'bumper') { lvBumper(true, LV.peran === 'STAFF' ? tt('Semua siap. Tekan Mulai tayangan') : tt('Nunggu aba-aba dari Staff…'), 100); }
   else if (el('lvBump') && !(BP && BP.selesai)) { lvBumper(false); }
-  var isi = el('lvIsi'); lvGanti(isi, lvIsi(l), l); awPasang(l);
+  var isi = el('lvIsi'); lvGanti(isi, lvIsi(l), l); lv3dJalan(isi); awPasang(l);
   if (l.tipe === 'badges' && l.pemegang) { lvBhGulir(); } else { lvBhBatal(); }
   var n = LV.total, dots = ''; for (var j = 1; j <= n; j++) { dots += '<i class="' + (j === LV.step ? 'on' : (j < LV.step ? 'ok' : '')) + '"></i>'; }
   var nav = el('lvNav'); nav.style.display = '';
