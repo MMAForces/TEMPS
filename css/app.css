@@ -3163,3 +3163,6 @@ details.rb-rk>summary>h4{position:static!important;top:auto!important;margin:0!i
 .pk-t .pk-lintas{padding-bottom:0}
 /* Web 1243: judul kartu di dalam kartu anggota tidak menempel. Saat kartu dibuka, wadahnya overflow:hidden sehingga judul sticky (lk-a) terdorong turun lalu melompat balik. */
 .skp-d .kartu>.lk1{position:relative!important;top:auto!important}
+/* Web 1244: bar "Menilai n/n" pada Tinjau Peer */
+.sn-mn{display:block;max-width:180px;margin-top:4px}.sn-mn .pn-bar{display:block;height:6px;margin:3px 0 0}.sn-mn .pn-bar>i{height:100%}.sn-mn.kurang small{color:#B45309;opacity:1;font-weight:700}.sn-mn.kurang .pn-bar>i{background:#E0A100}
+:root[data-tema="gelap"] .sn-mn.kurang small{color:#FBBF24}

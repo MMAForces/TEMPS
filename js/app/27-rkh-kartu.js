@@ -225,6 +225,13 @@ function rkgFooter(teks) {   // Web 1159: footer ditampilkan apa adanya (tanpa t
   var t = String(teks || '').replace(/\r/g, '').replace(/^(\s*\n)+/, '').replace(/\s+$/, '');
   return t ? t.split('\n') : [];
 }
+// Web 1244: bila pelaksana = semua anggota tim selain PIC, cukup ditulis "Seluruh tim" (jam yang berbeda tetap dirinci)
+function rkAngNama(r, d) {
+  var pic = r.pic && r.pic.id, ada = {}, lain = (d.anggota || []).filter(function (a) { return a.id !== pic; });
+  (r.anggota || []).forEach(function (a) { ada[a.id] = true; });
+  if (lain.length > 1 && lain.every(function (a) { return ada[a.id]; }) && (r.anggota || []).every(function (a) { return a.id === pic || lain.some(function (b) { return b.id === a.id; }); })) { return 'Seluruh tim'; }
+  return (r.anggota || []).map(function (a) { return a.nama; }).join(', ');
+}
 function rkgTeks(d) {   // teks RKH untuk ditempel (huruf tebal gaya WhatsApp: *teks*)
   var g = d.generator || {}, L = [], nU = function (v) { return v === undefined || v === null ? 9999 : v; };
   L.push(g.judul || 'Rencana Kerja Harian'); L.push(rkgTgl(d.tanggal)); L.push('');
@@ -239,7 +246,7 @@ function rkgTeks(d) {   // teks RKH untuk ditempel (huruf tebal gaya WhatsApp: *
       var lok = (r.lokasi || []).filter(function (x) { return x.status === 'ACTIVE'; }).map(function (x) { return x.nama; });
       /* Web 1123/1124: bila ada anggota yang jamnya berbeda dari jam kegiatan, jam ditulis per kelompok jam yang sama (rkAnggotaJam); bila semua sama dengan kegiatan, cukup nama. */
       var kets = (r.anggota || []).map(function (a) { return rkAngKet(r, a, d); }), adaBeda = kets.some(function (k) { return !!k; });
-      var angTeks = adaBeda ? rkAnggotaJam(r, d) : (r.anggota || []).map(function (a) { return a.nama; }).join(', ');
+      var angTeks = adaBeda ? rkAnggotaJam(r, d) : rkAngNama(r, d);
       if (q.l.length > 1) { L.push((i + 1) + '. ' + r.sub); } else { L.push('- Kegiatan : ' + r.sub); }
       if (lok.length) { L.push('- Lokasi : ' + lok.join(', ')); }
       L.push('- Waktu : ' + rkSesiGabung(r, d).map(function (z) { return rkgRg(rkJamTeks(z[0]), rkJamTeks(z[1])); }).join(', ')); L.push('- PIC : ' + ((r.pic && r.pic.nama) || '-'));
@@ -310,7 +317,7 @@ function rkgSusun(d) {   // data kartu: Main Activity berurutan menurut katalog 
       var kets = (r.anggota || []).map(function (a) { return rkAngKet(r, a, d); }), adaBeda = kets.some(function (k) { return !!k; });
       return {sub: q.l.length > 1 ? (i + 1) + '. ' + r.sub : r.sub, lok: lok.join(', '),
         waktu: rkSesiGabung(r, d).map(function (z) { return rkgRg(rkJamTeks(z[0]), rkJamTeks(z[1])); }).join(', '), pic: (r.pic && r.pic.nama) || '',
-        ang: adaBeda ? rkAnggotaJam(r, d) : (r.anggota || []).map(function (a) { return a.nama; }).join(', ')};
+        ang: adaBeda ? rkAnggotaJam(r, d) : rkAngNama(r, d)};
     })};
   });
 }

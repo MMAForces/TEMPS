@@ -1516,8 +1516,11 @@ function snPeerGambar(tanpaLengkapi) {   // WEB 1223: satu kartu per orang yang 
   else if (!d.anggota.length) { h += '<div class="kartu"><p class="m">' + esc(tt('Tidak ada anggota pada daftar asesmen Anda untuk siklus ini.')) + '</p></div>'; }
   d.anggota.forEach(function (a) {
     var id = esc(a.dinilai_id), buka = SN.buka === a.dinilai_id;
+    // Web 1244: berapa rekan yang sudah dinilai orang ini (dari daftar tim yang sama)
+    var wajib = d.anggota.length - 1, isi = d.anggota.filter(function (b) { return b !== a && b.peer.some(function (x) { return x.penilai_id === a.dinilai_id; }); }).length;
+    var bar = wajib > 0 ? '<span class="sn-mn' + (isi >= wajib ? '' : ' kurang') + '"><small>' + esc(tt('Menilai')) + ' ' + isi + '/' + wajib + '</small><span class="pn-bar"><i style="width:' + Math.round(isi * 100 / wajib) + '%"></i></span></span>' : '';
     h += '<div class="kartu sn-o' + (buka ? ' buka' : '') + '"><button type="button" class="sn-kp" aria-expanded="' + buka + '" onclick="snPeerLipat(this,\'' + id + '\')">' + snFoto(a.dinilai_id, a.nama) +
-      '<span class="sn-nm"><b>' + esc(a.nama) + '</b><small>' + esc(a.jumlah_valid ? tt('Dinilai oleh') + ' ' + a.jumlah_valid + ' ' + tt('rekan') : tt('Belum ada asesmen Peer yang lengkap.')) + '</small></span>' +
+      '<span class="sn-nm"><b>' + esc(a.nama) + '</b><small>' + esc(a.jumlah_valid ? tt('Dinilai oleh') + ' ' + a.jumlah_valid + ' ' + tt('rekan') : tt('Belum ada asesmen Peer yang lengkap.')) + '</small>' + bar + '</span>' +
       (a.rata !== null ? '<span class="sn-rt"><b>' + snAngka(a.rata) + '</b><small>' + esc(tt('rata-rata')) + '</small></span>' : '') + '<i class="sn-pn" aria-hidden="true"></i></button>' +
       '<div class="sn-dl"' + (buka ? '' : ' hidden') + '><p>' + esc(tt('Penilai')) + '</p><div class="sn-grp">' + (a.peer.length ? a.peer.map(snPeerBaris).join('') : '<div class="m">' + esc(tt('Belum ada asesmen Peer yang lengkap.')) + '</div>') + '</div></div></div>';
   });
@@ -1610,4 +1613,4 @@ function snPatuhGambar() {
   });
   w.innerHTML = h;
 }
-Object.assign(KAMUS, {'Ketuk nama untuk melihat penilainya.': 'Tap a name to see the raters.', 'Dinilai oleh': 'Rated by', 'rekan': 'peers', 'Penilai': 'Raters'});
+Object.assign(KAMUS, {'Ketuk nama untuk melihat penilainya.': 'Tap a name to see the raters.', 'Dinilai oleh': 'Rated by', 'rekan': 'peers', 'Penilai': 'Raters', 'Menilai': 'Has rated'});
