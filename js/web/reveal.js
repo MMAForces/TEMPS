@@ -1,5 +1,5 @@
 /* TEMPS-Web | js/web/reveal.js | 26 Des 2026
-   Reveal berkode (/reveal): penonton tanpa akun memasukkan kode 6 angka dari layar Staff, lalu mengikuti tayangan dengan tampilan yang sama
+   Reveal berkode (/reveal): penonton tanpa akun memasukkan kode 6 angka dari Staff, lalu mengikuti tayangan dengan tampilan yang sama
    seperti layar anggota. Hanya baca: satu aksi publik (tayang_tamu); tidak memakai token, tidak menyimpan apa pun di perangkat. */
 var TAMU = (function () {
   var aktif = /^\/reveal\/?$/i.test(location.pathname), tiket = '', sibuk = false;
@@ -13,7 +13,7 @@ var TAMU = (function () {
   function gambar(pesan) {
     var w = el('tamu');
     if (!w) { w = document.createElement('div'); w.id = 'tamu'; w.className = 'tamu'; document.body.appendChild(w); }
-    w.innerHTML = '<form class="tamu-k" novalidate><h1>TEMPS</h1><p>' + esc(tt('Masukkan kode tayangan yang tampil di layar Staff.')) + '</p>' +
+    w.innerHTML = '<form class="tamu-k" novalidate><h1>TEMPS</h1><p>' + esc(tt('Masukkan kode tayangan dari Staff.')) + '</p>' +
       '<input id="tamuKode" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" aria-label="' + esc(tt('Kode tayangan')) + '">' +
       '<button type="submit" id="tamuOk">' + esc(tt('Tonton')) + '</button><p class="tamu-ps" role="alert">' + esc(pesan || '') + '</p></form>';
     w.hidden = false;
@@ -46,4 +46,4 @@ var TAMU = (function () {
     mulai: function () { document.body.className = 'tamu-mode'; gambar(''); }
   };
 })();
-KAMUS["Masukkan kode tayangan yang tampil di layar Staff."] = "Enter the show code displayed on the Staff screen."; KAMUS["Kode tayangan"] = "Show code"; KAMUS["Tonton"] = "Watch"; KAMUS["Kode terdiri dari 6 angka."] = "The code has 6 digits."; KAMUS["Memeriksa kode…"] = "Checking code…"; KAMUS["Belum terhubung. Coba lagi."] = "Not connected. Try again."; KAMUS["Penonton sudah penuh."] = "The audience is full."; KAMUS["Kode salah atau tayangan belum dimulai."] = "Wrong code, or the show has not started."; KAMUS["Tayangan sudah ditutup."] = "The show has ended."; KAMUS["Kode tonton"] = "Watch code";
+KAMUS["Masukkan kode tayangan dari Staff."] = "Enter the show code from your Staff."; KAMUS["Kode tayangan"] = "Show code"; KAMUS["Tonton"] = "Watch"; KAMUS["Kode terdiri dari 6 angka."] = "The code has 6 digits."; KAMUS["Memeriksa kode…"] = "Checking code…"; KAMUS["Belum terhubung. Coba lagi."] = "Not connected. Try again."; KAMUS["Penonton sudah penuh."] = "The audience is full."; KAMUS["Kode salah atau tayangan belum dimulai."] = "Wrong code, or the show has not started."; KAMUS["Tayangan sudah ditutup."] = "The show has ended."; KAMUS["Kode tonton"] = "Watch code";
