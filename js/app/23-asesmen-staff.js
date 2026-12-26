@@ -1107,9 +1107,9 @@ function acUrut(cand, N, seed) {
   for (i = 0; i < N; i++) { out.push(a[i % a.length]); }
   return out;
 }
-function awKlik(k, N) {   // petikan pendek tiap nama berganti, makin tinggi mendekati akhir
+function awKlik(k, N) {   // ketukan rendah tiap nama berganti, makin tegas mendekati akhir (nada tetap)
   var p = AWS.pad; if (!p || !AWS.on || LV.mini) { return; }
-  MSK.muat('detik').then(function (buf) { if (AWS.pad !== p) { return; } var x = awPutar(buf, {vol: .35}); x.s.playbackRate.value = .8 + .7 * (k / Math.max(1, N)); }).catch(function () {});
+  MSK.muat('detik').then(function (buf) { if (AWS.pad !== p) { return; } awPutar(buf, {vol: .2 + .25 * (k / Math.max(1, N))}); }).catch(function () {});
 }
 function acTampil(m, k, N, dur) {
   var av = el('acAv'), nm = el('acNm'), g = el('acGrp'); if (!av || !nm) { return; }
