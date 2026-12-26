@@ -3171,3 +3171,12 @@ details.rb-rk>summary>h4{position:static!important;top:auto!important;margin:0!i
 .rb-bl+.rb-bl:not(.rb-sm){margin-top:26px}
 /* Web 1247: Tinjau Peer: garis pemisah antara keterangan (kiri) dan nilai rata-rata */
 .sn-kp .sn-rt{align-self:stretch;display:flex;flex-direction:column;justify-content:center;flex:none;min-width:58px;padding-left:12px;border-left:1px solid var(--line)}
+/* 1250: mode ringan (dipakai juga di semua HP). Tanpa blur, campuran warna, pantulan, dan 3D supaya tombol dan teks selalu tergambar. */
+.aw-ringan .aw-bm,.aw-ringan .aw-cone{mix-blend-mode:normal;filter:none;will-change:auto}
+.aw-ringan .bp-p{mix-blend-mode:normal;will-change:auto}.aw-ringan .bp-p.w,.aw-ringan .bp-p.w::after{filter:none;opacity:.4}
+.aw-ringan .bp-card{perspective:none}.aw-ringan .bp-blk{transform-style:flat;-webkit-box-reflect:unset}
+.aw-ringan .bp-big{filter:none}
+.aw-ringan .bp-card.in .bp-blk{animation:bpUp .6s ease both}.aw-ringan .bp-card.out .bp-blk{animation:bpOutR .5s ease-in both}@keyframes bpOutR{to{opacity:0}}
+.aw-ringan .bp-card.in .bp-big{animation:bpBg 1s .1s ease both}
+.aw-ringan .aw-wipe::before{filter:none;mix-blend-mode:normal}
+.lv:has(#lvBump:not(.off))>.aw-st,.lv:has(#lvBump:not(.off))>.pnt-bar,.lv:has(#lvBump:not(.off))>.pnt-isi,.lv:has(#lvBump:not(.off))>.pnt-nav{visibility:hidden}
