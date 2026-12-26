@@ -844,7 +844,17 @@ async function lvPraMuat(d) {
     if (r && r.kode_hasil === 'OK' && r.data && r.data.aktif && r.data.paket) { LV.pre = {mulai: r.data.mulai, t: Date.now(), d: r.data}; lvFoto(r.data.foto_ids || []); }
   } catch (e) { } finally { LV.preMinta = false; }
 }
+function lvBatasi(janji, ms) { return Promise.race([janji, new Promise(function (ok) { setTimeout(function () { ok(null); }, ms); })]); }
+function lvAman(f) { try { f(); } catch (e) { if (window.console) { console.warn('tayang', e); } } }   // hiasan yang gagal tidak boleh menghentikan tayangan
 async function lvMuatPenuh() {
+  try { return await lvMuatPenuhInti(); }
+  catch (e) {   // apa pun yang gagal saat memuat: pindah ke jalur ringan, jangan diam di layar pemuat
+    if (window.console) { console.warn('tayang muat', e); }
+    if (el('lvL') && LV.peran === 'ANGGOTA') { lvAman(function () { lvBumper(false); }); LV.pre = null; LV.pak = null; LV.kn = {}; LV.dek = {}; LV.paket = false; LV.seq = -1; lvLoop(); }
+    return false;
+  }
+}
+async function lvMuatPenuhInti() {
   var t0 = Date.now(); lvBumper(true, tt('Ngumpulin skor…'), 8);
   var pra = LV.pre && Date.now() - LV.pre.t < 600000 ? LV.pre : null, r = pra ? {kode_hasil: 'OK', data: pra.d} : await lvPanggil('tayang_ikut', {penuh: 1});
   if (!el('lvL') || LV.peran !== 'ANGGOTA') { return false; }
@@ -858,11 +868,9 @@ async function lvMuatPenuh() {
   lvBumper(true, tt('Buka amplop…'), 35);
   var ids = Object.keys(LV.kn), i; for (i = 0; i < ids.length; i++) { await lvDekrip(+ids[i]); }
   lvBumper(true, tt('Muter foto squad…'), 55);
-  var fm = lvFoto(d.foto_ids || []);
-  await Promise.race([fm, new Promise(function (ok) { setTimeout(ok, 7000); })]);
-  try { fotoMuat(); } catch (e) {}
+  await lvBatasi(lvFoto(d.foto_ids || []).catch(function () {}), 1500);   // foto yang terlambat menyusul sendiri, tidak ditunggu
   if (pra) {   // paket sudah dimuat lebih dulu: ambil posisi tayangan terbaru (jawaban kecil, beserta kunci adegan sekarang) sebelum menggambar
-    var r2 = await lvPanggil('tayang_ikut', {seq: -1, paket: 1});
+    var r2 = await lvBatasi(lvPanggil('tayang_ikut', {seq: -1, paket: 1}), 4000);
     if (!el('lvL') || LV.peran !== 'ANGGOTA') { return false; }
     if (!r2 || r2.kode_hasil !== 'OK' || !r2.data || !r2.data.aktif) { LV.pre = null; lvBumper(false); LV.paket = false; lvLoop(); return false; }
     if (r2.data.mulai !== pra.d.mulai) { LV.pre = null; LV.kn = {}; LV.dek = {}; return await lvMuatPenuh(); }   // sesi berganti sejak prapemuatan: muat ulang penuh
@@ -876,9 +884,18 @@ async function lvMuatPenuh() {
   return false;
 }
 async function lvLoop() {
+  try { await lvLoopInti(); }
+  catch (e) {
+    if (window.console) { console.warn('tayang sinkron', e); }
+    LV.req = false; LV.seq = -1; clearTimeout(LV.tm); if (LV.peran === 'ANGGOTA' && el('lvL')) { LV.tm = setTimeout(lvLoop, 1200); }
+  }
+}
+async function lvLoopInti() {
   if (LV.peran !== 'ANGGOTA' || !el('lvL')) { return; }
   if (LV.req) { LV.segera = true; return; }
   clearTimeout(LV.tm); LV.tm = 0; LV.req = true; var mulaiP = Date.now();
+  // Layar masih kosong, atau nama belum terbuka padahal waktunya sudah lewat: minta jawaban lengkap (beserta kunci), jangan menunggu jawaban "sama".
+  if (!LV.cur || (LV.cur.tersembunyi && LV.at && lvNow() > LV.at + 2500)) { LV.seq = -1; }
   var r; try { r = await lvPanggil('tayang_ikut', {seq: LV.seq, tsb: LV.cur && LV.cur.tersembunyi ? 1 : 0, paket: LV.pak ? 1 : 0}); } finally { LV.req = false; }
   if (LV.peran !== 'ANGGOTA' || !el('lvL')) { return; }
   var tunggu = Math.max(120, 700 - (Date.now() - mulaiP));   // pembacaan ringan sekitar 0,7 detik sekali (dikurangi lama panggilan) agar pergantian adegan Staff cepat terlihat
@@ -1088,8 +1105,8 @@ function lvRender() {
   lvAtSesuai();
   if (l.tipe === 'bumper') { lvBumper(true, LV.peran === 'STAFF' ? tt('Semua siap. Tekan Mulai tayangan') : tt('Nunggu aba-aba dari Staff…'), 100); }
   else if (el('lvBump') && !(BP && BP.selesai)) { lvBumper(false); }
-  var isi = el('lvIsi'); lvGanti(isi, lvIsi(l), l); awPasang(l); vPas(isi); lv3dJalan(isi);
-  if ((l.tipe === 'badges' && l.pemegang) || l.tipe === 'papan') { lvPas(isi); lvBhGulir(); } else { lvBhBatal(); }
+  var isi = el('lvIsi'); lvGanti(isi, lvIsi(l), l); lvAman(function () { awPasang(l); }); lvAman(function () { vPas(isi); }); lvAman(function () { lv3dJalan(isi); });
+  if ((l.tipe === 'badges' && l.pemegang) || l.tipe === 'papan') { lvAman(function () { lvPas(isi); lvBhGulir(); }); } else { lvAman(lvBhBatal); }
   var n = LV.total, dots = ''; for (var j = 1; j <= n; j++) { dots += '<i class="' + (j === LV.step ? 'on' : (j < LV.step ? 'ok' : '')) + '"></i>'; }
   var nav = el('lvNav'); nav.style.display = '';
   if (LV.peran === 'STAFF') {
@@ -1097,7 +1114,7 @@ function lvRender() {
     nav.innerHTML = '<button type="button" class="lv-b" onclick="lvKendali(\'mundur\')" ' + (LV.step <= 1 ? 'disabled' : '') + '>&lsaquo; ' + esc(tt('Mundur')) + '</button><span class="pnt-dot">' + dots + '</span><button type="button" class="lv-b lv-p" onclick="lvLanjut()" ' + (jalan ? 'disabled' : '') + '>' + esc(lvLabelLanjut()) + ' &rsaquo;</button>';
   } else { nav.innerHTML = '<span class="pnt-dot">' + dots + '</span>'; }
   if (LV.peran === 'STAFF' && LV.at && lvNow() < LV.at && l.tipe === 'juara') { clearTimeout(LV.navT); LV.navT = setTimeout(lvNavAktif, LV.at - lvNow() + 80); }   // tombol Lanjut menyala lagi tepat saat acak selesai
-  try { fotoMuat(); } catch (e) {} pgHitung(); lvTik();
+  lvAman(function () { fotoMuat().catch(function () {}); }); lvAman(pgHitung); lvTik();
 }
 function lvNavAktif() {   // tombol Lanjut/Mundur di layar Staff menyala kembali begitu hitung mundur habis
   if (LV.peran !== 'STAFF' || (LV.at && lvNow() < LV.at)) { return; }
@@ -1144,7 +1161,7 @@ function acTampil(urut, k, N, dur) {
 function acKena(l) {   // waktu reveal: ganti gulungan dengan halaman pemenang
   if (!el('acKartu')) { return; } lvTikHenti(); lvNavAktif();
   if (l.tersembunyi || !l.anggota) {   // data belum terbuka di layar ini: menunggu (lvRender menggambar halaman begitu data tiba)
-    if (LV.peran === 'ANGGOTA' && !LV.tm && !LV.req) { lvLoop(); } return;
+    if (LV.peran === 'ANGGOTA' && !LV.req) { lvLoop(); } return;
   }
   lvRender();
 }
