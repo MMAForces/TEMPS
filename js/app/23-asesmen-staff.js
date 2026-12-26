@@ -387,8 +387,14 @@ function pgContoh() {   // Data contoh murni di layar: tidak membaca dan tidak m
 var LV = {s: null, off: 0, peran: '', cur: null, seq: -1, step: 0, total: 0, at: 0, tm: 0, tk: 0, demo: false, req: false, segera: false, ada: false, peranAda: '', akhir: 0, selesai: false, putus: 0};
 function lvNow() { return Date.now() + LV.off; }
 var LV_OFF = {rtt: Infinity, t: 0};
+/* Anggota yang membuka lewat tombol kanan bawah wajib memasukkan kode dari layar Staff (permintaan pemilik 26 Des): pratinjau Staff dengan data asli tidak bisa dibuka anggota.
+   Kode berlaku untuk satu sesi (mulai) dan hanya disimpan di memori; server memeriksanya lagi pada tiap permintaan isi tayangan (A_137 v2.6). */
+var LV_KD = {kode: '', mulai: 0};
+function lvKodeSah(mulai) { return !!(LV_KD.kode && LV_KD.mulai && LV_KD.mulai === mulai); }
+function lvKodeLain(d) { return !(window.TAMU && TAMU.ada()) && !!d && (!!d.butuh_kode || (!!d.mulai && d.mulai !== LV_KD.mulai)); }   // sesi berganti atau kode ditolak server
+function lvKodeHapus() { LV_KD = {kode: '', mulai: 0}; LV.pre = null; }
 async function lvPanggil(aksi, data) {
-  var r;
+  var r; if (aksi === 'tayang_ikut' && LV_KD.kode) { data = Object.assign({kode: LV_KD.kode}, data || {}); }
   try { r = window.TAMU && TAMU.ada() ? await TAMU.panggil(aksi, data || {}) : await panggil(aksi, data || {}, {senyap: true, batasMs: 9000, tanpaUlang: true}); } catch (e) { return {kode_hasil: 'GALAT_JARINGAN', data: {alasan: e.message}}; }
   var t1 = Date.now();
   if (r && r.kode_hasil === 'OK') {
@@ -410,7 +416,7 @@ function lvPill(r) {   // tombol kanan bawah: anggota melihatnya hanya saat Staf
   if (d && d.aktif && d.bulan) { LV.bulanPill = d.bulan; } LV.ada = !!(d && d.aktif); LV.peranAda = d && d.aktif ? d.peran : ''; LV.demoAda = !!(d && d.aktif && d.demo); if (d && d.aktif) { lvFoto(d.foto_ids); }   // prapemuatan: foto anggota tim siap sebelum adegan tampil
   if (!on) { if (p) { p.remove(); } return; }
   lvPillTulis(stf ? tt('Lanjutkan tayangan') : (d.demo ? tt('Latihan berlangsung · Tonton') : tt('Reveal berlangsung · Tonton')));
-  if (!stf && !(d.mini)) { lvPraMuat(d); }
+  LV.mulaiAda = d.mulai || 0; if (!stf && !(d.mini) && lvKodeSah(d.mulai)) { lvPraMuat(d); }   // isi tayangan tidak diunduh sebelum kodenya benar
 }
 function lvPillPosisi() {   // tombol melayang tepat di atas bilah menu bawah (mobile); di desktop tetap di dasar layar
   var p = el('lvPill'), m = el('menu'); if (!p) { return; }
@@ -474,14 +480,14 @@ function lvTutup(tanpaDenyut) {
   if (LV.mini) { LV.mini = false; var pm = el('lvPill'); if (pm) { pm.remove(); } }
   if (!tanpaDenyut) { setTimeout(lvDenyut, 700); }
 }
-function lvBersih() { lvTutup(true); var p = el('lvPill'); if (p) { p.remove(); } LV.ada = false; LV.peranAda = ''; LV.demoAda = false; LV.pre = null; }
+function lvBersih() { lvTutup(true); var p = el('lvPill'); if (p) { p.remove(); } LV.ada = false; LV.peranAda = ''; LV.demoAda = false; lvKodeHapus(); if (window.TAMU) { TAMU.batal(); } }
 function lvKey(e) {
   if (e.key === 'Escape') { lvMini(); return; }
   if (LV.peran !== 'STAFF') { return; }
   if (e.target && e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) { return; }
   if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); lvLanjut(); } else if (e.key === 'ArrowLeft') { lvKendali('mundur'); }
 }
-function lvBuka() { if (el('lvL') && LV.mini) { lvPulih(); } else if (LV.peranAda === 'STAFF') { lvMulaiStaff(null); } else { lvIkut(); } }
+function lvBuka() { if (el('lvL') && LV.mini) { lvPulih(); } else if (LV.peranAda === 'STAFF') { lvMulaiStaff(null); } else if (lvKodeSah(LV.mulaiAda)) { lvIkut(); } else { TAMU.anggota(); } }
 /* Minimalkan (Staff dan anggota): layar mengecil ke pojok kanan bawah dengan animasi lalu muncul tombol untuk membukanya lagi.
    Staff mengabarkan keadaan ini ke server (op mini): selama diminimalkan, anggota tidak melihat tombol Tonton dan layar anggota ikut diminimalkan. */
 function lvAsalMini() {   // pusat tombol kanan bawah: layar menyusut ke sana dan membesar dari sana
@@ -864,7 +870,9 @@ async function lvMuatPenuh() {
   var pra = LV.pre && Date.now() - LV.pre.t < 600000 ? LV.pre : null, r = pra ? {kode_hasil: 'OK', data: pra.d} : await lvPanggil('tayang_ikut', {penuh: 1});
   if (!el('lvL') || LV.peran !== 'ANGGOTA') { return false; }
   var d = r && r.kode_hasil === 'OK' ? r.data : null;
+  if (d && d.butuh_kode) { lvBumper(false); lvKodeHapus(); lvTutup(); return false; }
   if (!d || d.tunggu) { lvBumper(false); LV.paket = false; lvLoop(); return false; }   // jalur lama bila paket belum tersedia
+  if (d.aktif && lvKodeLain(d)) { lvBumper(false); lvKodeHapus(); lvTutup(); return false; }
   if (!d.aktif) { lvBumper(false); LV.ada = false; lvPesan(tt('Tayangan sudah selesai.')); return false; }
   if (!d.paket) { lvBumper(false); LV.paket = false; lvLoop(); return false; }
   LV.pak = d.paket; LV.kn = d.kunci || {}; LV.total = d.total; LV.demo = !!d.demo;
@@ -895,6 +903,7 @@ async function lvLoop() {
   var r; try { r = await lvPanggil('tayang_ikut', {seq: LV.seq, tsb: LV.cur && LV.cur.tersembunyi ? 1 : 0, paket: LV.pak ? 1 : 0}); } finally { LV.req = false; }
   if (LV.peran !== 'ANGGOTA' || !el('lvL')) { return; }
   var tunggu = Math.max(120, 700 - (Date.now() - mulaiP));   // pembacaan ringan sekitar 0,7 detik sekali (dikurangi lama panggilan) agar pergantian adegan Staff cepat terlihat
+  if (r.kode_hasil === 'OK' && r.data.aktif && lvKodeLain(r.data)) { lvKodeHapus(); lvTutup(); return; }   // Staff memulai sesi baru: kodenya baru juga
   if (r.kode_hasil === 'OK' && r.data.aktif) {
     LV.putus = 0; LV.ada = true; LV.mnSrv = !!r.data.mini && !(window.TAMU && TAMU.aktif); if (LV.mnSrv && !LV.mini) { lvSembunyi(true); } else if (LV.mini) { lvPillMini(); }
     var t = el('lvTag'); if (t) { t.textContent = r.data.demo ? tt('Data contoh · bukan data nyata') : tt('Live'); }
