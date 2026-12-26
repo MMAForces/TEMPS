@@ -4,7 +4,7 @@
 var TAMU = (function () {
   var aktif = /^\/reveal\/?$/i.test(location.pathname), tiket = '', sibuk = false, akun = false;   // akun: anggota yang sudah masuk dan membuka dari tombol kanan bawah
   async function kirim(data) {
-    var t0 = performance.now(), ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, 15000) : 0;
+    var t0 = performance.now(), ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, data.tiket && !data.penuh && !data.foto ? 9000 : 15000) : 0;
     try {
       var r = await fetch(URL_A, {method: 'POST', redirect: 'follow', signal: ac ? ac.signal : undefined, body: JSON.stringify({aksi: 'tayang_tamu', versi_antarmuka: VERSI_ANTARMUKA, bahasa: BAHASA, data: data})});
       var j = await r.json(); j.ms_klien = Math.round(performance.now() - t0); return j;
