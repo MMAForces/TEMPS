@@ -478,6 +478,7 @@ function fotoTempel() {
   for (var i = 0; i < ns.length; i++) { var u = FOTO_KECIL[ns[i].getAttribute('data-fp')]; if (u) { ns[i].innerHTML = '<img alt="" src="' + esc(u) + '">'; ns[i].removeAttribute('data-fp'); } }
 }
 async function fotoMuat() {
+  if (window.TAMU && TAMU.aktif) { fotoTempel(); return; }
   fotoCek();
   var ns = document.querySelectorAll('.avt[data-fp]'), ids = [];
   for (var i = 0; i < ns.length; i++) { var id = ns[i].getAttribute('data-fp'); if (!FOTO_KECIL[id] && !FOTO_MINTA[id] && ids.indexOf(id) < 0) ids.push(id); }

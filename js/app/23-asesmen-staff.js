@@ -389,7 +389,7 @@ function lvNow() { return Date.now() + LV.off; }
 var LV_OFF = {rtt: Infinity, t: 0};
 async function lvPanggil(aksi, data) {
   var r;
-  try { r = await panggil(aksi, data || {}, {senyap: true, batasMs: 9000, tanpaUlang: true}); } catch (e) { return {kode_hasil: 'GALAT_JARINGAN', data: {alasan: e.message}}; }
+  try { r = window.TAMU && TAMU.ada() ? await TAMU.panggil(aksi, data || {}) : await panggil(aksi, data || {}, {senyap: true, batasMs: 9000, tanpaUlang: true}); } catch (e) { return {kode_hasil: 'GALAT_JARINGAN', data: {alasan: e.message}}; }
   var t1 = Date.now();
   if (r && r.kode_hasil === 'OK') {
     // Selisih jam: server mencap waktu saat jawaban dikirim (srv_now); perjalanan pulang dianggap setengah dari waktu jaringan. Sampel dengan jaringan tercepat paling dipercaya (jendela 60 detik).
@@ -419,6 +419,7 @@ function lvPillPosisi() {   // tombol melayang tepat di atas bilah menu bawah (m
 }
 window.addEventListener('resize', lvPillPosisi);
 async function lvFoto(daftar) {   // foto kecil anggota tim dimuat lebih dulu (hanya yang belum ada); murah: satu-dua panggilan kecil
+  if (window.TAMU && TAMU.ada()) { return; }   // penonton berkode: foto dikirim server sekali lewat tayang_tamu
   var ids = [], i; (daftar || []).forEach(function (x) { var id = x && x.id; if (id && !FOTO_KECIL[id] && !FOTO_MINTA[id] && ids.indexOf(id) < 0) { ids.push(id); } }); ids = ids.slice(0, 40);
   ids.forEach(function (id) { FOTO_MINTA[id] = 1; });
   for (i = 0; i < ids.length; i += 12) { var r = await ambil('foto_kecil', {ids: ids.slice(i, i + 12)}); if (r.kode_hasil === 'OK' && r.data) { fotoTerima(r.data); } }
@@ -450,7 +451,7 @@ function lvLayarPenuh() {
 }
 function lvBuatLapis(peran) {
   var L = el('lvL'); if (L) { return L; }
-  LV.s = null; LV.sent = 0; LV.want = 0; LV.mini = false; LV.mnSrv = false; LV.miniWant = false; LV.miniSent = false; LV.mulaiId = 0; LV.peran = peran; LV.cur = null; LV.seq = -1; LV.at = 0; LV.step = 0; LV.total = 0; LV.selesai = false; LV.putus = 0; LV.akhir = 0; LV.pend = false; LV.pendSeq = -1;
+  LV.s = null; LV.kode = ''; LV.sent = 0; LV.want = 0; LV.mini = false; LV.mnSrv = false; LV.miniWant = false; LV.miniSent = false; LV.mulaiId = 0; LV.peran = peran; LV.cur = null; LV.seq = -1; LV.at = 0; LV.step = 0; LV.total = 0; LV.selesai = false; LV.putus = 0; LV.akhir = 0; LV.pend = false; LV.pendSeq = -1;
   L = document.createElement('div'); L.id = 'lvL'; L.className = 'pnt lv'; L.setAttribute('role', 'dialog'); L.setAttribute('aria-modal', 'true'); L.setAttribute('aria-label', tt('Tayang hasil bulanan'));
   var ikon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
   L.innerHTML = '<div class="pnt-bar"><span class="pnt-tag" id="lvTag">' + esc(tt('Live')) + '</span><span class="lv-tb">' + (peran === 'STAFF' ? '<button type="button" class="lv-ak" id="lvAk" onclick="lvAkhiri()">' + esc(tt('Tutup tayangan')) + '</button>' : '') +
@@ -468,6 +469,7 @@ function lvTutup(tanpaDenyut) {
   try { var d = document; if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); } } catch (e) {}
   var L = el('lvL'); if (L) { L.classList.add('keluar'); setTimeout(function () { var m = el('lvL'); if (m && LV.peran === '') { m.remove(); } }, 220); }
   document.body.classList.remove('pnt-o'); document.removeEventListener('keydown', lvKey);
+  if (window.TAMU && TAMU.aktif) { TAMU.selesai(); }
   if (LV.mini) { LV.mini = false; var pm = el('lvPill'); if (pm) { pm.remove(); } }
   if (!tanpaDenyut) { setTimeout(lvDenyut, 700); }
 }
@@ -502,7 +504,7 @@ function lvPillMini(tahan) {
   if (!stf && LV.mnSrv) { var p = el('lvPill'); if (p) { p.remove(); } return; }   // Staff sedang minimize: anggota tidak diberi tombol
   lvPillTulis(stf ? tt('Lanjutkan tayangan') : tt('Reveal berlangsung · Tonton'), tahan);
 }
-function lvMini() { if (!el('lvL') || LV.mini) { return; } lvSembunyi(true); if (LV.peran === 'STAFF') { LV.miniWant = true; lvKirimMini(); } }
+function lvMini() { if (!el('lvL') || LV.mini || (window.TAMU && TAMU.aktif)) { return; } lvSembunyi(true); if (LV.peran === 'STAFF') { LV.miniWant = true; lvKirimMini(); } }
 function lvPulih() {
   var L = el('lvL'); if (!L || !LV.mini) { return; } LV.mini = false;
   var o = lvAsalMini(), p = el('lvPill'); if (p) { p.remove(); }
@@ -546,8 +548,9 @@ async function lvMulaiStaff(demo) {   // demo: false = tayang live data nyata (m
   } finally { LV.req = false; }
 }
 function lvTerapStaff(d, awal) {
-  LV.s = d; LV.demo = !!d.demo; LV.total = d.total; LV.mulaiId = d.mulai || 0; lvFoto(d.foto_ids);
+  LV.s = d; LV.demo = !!d.demo; LV.total = d.total; LV.mulaiId = d.mulai || 0; LV.kode = d.kode || ''; lvFoto(d.foto_ids);
   var tgs = el('lvTag'); if (tgs && !LV.tagGagal) { tgs.textContent = d.demo ? tt('Data contoh · bukan data nyata') : tt('Live'); }
+  lvKodeTampil();
   if (awal) { LV.mulai = lvNow(); }
   LV.step = d.step; LV.cur = d.langkah[d.step - 1]; LV.at = d.at || 0; LV.seq = d.seq; LV.sent = LV.want = d.step; lvRender();
 }
@@ -777,9 +780,17 @@ function lvBumper(on, pesan, persen) {
     L.appendChild(b); try { BP.fx = bpFx(b.querySelector('.bp-fx'), {ringan: awRingan(), diam: BP.kurang}); } catch (e) { BP.fx = null; } bpMain();
   }
   if (!b) { return; }
+  if (on) { lvKodeTampil(); }
   if (!on) { if (LV.fx) { LV.fx.jeda = false; } BP.bebas = true; BP.selesai = true; if (BP.fx) { BP.fx.mati = true; } bpFlash(); b.classList.add('off'); BP.tm.forEach(clearTimeout); setTimeout(function () { var x = el('lvBump'); if (x) { x.remove(); } }, 1100); return; }
   if (pesan !== undefined && pesan !== '') { BP.pesan = pesan; } if (persen !== undefined) { BP.persen = persen; }
   var tx = el('lvBumpTx'), br = el('lvBumpBar'); if (tx && BP.pesan) { tx.textContent = BP.pesan; } if (br) { br.style.width = BP.persen + '%'; }
+}
+function lvKodeTampil() {   // layar Staff: kode untuk penonton tanpa akun (/reveal), besar di layar pembuka dan kecil di bilah atas
+  var ada = LV.peran === 'STAFF' && LV.kode, teks = ada ? LV.kode.slice(0, 3) + ' ' + LV.kode.slice(3) : '';
+  var b = el('lvBump'), k = el('bpKode');
+  if (b && ada) { if (!k) { k = document.createElement('div'); k.id = 'bpKode'; k.className = 'bp-kode'; b.appendChild(k); } k.innerHTML = esc(tt('Kode tonton')) + ' · ' + esc(location.host) + '/reveal<b>' + esc(teks) + '</b>'; }
+  var t = el('lvTag'), s = el('lvKodeAtas');
+  if (t && ada) { if (!s) { s = document.createElement('span'); s.id = 'lvKodeAtas'; s.className = 'pnt-kode'; t.insertAdjacentElement('afterend', s); } s.textContent = teks; }
 }
 function lvBumperMulai() {   // Staff: bumper adalah adegan pertama; tombol ini memajukan semua layar ke adegan berikutnya
   if (LV.peran === 'STAFF' && LV.s && LV.step === 1) { lvKe(2); } else { LV.mulaiCepat = true; }
@@ -847,7 +858,7 @@ async function lvLoop() {
   if (LV.peran !== 'ANGGOTA' || !el('lvL')) { return; }
   var tunggu = Math.max(120, 700 - (Date.now() - mulaiP));   // pembacaan ringan sekitar 0,7 detik sekali (dikurangi lama panggilan) agar pergantian adegan Staff cepat terlihat
   if (r.kode_hasil === 'OK' && r.data.aktif) {
-    LV.putus = 0; LV.ada = true; LV.mnSrv = !!r.data.mini; if (LV.mnSrv && !LV.mini) { lvSembunyi(true); } else if (LV.mini) { lvPillMini(); }
+    LV.putus = 0; LV.ada = true; LV.mnSrv = !!r.data.mini && !(window.TAMU && TAMU.aktif); if (LV.mnSrv && !LV.mini) { lvSembunyi(true); } else if (LV.mini) { lvPillMini(); }
     var t = el('lvTag'); if (t) { t.textContent = r.data.demo ? tt('Data contoh · bukan data nyata') : tt('Live'); }
     if (!r.data.tunggu) { if (LV.pak && !r.data.langkah) { await lvTerimaP(r.data); } else { lvTerima(r.data); } }
     if (LV.cur && LV.cur.tersembunyi) { var sp = LV_OFF.rtt < 9e4 ? LV_OFF.rtt / 2 : 300; tunggu = Math.max(120, Math.min(tunggu, LV.at - lvNow() - sp + 40)); }   // permintaan tiba di server tepat saat waktu reveal: kunci langsung dilepas
@@ -857,6 +868,7 @@ async function lvLoop() {
   } else {
     LV.putus++; var tg = el('lvTag'); if (tg) { tg.textContent = tt('Koneksi lagi putus, nyoba lagi…'); } tunggu = Math.min(6000, 1500 * LV.putus);
   }
+  if (window.TAMU && TAMU.aktif && !(LV.cur && LV.cur.tersembunyi)) { tunggu = Math.max(tunggu, 1500); }   // penonton bisa banyak: jeda lebih longgar menjaga batas server
   if (LV.segera) { LV.segera = false; tunggu = 0; }
   LV.tm = setTimeout(lvLoop, tunggu);
 }
