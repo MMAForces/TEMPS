@@ -1,4 +1,4 @@
-/* Kartu ucapan ulang tahun (Web 1266). Tombol "Kirim" di Beranda > Acara Mendatang > Ulang tahun, khusus Mode Staff, untuk anggota timnya pada hari ulang tahunnya.
+/* Kartu ucapan ulang tahun (Web 1266). Tombol "Kirim" di Beranda > Acara Mendatang > Ulang tahun, Mode Staff untuk anggota timnya, dan anggota untuk Staff-nya (CH-268), pada hari ulang tahunnya.
    Data: tim_saya (nama lengkap, jabatan, institusi), foto_kecil, aset_dok_lihat (logo dan nama perusahaan, department). Kartu digambar di peramban (PNG 1080x1350).
    Tidak ada yang terkirim otomatis: di HP membuka menu Bagikan, di laptop mengunduh gambarnya. */
 Object.assign(KAMUS, {'Kirim ucapan': 'Send wishes', 'Kirim': 'Send', 'Kartu ucapan ulang tahun': 'Birthday greeting card', 'Ucapan': 'Greeting', 'Hangat': 'Warm', 'Akrab': 'Casual', 'Formal': 'Formal', 'Unduh': 'Download', 'Membuat kartu…': 'Creating card…', 'Kartu gagal dibuat. Coba lagi.': 'Card could not be created. Try again.', 'Anggota tidak ditemukan di tim Anda.': 'Member not found in your team.'});
@@ -6,19 +6,27 @@ var KU_UCAPAN = [
   ['Hangat', 'Terima kasih atas dedikasi dan semangat yang Anda bawa setiap hari. Semoga di usia yang baru, Anda selalu sehat, bahagia, dan dilapangkan jalan untuk terus bertumbuh.'],
   ['Akrab', 'Kehadiranmu membuat tim ini lebih kuat. Terima kasih untuk setiap usahamu, termasuk yang tidak selalu terlihat. Semoga tahun ini membawamu sehat, bahagia, dan makin dekat dengan cita-citamu.'],
   ['Formal', 'Selamat bertambah usia. Semoga senantiasa sehat, sukses dalam setiap langkah, dan bahagia bersama keluarga. Terima kasih atas kontribusi Anda bagi tim.']];
+var KU_UCAPAN_ATASAN = [   // CH-268: ucapan dari anggota untuk Staff-nya
+  ['Hangat', 'Terima kasih atas bimbingan, kesabaran, dan teladan yang Anda berikan. Semoga di usia yang baru, Anda selalu sehat, bahagia, dan dimudahkan dalam setiap langkah.'],
+  ['Akrab', 'Terima kasih sudah membimbing kami dan selalu memberi ruang untuk belajar. Semoga tahun ini membawa banyak kabar baik, kesehatan, dan semangat baru.'],
+  ['Formal', 'Selamat bertambah usia. Semoga senantiasa diberikan kesehatan, kebahagiaan, dan kesuksesan. Terima kasih atas arahan dan dukungan Anda bagi kami.']];
+var KU_ATASAN = {};
 var KU = {d: null, blob: null, urut: 0, tunda: null};
-function kuTombol(x, t) {   // dipakai bdUltahBaris: hanya Mode Staff, anggota (bukan diri sendiri), pada harinya
-  if (bdSelisih(t) > 0 || !khStaff() || !x.id || x.tim === false || (PROF_C && x.id === PROF_C.person_id)) { return ''; }
+function kuTombol(x, t) {   // dipakai bdUltahBaris: pada harinya, bukan diri sendiri; Mode Staff untuk anggota tim, anggota untuk Staff-nya (x.atasan dari server)
+  if (bdSelisih(t) > 0 || !x.id || (PROF_C && x.id === PROF_C.person_id)) { return ''; }
+  if (khStaff() ? x.tim === false : !x.atasan) { return ''; }
+  if (!khStaff()) { KU_ATASAN[x.id] = x.atasan; }
   return '<button type="button" class="ku-b" onclick="kuBuka(\'' + esc(x.id) + '\',\'' + esc(t) + '\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>' + esc(tt('Kirim ucapan')) + '</button>';
 }
 async function kuBuka(id, tanggal) {
   var n = ++KU.urut; KU.d = null; KU.blob = null;
+  var keAtasan = !khStaff(); KU.pilihan = keAtasan ? KU_UCAPAN_ATASAN : KU_UCAPAN;
   dlg('<h3>' + esc(tt('Kartu ucapan ulang tahun')) + '</h3><div id="kuIsi"><p class="m">' + esc(tt('Membuat kartu…')) + '</p></div><button type="button" class="s" onclick="tutupDlg()">Tutup</button>');
   try {
-    var hs = await Promise.all([ambil('tim_saya', {}, {cache: true}), ambil('aset_dok_lihat', {})]);
+    var hs = await Promise.all([keAtasan ? {kode_hasil: 'OK', data: {}} : ambil('tim_saya', {}, {cache: true}), ambil('aset_dok_lihat', {})]);
     if (n !== KU.urut || !el('kuIsi')) { return; }
     if (hs[0].kode_hasil !== 'OK') { el('kuIsi').innerHTML = '<p class="m">' + esc(pesanHasil(hs[0]).teks) + '</p>'; return; }
-    var m = (hs[0].data.anggota || []).filter(function (a) { return a.id === id; })[0];
+    var a0 = KU_ATASAN[id], m = keAtasan ? (a0 && {nama_lengkap: a0.nama_lengkap, jabatan: a0.jabatan, ada_foto: true}) : (hs[0].data.anggota || []).filter(function (a) { return a.id === id; })[0];
     if (!m) { el('kuIsi').innerHTML = '<p class="m">' + esc(tt('Anggota tidak ditemukan di tim Anda.')) + '</p>'; return; }
     if (m.ada_foto && !FOTO_KECIL[id]) { var f = await ambil('foto_kecil', {ids: [id]}); if (f.kode_hasil === 'OK' && f.data) { fotoTerima(f.data); } }
     var ad = hs[1].kode_hasil === 'OK' ? hs[1].data : {}, pn = ad.penerbit || {};
@@ -27,11 +35,11 @@ async function kuBuka(id, tanggal) {
     if (n !== KU.urut || !el('kuIsi')) { return; }
     KU.d = {nama: m.nama_lengkap || m.nama || '', sub: (m.tipe === 'STUDENT' || m.tipe === 'WM_STUDENT' || m.institusi) ? (m.institusi || '') : (m.jabatan || ''), tanggal: tanggal,
       perusahaan: String(pn.nama_perusahaan || '').replace(/^PT\.?\s+/i, ''), departemen: String(pn.departemen || '').replace(/\s+Department$|^Departemen\s+/i, ''), foto: im[0], logo: im[1], temps: im[2]};
-    el('kuIsi').innerHTML = '<img id="kuImg" class="ku-img" alt="' + esc(tt('Kartu ucapan ulang tahun')) + '"><div class="ku-op">' + KU_UCAPAN.map(function (u, i) { return '<button type="button" class="ku-o' + (i ? '' : ' on') + '" onclick="kuPilih(' + i + ')">' + esc(tt(u[0])) + '</button>'; }).join('') + '</div><textarea id="kuTeks" rows="4" maxlength="240" aria-label="' + esc(tt('Ucapan')) + '" oninput="kuTunda()"></textarea><div class="ku-aksi"><button type="button" id="kuKirim" onclick="kuKirim()">' + esc(tt('Kirim ucapan')) + '</button><button type="button" class="s" onclick="kuUnduh()">' + esc(tt('Unduh')) + '</button></div>';
-    el('kuTeks').value = KU_UCAPAN[0][1]; kuGambar();
+    el('kuIsi').innerHTML = '<img id="kuImg" class="ku-img" alt="' + esc(tt('Kartu ucapan ulang tahun')) + '"><div class="ku-op">' + KU.pilihan.map(function (u, i) { return '<button type="button" class="ku-o' + (i ? '' : ' on') + '" onclick="kuPilih(' + i + ')">' + esc(tt(u[0])) + '</button>'; }).join('') + '</div><textarea id="kuTeks" rows="4" maxlength="240" aria-label="' + esc(tt('Ucapan')) + '" oninput="kuTunda()"></textarea><div class="ku-aksi"><button type="button" id="kuKirim" onclick="kuKirim()">' + esc(tt('Kirim ucapan')) + '</button><button type="button" class="s" onclick="kuUnduh()">' + esc(tt('Unduh')) + '</button></div>';
+    el('kuTeks').value = KU.pilihan[0][1]; kuGambar();
   } catch (e) { console.error(e); if (n === KU.urut && el('kuIsi')) { el('kuIsi').innerHTML = '<p class="m">' + esc(tt('Kartu gagal dibuat. Coba lagi.')) + '</p>'; } }
 }
-function kuPilih(i) { var t = el('kuTeks'); if (!t) { return; } t.value = KU_UCAPAN[i][1]; document.querySelectorAll('.ku-o').forEach(function (b, j) { b.classList.toggle('on', i === j); }); kuGambar(); }
+function kuPilih(i) { var t = el('kuTeks'); if (!t) { return; } t.value = KU.pilihan[i][1]; document.querySelectorAll('.ku-o').forEach(function (b, j) { b.classList.toggle('on', i === j); }); kuGambar(); }
 function kuTunda() { KU.blob = null; clearTimeout(KU.tunda); KU.tunda = setTimeout(kuGambar, 300); }
 function kuGambar() {
   var t = el('kuTeks'), img = el('kuImg'); if (!t || !img || !KU.d) { return; }
