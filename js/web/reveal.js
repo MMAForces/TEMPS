@@ -2,7 +2,7 @@
    Reveal berkode (/reveal): penonton tanpa akun memasukkan kode 6 angka dari Staff, lalu mengikuti tayangan dengan tampilan yang sama
    seperti layar anggota. Hanya baca: satu aksi publik (tayang_tamu); tidak memakai token, tidak menyimpan apa pun di perangkat. */
 var TAMU = (function () {
-  var aktif = /^\/reveal\/?$/i.test(location.pathname), tiket = '', sibuk = false;
+  var aktif = /^\/reveal\/?$/i.test(location.pathname), tiket = '', sibuk = false, akun = false;   // akun: anggota yang sudah masuk dan membuka dari tombol kanan bawah
   async function kirim(data) {
     var t0 = performance.now(), ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, 15000) : 0;
     try {
@@ -37,7 +37,7 @@ var TAMU = (function () {
     if (!w) { w = document.createElement('div'); w.id = 'tamu'; w.className = 'tamu'; document.body.appendChild(w); }
     w.innerHTML = panggung() + '<section class="tamu-info aw-' + (awRingan() ? 'ringan' : 'penuh') + '" aria-hidden="true"><div class="tamu-krt"></div><div class="tamu-ttk"></div></section><form class="tamu-k" novalidate><div class="tamu-merek"><img src="/api/ikon?u=192" alt="" width="46" height="46" onerror="this.onerror=null;this.src=\'/img/ikon-192.png\'"><b>TEMPS</b></div>' + '<div class="tamu-piala">' + awIkon('piala') + '</div><p>' + esc(tt('Masukkan kode tayangan dari Staff.')) + '</p>' +
       '<input id="tamuKode" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" aria-label="' + esc(tt('Kode tayangan')) + '">' +
-      '<button type="submit" id="tamuOk">' + esc(tt('Tonton')) + '</button><p class="tamu-ps" role="alert">' + esc(pesan || '') + '</p></form>';
+      '<button type="submit" id="tamuOk">' + esc(tt('Tonton')) + '</button><p class="tamu-ps" role="alert">' + esc(pesan || '') + '</p>' + (akun ? '<button type="button" class="tamu-btl" onclick="TAMU.batal()">' + esc(tt('Batal')) + '</button>' : '') + '</form>';
     w.hidden = false;
     giliran(0);
     var i = el('tamuKode'), f = w.querySelector('form');
@@ -54,11 +54,21 @@ var TAMU = (function () {
     sibuk = false; b.disabled = false;
     if (!r || r.kode_hasil !== 'OK') { ps.textContent = tt('Belum terhubung. Coba lagi.'); return; }
     if (!r.data.masuk) { ps.textContent = r.data.penuh_penonton ? tt('Penonton sudah penuh.') : tt('Kode salah atau tayangan belum dimulai.'); return; }
+    if (akun) {   // kode harus milik sesi tim sendiri; isi tayangan tetap diambil lewat akun
+      var c = await lvPanggil('tayang_ikut', {ringan: 1}); if (!akun) { return; }
+      if (!c || c.kode_hasil !== 'OK') { ps.textContent = tt('Belum terhubung. Coba lagi.'); return; }
+      if (!c.data.aktif || c.data.mulai !== r.data.mulai) { ps.textContent = tt('Kode salah atau tayangan belum dimulai.'); return; }
+      LV_KD = {kode: kode, mulai: r.data.mulai}; LV.mulaiAda = r.data.mulai; tutupAkun(); lvIkut(); return;
+    }
     tiket = r.data.tiket; LV.bulanPill = r.data.bulan; el('tamu').hidden = true;
     lvIkut();
     kirim({tiket: tiket, foto: 1}).then(function (f) { if (f && f.kode_hasil === 'OK' && f.data.foto) { fotoTerima({foto: f.data.foto}); fotoTempel(); } }).catch(function () {});
   }
+  function tutupAkun() { akun = false; clearTimeout(putar); document.removeEventListener('keydown', esk); var w = el('tamu'); if (w && !aktif) { w.remove(); } }
+  function esk(e) { if (e.key === 'Escape') { tutupAkun(); } }
   return {
+    anggota: function () { if (akun || aktif) { return; } akun = true; document.addEventListener('keydown', esk); gambar(''); },
+    batal: function () { if (akun) { tutupAkun(); } },
     aktif: aktif,
     ada: function () { return !!tiket; },
     panggil: async function (aksi, data) {   // pengganti panggilan anggota: hanya posisi tayang

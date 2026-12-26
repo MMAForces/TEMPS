@@ -3249,3 +3249,5 @@ html:has(body.tamu-mode){overflow:hidden;scrollbar-gutter:auto}
   .tamu-k{margin:auto 0;max-width:420px;padding:34px 34px 26px;border-radius:28px;background:rgba(0,0,0,.34);border:1px solid rgba(255,211,107,.35);box-shadow:0 0 60px rgba(255,211,107,.16)}
   .tamu-piala svg{width:100px;height:100px}
 }
+
+.tamu-k button.tamu-btl{background:none;box-shadow:none;color:#fff;font-size:15px;font-weight:600;min-height:44px;opacity:.85}.tamu-k button.tamu-btl:after{display:none}
