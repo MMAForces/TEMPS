@@ -3251,3 +3251,63 @@ html:has(body.tamu-mode){overflow:hidden;scrollbar-gutter:auto}
 }
 
 .tamu-k button.tamu-btl{background:none;box-shadow:none;color:#fff;font-size:15px;font-weight:600;min-height:44px;opacity:.85}.tamu-k button.tamu-btl:after{display:none}
+
+/* ===== Web 1259: tayangan megah (objek 3D, huruf besar, lencana berbingkai). Hanya tampilan. ===== */
+.t3d{position:relative;display:block;flex:none;width:var(--t3,120px);height:var(--t3,120px)}.t3d canvas{position:absolute;left:0;top:0;width:100%;height:135%;pointer-events:none}
+.t-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;-webkit-text-fill-color:initial}
+.t-l3{display:block;flex:none;width:var(--l3,44px)}.t-l3>svg{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.t-ob{display:flex;justify-content:center;align-items:flex-end;gap:2vmin;margin:0 0 1.5vmin}.bp-card.r .t-ob{justify-content:flex-end}
+.t-ob .t3d{--t3:clamp(96px,21vmin,210px)}.t-ob.tiga .t3d{--t3:clamp(74px,15vmin,150px)}.t-ob.tiga .t3d:nth-child(2){--t3:clamp(96px,21vmin,210px)}
+.tamu-krt .t-ob .t3d{--t3:clamp(70px,14vmin,140px)}.tamu-krt .t-ob.tiga .t3d{--t3:clamp(54px,10vmin,100px)}
+@media(max-height:620px){.t-ob .t3d{--t3:18vmin}.t-ob.tiga .t3d{--t3:13vmin}}
+.lv .pnt-c{max-width:640px}
+.lv .pnt-pusat h1,.lv .pnt-jd{font-family:'Montserrat','Helvetica Neue',Arial,sans-serif;font-weight:900;text-transform:uppercase;line-height:1.05}
+.lv .pnt-kecil{font-size:clamp(13px,2.4vmin,22px);opacity:.88}.lv .pnt-sub{font-size:clamp(17px,3.6vmin,36px);font-weight:700;line-height:1.2;opacity:1}
+.lv .pnt-petunjuk{font-size:clamp(13px,2.1vmin,18px)}
+/* judul */
+.lv .t-jd{position:relative;max-width:1100px}
+.lv .t-jd h1{font-size:clamp(44px,min(13vw,19vmin),200px);letter-spacing:.01em;margin:1vmin 0 0}
+.t-th{margin:0 -.34em 2vmin 0;font:900 clamp(26px,7vmin,76px)/1.1 'Montserrat',sans-serif;letter-spacing:.34em}
+.t-ck{position:absolute;left:50%;top:50%;width:92vmin;height:92vmin;margin:-46vmin 0 0 -46vmin;color:rgb(var(--awc));opacity:.34;z-index:-1;pointer-events:none;animation:tPutar 70s linear infinite}@keyframes tPutar{to{transform:rotate(1turn)}}
+/* pengantar juara */
+.lv .t-in{display:flex;flex-direction:column;align-items:center;gap:2vmin}.t-in .t3d{--t3:clamp(150px,34vmin,360px);order:-1;animation:tHantam .8s .2s cubic-bezier(.2,1.1,.3,1) both;margin-bottom:5vmin}@keyframes tHantam{from{transform:scale(2.6);opacity:0}}
+.lv .t-in h1.lv-big{font-size:clamp(52px,min(15vw,17vmin),180px)!important}
+@media(min-aspect-ratio:1/1) and (min-width:700px){.lv .t-in{flex-direction:row;justify-content:center;max-width:1200px;gap:5vw;text-align:left}.t-in .t-tx{flex:1.2;min-width:0}.t-in .t3d{order:0;--t3:min(34vw,58vmin);margin:0 0 6vmin}.lv .t-in h1.lv-big{font-size:min(10vw,19vmin)!important}}
+/* pemenang */
+.lv .lv-ta .pnt-hd .pnt-av .avt{width:clamp(96px,24vmin,240px);height:clamp(96px,24vmin,240px);font-size:clamp(38px,10vmin,100px)}
+.lv .lv-ta .pnt-hd h2{font-family:'Montserrat',sans-serif;font-weight:900;font-size:clamp(26px,5.4vmin,58px);line-height:1.1}
+.lv .pnt-skor{font-family:'Montserrat',sans-serif;font-weight:900;font-size:clamp(68px,15vmin,160px);color:rgb(var(--awc))}
+.pnt-rank{font-family:'Montserrat',sans-serif;font-weight:900;font-size:clamp(20px,3.4vmin,34px)}
+.lv .pnt-ln{gap:2vmin;align-items:flex-start}.lv .pnt-lc{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:clamp(92px,15vmin,160px);padding:0;background:none;border:0;border-radius:0;color:#fff;font-size:clamp(12px,1.9vmin,17px);font-weight:700;line-height:1.2;text-align:center}
+.pnt-lc .t-l3{--l3:clamp(48px,10vmin,104px)}.pnt-lc small{display:block;color:rgb(var(--awc));font-weight:700}
+.lv .pnt-gr{padding:2vmin 2.4vmin}.lv .pnt-kr{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;font-size:clamp(14px,2.3vmin,22px)}.lv .pnt-kr b{font:800 clamp(16px,3.2vmin,32px) 'Montserrat',sans-serif}.lv .pnt-kr .pnt-b{height:clamp(8px,1.3vmin,14px)}
+.lv .lv-sel{font-size:clamp(14px,2.4vmin,23px)}
+@media(min-aspect-ratio:1/1) and (min-width:900px){.lv .pnt-c.lv-ta{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:4vw;align-content:center}.lv-ta>.pnt-hd{grid-column:1;grid-row:1/span 3;align-self:center}.lv-ta>.pnt-ln,.lv-ta>.pnt-gr,.lv-ta>.lv-sel{grid-column:2;align-self:center}}
+/* podium */
+.lv .pnt-c.t-rc{max-width:960px}.lv .t-rc .pnt-jd{font-size:clamp(28px,min(7vw,9vmin),96px);margin-bottom:1vmin}
+.lv .t-rc .lv-pod{gap:1.5vw}.lv .t-rc .lv-pk .pnt-av .avt{width:clamp(62px,13vmin,130px);height:clamp(62px,13vmin,130px);font-size:clamp(24px,5vmin,52px)}
+.lv .t-rc .lv-pk b{font-size:clamp(13px,2.6vmin,26px)}.lv .t-rc .lv-pk span{font:900 clamp(18px,4vmin,42px) 'Montserrat',sans-serif}
+.lv .t-rc .lv-bk{display:block;background:none;box-shadow:none;padding:0;border-radius:0;animation:none;overflow:hidden;width:100%;max-width:27vmin}.lv .t-rc .lv-bk::after{content:none}
+.lv .t-rc .lv-bk img{display:block;width:100%;height:auto;animation:tTumbuh 1.1s .2s cubic-bezier(.16,1,.3,1) both}@keyframes tTumbuh{from{transform:translateY(102%)}}
+.lv .t-rc .lv-t1 .lv-bk{height:auto;aspect-ratio:744/690}.lv .t-rc .lv-t2 .lv-bk{height:auto;aspect-ratio:744/590}.lv .t-rc .lv-t3 .lv-bk{height:auto;aspect-ratio:744/510}
+/* badge holders */
+.lv .pnt-c.lv-bhs{max-width:1200px}.lv .lv-bhs>.aw-ik{display:none}.lv .lv-bhs .pnt-jd{font-size:clamp(30px,min(8vw,9vmin),96px)}
+.lv .bh-hd b{font-size:clamp(14px,2.5vmin,24px)}.lv .bh-hd .pnt-av .avt{width:clamp(36px,6.4vmin,62px);height:clamp(36px,6.4vmin,62px);font-size:clamp(15px,2.8vmin,28px)}
+.lv .bh-cs{justify-content:space-around;gap:10px}.lv .bh-c,.lv .bh-c.t-gold,.lv .bh-c.t-silver,.lv .bh-c.t-bronze{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 84px;max-width:170px;background:none;border-color:transparent;text-align:center;font-size:clamp(12px,2vmin,18px);line-height:1.2;color:#fff}
+.lv .bh-c .t-l3{--l3:clamp(50px,9vmin,92px)}
+.lv .bh-g{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}.lv .bh-c small{margin:0;color:rgb(var(--awc))}
+/* leaderboard */
+.lv .pnt-c.t-pp{max-width:1100px}.lv .t-pp .pnt-jd{font-size:clamp(30px,min(8vw,9vmin),96px);margin-bottom:1vmin}
+.lv .t-pp .pnt-dr{gap:1.1vmin}.lv .t-pp .pnt-dr li{position:relative;overflow:hidden;padding:clamp(9px,1.4vmin,16px) clamp(14px,2.4vmin,28px) clamp(9px,1.4vmin,16px) clamp(9px,1.4vmin,16px)}
+.lv .t-pp .pnt-dr li::before{content:'';position:absolute;inset:0 auto 0 0;width:calc(var(--v,0)*1%);background:linear-gradient(90deg,rgba(46,196,182,.1),rgba(46,196,182,.36));pointer-events:none}
+.lv .t-pp .pnt-dr li.pnt-e1::before{background:linear-gradient(90deg,rgba(255,211,107,.1),rgba(255,211,107,.42))}.lv .t-pp .pnt-dr li.pnt-e2::before{background:linear-gradient(90deg,rgba(214,226,238,.08),rgba(214,226,238,.34))}.lv .t-pp .pnt-dr li.pnt-e3::before{background:linear-gradient(90deg,rgba(230,170,112,.1),rgba(230,170,112,.4))}
+.lv .t-pp .pnt-dr li>*{position:relative}.lv .t-pp .pnt-no{width:clamp(32px,6vmin,60px);height:clamp(32px,6vmin,60px);border-radius:12px;font:900 clamp(16px,3vmin,30px) 'Montserrat',sans-serif}
+.lv .t-pp .pnt-nm{font-size:clamp(15px,2.8vmin,28px);text-align:left}.lv .t-pp .pnt-nm small{font-size:clamp(11px,1.8vmin,17px);opacity:.85}.lv .t-pp .pnt-dr li>b{font:900 clamp(20px,4.2vmin,44px) 'Montserrat',sans-serif}
+@media(min-aspect-ratio:1/1) and (min-width:900px){.lv .t-pp .pnt-dr.dua{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--r),auto);grid-auto-flow:column;column-gap:1.6vw}.lv .t-pp .pnt-dr.dua li{min-width:0}.lv .t-pp .pnt-dr.dua .pnt-nm{font-size:clamp(14px,2.5vmin,24px)}}
+.lv .t-pp .pnt-dr li{padding-top:clamp(6px,.9vmin,12px);padding-bottom:clamp(6px,.9vmin,12px);line-height:1.22}
+@media(min-aspect-ratio:1/1) and (min-width:900px){.lv .lv-ac>.pnt-hd{transition:transform .8s cubic-bezier(.2,.8,.2,1)}.lv .lv-ac:not(.kena)>.pnt-hd{transform:translateX(calc(57.5% + 2vw))}}
+.lv-bump .bp-lens,.tamu .bp-lens{opacity:.4}
+@media(prefers-reduced-motion:reduce){.t-ck,.t-in .t3d,.lv .t-rc .lv-bk img{animation:none}}
+
+.tamu-piala .t3d{--t3:104px;margin-bottom:22px}@media(min-width:900px){.tamu-piala .t3d{--t3:150px;margin-bottom:34px}}@media(max-height:700px){.tamu-piala .t3d{--t3:76px;margin-bottom:14px}}
+@media(max-width:899px){.tamu-krt .t-ob{display:none}}
