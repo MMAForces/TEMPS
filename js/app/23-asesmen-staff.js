@@ -627,6 +627,7 @@ async function lvIkut() {
 // Bumper: saat masuk, seluruh adegan (isi juara/podium/papan masih terkunci), kunci yang sudah boleh dibuka, dan foto anggota dimuat lebih dulu. Sesudahnya hanya nomor adegan dan jam yang disinkronkan.
 var BP = {tm: [], bebas: false, fx: null, tutup: false};
 setTimeout(function () { try { if (el('lvPill') || el('lvL')) { lv3dMuat(); } } catch (e) {} }, 4000);
+function bpFlash() { var w = el('bpWhite'); if (!w || BP.kurang) { return; } w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); }
 function bpMain() {
   var box = el('bpHost'), dur = [4600, 3600, 3600, 3600, 3600], bln = LV.bulanPill ? skpPeriodeTeks('BULAN', LV.bulanPill) : '';
   var jalan = function (q) {

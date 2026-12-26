@@ -256,6 +256,16 @@
 .tv .v-b1 .v-ob{margin-bottom:0}
 @container (max-aspect-ratio:1/1){.tv .v-st>*,.tv .v-ad,.tv .lv-bump .v-bh,.tv .lv-bump .v-bk{--u:min(1.78cqw,.95cqh)}.tv .v-bm i{opacity:.55}.tv .v-ad{padding:8px calc(var(--u)*3.4)}}
 @media(max-width:600px){.tv>.pnt-bar::before{left:66px;transform:none;width:30px;background-size:24px}}
+.tv .lv-bump .v-bh{top:56px;bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+.tv .lv-bump .v-bk{padding-top:0;padding-bottom:0}
+.tv .lv-bump .v-bh,.tv .lv-bump .v-bk{--u:min(1cqw,1.45cqh)}
+@container (max-aspect-ratio:1/1){.tv .lv-bump .v-bh,.tv .lv-bump .v-bk{--u:min(1.78cqw,.9cqh)}}
+.tv .v-pil>div{text-align:center;justify-items:center}
+/* bar loading berkilau */
+.tv .v-mt{position:relative;overflow:hidden}
+.tv .v-mt::after{content:'';position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-110%);animation:v_kilau 1.3s ease-in-out infinite;pointer-events:none}
+.tv .v-mt i{box-shadow:0 0 14px rgba(255,216,115,.7)}
+@keyframes v_kilau{to{transform:translateX(440%)}}
 /* gerbang kode (/reveal) */
 .tamu.tv>.v-st{position:fixed}.tamu.tv .tamu-info{z-index:1}.tamu.tv .tamu-krt{--u:min(.62vw,1.05vh);container-type:normal;position:relative;width:100%;height:min(80vh,44vw)}
 .tamu.tv .tamu-krt .v-bk{padding-bottom:0}.tamu.tv .tamu-ttk{display:none}
