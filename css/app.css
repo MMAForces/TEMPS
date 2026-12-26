@@ -3163,8 +3163,9 @@ details.rb-rk>summary>h4{position:static!important;top:auto!important;margin:0!i
 .pk-t .pk-lintas{padding-bottom:0}
 /* Web 1243: judul kartu di dalam kartu anggota tidak menempel. Saat kartu dibuka, wadahnya overflow:hidden sehingga judul sticky (lk-a) terdorong turun lalu melompat balik. */
 .skp-d .kartu>.lk1{position:relative!important;top:auto!important}
-/* Web 1244/1245: bar "Menilai n/n" pada Tinjau Peer, tulisan di kanan bar (satu baris) */
-.sn-mn{display:flex;align-items:center;gap:8px;margin-top:4px}.sn-mn .pn-bar{flex:1;min-width:0;max-width:140px;height:6px;margin:0}.sn-mn .pn-bar>i{display:block;height:100%}.sn-nm .sn-mn small{flex:none;white-space:nowrap;line-height:1.3}.sn-mn.kurang small{color:#B45309;opacity:1;font-weight:700}.sn-mn.kurang .pn-bar>i{background:#E0A100}
+/* Web 1248: Tinjau Peer: "Menilai n/n" di kiri, bar di kanan; ujung kanan bar sejajar ujung teks "Dinilai oleh N rekan" */
+.sn-kt{display:inline-block;max-width:100%;vertical-align:top}
+.sn-mn{display:flex;align-items:center;gap:8px;margin-top:4px}.sn-mn .pn-bar{flex:1;min-width:0;height:6px;margin:0}.sn-mn .pn-bar>i{display:block;height:100%}.sn-nm .sn-mn small{flex:none;white-space:nowrap;line-height:1.3}.sn-mn.kurang small{color:#B45309;opacity:1;font-weight:700}.sn-mn.kurang .pn-bar>i{background:#E0A100}
 :root[data-tema="gelap"] .sn-mn.kurang small{color:#FBBF24}
 /* Web 1246: linimasa: beri jarak bila jam selesai satu blok berbeda dari jam mulai blok berikutnya (dua titik tidak mepet) */
 .rb-bl+.rb-bl:not(.rb-sm){margin-top:26px}
