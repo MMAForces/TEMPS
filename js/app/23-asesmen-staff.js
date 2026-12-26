@@ -461,11 +461,12 @@ function lvBuatLapis(peran) {
   document.body.appendChild(L); document.body.classList.add('pnt-o'); document.addEventListener('keydown', lvKey);
   try { LV.fx = bpFx(L.querySelector('.aw-fx'), {ringan: awRingan(), diam: awKurang()}); } catch (e) { LV.fx = null; }
   var p = el('lvPill'); if (p) { p.remove(); }
+  if (AWS.on) { awPadMulai(); }
   return L;
 }
 function lvTutup(tanpaDenyut) {
   clearTimeout(LV.tm); clearTimeout(LV.tg); lvTikHenti(); lvBhBatal(); LV.tm = 0; LV.tg = 0; LV.peran = ''; PG.anim++;
-  if (LV.fx) { LV.fx.mati = true; LV.fx = null; } awPadHenti(); AWS.on = false;
+  if (LV.fx) { LV.fx.mati = true; LV.fx = null; } awPadHenti(); AWS.on = !AWS.bisu;
   try { var d = document; if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); } } catch (e) {}
   var L = el('lvL'); if (L) { L.classList.add('keluar'); setTimeout(function () { var m = el('lvL'); if (m && LV.peran === '') { m.remove(); } }, 220); }
   document.body.classList.remove('pnt-o'); document.removeEventListener('keydown', lvKey);
@@ -698,7 +699,7 @@ function bpFx(canvas, opt) {   // partikel: bokeh, percikan, serpihan wajik, kon
 }
 /* T3.8e: Award Night. Lapis cahaya di belakang semua adegan (3 sorot, kerucut, rangka lampu, kanvas), adegan -> data-sc/data-n/data-cd, reveal (kilat, konfeti, tirai), piala/medali, suara sintetis (mati secara bawaan). */
 KAMUS["Minimalkan"] = "Minimize"; KAMUS["Lanjutkan tayangan"] = "Resume broadcast"; KAMUS["Reveal berlangsung · Tonton"] = "Reveal in progress · Watch"; KAMUS["Nyalakan suara"] = "Turn sound on"; KAMUS["Matikan suara"] = "Turn sound off";
-var AWS = {on: false, c: null, pad: null};
+var AWS = {on: true, bisu: false, diam: false, c: null, pad: null};   // suara menyala bawaan; baru terdengar sesudah ada sentuhan (aturan peramban)
 function awRig() { var r = '', i; for (i = 0; i < 12; i++) { r += '<i></i>'; } return '<div class="aw-rig">' + r + '</div>'; }
 function awStageHtml() {
   return '<div class="aw-st" aria-hidden="true"><div class="aw-bg"></div><div class="aw-bm aw-b1"></div><div class="aw-bm aw-b2"></div><div class="aw-bm aw-b3"></div><div class="aw-cone"></div><canvas class="aw-fx"></canvas>' + awRig() + '<div class="aw-vig"></div></div>' +
@@ -706,7 +707,7 @@ function awStageHtml() {
 }
 function awSnHtml(kls) {
   var p = '<path d="M11 5 6 9H3v6h3l5 4z"/>';
-  return '<button type="button" class="' + kls + ' aw-sn" aria-pressed="' + (AWS.on ? 'true' : 'false') + '" aria-label="' + esc(tt(AWS.on ? 'Matikan suara' : 'Nyalakan suara')) + '" onclick="awSuara()"><svg class="s-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '<path d="m16 9 5 6M21 9l-5 6"/></svg><svg class="s-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>';
+  return '<button type="button" class="' + kls + ' aw-sn' + (AWS.on ? ' on' : '') + '" aria-pressed="' + (AWS.on ? 'true' : 'false') + '" aria-label="' + esc(tt(AWS.on ? 'Matikan suara' : 'Nyalakan suara')) + '" onclick="awSuara()"><svg class="s-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '<path d="m16 9 5 6M21 9l-5 6"/></svg><svg class="s-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>';
 }
 function awIkon(jenis, kls) {
   var d = jenis === 'piala'
@@ -724,28 +725,40 @@ function awNada(f, t0, dur, vol, tipe) {
   o.type = tipe || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .05);
 }
-function awChime(n) {
+function awPutar(buf, ulang, vol) {
+  var c = AWS.c, s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.loop = !!ulang;
+  g.gain.setValueAtTime(.0001, c.currentTime); g.gain.linearRampToValueAtTime(vol, c.currentTime + (ulang ? 1.5 : .01)); s.connect(g); g.connect(c.destination); s.start(); return {s: s, g: g};
+}
+function awChime(n) {   // fanfare juara; iringan direndahkan sebentar supaya fanfare menonjol
   if (!AWS.on || LV.mini || !awCtx()) { return; }
-  var nada = n === 1 ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : (n === 2 ? [440, 554.37, 659.25, 880] : [392, 493.88, 587.33, 783.99]), i;
-  for (i = 0; i < nada.length; i++) { awNada(nada[i], i * .09, 1.6, .09, 'sine'); awNada(nada[i] * 2, i * .09, 1.1, .03, 'triangle'); }
-  awNada(n === 1 ? 65.4 : 82.4, 0, 1.2, .22, 'sine');
+  MSK.juara(n).then(function (buf) {
+    if (!AWS.on || LV.mini || !AWS.c) { return; } awPutar(buf, false, 1);
+    var p = AWS.pad; if (p && p.g) { var t = AWS.c.currentTime; p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(.18, t, .08); p.g.gain.setTargetAtTime(.6, t + (n === 1 ? 3.6 : 2.2), .6); }
+  });
 }
 function awPadMulai() {
   if (AWS.pad || !awCtx()) { return; }
-  var c = AWS.c, g = c.createGain(), f = c.createBiquadFilter(), lfo = c.createOscillator(), lg = c.createGain();
-  f.type = 'lowpass'; f.frequency.value = 700; g.gain.setValueAtTime(.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(.05, c.currentTime + 2.5);
-  var os = [110, 164.81, 220, 277.18].map(function (fr, k) { var o = c.createOscillator(); o.type = k % 2 ? 'triangle' : 'sine'; o.frequency.value = fr; o.detune.value = (k - 1.5) * 6; o.connect(f); o.start(); return o; });
-  lfo.frequency.value = .12; lg.gain.value = 180; lfo.connect(lg); lg.connect(f.frequency); lfo.start(); f.connect(g); g.connect(c.destination);
-  AWS.pad = {g: g, os: os.concat([lfo])};
+  MSK.juara(1); MSK.juara(2); MSK.juara(3);
+  var p = AWS.pad = {}; MSK.ulang().then(function (buf) { if (AWS.pad !== p) { return; } var x = awPutar(buf, true, .6); p.s = x.s; p.g = x.g; });
 }
 function awPadHenti() {
-  var p = AWS.pad; if (!p) { return; } AWS.pad = null;
-  try { var c = AWS.c; p.g.gain.cancelScheduledValues(c.currentTime); p.g.gain.setTargetAtTime(.0001, c.currentTime, .25); setTimeout(function () { p.os.forEach(function (o) { try { o.stop(); } catch (e) {} }); }, 1500); } catch (e) {}
+  var p = AWS.pad; if (!p) { return; } AWS.pad = null; if (!p.s) { return; }
+  try { var t = AWS.c.currentTime; p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(.0001, t, .25); p.s.stop(t + 1.5); } catch (e) {}
 }
 function awSnUpdate() {
   var bs = document.querySelectorAll('.aw-sn'), i; for (i = 0; i < bs.length; i++) { bs[i].classList.toggle('on', AWS.on); bs[i].setAttribute('aria-pressed', AWS.on ? 'true' : 'false'); bs[i].setAttribute('aria-label', tt(AWS.on ? 'Matikan suara' : 'Nyalakan suara')); }
 }
-function awSuara() { AWS.on = !AWS.on; if (AWS.on) { awCtx(); awPadMulai(); } else { awPadHenti(); } awSnUpdate(); }
+function awSuara() {
+  if (AWS.on && AWS.diam) { AWS.diam = false; awCtx(); awPadMulai(); return; }   // ikon sudah menyala tetapi peramban masih menahan suara: ketukan ini membukanya
+  AWS.on = !AWS.on; AWS.bisu = !AWS.on; if (AWS.on) { awCtx(); awPadMulai(); } else { awPadHenti(); } awSnUpdate(); }
+['click', 'touchend', 'keydown'].forEach(function (j) {   // sentuhan pertama yang membuka tayangan sekaligus membuka suara
+  document.addEventListener(j, function (e) {
+    if (!AWS.on) { return; }
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!el('lvL') && !el('tamu') && !(t && t.closest('[onclick^="lv"], #lvPill'))) { return; }
+    AWS.diam = !AWS.c || AWS.c.state !== 'running'; awCtx();
+  }, true);
+});
 document.addEventListener('visibilitychange', function () { var c = AWS.c; if (!c) { return; } try { if (document.hidden) { c.suspend(); } else if (AWS.on) { c.resume(); } } catch (e) {} });
 function awAdegan(l) {
   if (!l) { return {sc: '', n: 0}; } var t = l.tipe;

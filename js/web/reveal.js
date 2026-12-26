@@ -10,14 +10,19 @@ var TAMU = (function () {
       var j = await r.json(); j.ms_klien = Math.round(performance.now() - t0); return j;
     } finally { clearTimeout(tm); }
   }
+  function panggung() {   // latar panggung: sorot lampu, lampu atas, dan serpihan emas (hiasan saja)
+    var k = '', i;
+    for (i = 0; i < 34; i++) { k += '<i style="left:' + ((i * 29.7) % 100).toFixed(1) + '%;animation-duration:' + (7 + (i * 1.7) % 8).toFixed(1) + 's;animation-delay:-' + ((i * 2.3) % 14).toFixed(1) + 's;width:' + (5 + i % 4 * 2) + 'px"></i>'; }
+    return '<div class="tamu-pg" aria-hidden="true"><div class="tamu-sr s1"></div><div class="tamu-sr s2"></div><div class="tamu-sr s3"></div><div class="tamu-lt"></div>' + k + '</div>';
+  }
   function gambar(pesan) {
     var w = el('tamu');
     if (!w) { w = document.createElement('div'); w.id = 'tamu'; w.className = 'tamu'; document.body.appendChild(w); }
-    w.innerHTML = '<form class="tamu-k" novalidate><h1>TEMPS</h1><p>' + esc(tt('Masukkan kode tayangan dari Staff.')) + '</p>' +
+    w.innerHTML = panggung() + '<form class="tamu-k" novalidate><div class="tamu-merek"><img src="/api/ikon?u=192" alt="" width="46" height="46" onerror="this.onerror=null;this.src=\'/img/ikon-192.png\'"><b>TEMPS</b></div>' + '<div class="tamu-piala">' + awIkon('piala') + '</div><h1>REVEAL TIME</h1><p>' + esc(tt('Masukkan kode tayangan dari Staff.')) + '</p>' +
       '<input id="tamuKode" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" aria-label="' + esc(tt('Kode tayangan')) + '">' +
       '<button type="submit" id="tamuOk">' + esc(tt('Tonton')) + '</button><p class="tamu-ps" role="alert">' + esc(pesan || '') + '</p></form>';
     w.hidden = false;
-    var i = el('tamuKode'), f = w.firstChild;
+    var i = el('tamuKode'), f = w.querySelector('form');
     i.addEventListener('input', function () { var a = i.value.replace(/\D/g, '').slice(0, 6); i.value = a.length > 3 ? a.slice(0, 3) + ' ' + a.slice(3) : a; });
     f.addEventListener('submit', function (e) { e.preventDefault(); masuk(i.value.replace(/\D/g, '')); });
     i.focus();

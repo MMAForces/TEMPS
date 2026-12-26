@@ -3196,3 +3196,33 @@ body.tamu-mode .lv [onclick="lvMini()"]{display:none}
 .bp-kode b{display:block;color:#ffd36b;font-size:28px;letter-spacing:.14em}
 .lv-bump.off .bp-kode{opacity:0}
 .pnt-kode{margin-left:8px;white-space:nowrap;font-weight:700;color:#ffd36b;letter-spacing:.06em}
+
+/* 1254: halaman kode /reveal bernuansa panggung, selaras dengan tayangan */
+html:has(body.tamu-mode){overflow:hidden;scrollbar-gutter:auto}
+.tamu-pg{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.tamu-sr{position:absolute;top:-18vh;width:min(26vw,300px);min-width:130px;height:125vh;transform-origin:50% 0;filter:blur(16px);background:linear-gradient(rgba(255,226,150,.3),rgba(255,226,150,0) 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);animation:tamu-ayun 7s ease-in-out infinite alternate}
+.tamu-sr.s1{left:2%;--a:-30deg;--b:-6deg}.tamu-sr.s2{left:38%;--a:14deg;--b:-14deg;animation-duration:9s;opacity:.6}.tamu-sr.s3{right:2%;--a:30deg;--b:6deg;animation-delay:-3s}
+.tamu-lt{position:absolute;left:-10%;right:-10%;bottom:-22vh;height:46vh;border-radius:50%;background:radial-gradient(closest-side,rgba(46,196,182,.45),rgba(46,196,182,0));animation:tamu-denyut 3.2s ease-in-out infinite}
+.tamu-pg i{position:absolute;top:-4vh;height:12px;border-radius:2px;background:#ffd36b;opacity:.75;animation:tamu-jatuh linear infinite}
+.tamu-pg i:nth-of-type(3n){background:#2ec4b6}.tamu-pg i:nth-of-type(3n+1){background:#fff0c2}
+.tamu-k{position:relative;z-index:1}
+.tamu-k>*{animation:tamu-masuk .6s cubic-bezier(.2,.8,.2,1) both}
+.tamu-k>:nth-child(2){animation-delay:.08s}.tamu-k>:nth-child(3){animation-delay:.16s}.tamu-k>:nth-child(4){animation-delay:.24s}.tamu-k>:nth-child(5){animation-delay:.32s}.tamu-k>:nth-child(6){animation-delay:.4s}
+.tamu-merek{display:flex;align-items:center;justify-content:center;gap:10px;letter-spacing:.16em;font-size:18px}
+.tamu-merek img{border-radius:12px}
+.tamu-piala{display:flex;justify-content:center;color:#ffd36b}
+.tamu-piala svg{width:104px;height:104px;filter:drop-shadow(0 0 18px rgba(255,211,107,.75));animation:tamu-apung 3s ease-in-out infinite}
+.tamu-k h1{font-family:'Montserrat','Helvetica Neue',Arial,sans-serif;white-space:nowrap;align-self:center;font-size:clamp(34px,10.5vw,52px);font-weight:900;line-height:1.05;letter-spacing:.04em;background:linear-gradient(100deg,#ffc845 30%,#fff8dc 48%,#ffc845 66%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tamu-masuk .6s .16s both,tamu-kilau 3.4s linear infinite}
+.tamu-k input{border:2px solid rgba(255,211,107,.55)}
+.tamu-k input:focus{outline:0;border-color:#ffd36b;box-shadow:0 0 0 4px rgba(255,211,107,.25),0 0 26px rgba(255,211,107,.35)}
+.tamu-k button{position:relative;overflow:hidden;background:linear-gradient(#ffe083,#f5b52e);box-shadow:0 6px 0 #a96f0b,0 10px 28px rgba(255,200,69,.35);font-size:18px}
+.tamu-k button:after{content:'';position:absolute;top:0;bottom:0;width:60px;left:-80px;transform:skewX(-20deg);background:rgba(255,255,255,.55);animation:tamu-sapu 2.8s ease-in-out infinite}
+.tamu-k button:active{transform:translateY(3px);box-shadow:0 3px 0 #a96f0b}
+@keyframes tamu-ayun{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}
+@keyframes tamu-denyut{50%{opacity:.55}}
+@keyframes tamu-jatuh{from{transform:translateY(0) rotate(0)}to{transform:translateY(112vh) rotate(720deg)}}
+@keyframes tamu-masuk{from{opacity:0;transform:translateY(22px) scale(.96)}}
+@keyframes tamu-apung{50%{transform:translateY(-8px) rotate(-3deg)}}
+@keyframes tamu-kilau{from{background-position:120% 0}to{background-position:-130% 0}}
+@keyframes tamu-sapu{0%,45%{left:-80px}85%,100%{left:115%}}
+@media (prefers-reduced-motion:reduce){.tamu-pg i{display:none}.tamu-sr,.tamu-lt,.tamu-k>*,.tamu-k h1,.tamu-piala svg,.tamu-k button:after{animation:none}}
