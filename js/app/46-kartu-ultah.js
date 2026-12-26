@@ -8,7 +8,7 @@ var KU_UCAPAN = [
   ['Formal', 'Selamat bertambah usia. Semoga senantiasa sehat, sukses dalam setiap langkah, dan bahagia bersama keluarga. Terima kasih atas kontribusi Anda bagi tim.']];
 var KU = {d: null, blob: null, urut: 0, tunda: null};
 function kuTombol(x, t) {   // dipakai bdUltahBaris: hanya Mode Staff, anggota (bukan diri sendiri), pada harinya
-  if (bdSelisih(t) > 0 || !khStaff() || !x.id || (PROF_C && x.id === PROF_C.person_id)) { return ''; }
+  if (bdSelisih(t) > 0 || !khStaff() || !x.id || x.tim === false || (PROF_C && x.id === PROF_C.person_id)) { return ''; }
   return '<button type="button" class="ku-b" onclick="kuBuka(\'' + esc(x.id) + '\',\'' + esc(t) + '\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>' + esc(tt('Kirim ucapan')) + '</button>';
 }
 async function kuBuka(id, tanggal) {
