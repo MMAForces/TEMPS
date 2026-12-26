@@ -255,12 +255,12 @@ function pjLpHtml(lp) {
   }
   if (cnt) { h += '<div class="pj-sc" onscroll="pjScUjung(this)">' + cnt + '</div>'; }
   var tb = '';
-  if (a.ajukan) { tb += pjIb(lp.status_laporan === 'DIKEMBALIKAN' ? 'revisi' : 'impor', lp.status_laporan === 'DIKEMBALIKAN' ? 'Ajukan revisi' : 'Ajukan Laporan Akhir', 'pjLpAjukanBuka()', true); }
+  if (a.ajukan) { tb += pjIb(lp.status_laporan === 'DIKEMBALIKAN' ? 'revisi' : 'impor', lp.status_laporan === 'DIKEMBALIKAN' ? 'Ajukan revisi' : lp.dipimpin_staff ? 'Unggah Laporan Akhir' : 'Ajukan Laporan Akhir', 'pjLpAjukanBuka()', true); }
   if (a.perpanjangan_ajukan) { tb += pjIb('kalenderPena', 'Minta perpanjangan', 'pjPpAjukanBuka()'); }
   if (!sdhBaris && (d.aksi_status || []).indexOf('KEMBALI_ON_PROGRESS') >= 0) { tb += pjIb('batalSelesai', 'Kembalikan ke Berjalan', 'pjKembaliJalanBuka()'); }
   if (!sdhBaris && a.putuskan) { tb += pjIb('revisi', 'Kembalikan laporan', 'pjLpKembaliBuka()') + pjIb('selesai', 'Setujui', 'pjLpSetujuBuka()', true); }
   if (tb) { h += '<div class="pj-ab">' + tb + '</div>'; }
-  if (!rs.length && !pp.length && !tb && d.status === 'READY_FOR_COMPLETION') { h += '<p class="m">' + esc(tt('Belum ada Laporan Akhir. Leader mengajukannya dalam bentuk satu berkas PDF.')) + '</p>'; }
+  if (!rs.length && !pp.length && !tb && d.status === 'READY_FOR_COMPLETION') { h += '<p class="m">' + esc(tt(lp.dipimpin_staff ? 'Belum ada Laporan Akhir. Unggah satu berkas PDF untuk menyelesaikan Project.' : 'Belum ada Laporan Akhir. Leader mengajukannya dalam bentuk satu berkas PDF.')) + '</p>'; }
   return h + '</div>';
 }
 /* baris keterangan satu baris: bagian panjang (nama berkas/tautan) dipotong dengan …, sisanya tetap utuh */
@@ -453,9 +453,9 @@ function pjBukaTutup() {
 }
 /* ---------- Laporan Akhir ---------- */
 function pjLpAjukanBuka() {
-  PJ.ketukan = uuid(); var rev = PY.lp && PY.lp.status_laporan === 'DIKEMBALIKAN';
-  dlg('<h3>' + esc(tt(rev ? 'Ajukan revisi Laporan Akhir' : 'Ajukan Laporan Akhir')) + '</h3><p class="m">' + esc(tt('Satu berkas PDF, maksimal 20 MB. Reviewer (Staff pemilik dan Staff pengampu anggota) akan diberi tahu.')) + '</p>' +
-    '<label for="pjBerkas">' + esc(tt('Berkas PDF')) + ' <span>*</span></label><input type="file" id="pjBerkas" accept="application/pdf,.pdf"><div class="galat" id="pjGalat" role="alert"></div><button id="pjKirim" onclick="pjLpAjukanKirim()">' + esc(tt('Ajukan laporan')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
+  PJ.ketukan = uuid(); var rev = PY.lp && PY.lp.status_laporan === 'DIKEMBALIKAN', st = !!(PY.lp && PY.lp.dipimpin_staff);   // CH-269
+  dlg('<h3>' + esc(tt(rev ? 'Ajukan revisi Laporan Akhir' : st ? 'Unggah Laporan Akhir' : 'Ajukan Laporan Akhir')) + '</h3><p class="m">' + esc(tt(st ? 'Satu berkas PDF, maksimal 20 MB. Anda tidak perlu menyetujui laporan sendiri. Bila ada anggota tim Staff lain, Staff tersebut mereview; bila tidak ada, Project langsung Selesai.' : 'Satu berkas PDF, maksimal 20 MB. Reviewer (Staff pemilik dan Staff pengampu anggota) akan diberi tahu.')) + '</p>' +
+    '<label for="pjBerkas">' + esc(tt('Berkas PDF')) + ' <span>*</span></label><input type="file" id="pjBerkas" accept="application/pdf,.pdf"><div class="galat" id="pjGalat" role="alert"></div><button id="pjKirim" onclick="pjLpAjukanKirim()">' + esc(tt(st ? 'Unggah laporan' : 'Ajukan laporan')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
 }
 function pjLpAjukanKirim() {
   var f = el('pjBerkas').files[0], e = pjBerkasCek(f, true); if (e) { el('pjGalat').textContent = e; return; }
@@ -819,3 +819,4 @@ function mlSelesai() {
 /* CH-234 */ KAMUS["Dibuka untuk perbaikan"] = "Opened for correction"; KAMUS["sampai"] = "until"; KAMUS["Project Selesai terkunci"] = "Completed Project is locked"; KAMUS["Tutup perbaikan"] = "Close correction"; KAMUS["Buka perbaikan"] = "Open for correction"; KAMUS["ditutup"] = "closed"; KAMUS["Riwayat perbaikan"] = "Correction history"; KAMUS["Buka Project untuk perbaikan?"] = "Open Project for correction?"; KAMUS["Tim, judul dan tujuan, lampiran, Gantt, dan revisi Timeline dapat diubah lagi oleh yang berhak. Status tetap Selesai. Tertutup sendiri setelah 3 hari."] = "Team, title and purpose, attachments, Gantt, and Timeline revisions can be changed again by those allowed. Status stays Completed. Closes automatically after 3 days."; KAMUS["Tutup perbaikan?"] = "Close correction?"; KAMUS["Project terkunci kembali."] = "The Project will be locked again."; KAMUS["Bila semua Reviewer setuju, Project menjadi Selesai (COMPLETED) dan terkunci."] = "When all Reviewers approve, the Project becomes Completed and is locked.";
 /* CH-235 */ KAMUS["Project sudah Selesai. Perubahan Anda langsung tersimpan."] = "This Project is completed. Your changes are saved right away."; KAMUS["Anggota tim yang masih Active dapat mengubah Project ini lagi. Status tetap Selesai. Tertutup sendiri setelah 3 hari."] = "Active team members can edit this Project again. It stays Completed and closes by itself after 3 days.";
 KAMUS["Perubahan oleh Staff"] = "Change by Staff"; KAMUS["Diubah oleh"] = "Changed by";
+Object.assign(KAMUS, {'pilih Saya bila Anda yang memimpin': 'choose Me if you lead it', 'Unggah Laporan Akhir': 'Upload Final Report', 'Unggah laporan': 'Upload report', 'Belum ada Laporan Akhir. Unggah satu berkas PDF untuk menyelesaikan Project.': 'No Final Report yet. Upload one PDF to complete the Project.', 'Satu berkas PDF, maksimal 20 MB. Anda tidak perlu menyetujui laporan sendiri. Bila ada anggota tim Staff lain, Staff tersebut mereview; bila tidak ada, Project langsung Selesai.': 'One PDF, max 20 MB. You do not approve your own report. If another Staff\'s team member is involved, that Staff reviews it; otherwise the Project is completed right away.'});

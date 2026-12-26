@@ -1351,12 +1351,13 @@ async function pjBuatBuka() {
   if (r.kode_hasil !== 'OK') { dlg('<h3>' + esc(tt('Buat Project')) + '</h3><p class="m">' + esc(pesanHasil(r).teks) + '</p><button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>'); return; }
   var o = PJ.opsi, ori = o.orang || [];
   var kat = (o.kategori || []).map(function (k) { return '<option value="' + esc(k.id) + '">' + esc(k.nama) + '</option>'; }).join('');
-  pjpMulai('lead', {opsi: ori, maks: 1, ph: tt('Ketik untuk mencari nama'), saat: function () { var l = PJPK.lead.ids[0]; if (l) { PJPK.ang.ids = PJPK.ang.ids.filter(function (x) { return x !== l; }); pjpGambar('ang'); } }});
+  var diri = o.saya ? [{id: o.saya.id, nama: tt('Saya') + ' (' + o.saya.nama + ')', tim_sendiri: true}] : [];   // CH-269: Staff boleh memimpin sendiri
+  pjpMulai('lead', {opsi: diri.concat(ori), maks: 1, ph: tt('Ketik untuk mencari nama'), saat: function () { var l = PJPK.lead.ids[0]; if (l) { PJPK.ang.ids = PJPK.ang.ids.filter(function (x) { return x !== l; }); pjpGambar('ang'); } }});
   pjpMulai('ang', {opsi: ori, ph: tt('Ketik untuk mencari nama'), kecuali: function () { var k = {}; if (PJPK.lead.ids[0]) { k[PJPK.lead.ids[0]] = 1; } return k; }});
   pjDlgMasuk('<h3>' + esc(tt('Buat Project')) + '</h3><label for="pjNama">' + esc(tt('Nama Project')) + ' <span>*</span></label><input id="pjNama" maxlength="80" autocomplete="off">' +
     pjTujuanHtml('') +
     '<label for="pjKat">' + esc(tt('Kategori')) + ' <span>*</span></label><select id="pjKat"><option value="">' + esc(tt('Pilih…')) + '</option>' + kat + '</select>' +
-    pjpHtml('lead', 'Leader', true) + pjpHtml('ang', tt('Anggota lain'), false, tt('opsional, boleh lebih dari satu')) +
+    pjpHtml('lead', 'Leader', true, diri.length ? tt('pilih Saya bila Anda yang memimpin') : '') + pjpHtml('ang', tt('Anggota lain'), false, tt('opsional, boleh lebih dari satu')) +
     '<div class="galat" id="pjGalat" role="alert"></div><button id="pjKirim" onclick="pjBuatKirim()">' + esc(tt('Simpan')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
   pjpGambar('lead'); pjpGambar('ang'); var pn = el('pjNama'); if (pn) { pn.focus(); }
 }
