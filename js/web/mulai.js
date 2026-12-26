@@ -4,6 +4,7 @@
    balasan login Google (cara pengalihan) diproses dulu; ada sesi = alur aplikasi lama (mulai); belum ada sesi = halaman masuk. */
 (function () {
   if (window.TEMPS_POPUP) { return; }
+  if (window.TAMU && TAMU.aktif) { TAMU.mulai(); terapBahasa(); mulaiPengamat(); return; }   // /reveal: penonton berkode, tanpa masuk akun
   WEB.ruteAwalBaca();
   var b = window.TEMPS_BALASAN; window.TEMPS_BALASAN = null;
   if (b) {

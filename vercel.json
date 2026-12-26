@@ -33,6 +33,10 @@
       "destination": "/api/manifest"
     },
     {
+      "source": "/reveal",
+      "destination": "/"
+    },
+    {
       "source": "/login",
       "destination": "/"
     },

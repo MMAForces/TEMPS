@@ -3180,3 +3180,19 @@ details.rb-rk>summary>h4{position:static!important;top:auto!important;margin:0!i
 .aw-ringan .bp-card.in .bp-big{animation:bpBg 1s .1s ease both}
 .aw-ringan .aw-wipe::before{filter:none;mix-blend-mode:normal}
 .lv:has(#lvBump:not(.off))>.aw-st,.lv:has(#lvBump:not(.off))>.pnt-bar,.lv:has(#lvBump:not(.off))>.pnt-isi,.lv:has(#lvBump:not(.off))>.pnt-nav{visibility:hidden}
+/* 1252: reveal berkode (/reveal) dan kode tonton di layar Staff */
+body.tamu-mode>header,body.tamu-mode>main{display:none!important}
+.tamu{position:fixed;inset:0;z-index:8500;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#fff;background:radial-gradient(90% 70% at 50% 100%,#0d5551,#06303a 45%,#020f13);font-family:'Montserrat','Helvetica Neue',Arial,sans-serif}
+.tamu[hidden]{display:none}
+.tamu-k{width:100%;max-width:340px;display:flex;flex-direction:column;gap:14px;text-align:center;margin:auto}
+.tamu-k h1{margin:0;color:#ffd36b;letter-spacing:.08em;font-size:34px}
+.tamu-k p{margin:0;font-size:14px;line-height:1.5;opacity:.9}
+.tamu-k input{width:100%;min-height:58px;text-align:center;font-size:28px;font-weight:700;letter-spacing:.12em;border-radius:16px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.3);color:#fff}
+.tamu-k button{min-height:50px;border:0;border-radius:999px;background:#ffd36b;color:#062a30;font-weight:700;font-size:16px;cursor:pointer}
+.tamu-k button:disabled{opacity:.6}
+.tamu-k .tamu-ps{min-height:21px;color:#ffd9a0}
+body.tamu-mode .lv [onclick="lvMini()"]{display:none}
+.bp-kode{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));white-space:nowrap;text-align:center;padding:8px 18px;border-radius:16px;background:rgba(0,0,0,.45);border:1px solid rgba(255,211,107,.5);color:#fff;font-size:12px}
+.bp-kode b{display:block;color:#ffd36b;font-size:28px;letter-spacing:.14em}
+.lv-bump.off .bp-kode{opacity:0}
+.pnt-kode{margin-left:8px;white-space:nowrap;font-weight:700;color:#ffd36b;letter-spacing:.06em}
