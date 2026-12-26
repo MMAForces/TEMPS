@@ -6,7 +6,7 @@ function lv3d(k, tunda) { return '<span class="t3d" aria-hidden="true"><canvas w
 function lv3dJalan(akar) {
   if (!akar) { return; } lv3dMuat();
   var diam = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
-  akar.querySelectorAll('.t3d canvas').forEach(function (c) {
+  akar.querySelectorAll('canvas.v-n3').forEach(function (c) {
     if (c._j) { return; } c._j = 1;
     var m = T3.g[c.dataset.g], x = c.getContext('2d'), t0 = performance.now() + Number(c.dataset.d), J = c.dataset.g === 't' ? 9 : 15, l = 0, lahir = performance.now();
     var satu = function (q, a) { var w = m.naturalWidth / 5, h = m.naturalHeight / Math.ceil(J / 5); x.globalAlpha = a; x.drawImage(m, q % 5 * w, Math.floor(q / 5) * h, w, h, 0, 0, 500, 510); };
