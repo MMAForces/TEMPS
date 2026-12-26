@@ -10,14 +10,37 @@ var TAMU = (function () {
       var j = await r.json(); j.ms_klien = Math.round(performance.now() - t0); return j;
     } finally { clearTimeout(tm); }
   }
+  function panggung() {   // latar panggung: sorot lampu, lampu atas, dan serpihan emas (hiasan saja)
+    var k = '', i;
+    for (i = 0; i < 34; i++) { k += '<i style="left:' + ((i * 29.7) % 100).toFixed(1) + '%;animation-duration:' + (7 + (i * 1.7) % 8).toFixed(1) + 's;animation-delay:-' + ((i * 2.3) % 14).toFixed(1) + 's;width:' + (5 + i % 4 * 2) + 'px"></i>'; }
+    return '<div class="tamu-pg" aria-hidden="true"><div class="tamu-sr s1"></div><div class="tamu-sr s2"></div><div class="tamu-sr s3"></div><div class="tamu-lt"></div>' + k + '</div>';
+  }
+  var putar = 0;
+  function giliran(n) {   // panel kiri: isi tayangan bergantian, gaya sama dengan bumper
+    clearTimeout(putar);
+    var w = el('tamu'); if (!w || w.hidden) { return; }
+    var k = [
+      {top: tt('Live dari TEMPS'), big: 'REVEAL TIME', s1: tt('Sebulan kerja keras,'), s2: tt('saatnya dibuka')},
+      {top: tt('Hasil bulanan'), big: tt('Peringkat squad'), s1: tt('Bukan cuma angka,'), s2: tt('ini cerita kerja kerasmu')},
+      {top: tt('The Golden'), big: 'THREE', s1: tt('Juara #3 · #2 · #1'), s2: tt('Siapa yang masuk?')},
+      {top: tt('Skor akhir'), big: '3 PILAR', s1: 'Attendance · Submission', s2: 'Assessment'},
+      {top: tt('Seluruh tim'), big: 'LEADERBOARD', s1: tt('Podium dan papan peringkat'), s2: tt('Di mana posisimu?')},
+      {top: tt('Hampir mulai'), big: 'STAY TUNED', tag: tt('Jangan ke mana-mana')}
+    ];
+    var box = w.querySelector('.tamu-krt'), dot = w.querySelector('.tamu-ttk'), d = '', i;
+    box.innerHTML = bpHtml(k[n]); var c = box.querySelector('.bp-card'); void c.offsetWidth; c.classList.add('in');
+    for (i = 0; i < k.length; i++) { d += '<i' + (i === n ? ' class="on"' : '') + '></i>'; } dot.innerHTML = d;
+    putar = setTimeout(function () { c.classList.add('out'); putar = setTimeout(function () { giliran((n + 1) % k.length); }, 550); }, 3600);
+  }
   function gambar(pesan) {
     var w = el('tamu');
     if (!w) { w = document.createElement('div'); w.id = 'tamu'; w.className = 'tamu'; document.body.appendChild(w); }
-    w.innerHTML = '<form class="tamu-k" novalidate><h1>TEMPS</h1><p>' + esc(tt('Masukkan kode tayangan dari Staff.')) + '</p>' +
+    w.innerHTML = panggung() + '<section class="tamu-info aw-' + (awRingan() ? 'ringan' : 'penuh') + '" aria-hidden="true"><div class="tamu-krt"></div><div class="tamu-ttk"></div></section><form class="tamu-k" novalidate><div class="tamu-merek"><img src="/api/ikon?u=192" alt="" width="46" height="46" onerror="this.onerror=null;this.src=\'/img/ikon-192.png\'"><b>TEMPS</b></div>' + '<div class="tamu-piala">' + awIkon('piala') + '</div><p>' + esc(tt('Masukkan kode tayangan dari Staff.')) + '</p>' +
       '<input id="tamuKode" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" aria-label="' + esc(tt('Kode tayangan')) + '">' +
       '<button type="submit" id="tamuOk">' + esc(tt('Tonton')) + '</button><p class="tamu-ps" role="alert">' + esc(pesan || '') + '</p></form>';
     w.hidden = false;
-    var i = el('tamuKode'), f = w.firstChild;
+    giliran(0);
+    var i = el('tamuKode'), f = w.querySelector('form');
     i.addEventListener('input', function () { var a = i.value.replace(/\D/g, '').slice(0, 6); i.value = a.length > 3 ? a.slice(0, 3) + ' ' + a.slice(3) : a; });
     f.addEventListener('submit', function (e) { e.preventDefault(); masuk(i.value.replace(/\D/g, '')); });
     i.focus();
@@ -47,3 +70,4 @@ var TAMU = (function () {
   };
 })();
 KAMUS["Masukkan kode tayangan dari Staff."] = "Enter the show code from your Staff."; KAMUS["Kode tayangan"] = "Show code"; KAMUS["Tonton"] = "Watch"; KAMUS["Kode terdiri dari 6 angka."] = "The code has 6 digits."; KAMUS["Memeriksa kode…"] = "Checking code…"; KAMUS["Belum terhubung. Coba lagi."] = "Not connected. Try again."; KAMUS["Penonton sudah penuh."] = "The audience is full."; KAMUS["Kode salah atau tayangan belum dimulai."] = "Wrong code, or the show has not started."; KAMUS["Tayangan sudah ditutup."] = "The show has ended."; KAMUS["Kode tonton"] = "Watch code";
+KAMUS["Seluruh tim"] = KAMUS["Seluruh tim"] || "The whole team"; KAMUS["Podium dan papan peringkat"] = "Podium and leaderboard"; KAMUS["Di mana posisimu?"] = "Where do you stand?";
