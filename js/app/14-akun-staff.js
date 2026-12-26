@@ -301,7 +301,7 @@ function bdTglKotak(t, kls, ik) {
 }
 function acKelas(t, kls) { var n = bdSelisih(t); return 'ac-r ' + kls + ' ' + (n <= 0 ? 'h0' : (n <= 7 ? 'h1' : 'h2')); }
 function bdUltahBaris(g) {
-  return '<div class="' + acKelas(g.t, 'ul') + '">' + bdTglKotak(g.t, 'ul', bdSelisih(g.t) <= 0 ? 'kue' : 'kado') + '<div class="ac-n">' + g.o.map(function (x) { return '<div class="ac-o">' + fotoAvt(awalNama(x.nama), x) + '<span>' + esc(x.nama) + '</span></div>'; }).join('') + '</div><span class="ac-k">' + esc(bdRel(g.t)) + '</span></div>';
+  return '<div class="' + acKelas(g.t, 'ul') + '">' + bdTglKotak(g.t, 'ul', bdSelisih(g.t) <= 0 ? 'kue' : 'kado') + '<div class="ac-n">' + g.o.map(function (x) { return '<div class="ac-o">' + fotoAvt(awalNama(x.nama), x) + '<span>' + esc(x.nama) + '</span>' + kuTombol(x, g.t) + '</div>'; }).join('') + '</div><span class="ac-k">' + esc(bdRel(g.t)) + '</span></div>';
 }
 function bdLiburBaris(x) {
   return '<div class="' + acKelas(x.tanggal, 'lb') + '">' + bdTglKotak(x.tanggal, 'lb', acIkLibur(x.nama)) + '<div class="ac-n">' + esc(x.nama) + '</div><span class="ac-k">' + esc(bdRel(x.tanggal)) + '</span></div>';
