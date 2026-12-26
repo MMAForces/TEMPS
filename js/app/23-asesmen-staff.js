@@ -726,20 +726,22 @@ function awNada(f, t0, dur, vol, tipe) {
   o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .05);
 }
 function awPutar(buf, ulang, vol) {
-  var c = AWS.c, s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.loop = !!ulang;
-  g.gain.setValueAtTime(.0001, c.currentTime); g.gain.linearRampToValueAtTime(vol, c.currentTime + (ulang ? 1.5 : .01)); s.connect(g); g.connect(c.destination); s.start(); return {s: s, g: g};
+  var c = AWS.c, s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.loop = !!ulang; if (ulang) { s.loopStart = MSK.AWAL; s.loopEnd = MSK.AWAL + MSK.PANJANG; }
+  g.gain.setValueAtTime(.0001, c.currentTime); g.gain.linearRampToValueAtTime(vol, c.currentTime + (ulang ? 1.5 : .01)); s.connect(g); g.connect(c.destination); s.start(0, ulang ? MSK.AWAL : 0); return {s: s, g: g};
 }
 function awChime(n) {   // fanfare juara; iringan direndahkan sebentar supaya fanfare menonjol
   if (!AWS.on || LV.mini || !awCtx()) { return; }
+  var kapan = Date.now();
   MSK.juara(n).then(function (buf) {
+    if (Date.now() - kapan > 1500) { return; }   // unduhan terlambat: fanfare tidak diputar lepas dari adegannya
     if (!AWS.on || LV.mini || !AWS.c) { return; } awPutar(buf, false, 1);
     var p = AWS.pad; if (p && p.g) { var t = AWS.c.currentTime; p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(.18, t, .08); p.g.gain.setTargetAtTime(.6, t + (n === 1 ? 3.6 : 2.2), .6); }
   });
 }
 function awPadMulai() {
   if (AWS.pad || !awCtx()) { return; }
-  MSK.juara(1); MSK.juara(2); MSK.juara(3);
-  var p = AWS.pad = {}; MSK.ulang().then(function (buf) { if (AWS.pad !== p) { return; } var x = awPutar(buf, true, .6); p.s = x.s; p.g = x.g; });
+  [1, 2, 3].forEach(function (n) { MSK.juara(n).catch(function () {}); });
+  var p = AWS.pad = {}; MSK.ulang().then(function (buf) { if (AWS.pad !== p) { return; } var x = awPutar(buf, true, .6); p.s = x.s; p.g = x.g; }).catch(function () { if (AWS.pad === p) { AWS.pad = null; } });
 }
 function awPadHenti() {
   var p = AWS.pad; if (!p) { return; } AWS.pad = null; if (!p.s) { return; }
