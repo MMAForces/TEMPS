@@ -90,7 +90,7 @@ function pndUsulBuka(i) {
   x.pendamping.forEach(function (p) { ada[p.staff_id] = 1; });
   PND.d.calon.filter(function (c) { return !ada[c.id]; }).forEach(function (c) { opt += '<option value="' + esc(c.id) + '">' + esc(c.nama + (c.dept ? ' (' + c.dept + ')' : '')) + '</option>'; });
   PND.wm = x.wm_id; PND.ket.usul = uuid();
-  dlg('<h3>Usulkan pendamping</h3><p class="m">' + esc('Untuk ' + x.wm_nama + '. Pendamping berlaku setelah disetujui Administrator.') + '</p>' +
+  dlg('<h3>Usulkan pendamping</h3><p class="m">' + esc('Untuk ' + x.wm_nama + '. Pendamping berlaku setelah disetujui Staff yang Anda usulkan.') + '</p>' +
     '<label for="pndStaff">Staff pendamping <span>*</span></label><select id="pndStaff">' + opt + '</select><div class="galat" id="pndGStaff" role="alert"></div>' +
     '<label for="pndCatatan">Catatan (opsional)</label><textarea id="pndCatatan" rows="3" maxlength="300" placeholder="Mis. alasan membutuhkan pendamping"></textarea>' +
     '<div class="galat" id="pndGalat" role="alert"></div><button id="pndKirim" onclick="pndUsulKirim()">Usulkan</button> <button class="s" onclick="tutupDlg()">Batal</button>');
@@ -152,7 +152,7 @@ async function tampilPendamping(pesan) {
   d.usulan.forEach(function (x) {
     h += '<div class="baris" style="cursor:default;align-items:flex-start"><div class="grow"><b>' + esc(x.staff_nama) + '</b> <span class="m">diusulkan mendampingi</span> <b>' + esc(x.wm_nama) + '</b>' +
       '<div class="m">' + esc('Staff pendamping untuk Student ' + x.wm_nama + ' · diusulkan oleh ' + (x.pengusul_nama || x.pj_nama) + (x.alasan ? ' · Alasan: ' + x.alasan : '')) + '</div><div class="galat" id="pndAG_' + esc(x.id) + '" role="alert"></div>' +
-      '<div style="margin-top:8px"><button onclick="pndPutus(\'' + esc(x.id) + '\',\'SETUJU\')">Setujui</button> <button class="s" onclick="pndTolakBuka(\'' + esc(x.id) + '\')">Tolak…</button></div></div></div>';
+      '<div class="m">' + esc(tt('Menunggu persetujuan') + ' ' + x.staff_nama) + '</div></div><button class="s" onclick="pndLepasBuka(\'' + esc(x.id) + '\',\'USUL\',\'A\')">' + esc(tt('Batalkan usulan')) + '</button></div>';
   });
   h += '</div><div class="kartu"><h3 style="margin:0 0 6px">Pendamping aktif</h3>';
   if (!d.aktif.length) { h += '<p class="m">Belum ada pendamping aktif.</p>'; }
@@ -165,7 +165,7 @@ async function tampilPendamping(pesan) {
 async function pndPutus(id, kep, alasan) {
   var g = el('pndAG_' + id); if (g) { g.textContent = ''; }
   var r = await tulisAman('pendamping_putus', {id: id, keputusan: kep, alasan: alasan || '', kode_ketukan: pndKet('p' + id + kep)});
-  if (pndOk(r)) { delete PND.ket['p' + id + kep]; tutupDlg(); admLokal('pnd', id); tampilPendamping(kep === 'SETUJU' ? 'Pendamping disetujui.' : 'Usulan ditolak.'); return; }
+  if (pndOk(r)) { delete PND.ket['p' + id + kep]; tutupDlg(); AP.pndSaya = (AP.pndSaya || []).filter(function (x) { return x.id !== id; }); apPndGambar(); apMuatPnd(); if (typeof segarTindakan === 'function') { segarTindakan(true); } return; }
   delete PND.ket['p' + id + kep];
   if (el('pndGalat')) { el('pndKirim').disabled = false; el('pndGalat').textContent = pesanHasil(r).teks; } else if (g) { g.textContent = pesanHasil(r).teks; }
 }

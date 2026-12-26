@@ -3,7 +3,7 @@
 var AP = {sub: null};
 /* Index 661 (CH-166 tahap 1): menu Approval = menu utama berbentuk tab (Semua | Kehadiran | Laporan | Katalog & Lokasi). Isi tiap tab memakai kartu lama; tab hanya mengatur kartu mana yang tampil. */
 var AP = {tab: 'SEMUA', h: {}};
-function apTabList() { return admApp() ? ['SEMUA', 'REG', 'AKUN', 'PND', 'OPS', 'RWY'] : ['SEMUA', 'KEH', 'LAP', 'KAT', 'PRJ', 'PRF', 'PER', 'RWY']; }
+function apTabList() { return admApp() ? ['SEMUA', 'REG', 'AKUN', 'OPS', 'RWY'] : ['SEMUA', 'KEH', 'LAP', 'KAT', 'PRJ', 'PRF', 'PER', 'PND', 'RWY']; }
 function apNamaTab(k) { return {SEMUA: tt('Semua'), KEH: tt('Kehadiran'), LAP: tt('Laporan'), KAT: tt('Katalog & Lokasi'), PRJ: tt('Project'), PRF: tt('Data anggota'), PER: tt('Perubahan periode'), REG: tt('Registrasi'), AKUN: tt('Akun'), PND: tt('Pendamping'), OPS: tt('Operasi'), RWY: tt('Riwayat')}[k]; }
 function apTabBar() {
   if (apTabList().indexOf(AP.tab) < 0) { AP.tab = 'SEMUA'; }
@@ -12,10 +12,10 @@ function apTabBar() {
 function apTab(k) { if (AP.tab !== k) { AP.tab = k; tampilApproval(); } }
 function apBuka(k) { AP.tab = k; buka('approval'); }   // pintasan dari menu lain (mis. Project) langsung ke tab tertentu
 function apAngka() {   // jumlah yang menunggu per tab, dari data yang sudah dimuat
-  if (admApp()) { return {REG: PEND.registrasi || 0, AKUN: (PEND.perubahan || 0) + (PEND.aktivasi || 0), PND: PEND.pendamping || 0, OPS: PEND.ditahan || 0}; }
+  if (admApp()) { return {REG: PEND.registrasi || 0, AKUN: (PEND.perubahan || 0) + (PEND.aktivasi || 0), OPS: PEND.ditahan || 0}; }
   var a = KH.antre && KH.antre.menunggu ? KH.antre.menunggu.length : 0, ko = (KO.d && KO.kunci === ciTimKunci() && KO.d.menunggu) ? KO.d.menunggu.length : 0;
   var lok = (LOK.d || []).filter(function (x) { return x.status === 'PENDING'; }).length;
-  return {KEH: a + ko, LAP: (AP.nSub || 0) + (AP.nLm || 0), KAT: ((KAT.usul || []).length) + lok, PRJ: TND.project || 0, PRF: AP.nPrf || 0, PER: MS.nTim || 0};
+  return {KEH: a + ko, LAP: (AP.nSub || 0) + (AP.nLm || 0), KAT: ((KAT.usul || []).length) + lok, PRJ: TND.project || 0, PRF: AP.nPrf || 0, PER: MS.nTim || 0, PND: (AP.pndSaya || []).length};
 }
 function apSegarAngka() {
   var n = apAngka(), tot = 0;
@@ -24,7 +24,7 @@ function apSegarAngka() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-aptab="' + k + '"]'), function (b) { var v = n[k] > 99 ? '99+' : String(n[k]); if (b.textContent !== v) { b.textContent = v; } b.hidden = !(n[k] > 0); });   // hanya menulis bila berubah: penulisan memicu pemantau lagi
   });
   var r = el('apRingkas'); if (!r) { return; }
-  var nama = admApp() ? {REG: 'Registrasi (pendaftar baru)', AKUN: 'Akun (perubahan data dan aktivasi ulang)', PND: 'Pendamping (usulan pendamping untuk Student)', OPS: 'Operasi (jadwal yang ditahan)'} : {KEH: 'Kehadiran (Tidak Hadir dan koreksi)', LAP: 'Laporan (Submission dan Laporan Magang menunggu keputusan)', KAT: 'Katalog & Lokasi (usulan Main/Sub/Category dan lokasi)', PRJ: 'Project (anggota lintas tim, revisi Timeline, Laporan Akhir, perpanjangan deadline)', PRF: 'Data anggota (perubahan nama, nomor induk, pendidikan)', PER: 'Perubahan periode (usulan perpanjang, percepat, koreksi dari Student)'};
+  var nama = admApp() ? {REG: 'Registrasi (pendaftar baru)', AKUN: 'Akun (perubahan data dan aktivasi ulang)', OPS: 'Operasi (jadwal yang ditahan)'} : {KEH: 'Kehadiran (Tidak Hadir dan koreksi)', LAP: 'Laporan (Submission dan Laporan Magang menunggu keputusan)', KAT: 'Katalog & Lokasi (usulan Main/Sub/Category dan lokasi)', PRJ: 'Project (anggota lintas tim, revisi Timeline, Laporan Akhir, perpanjangan deadline)', PRF: 'Data anggota (perubahan nama, nomor induk, pendidikan)', PER: 'Perubahan periode (usulan perpanjang, percepat, koreksi dari Student)'};
   var h = '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Ringkasan')) + ' ' + (tot ? '<span class="pill p-wait" style="position:static">' + tot + '</span>' : '') + '</h3>' +
     (tot ? '<p class="m">' + esc(tt('Yang menunggu keputusan Anda. Ketuk satu kelompok untuk membukanya.')) + '</p>' : '<p class="m">' + esc(tt('Tidak ada yang menunggu keputusan Anda.')) + '</p>') +
     '<div class="ap-kt">' + Object.keys(nama).map(function (k) {   // Index 670: kelompok berupa kartu-kartu kecil di dalam kartu Ringkasan
@@ -87,10 +87,11 @@ function tampilApproval() {
     '<div id="apPPrj" hidden><div id="apPrj">' + (AP.h.prj || '') + '</div></div>' +
     '<div id="apPPrf" hidden><div id="apPrf">' + (AP.h.prf || '') + '</div></div>' +
     '<div id="apPPer" hidden><div id="apPer">' + (AP.h.per || '') + '</div></div>' +
+    '<div id="apPPnd" hidden><div id="apPnd">' + (AP.h.pnd || '') + '</div></div>' +
     '<div id="apPRwy" hidden><div id="apRwy">' + (AP.h.rwy || '') + '</div></div></div>';
   if (KO.d && KO.kunci === ciTimKunci() && el('koWadah')) { el('koWadah').innerHTML = koTimHtml(); }   // dari memori seketika, lalu disinkron senyap
   apTampilPanel(); apSegarAngka();
-  khMuatTT(); isMuat(); koMuat(); apMuatSub(); apMuatLm(); apMuatKat(); apMuatLok(); apMuatPrj(); apMuatPrf(); apMuatPer(); apMuatRwy(); apPantau();
+  khMuatTT(); isMuat(); koMuat(); apMuatSub(); apMuatLm(); apMuatKat(); apMuatLok(); apMuatPrj(); apMuatPrf(); apMuatPer(); apMuatPnd(); apMuatRwy(); apPantau();
 }
 /* tanda 'Perlu tindakan' pada kartu menu Approval: kartu yang berisi hitungan menunggu (pil) diberi bingkai merah; hilang bila antrean kosong */
 var AP_OBS = null;
@@ -145,7 +146,7 @@ async function apMuatPrj() {
   var w = el('apPrj'); if (!w) { return; }
   var pm = ambil('proyek_menunggu', {}), rd = await ambil('proyek_daftar', {}), m = await pm;
   if (!el('apPrj')) { return; }
-  if (m.kode_hasil === 'OK') { PJ.menunggu = m.data.menunggu || []; }
+  if (m.kode_hasil === 'OK') { PJ.menunggu = m.data.menunggu || []; PJ.undangan = m.data.undangan || []; }
   if (rd.kode_hasil === 'OK') { PJ.daftar = rd.data.project; }
   apPrjGambar();
 }
@@ -161,6 +162,12 @@ function apPrjGambar() {
       return '<div class="baris" style="cursor:default;align-items:flex-start;flex-wrap:wrap"><div class="grow"><b>' + esc(x.nama) + '</b><div class="m">' + esc(x.project) + ' · ' + esc(tt('diajukan')) + ' ' + esc(x.pemohon.nama) + '</div></div><button type="button" onclick="pjPutusBuka(' + i + ')">' + esc(tt('Putuskan')) + '</button></div>';
     }).join('') : '<p class="m">' + esc(tt('Tidak ada anggota lintas tim yang menunggu.')) + '</p>') + '</div>';
   var lb = {revisi: tt('Revisi Timeline'), pembaruan: tt('Pembaruan Laporan Akhir'), laporan: tt('Review Laporan Akhir'), perpanjangan: tt('Perpanjangan deadline')};
+  var ud = PJ.undangan || [];   // CH-270
+  if (ud.length) {
+    h1 += '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Undangan Staff rekan')) + pil(ud.length) + '</h3><p class="m">' + esc(tt('Bila menerima, hak Anda di Project itu sama dengan Staff pemilik.')) + '</p>' + ud.map(function (x) {
+      return '<div class="baris" style="cursor:default;align-items:flex-start;flex-wrap:wrap"><div class="grow"><b>' + esc(x.project) + '</b><div class="m">' + esc(tt('diundang oleh') + ' ' + x.pemilik.nama) + '</div></div><button type="button" class="s" onclick="apBukaProject(\'' + esc(x.project_id) + '\')">' + esc(tt('Buka Project')) + '</button></div>';
+    }).join('') + '</div>';
+  }
   var h2 = '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Perlu keputusan di halaman Project')) + pil(tot) + '</h3>' +
     (lain.length ? '<p class="m">' + esc(tt('Buka Project lalu putuskan di dalamnya.')) + '</p>' + lain.map(function (x) {
       return '<div class="baris" style="cursor:default;align-items:flex-start;flex-wrap:wrap"><div class="grow"><b>' + esc(nm[x.id] || tt('Project')) + '</b><div class="skp-ch" style="margin-top:4px">' +
@@ -223,11 +230,10 @@ function tampilApprovalAdm() {
     '<div class="ap-w"><div id="apRingkas"></div>' +
     '<div id="apPReg" hidden><div id="apReg">' + (AP.h.reg || '') + '</div></div>' +
     '<div id="apPAkun" hidden><div id="apAkun">' + (AP.h.akun || '') + '</div></div>' +
-    '<div id="apPPnd" hidden><div id="apPnd">' + (AP.h.pnd || '') + '</div></div>' +
     '<div id="apPOps" hidden><div id="apOps">' + (AP.h.ops || '') + '</div></div>' +
     '<div id="apPRwy" hidden><div id="apRwy">' + (AP.h.rwy || '') + '</div></div></div>';
   apTampilPanel(); apSegarAngka();
-  apAdmReg(); apAdmAkun(); apAdmPnd(); apAdmOps(); apMuatRwy(); apPantau();
+  apAdmReg(); apAdmAkun(); apAdmOps(); apMuatRwy(); apPantau();
 }
 function apAdmPil(n) { return n ? ' <span class="pill p-wait" style="position:static">' + n + '</span>' : ''; }
 function admLokal(jenis, id, setuju) {   // Index 735: keputusan Administrator langsung tampil dari data kiriman (item hilang dari daftar tanpa kerangka); server tetap penentu, pembacaan senyap mencocokkan
@@ -235,7 +241,6 @@ function admLokal(jenis, id, setuju) {   // Index 735: keputusan Administrator l
     var tdk = function (x) { return x.id !== id; };
     if (jenis === 'reg') { PSET.daftar = (PSET.daftar || []).filter(tdk); apAdmRegGambar(); }
     else if (jenis === 'pgj') { PGJ.daftar = (PGJ.daftar || []).filter(tdk); apAdmAkunGambar(); }
-    else if (jenis === 'pnd') { AP.pndU = (AP.pndU || []).filter(tdk); apAdmPndGambar(); }
     else if (jenis === 'akt' && SK.d) {
       if (setuju) { SK.d.nonaktif = (SK.d.nonaktif || []).filter(function (x) { return x.person_id !== id; }); }
       else { (SK.d.nonaktif || []).forEach(function (x) { if (x.person_id === id) { x.pengajuan = null; } }); }
@@ -287,19 +292,20 @@ function apAdmAkunGambar() {
   if (!h) { return; }
   var w = el('apAkun'); if (w) { w.innerHTML = h; } AP.h.akun = h; apSegarAngka();
 }
-async function apAdmPnd() {
+/* CH-270: usulan menjadi Staff pendamping Student diputuskan oleh Staff yang diusulkan */
+async function apMuatPnd() {
   var r = await ambil('pendamping_daftar', {}); if (!el('apPnd')) { return; }
   if (r.kode_hasil !== 'OK') { return; }
-  AP.pndU = r.data.usulan || [];
-  apAdmPndGambar();
+  AP.pndSaya = r.data.usulan_saya || [];
+  apPndGambar();
 }
-function apAdmPndGambar() {
-  var u = AP.pndU || [];
-  var h = '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Usulan pendamping untuk Student')) + apAdmPil(u.length) + '</h3>' + (u.length ? u.map(function (x) {
-    return '<div class="baris perlu" style="cursor:default;align-items:flex-start;padding:12px 16px"><div class="grow"><b>' + esc(x.staff_nama) + '</b> <span class="m">diusulkan mendampingi</span> <b>' + esc(x.wm_nama) + '</b><div class="m">' + esc('Staff pendamping untuk Student ' + x.wm_nama + ' · diusulkan oleh ' + (x.pengusul_nama || x.pj_nama) + (x.alasan ? ' · Alasan: ' + x.alasan : '')) + '</div>' +
-      '<div class="galat" id="pndAG_' + esc(x.id) + '" role="alert"></div><div style="margin-top:8px"><button onclick="pndPutus(\'' + esc(x.id) + '\',\'SETUJU\')">Setujui</button> <button class="s" onclick="pndTolakBuka(\'' + esc(x.id) + '\')">Tolak…</button></div></div></div>';
+function apPndGambar() {
+  var u = AP.pndSaya || [];
+  var h = '<div class="kartu"><h3 style="margin:0 0 4px">' + esc(tt('Usulan pendamping Student untuk Anda')) + apAdmPil(u.length) + '</h3>' + (u.length ? u.map(function (x) {
+    return '<div class="baris perlu" style="cursor:default;align-items:flex-start;padding:12px 16px"><div class="grow"><b>' + esc(x.wm_nama) + '</b><div class="m">' + esc(tt('Anda diusulkan menjadi Staff pendamping oleh') + ' ' + (x.pengusul_nama || x.pj_nama) + (x.alasan ? ' · ' + tt('Alasan') + ': ' + x.alasan : '')) + '</div>' +
+      '<div class="galat" id="pndAG_' + esc(x.id) + '" role="alert"></div><div style="margin-top:8px"><button onclick="pndPutus(\'' + esc(x.id) + '\',\'SETUJU\')">' + esc(tt('Setujui')) + '</button> <button class="s" onclick="pndTolakBuka(\'' + esc(x.id) + '\')">' + esc(tt('Tolak')) + '…</button></div></div></div>';
   }).join('') : '<p class="m">' + esc(tt('Tidak ada usulan yang menunggu.')) + '</p>') + '</div>';
-  var w = el('apPnd'); if (w) { w.innerHTML = h; } AP.h.pnd = h; PEND.pendamping = u.length; apSegarAngka();
+  var w = el('apPnd'); if (w) { w.innerHTML = h; } AP.h.pnd = h; apSegarAngka();
 }
 async function apAdmOps() {
   var r = await ambil('operasi_ditahan', {}, {cache: true}); if (!el('apOps')) { return; }
