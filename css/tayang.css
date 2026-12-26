@@ -266,6 +266,28 @@
 .tv .v-mt::after{content:'';position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-110%);animation:v_kilau 1.3s ease-in-out infinite;pointer-events:none}
 .tv .v-mt i{box-shadow:0 0 14px rgba(255,216,115,.7)}
 @keyframes v_kilau{to{transform:translateX(440%)}}
+/* garis lantai menabrak teks: dibuang, cahaya lantai dibuat lembut; sinar di belakang foto memudar bulat (tidak terpotong kotak) */
+.tv .v-lantai::before{display:none}
+.tv .v-lantai{-webkit-mask:linear-gradient(transparent,#000 70%);mask:linear-gradient(transparent,#000 70%)}
+.tv .v-ft .v-ry{inset:-32%;-webkit-mask:radial-gradient(closest-side,#000 55%,transparent);mask:radial-gradient(closest-side,#000 55%,transparent)}
+/* satu layar (lvPas): kolom dan ukuran huruf dihitung otomatis */
+.tv .v-ad.v-pas{position:relative;inset:auto;height:100cqh;min-height:0;overflow:hidden;justify-content:center}
+.tv .v-pas .v-bg2.v-satu{max-width:calc(var(--u)*70);margin-inline:auto}
+.tv .v-pas .v-org{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*1.6)}
+.tv .v-pas .v-org header{justify-content:center}
+.tv .v-pas ol .v-nm{min-width:0}
+/* Leaderboard: foto kecil + angka peringkat, baris ringkas, judul menempel saat digulir */
+.tv .v-pp li,.tv .v-pp li.v-m1,.tv .v-pp li.v-m2,.tv .v-pp li.v-m3{grid-template-columns:calc(var(--u)*7.4) minmax(0,1fr) auto;height:auto;min-height:calc(var(--u)*5.9);padding-block:calc(var(--u)*.45)}
+.tv .v-pp .v-ft2{position:relative;justify-self:center;width:calc(var(--u)*5);height:calc(var(--u)*5);border-radius:50%;padding:calc(var(--u)*.3);background:var(--g,rgba(255,255,255,.35))}
+.tv .v-pp .v-bulat{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 25%,#1c8f86,#05333a);font:900 calc(var(--u)*2.2) Montserrat,sans-serif}
+.tv .v-pp .v-bulat .avt{width:100%;height:100%;margin:0;border:0;border-radius:50%;background:none;color:#fff;font:inherit}
+.tv .v-pp .v-ft2 em{position:absolute;right:calc(var(--u)*-.8);bottom:calc(var(--u)*-.4);min-width:calc(var(--u)*2.5);height:calc(var(--u)*2.5);padding-inline:calc(var(--u)*.4);border-radius:99px;display:grid;place-items:center;font:900 calc(var(--u)*1.6) Montserrat,sans-serif;font-style:normal;color:#1d1503;background:var(--g,#e6f4f1);box-shadow:0 0 0 calc(var(--u)*.22) #04252b}
+.tv .v-pp .v-nm{font-size:calc(var(--u)*2.4)}.tv .v-pp small{font-size:calc(var(--u)*1.55)}
+.tv .v-pp li>b,.tv .v-pp li.v-m1>b{font-size:calc(var(--u)*3.5)}
+.tv .v-ad.v-pp.v-gulir{height:auto;min-height:100cqh;overflow:visible;justify-content:flex-start;padding-top:0}
+.tv .v-pp>div:first-child{position:sticky;top:0;z-index:3;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding-block:calc(var(--u)*1)}
+.tv .v-pp.v-gulir>div:first-child{background:linear-gradient(#04252b 78%,rgba(4,37,43,0))}
+.tv .v-pp.v-pas ol{max-width:calc(var(--u)*150);margin-inline:auto}
 /* gerbang kode (/reveal) */
 .tamu.tv>.v-st{position:fixed}.tamu.tv .tamu-info{z-index:1}.tamu.tv .tamu-krt{--u:min(.62vw,1.05vh);container-type:normal;position:relative;width:100%;height:min(80vh,44vw)}
 .tamu.tv .tamu-krt .v-bk{padding-bottom:0}.tamu.tv .tamu-ttk{display:none}

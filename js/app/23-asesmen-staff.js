@@ -977,9 +977,9 @@ function lvIsi(l) {
     return '<div class="v-ad v-bh lv-bhs">' + kepala + '<div class="v-bg2' + (jm === 1 ? ' v-satu' : (jm > 2 ? ' v-banyak' : '')) + '">' + kt + '</div></div>';
   }
   var br = l.baris || [], nb = br.length;
-  return '<div class="v-ad v-pp lv-bhs"><div>' + vHr('Leaderboard', 6.6) + '<p class="v-k v-ms" style="--t:.5s">' + esc(tt('Setiap usaha ikut dihitung')) + '</p></div><ol>' + br.map(function (x, i) {
+  return '<div class="v-ad v-pp lv-bhs"><div>' + vHr('Leaderboard', 6.6) + '</div><ol>' + br.map(function (x, i) {
     var md = x.nomor && x.nomor <= 3 ? 'v-m' + x.nomor : (x.nomor ? '' : 'v-tk');
-    return '<li class="' + md + '" style="--t:' + (.35 + Math.min(nb - 1 - i, 14) * .12).toFixed(2) + 's;--v:' + Math.max(0, Math.min(100, Number(x.skor) || 0)) + '"><span class="v-no">' + (x.nomor ? x.nomor : '–') + '</span><span class="v-nm">' + esc(x.nama) + '<small>' + (x.nomor ? esc(tt('Attendance')) + ' ' + skpAngka(x.att) + ' · ' + esc(tt('Submission')) + ' ' + skpAngka(x.sub) + ' · ' + esc(tt('Assessment')) + ' ' + skpAngka(x.ass) : esc(tt('Belum masuk peringkat'))) + '</small></span><b>' + skpAngka(x.skor) + '</b></li>';
+    return '<li class="' + md + '" style="--t:' + (.35 + Math.min(nb - 1 - i, 14) * .12).toFixed(2) + 's;--v:' + Math.max(0, Math.min(100, Number(x.skor) || 0)) + '"><span class="v-ft2"><span class="v-bulat">' + vAvt(x) + '</span><em>' + (x.nomor ? x.nomor : '–') + '</em></span><span class="v-nm">' + esc(x.nama) + '<small>' + (x.nomor ? esc(tt('Attendance')) + ' ' + skpAngka(x.att) + ' · ' + esc(tt('Submission')) + ' ' + skpAngka(x.sub) + ' · ' + esc(tt('Assessment')) + ' ' + skpAngka(x.ass) : esc(tt('Belum masuk peringkat'))) + '</small></span><b>' + skpAngka(x.skor) + '</b></li>';
   }).join('') + '</ol></div>';
 }
 function lvLabelLanjut() {
@@ -1026,6 +1026,40 @@ function lvBhTap(b) {
   clearTimeout(b._tm); b._tm = setTimeout(function () { b.classList.remove('on'); }, 4500);
 }
 function lvBhBatal() { clearTimeout(LV.bhTm); if (LV.bhRaf) { cancelAnimationFrame(LV.bhRaf); } LV.bhRaf = 0; LV.bhTm = 0; }
+function lvPas(isi) {   // Badge Holders & Leaderboard selalu satu layar di layar mendatar: coba beberapa jumlah kolom, pilih yang hurufnya paling besar tanpa terpotong
+  var k = isi && isi.querySelector('.pnt-ad:not(.lv-kel) .lv-bhs'); if (!k) { return; }
+  var g = k.querySelector('.v-bg2') || k.querySelector('ol'); if (!g) { return; }
+  var daftar = g.tagName === 'OL', n = g.children.length;
+  k.classList.remove('v-pas', 'v-gulir'); k.style.removeProperty('--u'); g.style.gridTemplateColumns = g.style.gridTemplateRows = g.style.gridAutoFlow = '';
+  if (!n || isi.clientWidth <= isi.clientHeight) { if (daftar) { k.classList.add('v-gulir'); } return; }   // HP tegak: tetap digulir
+  var t = document.createElement('i'); t.style.cssText = 'position:absolute;width:calc(var(--u) * 100);height:0'; k.appendChild(t); var u0 = t.offsetWidth / 100; t.remove(); if (!u0) { return; }
+  k.classList.add('v-pas');
+  var muat = function () {
+    var c = getComputedStyle(k), sela = parseFloat(c.rowGap) || 0, h = 0, i, a = k.children;
+    for (i = 0; i < a.length; i++) { h += a[i].offsetHeight + (i ? sela : 0); }
+    if (h > k.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) + 1) { return false; }
+    if (daftar) { for (i = 0; i < n; i++) { var li = g.children[i], nm = li.querySelector('.v-nm'), sk = li.querySelector('b'); if ((nm && nm.offsetHeight > li.clientHeight) || li.scrollWidth > li.clientWidth + 2 || (nm && sk && nm.offsetLeft + nm.offsetWidth > sk.offsetLeft + 2)) { return false; } } }
+    return true;
+  };
+  var pasang = function (kol) {
+    g.style.gridTemplateColumns = 'repeat(' + kol + ',minmax(0,1fr))';
+    if (daftar) { g.style.gridAutoFlow = 'column'; g.style.gridTemplateRows = 'repeat(' + Math.ceil(n / kol) + ',auto)'; }
+  };
+  var cari = function (kol, min) {   // ukuran terbesar (maks 1) yang muat dengan jumlah kolom ini
+    pasang(kol); var bawah = min, atas = 1, i;
+    for (i = 0; i < 8; i++) { var s = i ? (bawah + atas) / 2 : 1; k.style.setProperty('--u', (u0 * s) + 'px'); if (muat()) { bawah = s; if (s === 1) { break; } } else { atas = s; } }
+    k.style.setProperty('--u', (u0 * bawah) + 'px'); return {s: bawah, kol: kol, muat: muat()};
+  };
+  var terbaik = null, kol, h;
+  if (daftar) {   // Leaderboard: 1 kolom untuk tim kecil, 2 kolom bila banyak; bila masih tidak muat pada ukuran terbaca, digulir dengan judul menempel
+    h = cari(n <= 6 ? 1 : 2, .8);
+    if (!h.muat) { pasang(h.kol); k.style.setProperty('--u', (u0 * .8) + 'px'); k.classList.remove('v-pas'); k.classList.add('v-gulir'); }
+    return;
+  }
+  for (kol = 1; kol <= Math.min(n, 6); kol++) { h = cari(kol, .2); if (!terbaik || h.s > terbaik.s + .02) { terbaik = h; } }
+  pasang(terbaik.kol); k.style.setProperty('--u', (u0 * terbaik.s) + 'px');
+}
+window.addEventListener('resize', function () { clearTimeout(LV.pasT); LV.pasT = setTimeout(function () { if (el('lvIsi')) { lvPas(el('lvIsi')); } }, 200); });
 function lvBhGulir() {
   var isi = el('lvIsi'), k = isi && isi.querySelector('.pnt-ad:not(.lv-kel) .lv-bhs'); if (!k || k._g || awKurang()) { return; } k._g = 1;
   lvBhBatal();
@@ -1055,7 +1089,7 @@ function lvRender() {
   if (l.tipe === 'bumper') { lvBumper(true, LV.peran === 'STAFF' ? tt('Semua siap. Tekan Mulai tayangan') : tt('Nunggu aba-aba dari Staff…'), 100); }
   else if (el('lvBump') && !(BP && BP.selesai)) { lvBumper(false); }
   var isi = el('lvIsi'); lvGanti(isi, lvIsi(l), l); awPasang(l); vPas(isi); lv3dJalan(isi);
-  if ((l.tipe === 'badges' && l.pemegang) || l.tipe === 'papan') { lvBhGulir(); } else { lvBhBatal(); }
+  if ((l.tipe === 'badges' && l.pemegang) || l.tipe === 'papan') { lvPas(isi); lvBhGulir(); } else { lvBhBatal(); }
   var n = LV.total, dots = ''; for (var j = 1; j <= n; j++) { dots += '<i class="' + (j === LV.step ? 'on' : (j < LV.step ? 'ok' : '')) + '"></i>'; }
   var nav = el('lvNav'); nav.style.display = '';
   if (LV.peran === 'STAFF') {
@@ -1070,7 +1104,7 @@ function lvNavAktif() {   // tombol Lanjut/Mundur di layar Staff menyala kembali
   var nv = el('lvNav'); if (!nv) { return; }
   var b = nv.querySelector('.lv-p'); if (b) { b.disabled = false; }
 }
-function lvTikHenti() { if (LV.tk) { cancelAnimationFrame(LV.tk); LV.tk = 0; } LV.tkId = (LV.tkId || 0) + 1; }
+function lvTikHenti() { clearTimeout(LV.kenaT); if (LV.tk) { cancelAnimationFrame(LV.tk); LV.tk = 0; } LV.tkId = (LV.tkId || 0) + 1; }
 // Acak nama: jeda tiap nama membesar bertahap (cepat di awal, melambat di akhir) dan jumlah/jedanya dihitung supaya nama terakhir (pemenang) jatuh tepat pada LV.at.
 function acRng(a) { return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function acJadwal(D) {
@@ -1118,13 +1152,15 @@ function lvTik() {
   lvTikHenti(); var l = LV.cur, id = LV.tkId; if (!l || l.tipe !== 'juara' || !el('acKartu')) { return; }
   var D = (l.cd || 4) * 1000, cand = acKandidat(l), jad = (!awKurang() && cand.length) ? acJadwal(D) : null, urut = jad ? acUrut(cand, jad.N, LV.step * 7919 + (l.nomor || 0) * 31 + (LV.total || 0)) : [], last = -1, fase = '';
   if (jad && l.anggota && !l.tersembunyi) { urut[jad.N - 1] = l.anggota; }   // gulungan berhenti di nama pemenang
+  // Pengaman: pemenang tetap ditampilkan tepat waktu walau animasi gulungan berhenti (layar tidak aktif, HP lambat, atau galat saat menggambar).
+  LV.kenaT = setTimeout(function () { if (id === LV.tkId) { acKena(l); } }, Math.max(0, LV.at - lvNow()) + 350);
   (function frame() {
     if (id !== LV.tkId || !el('acKartu')) { return; }
     var rem = LV.at - lvNow();
     if (rem <= 0) { acKena(l); return; }
     if (jad && rem <= D) {
       var e = D - rem, k = last < 0 ? 0 : last; while (k + 1 < jad.N && jad.t[k + 1] <= e) { k++; }
-      if (k !== last) { last = k; acTampil(urut, k, jad.N, jad.d[k]); }
+      if (k !== last) { last = k; try { acTampil(urut, k, jad.N, jad.d[k]); } catch (x) {} }
       var f = e < D / 3 ? '3' : (e < D * 2 / 3 ? '2' : '1'), L = el('lvL'); if (f !== fase && L) { fase = f; L.setAttribute('data-cd', f); }   // cahaya menyempit seiring acak mendekati akhir
     }
     LV.tk = requestAnimationFrame(frame);
