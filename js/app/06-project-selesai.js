@@ -820,3 +820,48 @@ function mlSelesai() {
 /* CH-235 */ KAMUS["Project sudah Selesai. Perubahan Anda langsung tersimpan."] = "This Project is completed. Your changes are saved right away."; KAMUS["Anggota tim yang masih Active dapat mengubah Project ini lagi. Status tetap Selesai. Tertutup sendiri setelah 3 hari."] = "Active team members can edit this Project again. It stays Completed and closes by itself after 3 days.";
 KAMUS["Perubahan oleh Staff"] = "Change by Staff"; KAMUS["Diubah oleh"] = "Changed by";
 Object.assign(KAMUS, {'pilih Saya bila Anda yang memimpin': 'choose Me if you lead it', 'Unggah Laporan Akhir': 'Upload Final Report', 'Unggah laporan': 'Upload report', 'Belum ada Laporan Akhir. Unggah satu berkas PDF untuk menyelesaikan Project.': 'No Final Report yet. Upload one PDF to complete the Project.', 'Satu berkas PDF, maksimal 20 MB. Anda tidak perlu menyetujui laporan sendiri. Bila ada anggota tim Staff lain, Staff tersebut mereview; bila tidak ada, Project langsung Selesai.': 'One PDF, max 20 MB. You do not approve your own report. If another Staff\'s team member is involved, that Staff reviews it; otherwise the Project is completed right away.'});
+
+/* ---------- CH-270: Staff rekan Project dan ambil alih Leader ---------- */
+Object.assign(KAMUS, {'Staff rekan': 'Co-Staff', 'menunggu': 'pending', 'Undang Staff rekan': 'Invite co-Staff', 'Undang': 'Invite', 'Keluarkan': 'Remove', 'Terima': 'Accept', 'Keluar dari Staff rekan': 'Leave as co-Staff', 'Ambil alih Leader': 'Take over as Leader', 'Undangan Staff rekan': 'Co-Staff invitations', 'diundang oleh': 'invited by',
+  'Bila menerima, hak Anda di Project itu sama dengan Staff pemilik.': 'If you accept, you get the same rights as the owner Staff in that Project.', 'Anda diundang sebagai Staff rekan Project ini.': 'You are invited as co-Staff of this Project.', 'Anda akan memimpin Project ini. Leader lama menjadi Member.': 'You will lead this Project. The previous Leader becomes a Member.',
+  'Staff yang diundang bergabung setelah ia setuju, dengan hak yang sama seperti Staff pemilik.': 'The invited Staff joins after accepting, with the same rights as the owner Staff.', 'Tidak ada Staff yang dapat diundang.': 'No Staff available to invite.', 'Pilih Staff': 'Choose Staff', 'Usulan pendamping Student untuk Anda': 'Student companion requests for you', 'Anda diusulkan menjadi Staff pendamping oleh': 'You were proposed as companion Staff by', 'Batalkan usulan': 'Cancel proposal'});
+function pjRekanHtml(d) {
+  var l = d.rekan || [];
+  if (!d.rekan_undang && !(d.rekan_keluarkan && l.length)) { return ''; }
+  return '<div style="margin-top:14px"><div class="pn-st"><h3 style="margin:0">' + esc(tt('Staff rekan')) + '</h3><span class="grow"></span>' + (d.rekan_undang ? '<button type="button" class="s" style="margin:0" onclick="pjRekanBuka()">' + esc(tt('Undang')) + '</button>' : '') + '</div>' +
+    l.map(function (x) {
+      return '<div class="baris" style="cursor:default"><div class="grow"><b>' + esc(x.nama) + '</b>' + (x.status === 'MENUNGGU' ? ' <span class="pn-chip pn-k1">' + esc(tt('Menunggu persetujuan')) + '</span>' : '') + '</div>' +
+        (d.rekan_keluarkan ? '<button type="button" class="s" style="margin:0" onclick="pjRekanTanya(\'KELUARKAN\',\'' + esc(x.id) + '\')">' + esc(tt(x.status === 'MENUNGGU' ? 'Batalkan' : 'Keluarkan')) + '</button>' : '') + '</div>';
+    }).join('') + '</div>';
+}
+function pjRekanBanner(d) {
+  if (d.rekan_saya === 'MENUNGGU') { return '<div class="pj-bn"><b>' + esc(tt('Anda diundang sebagai Staff rekan Project ini.')) + '</b><br><span class="m">' + esc(tt('Bila menerima, hak Anda di Project itu sama dengan Staff pemilik.')) + '</span><div style="margin-top:8px"><button type="button" onclick="pjRekanTanya(\'SETUJU\')">' + esc(tt('Terima')) + '</button> <button type="button" class="s" onclick="pjRekanTanya(\'TOLAK\')">' + esc(tt('Tolak')) + '</button></div></div>'; }
+  if (d.rekan_saya === 'AKTIF') { return '<div class="pj-bn"><button type="button" class="s" style="margin:0" onclick="pjRekanTanya(\'KELUAR\')">' + esc(tt('Keluar dari Staff rekan')) + '</button></div>'; }
+  return '';
+}
+function pjRekanTanya(tindakan, pid) {
+  var j = {SETUJU: 'Terima', TOLAK: 'Tolak', KELUAR: 'Keluar dari Staff rekan', KELUARKAN: 'Keluarkan'}[tindakan];
+  PJ.ketukan = uuid();
+  dlg('<h3>' + esc(tt(j)) + '?</h3><p class="m">' + esc((PJ.det || {}).nama || '') + '</p><div class="galat" id="pjGalat" role="alert"></div><button id="pjKirim" onclick="pjRekanKirim(\'' + tindakan + '\',\'' + esc(pid || '') + '\')">' + esc(tt(j)) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
+}
+async function pjRekanKirim(tindakan, pid) {
+  var ok = await pjTulisTim('proyek_rekan_ubah', {tindakan: tindakan, person_id: pid});
+  if (!ok) { return; }
+  PJ.undangan = (PJ.undangan || []).filter(function (x) { return x.project_id !== PJ.id; });
+  if (tindakan === 'TOLAK' || tindakan === 'KELUAR') { PJ.daftar = null; pjKembali(); }
+  if (typeof segarTindakan === 'function') { segarTindakan(true); }
+}
+async function pjRekanBuka() {
+  PJ.ketukan = uuid();
+  dlg('<h3>' + esc(tt('Undang Staff rekan')) + '</h3>' + skBaris() + skBaris());
+  var r = await ambil('proyek_rekan_daftar', {project_id: PJ.id}, {langsung: true});
+  if (r.kode_hasil !== 'OK') { dlg('<h3>' + esc(tt('Undang Staff rekan')) + '</h3><p class="galat">' + esc(pesanHasil(r).teks) + '</p><button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>'); return; }
+  var c = r.data.calon || [];
+  dlg('<h3>' + esc(tt('Undang Staff rekan')) + '</h3><p class="m">' + esc(tt('Staff yang diundang bergabung setelah ia setuju, dengan hak yang sama seperti Staff pemilik.')) + '</p>' +
+    (c.length ? '<label for="pjRekan">' + esc(tt('Pilih Staff')) + '</label><select id="pjRekan">' + c.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.nama) + '</option>'; }).join('') + '</select>' : '<p class="m">' + esc(tt('Tidak ada Staff yang dapat diundang.')) + '</p>') +
+    '<div class="galat" id="pjGalat" role="alert"></div>' + (c.length ? '<button id="pjKirim" onclick="pjTulisTim(\'proyek_rekan_ubah\',{tindakan:\'UNDANG\',person_id:el(\'pjRekan\').value})">' + esc(tt('Undang')) + '</button> ' : '') + '<button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
+}
+function pjAmbilAlih() {
+  PJ.ketukan = uuid();
+  dlg('<h3>' + esc(tt('Ambil alih Leader')) + '?</h3><p class="m">' + esc(tt('Anda akan memimpin Project ini. Leader lama menjadi Member.')) + '</p><div class="galat" id="pjGalat" role="alert"></div><button id="pjKirim" onclick="pjTulisTim(\'proyek_leader_ganti\',{person_id:PJ.det.saya_id})">' + esc(tt('Ambil alih Leader')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
+}

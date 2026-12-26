@@ -235,7 +235,7 @@ function menuNotifAda(k) {   // menu tujuan hanya dibuka bila memang tersedia un
 function tujuanNotif(n) {
   var adm = (MODE === 'ADMINISTRATOR'), st = !adm && khStaff(), isi = String(n.nama_item || '');
   // CH-250: yang menunggu keputusan diarahkan ke tab Approval tempat memutuskannya
-  if (n.jenis === 'N-90') { return adm ? "apBuka('PND')" : ''; }
+  if (n.jenis === 'N-90') { return adm ? '' : "apBuka('PND')"; }
   if (n.jenis === 'N-31' || n.jenis === 'N-33') { return st ? "apBuka('KEH')" : ''; }
   if (n.jenis === 'N-37') { return st ? "apBuka('SEMUA')" : ''; }
   if (n.jenis === 'N-85') { return st ? "apBuka('PER')" : ''; }
