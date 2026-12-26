@@ -457,7 +457,7 @@ function lvLayarPenuh() {
 }
 function lvBuatLapis(peran) {
   var L = el('lvL'); if (L) { return L; }
-  LV.s = null; LV.kode = ''; LV.sent = 0; LV.want = 0; LV.mini = false; LV.mnSrv = false; LV.miniWant = false; LV.miniSent = false; LV.mulaiId = 0; LV.peran = peran; LV.cur = null; LV.seq = -1; LV.at = 0; LV.step = 0; LV.total = 0; LV.selesai = false; LV.putus = 0; LV.akhir = 0; LV.pend = false; LV.pendSeq = -1;
+  LV.s = null; LV.kode = ''; LV.sent = 0; LV.want = 0; LV.mini = false; LV.mnSrv = false; LV.miniWant = false; LV.miniSent = false; LV.selesai = false; LV.mulaiId = 0; LV.peran = peran; LV.cur = null; LV.seq = -1; LV.at = 0; LV.step = 0; LV.total = 0; LV.selesai = false; LV.putus = 0; LV.akhir = 0; LV.pend = false; LV.pendSeq = -1;
   L = document.createElement('div'); L.id = 'lvL'; L.className = 'pnt lv tv'; L.setAttribute('role', 'dialog'); L.setAttribute('aria-modal', 'true'); L.setAttribute('aria-label', tt('Tayang hasil bulanan'));
   var ikon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
   L.innerHTML = '<div class="pnt-bar"><span class="pnt-tag" id="lvTag">' + esc(tt('Live')) + '</span><span class="lv-tb">' + (peran === 'STAFF' ? '<button type="button" class="lv-ak" id="lvAk" onclick="lvAkhiri()">' + esc(tt('Tutup tayangan')) + '</button>' : '') +
