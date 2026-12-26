@@ -297,4 +297,5 @@
 .tamu.tv .tamu-piala .v-ob{width:130px;height:130px;margin:0 auto 34px}
 @media(max-width:899px){.tamu.tv .tamu-krt{--u:min(1.7vw,.7vh);height:36vh}.tamu.tv .tamu-krt .v-bk .v-ob,.tamu.tv .tamu-krt .v-tg3{display:none}.tamu.tv .tamu-piala .v-ob{width:96px;height:96px;margin-bottom:24px}}
 @media(max-height:640px){.tamu.tv .tamu-piala{display:none}}
+.tamu.tv .tamu-tmt{grid-column:1/-1;justify-self:center;align-self:center;margin:auto;text-align:center;max-width:min(440px,92vw)}.tamu.tv .tamu-tmt h2{margin:0;font:800 24px/1.3 Montserrat,sans-serif;color:#fff}
 @media(prefers-reduced-motion:reduce){.tv *,.tv *::before,.tv *::after{animation:none!important;transition:none!important}.tv .v-sapu{display:none}}

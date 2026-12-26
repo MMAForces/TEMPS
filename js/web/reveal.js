@@ -50,6 +50,12 @@ var TAMU = (function () {
     lvIkut();
     kirim({tiket: tiket, foto: 1}).then(function (f) { if (f && f.kode_hasil === 'OK' && f.data.foto) { fotoTerima({foto: f.data.foto}); fotoTempel(); } }).catch(function () {});
   }
+  function tamat() {   // Staff menutup tayangan: coba tutup tab; browser hanya mengizinkan bila tab dibuka dari tautan, selain itu layar penutup tetap tampil
+    clearTimeout(putar); var w = el('tamu'); if (!w) { return; }
+    w.innerHTML = vStage() + '<div class="tamu-k tamu-tmt" role="status"><div class="tamu-merek"><img src="/api/ikon?u=192" alt="" width="46" height="46" onerror="this.onerror=null;this.src=\'/img/ikon-192.png\'"><b>TEMPS</b></div><div class="tamu-piala">' + vOb('t', 12, 0, 200) + '</div><h2>' + esc(tt('Tayangan selesai, terima kasih.')) + '</h2><p>' + esc(tt('Tab ini boleh ditutup.')) + '</p></div>';
+    w.hidden = false; lv3dJalan(w); try { var fx = vFx(w); if (w._fx) { w._fx.mati = true; } w._fx = fx; } catch (e) {}
+    try { window.close(); } catch (e) {}
+  }
   function tutupAkun() { akun = false; clearTimeout(putar); document.removeEventListener('keydown', esk); var w = el('tamu'); if (w && !aktif) { w.remove(); } }
   function esk(e) { if (e.key === 'Escape') { tutupAkun(); } }
   return {
@@ -61,9 +67,10 @@ var TAMU = (function () {
       if (aksi !== 'tayang_ikut') { return {kode_hasil: 'DITOLAK', data: {}}; }
       return kirim(Object.assign({}, data, {tiket: tiket}));
     },
-    selesai: function () { if (!tiket) { return; } tiket = ''; gambar(LV.selesai ? tt('Tayangan sudah ditutup.') : ''); },
+    selesai: function () { if (!tiket) { return; } tiket = ''; if (LV.selesai) { tamat(); } else { gambar(''); } },
     mulai: function () { document.body.className = 'tamu-mode'; gambar(''); }
   };
 })();
 KAMUS["Masukkan kode tayangan dari Staff."] = "Enter the show code from your Staff."; KAMUS["Kode tayangan"] = "Show code"; KAMUS["Tonton"] = "Watch"; KAMUS["Kode terdiri dari 6 angka."] = "The code has 6 digits."; KAMUS["Memeriksa kode…"] = "Checking code…"; KAMUS["Belum terhubung. Coba lagi."] = "Not connected. Try again."; KAMUS["Penonton sudah penuh."] = "The audience is full."; KAMUS["Kode salah atau tayangan belum dimulai."] = "Wrong code, or the show has not started."; KAMUS["Tayangan sudah ditutup."] = "The show has ended."; KAMUS["Kode tonton"] = "Watch code";
+KAMUS["Tayangan selesai, terima kasih."] = "The show is over, thank you."; KAMUS["Tab ini boleh ditutup."] = "You can close this tab.";
 KAMUS["Seluruh tim"] = KAMUS["Seluruh tim"] || "The whole team"; KAMUS["Podium dan papan peringkat"] = "Podium and leaderboard"; KAMUS["Di mana posisimu?"] = "Where do you stand?";
