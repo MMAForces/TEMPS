@@ -104,9 +104,10 @@ function kuLukis(d, ucapan) {
   y += fs / 2 + 22 - fs * 1.15;
   if (d.sub) { teks(d.sub, 540, y + 2, '700 27px "DM Sans", sans-serif', '#ffe3a0', 'center', 700); y += 40; }
   // ucapan: huruf dikecilkan bila panjang agar tidak menabrak penutup
-  var fu = 28, bu, atas = y + 14, batas = 1136; for (;;) { x.font = '400 ' + fu + 'px "DM Sans", sans-serif'; bu = kuBaris(x, ucapan, 860); if (atas + bu.length * fu * 1.5 <= batas || fu <= 18) { break; } fu -= 1; }
+  var fu = 28, bu, atas = y + 14, batas = 1124; for (;;) { x.font = '400 ' + fu + 'px "DM Sans", sans-serif'; bu = kuBaris(x, ucapan, 860); if (atas + bu.length * fu * 1.5 <= batas || fu <= 18) { break; } fu -= 1; }
   bu.forEach(function (z, i) { teks(z, 540, atas + fu * .8 + i * fu * 1.5, '400 ' + fu + 'px "DM Sans", sans-serif', '#eafff7', 'center', 940); });
-  teks('Salam hangat,', 540, 1170, '400 25px "DM Sans", sans-serif', '#d5ebe4'); teks('Segenap Tim', 540, 1205, '700 31px "DM Sans", sans-serif', '#eafff7');
+  var ttd = Math.min(atas + bu.length * fu * 1.5 + 32, 1156);   // penutup mengikuti akhir ucapan, tetap berjarak dari pojok bawah
+  teks('Salam hangat,', 540, ttd, '400 25px "DM Sans", sans-serif', '#d5ebe4'); teks('Segenap Tim', 540, ttd + 35, '700 31px "DM Sans", sans-serif', '#eafff7');
   // pojok bawah: perusahaan (kiri) dan TEMPS (kanan); tinggi logo = tinggi dua baris tulisan
   var tx = 40;
   if (d.logo) { x.fillStyle = '#fff'; kotak(40, 1268, 42, 42, 10); x.fill(); var sk = Math.min(34 / d.logo.width, 34 / d.logo.height); x.drawImage(d.logo, 61 - d.logo.width * sk / 2, 1289 - d.logo.height * sk / 2, d.logo.width * sk, d.logo.height * sk); tx = 93; }
