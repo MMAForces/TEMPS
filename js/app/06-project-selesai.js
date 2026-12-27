@@ -669,7 +669,7 @@ setInterval(function () { if (autoSyncBoleh()) { sinkronManual(); } }, AUTO_SYNC
 var LOT = {q: [], tm: 0, maks: 4, jeda: 30, tolak: {}};
 function lotBoleh(aksi, opsi) {
   return !!(opsi && opsi.senyap) && !opsi.publik && !opsi.tanpaUlang && !opsi.batasMs && !opsi.lot_ && !LOT.tolak[aksi]
-    && !(window.TEMPS_CONFIG && window.TEMPS_CONFIG.LOT === false) && CA_BACA.test(aksi) && !/(_gambar|_kecil)$/.test(aksi) && aksi !== 'siapa_saya';
+    && !(window.TEMPS_CONFIG && window.TEMPS_CONFIG.LOT === false) && CA_BACA.test(aksi) && !/(_gambar|_kecil)$/.test(aksi) && !/^(siapa_saya|slide_hero_daftar|logo_lihat)$/.test(aksi);   // Web 1272: aksi publik tidak boleh digabung (server menolak seluruh gabungan)
 }
 function lotMasuk(aksi, data, opsi) {
   return new Promise(function (ok, gagal) {

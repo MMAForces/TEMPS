@@ -951,7 +951,7 @@ function lvJuara(x) {   // halaman pemenang
 }
 function lvAcakHtml(n) {   // gulungan nama sebelum pemenang jatuh
   var c = n === 1 || n === 2 ? n : 3;
-  return '<div class="v-ad v-ac" id="acKartu"><p class="v-G v-lg v-m' + c + ' v-no" style="--z:7">#' + n + '</p><p class="v-k" style="font-size:calc(var(--u)*3)">' + esc(n === 1 ? tt('And the crown goes to…') : tt('And the award goes to…')) + '</p><div class="v-rel v-m' + c + '"></div><div class="v-rl"><div id="rl"><span>&nbsp;</span><span>• • •</span><span>&nbsp;</span></div></div><div class="v-rel v-m' + c + '"></div></div>';
+  return '<div class="v-ad v-ac" id="lvAcak"><p class="v-G v-lg v-m' + c + ' v-no" style="--z:7">#' + n + '</p><p class="v-k" style="font-size:calc(var(--u)*3)">' + esc(n === 1 ? tt('And the crown goes to…') : tt('And the award goes to…')) + '</p><div class="v-rel v-m' + c + '"></div><div class="v-rl"><div id="rl"><span>&nbsp;</span><span>• • •</span><span>&nbsp;</span></div></div><div class="v-rel v-m' + c + '"></div></div>';
 }
 function lvPodium(top3) {
   var per = {}; top3.forEach(function (x) { per[x.nomor] = per[x.nomor] || x; });
@@ -1159,20 +1159,22 @@ function acTampil(urut, k, N, dur) {
   awKlik(k, N);
 }
 function acKena(l) {   // waktu reveal: ganti gulungan dengan halaman pemenang
-  if (!el('acKartu')) { return; } lvTikHenti(); lvNavAktif();
+  if (!el('lvAcak')) { return; } lvTikHenti(); lvNavAktif();
   if (l.tersembunyi || !l.anggota) {   // data belum terbuka di layar ini: menunggu (lvRender menggambar halaman begitu data tiba)
     if (LV.peran === 'ANGGOTA' && !LV.req) { lvLoop(); } return;
   }
   lvRender();
 }
+/* Web 1272: kotak acak nama memakai id sendiri (lvAcak). Dulu sama dengan kartu Acara Mendatang di Beranda (acKartu), sehingga di layar anggota yang membuka tayangan dari Beranda
+   halaman pemenang digambar ulang tanpa henti sampai galat 'Maximum call stack' (terasa macet saat pemenang muncul). */
 function lvTik() {
-  lvTikHenti(); var l = LV.cur, id = LV.tkId; if (!l || l.tipe !== 'juara' || !el('acKartu')) { return; }
+  lvTikHenti(); var l = LV.cur, id = LV.tkId; if (!l || l.tipe !== 'juara' || !el('lvAcak')) { return; }
   var D = (l.cd || 4) * 1000, cand = acKandidat(l), jad = (!awKurang() && cand.length) ? acJadwal(D) : null, urut = jad ? acUrut(cand, jad.N, LV.step * 7919 + (l.nomor || 0) * 31 + (LV.total || 0)) : [], last = -1, fase = '';
   if (jad && l.anggota && !l.tersembunyi) { urut[jad.N - 1] = l.anggota; }   // gulungan berhenti di nama pemenang
   // Pengaman: pemenang tetap ditampilkan tepat waktu walau animasi gulungan berhenti (layar tidak aktif, HP lambat, atau galat saat menggambar).
   LV.kenaT = setTimeout(function () { if (id === LV.tkId) { acKena(l); } }, Math.max(0, LV.at - lvNow()) + 350);
   (function frame() {
-    if (id !== LV.tkId || !el('acKartu')) { return; }
+    if (id !== LV.tkId || !el('lvAcak')) { return; }
     var rem = LV.at - lvNow();
     if (rem <= 0) { acKena(l); return; }
     if (jad && rem <= D) {

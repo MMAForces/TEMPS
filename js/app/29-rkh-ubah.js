@@ -191,13 +191,13 @@ function rkSubmitKonfirm() {
     '<div class="galat" id="rkGalat"></div><button id="rkKirim" onclick="rkSubmit()">' + (ulang ? 'Ya, Submit ulang sekarang' : 'Submit sekarang') + '</button> <button class="s" onclick="tutupDlg()">Batal</button>');
 }
 async function rkSubmit() {
-  var b = el('rkKirim'); if (b) { b.disabled = true; }
+  var b = elAtas('rkKirim'); if (b) { b.disabled = true; }
   var r = await tulisAman('rkh_submit', {tanggal: RK.d.tanggal, konfirmasi_waktu: !!(RK.d && RK.d.submit_ulang)});
   if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); var buang = rkTutupFormTerbuka(); rkSubmitSesudah(); toastKh(buang ? 'RKH disubmit. Perubahan di Ubah RKH yang belum disimpan dibuang.' : 'RKH disubmit.'); return; }   // Index 619: form yang sedang terbuka ikut ditutup
   khPesan('rkGalat', pesanHasil(r).teks); if (b) { b.disabled = false; }
 }
 async function rkHapus() {
-  var f = RK.form, b = el('rkKirim'); if (!f) { return; }
+  var f = RK.form, b = elAtas('rkKirim'); if (!f) { return; }
   if (b) { b.disabled = true; }
   RK.ulang = {aksi: 'rkh_hapus', p: {tanggal: RK.d.tanggal, id: f.id, versi: f.versi}};
   var r = await tulisAman('rkh_hapus', RK.ulang.p);

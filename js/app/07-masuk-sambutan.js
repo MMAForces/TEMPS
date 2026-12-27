@@ -275,6 +275,7 @@ function masukSungguh() {
 function ubahMode(m) {
   try { if (el('rkPanel')) { rkPanelTutup(true); } msBuangSemua(); } catch (e) {}   // Index 521: ganti mode membuang state menu
   MODE = m; simpanLokal(kunciMode(), m); praBersih();
+  try { SKP.jenis = 'MINGGU'; SKP.periode = ''; SKP.d = null; PS.wm = ''; PS.d = null; FNL.d = null; FNL.bulan = ''; SN.tab = 'nilai'; SN.p = null; SN.k = null; PN.d = null; PN.pilih = ''; LCN.d = null; LCN.wm = ''; AP.tab = 'SEMUA'; AP.h = {}; } catch (e) {}   // Web 1272: tab Performance/Asesmen/Approval dari mode lama (mis. Sertifikat) tidak ada di mode baru
   try { TK.tab = 'TASK'; TK.tabAuto = true; TK.daftar = null; TK.id = ''; TK.det = null; TK.cari = ''; TK.saring = 'SEMUA'; PJ.id = ''; PJ.det = null; PJ.ren = null; PJ.daftar = null; PJ.repo = null; PJ.milik = 'SEMUA'; } catch (e) {}   // Index 517: konteks mode baru, tab awal Task dipilih ulang
   var lanjutMode = function () { buka('beranda'); setTimeout(function () { try { praSemua(true); } catch (e) {} }, 400); };
   cpMuat().then(lanjutMode, lanjutMode);

@@ -13,6 +13,7 @@
       if (h.ok) { WEB.setelahMasuk(); } else { WEB.tampilMasuk(h.batal && !h.pesan ? '' : h.pesan); }
     });
   } else if (WEB.adaSesi()) {
+    WEB.pernahMasuk = true;   // Web 1272: lihat WEB.setelahMasuk
     mulai();
   } else {
     WEB.tampilMasuk();
