@@ -240,7 +240,7 @@ function pkGambar() {
   var wm = khWm(), mg = d.minggu || [], kol = mg.length + 2 + (wm ? 1 : 0), h = pkKepala(d, d.periode, mg, d.tampilan, d.tim || '', false);
   if (!d.baris.length) { h += '<tr><td colspan="' + kol + '" class="pt-cat"><div class="pk-ct">' + esc(tt('Belum ada peserta peringkat untuk tampilan ini.')) + '</div></td></tr>'; }
   d.baris.forEach(function (x) {
-    h += '<tr class="pf-mg' + (x.sendiri ? ' pt-sd' : '') + '"><td class="kiri"><div class="pt-cel"><span class="pt-nm"><b>' + esc(x.nama) + '</b>' + (x.sendiri ? ' <span class="m">(' + esc(tt('Anda')) + ')</span>' : '') + '</span>' + (x.tim_nama ? '<span class="pt-tm">' + esc(tt('Tim')) + ': ' + esc(x.tim_nama) + '</span>' : '') + '</div></td>' +
+    h += '<tr class="pf-mg' + (x.sendiri ? ' pt-sd' : '') + '"><td class="kiri"><div class="pt-cel"><span class="pt-nm"><b>' + esc(x.nama) + '</b>' + (x.sendiri ? ' <span class="m">(' + esc(tt('Anda')) + ')</span>' : '') + (x.inactive ? ' <span class="pill p-off" style="position:static;margin-left:6px">Inactive</span>' : '') + '</span>' + (x.tim_nama ? '<span class="pt-tm">' + esc(tt('Tim')) + ': ' + esc(x.tim_nama) + '</span>' : '') + '</div></td>' +
       mg.map(function (t, n) { return pkSel(x.minggu[t], t === d.minggu_ini, n === 0); }).join('') +
       (d.tersembunyi ? '<td class="pt-c sub-kol"><span class="m">' + esc(tt('Menunggu pengumuman')) + '</span></td>' : pkSel(x.bulan, false, true)) + (wm ? pkAksi(x, d.periode) : '') + '</tr>';
   });
