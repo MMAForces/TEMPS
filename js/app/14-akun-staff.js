@@ -524,6 +524,9 @@ function bdKolom(d) {
   if (khStaff()) {   // Index 690: Staff: Perlu Keputusan + Task dan Project Tim | Pekerjaan Tim (linimasa, kolom terlebar) + Planning Accuracy Tim | Performer Terbaik + Perlu Improvement + Acara. Kartu Kehadiran Tim dihapus dari Beranda Staff (keputusan pemilik 1 Des 16:07). Kartu Kepatuhan Staff Assessment dan Status Reveal dihapus dari Beranda (keputusan pemilik 1 Des)
     return '<div class="bd-g"><div class="bd-c c1">' + bdSapaLibur(d) + bsSlot('aprv') + bsSlot('ttim') + bsSlot('impr') + (BS_GRAFIK ? bsSlot('khgr') : '') + '</div><div class="bd-c c2">' + bsSlot('asm') + rbKartu() + bsSlot('plan') + '</div><div class="bd-c c3">' + bsSlot('perf') + bdAcara(d.acara) + '</div></div>';
   }
+  if (khExec()) {   // Web 1272 (CH-186, AGREED 8 Des): Executive: Ringkasan Tim + Task dan Project Tim | Pekerjaan Tim | Performer Terbaik + Perlu Improvement + Acara
+    return '<div class="bd-g"><div class="bd-c c1">' + bdSapaLibur(d) + bsSlot('rtim') + bsSlot('ttim') + '</div><div class="bd-c c2">' + rbKartu() + '</div><div class="bd-c c3">' + bsSlot('perf') + bsSlot('impr') + bdAcara(d.acara) + '</div></div>';
+  }
   return '<div class="bd-g"><div class="bd-c c1">' + bdSapaLibur(d) + rbKartu() + '</div><div class="bd-c c2">' + col2 + '</div><div class="bd-c c3">' + col3 + '</div></div>';
 }
 /* Index 676 (T5.1b-1): kartu Beranda Working Member menurut Modul 16 (M16-BR-07): Skor Minggu Ini, Posisi Saya, Task dan Project, Status dan Pengingat, Badge dan Improvement.
@@ -566,7 +569,8 @@ BS_SUMBER.asm = function () {   // Web 1212: kartu asesmen (44-pengingat.js)
   return [['nilai_peer_lihat', function () { return {}; }], ['profil_saya', function () { return {}; }], ['jadwal_lihat', function () { return {minggu: jadSenin(hariIniISO())}; }], ['tautan_report_lihat', function () { return {}; }]];
 };
 BS_TOLERAN.asm = 1;
-var BS_PERAN = {wm: ['asm', 'skpo', 'tp', 'ping', 'badge'], staff: ['asm', 'aprv'].concat(BS_GRAFIK ? ['khgr'] : [], ['ttim', 'plan', 'perf', 'impr'])};
+BS_SUMBER.rtim = [['ringkasan_tim_lihat', function () { return {}; }]];   // Web 1272 (CH-186): Beranda Executive
+var BS_PERAN = {wm: ['asm', 'skpo', 'tp', 'ping', 'badge'], staff: ['asm', 'aprv'].concat(BS_GRAFIK ? ['khgr'] : [], ['ttim', 'plan', 'perf', 'impr']), exec: ['rtim', 'ttim', 'perf', 'impr']};
 function bsData(k) {   // data tiap sumber dari cache; null bila belum ada. Sumber yang gagal dibaca (mis. Submission belum dibuka) dihitung siap dengan isi kosong selama 60 detik
   var ok = true, tol = !!BS_TOLERAN[k], arr = bsSum(k).map(function (s) {
     var dd = s[1](), kc = caKunci(s[0], dd);
@@ -578,10 +582,11 @@ function bsData(k) {   // data tiap sumber dari cache; null bila belum ada. Sumb
 }
 function bsRangka(k) {   // kerangka seukuran kartu asli
   if (k === 'asm') { return !khStaff() && !asmHariBuka() ? '' : skKartu(skKartuKepala('46%') + skB('86%', 14, ';margin:8px 0') + skB('100%', 8, ';margin:8px 0') + skB('60%', 12, ';margin:0 0 12px') + skB('100%', 46, ';margin:0;border-radius:23px')); }
-  var KP = {skor: ['nilai', 't-mint', 'Skor dan Peringkat Minggu Ini'], skpo: ['nilai', 't-mint', 'Skor dan Peringkat Minggu Ini'], pos: ['tim', 't-blue', 'Peringkat Saya'], tp: ['tugas', 't-purple', 'Task dan Project'], ping: ['beranda', 't-yellow', 'Status dan Pengingat'], badge: ['profil', 't-pink', 'Badge dan Improvement'], aprv: ['tim', 't-pink', 'Perlu Keputusan Anda'], ttim: ['tugas', 't-purple', 'Task dan Project Tim'], plan: ['tugas', 't-mint', 'Planning Accuracy Tim'], khgr: ['kehadiran', 't-mint', 'Kehadiran Minggu Ini'], perf: ['nilai', 't-yellow', 'Performer Terbaik'], impr: ['profil', 't-pink', 'Perlu Improvement'], rvl: ['profil', 't-yellow', 'Status Reveal'], kepa: ['nilai', 't-mint', 'Kepatuhan Staff Assessment']};   // Web 1075: judul asli, bukan kerangka
+  var KP = {skor: ['nilai', 't-mint', 'Skor dan Peringkat Minggu Ini'], skpo: ['nilai', 't-mint', 'Skor dan Peringkat Minggu Ini'], pos: ['tim', 't-blue', 'Peringkat Saya'], tp: ['tugas', 't-purple', 'Task dan Project'], ping: ['beranda', 't-yellow', 'Status dan Pengingat'], badge: ['profil', 't-pink', 'Badge dan Improvement'], aprv: ['tim', 't-pink', 'Perlu Keputusan Anda'], ttim: ['tugas', 't-purple', 'Task dan Project Tim'], plan: ['tugas', 't-mint', 'Planning Accuracy Tim'], khgr: ['kehadiran', 't-mint', 'Kehadiran Minggu Ini'], perf: ['nilai', 't-yellow', 'Performer Terbaik'], impr: ['profil', 't-pink', 'Perlu Improvement'], rvl: ['profil', 't-yellow', 'Status Reveal'], kepa: ['nilai', 't-mint', 'Kepatuhan Staff Assessment'], rtim: ['tim', 't-mint', 'Ringkasan Tim']};   // Web 1075: judul asli, bukan kerangka
   var kep = KP[k] ? skKepalaAsli(KP[k][0], KP[k][1], KP[k][2]) : skKartuKepala('46%');
   if (k === 'skor') { return skKartu(kep + skB('96px', 44, ';margin:6px 0') + skB('62%', 12) + '<div class="sk-hd" style="gap:8px;margin-top:10px">' + skB('32%', 50, ';border-radius:14px') + skB('32%', 50, ';border-radius:14px') + skB('32%', 50, ';border-radius:14px') + '</div>'); }
   if (k === 'skpo') { return skKartu(kep + skB('96px', 44, ';margin:6px 0') + skB('62%', 12) + '<div class="sk-hd" style="gap:8px;margin-top:10px">' + skB('32%', 50, ';border-radius:14px') + skB('32%', 50, ';border-radius:14px') + skB('32%', 50, ';border-radius:14px') + '</div>' + skB('30%', 14, ';margin:14px 0 6px') + skB('72px', 36, ';margin:6px 0')); }
+  if (k === 'rtim') { return skKartu(kep + skB('52%', 12, ';margin:6px 0 10px') + '<div class="sk-hd" style="gap:8px">' + skB('32%', 50, ';border-radius:14px') + skB('32%', 50, ';border-radius:14px') + skB('32%', 50, ';border-radius:14px') + '</div>' + skB('100%', 34, ';margin:12px 0 8px;border-radius:10px') + skB('100%', 34, ';margin:0;border-radius:10px')); }
   if (k === 'pos') { return skKartu(kep + skB('72px', 36, ';margin:6px 0')); }
   if (k === 'tp') { return skKartu(kep + skB('58%', 14, ';margin:8px 0') + skB('44%', 12) + skB('64%', 14, ';margin-top:14px') + skB('100%', 8, ';margin:8px 0') + skB('50%', 12, ';margin:0')); }
   if (k === 'ping') { return skKartu(kep + skB('78%', 14, ';margin:8px 0') + skB('52%', 12, ';margin:0 0 10px') + skB('64%', 14)); }
@@ -674,13 +679,13 @@ function bsBadge(a) {
   return bsKartu('profil', 't-pink', 'Badge dan Improvement', isi, '');
 }
 function bsAprv(a) {   // Index 683: angka sama dengan lencana tab menu Approval (apAngka)
-  var tt0 = a[0], ko = a[1], sb = a[2], us = a[3], lk = a[4], th = a[5];
+  var tt0 = a[0], ko = a[1], sb = a[2], us = a[3], lk = a[4], th = a[5], rc = (th && th.ekstra && th.ekstra.aprv) || {};   // Web 1272: Laporan Magang, Data anggota, Perubahan periode, Pendamping dihitung server (CH-271)
   var n = {
     KEH: ((tt0 && tt0.menunggu) || []).length + ((ko && ko.menunggu) || []).length,
-    LAP: ((sb && sb.hari) || []).filter(function (x) { return x.perlu_review; }).length,
+    LAP: ((sb && sb.hari) || []).filter(function (x) { return x.perlu_review; }).length + (rc.LM || 0),
     KAT: ((us && us.usulan) || []).length + ((lk && lk.lokasi) || []).filter(function (x) { return x.status === 'PENDING'; }).length,
-    PRJ: (th && th.menu && th.menu.project) || 0
-  }, nama = {KEH: 'Kehadiran', LAP: 'Laporan', KAT: 'Katalog dan Lokasi', PRJ: 'Project'}, tot = 0, isi = '';
+    PRJ: (th && th.menu && th.menu.project) || 0, PRF: rc.PRF || 0, PER: rc.PER || 0, PND: rc.PND || 0
+  }, nama = {KEH: 'Kehadiran', LAP: 'Laporan', KAT: 'Katalog dan Lokasi', PRJ: 'Project', PRF: 'Data anggota', PER: 'Perubahan periode', PND: 'Pendamping'}, tot = 0, isi = '';
   Object.keys(n).forEach(function (k) { tot += n[k]; });
   if (!tot) { isi = '<p class="bd-t">' + esc(tt('Tidak ada yang menunggu keputusan Anda.')) + '</p>'; }
   else {
@@ -719,6 +724,18 @@ function bsTtim(a) {
   }).join('') + (pr.length > 3 ? bsBaris('+' + (pr.length - 3) + ' ' + esc(tt('lainnya')), '', "buka('project')") : '') : '<p class="bd-t">' + esc(tt('Belum ada Project berjalan.')) + '</p>';
   isi += '<p class="m skp-k">' + esc(tt('Task dan Project tidak memengaruhi skor.')) + '</p>';
   return bsKartu('tugas', 't-purple', 'Task dan Project Tim', isi, '');
+}
+function bsRtim(a) {   // Web 1272 (CH-186): ringkasan semua tim untuk Executive; semua angka dari server (ringkasan_tim_lihat), tidak ada rumus di sini
+  var d = a[0], t = (d && d.tim) || [], isi, ps = function (v) { return v === null || v === undefined ? '–' : skpAngka(v) + '%'; }, sk = function (s) { return !s || s.rata === null || s.rata === undefined ? '–' : skpAngka(s.rata); };
+  if (!t.length) { isi = '<p class="bd-t">' + esc(tt('Belum ada tim aktif.')) + '</p>'; }
+  else {
+    var g = d.total || {}, pl = g.planning || {};
+    isi = '<p class="m skp-k">' + esc(skpPeriodeTeks('MINGGU', d.periode_skor)) + '</p><div class="bs-km" style="margin-bottom:10px;text-align:center"><div><b>' + sk(g.skor) + '</b><span>' + esc(tt('Skor')) + '</span></div><div><b>' + ps(pl.akurasi) + '</b><span>Planning Accuracy</span></div><div><b>' + ps(pl.unplanned) + '</b><span>Unplanned</span></div></div>' +
+      t.map(function (x) {
+        return bsBaris('<b>' + esc(x.nama) + '</b> <span class="m">' + x.anggota_aktif + ' ' + esc(tt('anggota')) + '</span>', '<span class="pn-chip pn-k0">' + esc(tt('Skor')) + ' ' + sk(x.skor) + '</span><span class="pn-chip pn-k0">PA ' + ps((x.planning || {}).akurasi) + '</span>', "bsBuka('skor')");
+      }).join('') + (d.parsial ? '<p class="m skp-k">' + esc(tt('Sebagian tim belum terhitung.')) + '</p>' : '');
+  }
+  return bsKartu('tim', 't-mint', 'Ringkasan Tim', isi, '');
 }
 function bsRvl(a) {
   var d = a[0], t = d && d.tim && d.tim[0], isi = '';
@@ -791,7 +808,7 @@ function bsImpr(a) {   // Index 687: anggota dengan Improvement (fokus pengemban
   return bsKartu('profil', 't-pink', 'Perlu Improvement', isi, '');
 }
 function bsBukaKepa() { SN.tab = 'patuh'; buka('nilai'); }
-var BS_GAMBAR = {asm: function (a) { return asmKartu(a); }, skpo: bsSkpo, skor: bsSkor, pos: bsPos, tp: bsTp, ping: bsPing, badge: bsBadge, aprv: bsAprv, kepa: bsKepa, ttim: bsTtim, rvl: bsRvl, plan: bsPlan, khgr: bsKhgr, perf: bsPerf, impr: bsImpr};
+var BS_GAMBAR = {asm: function (a) { return asmKartu(a); }, skpo: bsSkpo, skor: bsSkor, pos: bsPos, tp: bsTp, ping: bsPing, badge: bsBadge, aprv: bsAprv, kepa: bsKepa, ttim: bsTtim, rvl: bsRvl, rtim: bsRtim, plan: bsPlan, khgr: bsKhgr, perf: bsPerf, impr: bsImpr};
 function bsIsi(k) { var a = bsData(k); return a ? BS_GAMBAR[k](a) : bsRangka(k); }
 function bsSlot(k) { return '<div id="bs_' + k + '">' + bsIsi(k) + '</div>'; }
 function bsBuka(k) {
@@ -811,7 +828,8 @@ async function bsMuat(k) {
   var h = BS_GAMBAR[k](rs.map(function (r) { return r && r.kode_hasil === 'OK' ? r.data : null; }));
   if (k === 'ping') { bsPingTulis(w, h); } else if (w.innerHTML !== h) { w.innerHTML = h; }   // gambar ulang hanya bila datanya berbeda
 }
-function bsInit() { if (khWm()) { BS_PERAN.wm.forEach(function (k) { bsMuat(k); }); bsPengMuat(); } else if (khStaff()) { BS_PERAN.staff.forEach(function (k) { bsMuat(k); }); } }
+function bsInit() { if (khWm()) { BS_PERAN.wm.forEach(function (k) { bsMuat(k); }); bsPengMuat(); } else if (khStaff()) { BS_PERAN.staff.forEach(function (k) { bsMuat(k); }); } else if (khExec()) { BS_PERAN.exec.forEach(function (k) { bsMuat(k); }); } }
+Object.assign(KAMUS, {"Ringkasan Tim": "Team Summary", "Belum ada tim aktif.": "No active teams yet.", "Sebagian tim belum terhitung.": "Some teams are not calculated yet."});
 Object.assign(KAMUS, {"Deadline hari ini": "Due today", "deadline hari ini": "due today", "Follow Up atau Pengingat mendesak": "urgent Follow Ups or Reminders", "Skor dan Peringkat Minggu Ini": "Score and Rank This Week", "Peringkat Saya": "My Rank", "Planning Accuracy Tim": "Team Planning Accuracy", "Kehadiran Minggu Ini": "Attendance This Week", "Performer Terbaik": "Top Performers", "Perlu Improvement": "Needs Improvement", "Belum ada data perencanaan minggu ini.": "No planning data this week yet.", "Belum ada data kehadiran minggu ini.": "No attendance data this week yet.", "Tidak ada anggota dengan Improvement aktif.": "No members with active Improvement.", "Rata-rata dari": "Average of", "Tepat waktu": "On time", "Tidak hadir": "Absent", "Lain-lain": "Other", "fokus": "focus"});
 Object.assign(KAMUS, {"fokus lainnya": "more focus areas", "aktif": "active", "Prioritas": "Priority", "lainnya": "more"});
 Object.assign(KAMUS, {"Skor Minggu Ini": "This Week's Score", "Posisi Saya": "My Position", "Badge dan Improvement": "Badges and Improvement", "Task dan Project": "Tasks and Projects", "Status dan Pengingat": "Status and Reminders", "Task terbuka": "Open tasks", "Tidak ada Task terbuka.": "No open tasks.", "Belum ada Project yang Anda ikuti.": "No Projects you follow yet.", "Task dan Project tidak memengaruhi skor.": "Tasks and Projects do not affect the score.", "Peer Assessment belum selesai": "Peer Assessment not finished", "Submission hari ini": "Today's Submission", "Tidak ada pengingat.": "No reminders.", "lainnya": "more"});
@@ -838,7 +856,7 @@ async function tampilBeranda() {
     return;
   }
   if (d.jenis === 'TIM' || d.jenis === 'RINGKASAN' || d.jenis === 'SAYA') {   // CH-102: tata letak 3 kolom
-    h += sapaBeranda() + acPita() + lmSlot() + ((khWm() || khStaff()) ? '<div id="khKabar" class="pita" role="status" hidden></div>' : '') + '<div class="bd-w' + (khWm() ? ' bd-wm' : (khStaff() ? ' bd-wm bd-st' : '')) + '">' + bdAngka(d.angka) +
+    h += sapaBeranda() + acPita() + lmSlot() + ((khWm() || khStaff()) ? '<div id="khKabar" class="pita" role="status" hidden></div>' : '') + '<div class="bd-w' + (khWm() ? ' bd-wm' : (khStaff() || khExec() ? ' bd-wm bd-st' : '')) + '">' + bdAngka(d.angka) +
       (d.jenis === 'RINGKASAN' ? '<div class="ban"><p style="font-weight:700">Hanya lihat</p><p class="cap">Ringkasan seluruh tim. Kamu tidak dapat mengubah data.</p></div>' : '') +
       (d.hanya_lihat ? '<div class="pita">Periode kamu belum dimulai. Kamu hanya dapat melihat data.</div>' : '') + bdKolom(d) + '</div>';
     if (HAL !== 'beranda') { return; }
@@ -885,9 +903,7 @@ async function tampilBeranda() {
     var ik = KARTU_IK[c.kode] || ['t-mint', 'beranda'];
     h += '<div class="mc"><div class="tile ' + ik[0] + '">' + ikon(ik[1]) + '</div><h3>' + esc(c.judul) + '</h3><p>' + esc(c.teks) + '</p></div>';
   });
-  var ac = d.acara.daftar;
-  h += '<div class="mc" id="acKartu"><div class="tile t-yellow">' + ikon('nilai') + '</div><h3>Acara Mendatang</h3>' +
-    (ac.length ? ac.slice(0, 3).map(function (a) { return '<p><b>' + tglPendek(a.tanggal) + '</b> ' + esc(a.nama) + '</p>'; }).join('') : '<p>Belum ada acara mendatang.</p>') + '</div>';
+  h += bdAcara(d.acara);   // Web 1272: sama dengan peran lain (ulang tahun + hari libur); dulu hanya hari libur sehingga ulang tahun tidak tampil di mode Administrator
   h += '</div>';
   if (HAL !== 'beranda') { return; }
   el('isi').innerHTML = h;

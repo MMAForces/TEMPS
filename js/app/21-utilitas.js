@@ -179,17 +179,19 @@ function skBerandaAdm() {   // Index 674: Administrator = satu kolom: banner, ka
 }
 function skBeranda() {   // sama dengan beranda asli per peran: WM, Administrator, Staff, Executive
   try { if (SAYA && khWm()) { return skBerandaWm(); } if (khAdm()) { return skBerandaAdm(); } } catch (e) { }
-  var staff = false; try { staff = !!(SAYA && khStaff()); } catch (e2) { }
+  var staff = false, exe = false; try { staff = !!(SAYA && khStaff()); exe = !!(SAYA && khExec()); } catch (e2) { }
   var angka = '<div class="kartu sk bd-ang sk-lebar sk-ang" style="margin:12px 0">' + skAngka(4) + '</div>';
   var kecil = skKartu(skKartuKepala('40%') + skB('80%', 12, ';margin:0'));
   var c1, c2, c3;
   if (staff) {   // Web 1195: Perlu Keputusan, Task dan Project Tim, Improvement | Pekerjaan Tim, Planning | Performer, Acara
     var u = function (n, x) { return '<div class="sko' + n + '">' + x + '</div>'; };   // urutan HP sama dengan aslinya (.sko di app.css)
     c1 = u(8, bsRangka('aprv')) + u(2, bsRangka('ttim')) + u(3, bsRangka('impr') + (BS_GRAFIK ? bsRangka('khgr') : '')); c2 = u(1, skKerjaTim()) + u(3, bsRangka('plan')); c3 = u(3, bsRangka('perf')) + u(3, skAcaraKartu());
+  } else if (exe) {   // Web 1272 (CH-186)
+    c1 = bsRangka('rtim') + bsRangka('ttim'); c2 = skKerjaTim(); c3 = bsRangka('perf') + bsRangka('impr') + skAcaraKartu();
   } else {
     c1 = skKerjaTim(); c2 = skKartu(skKartuKepala('46%') + skB('84%', 12, ';margin:0') + skB('62%', 12)); c3 = kecil + skAcaraKartu();
   }
-  return sapaCepat() + '<div class="bd-w' + (staff ? ' bd-wm bd-st' : '') + '" aria-hidden="true">' + angka + (staff ? '' : skBerandaBan()) +
+  return sapaCepat() + '<div class="bd-w' + (staff || exe ? ' bd-wm bd-st' : '') + '" aria-hidden="true">' + angka + (staff ? '' : skBerandaBan()) +
     '<div class="bd-g"><div class="bd-c c1">' + c1 + '</div><div class="bd-c c2">' + c2 + '</div><div class="bd-c c3">' + c3 + '</div></div></div>';
 }
 function skRangka(jenis) {   // T1.62: kerangka kartu meniru bentuk halaman asli

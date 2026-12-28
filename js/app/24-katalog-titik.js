@@ -27,11 +27,13 @@ var KH_HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 var KH_STATUS = {MENUNGGU: ['p-wait', 'Menunggu'], SAH: ['p-ok', 'Sah'], DITOLAK: ['p-off', 'Ditolak']};
 function khAdm() { return MODE === 'ADMINISTRATOR'; }
 function khStaff() { return MODE === 'STAFF' && (SAYA.roles || []).indexOf('STAFF') >= 0; }
+function khExec() { return !!SAYA && (SAYA.roles || []).indexOf('EXECUTIVE') >= 0 && MODE !== 'STAFF' && MODE !== 'ADMINISTRATOR' && !khWm(); }   // Web 1272 (CH-186): Department Head / Group Head
 function khWm() { var r = SAYA.roles || []; return r.indexOf('WM_EMPLOYEE') >= 0 || r.indexOf('WM_STUDENT') >= 0; }
 function khTgl(t) { var p = t.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); return (BAHASA === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : KH_HARI)[d.getUTCDay()] + ' ' + p[2] + '/' + p[1]; }
 function khPill(s) { var x = KH_STATUS[s] || ['p-off', s]; return '<span class="pill ' + x[0] + '" style="position:static">' + esc(x[1]) + '</span>'; }
 function khData(x) { x = x || {}; if (khAdm() && KH.pemilik) { x.pemilik_id = KH.pemilik; } return x; }
-function khPesan(id, teks) { var e = el(id); if (e) { e.textContent = teks || ''; } }
+function elAtas(id) { var d = el('dlg'), e = d ? d.querySelector('[id="' + id + '"]') : null; return e || el(id); }   // Web 1272: nama elemen yang sama dipakai di panel dan di dialog; yang di dialog (paling atas) didahulukan
+function khPesan(id, teks) { var e = elAtas(id); if (e) { e.textContent = teks || ''; } }
 
 /* Layar Rencana Kerja: dua bagian (Tidak Tersedia, Titik lokasi). Data lama langsung tampil, lalu disegarkan diam-diam. */
 function khInit() {

@@ -178,6 +178,13 @@
   };
   WEB.bahasaBerubah = function () { if (WEB.diHalamanMasuk()) { MS.email = (($('msEmail') || {}).value || MS.email || '').trim(); gambar(); } };
   WEB.setelahMasuk = function () {
+    /* Web 1272: masuk kedua kali di halaman yang sama (sesudah Keluar atau sesi berakhir) memuat ulang halaman, supaya tidak ada sisa data akun sebelumnya di memori
+       dan semua menu mulai dari keadaan utuh (dulu kartu Pekerjaan Tim dan tab Sertifikat gagal tampil sesudah keluar lalu masuk lagi). */
+    if (WEB.pernahMasuk && WEB.adaSesi()) {
+      var tuju = ''; try { tuju = sessionStorage.getItem('temps_ke') || ''; sessionStorage.removeItem('temps_ke'); } catch (e) {}
+      lihat('vMuat'); location.replace(tuju && tuju.charAt(0) === '/' && tuju.charAt(1) !== '/' ? tuju : '/'); return;
+    }
+    WEB.pernahMasuk = true;
     WEB.alasanKeluar = ''; SAYA = null; TOKEN = null; MODE = '';
     try { REG.sandi = null; } catch (e) {}
     try { identitasHapus(); } catch (e) {}

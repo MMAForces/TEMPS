@@ -3261,3 +3261,30 @@ html:has(body.tamu-mode){overflow:hidden;scrollbar-gutter:auto}
 .ku-op .ku-o.on{background:var(--b);color:var(--onb);border-color:var(--b)}
 #kuTeks{width:100%;box-sizing:border-box;font-size:13px;line-height:1.5}
 .ku-aksi{display:flex;gap:8px;margin-top:8px}.ku-aksi button{flex:1;margin:0}
+/* ===== Web 1272: hasil pemeriksaan menyeluruh ===== */
+/* Kalender Kerja anggota di HP: tanggal, skor (tanpa bintang), status, jumlah kegiatan (angka saja); dulu saling bertumpuk */
+@media (max-width:600px){
+ .ar-w:not(:has(.ar-tim)) .ar-kal button.ar-sel:not(.ar-tm){min-height:72px;padding:0;overflow:hidden}
+ .ar-w:not(:has(.ar-tim)) .ar-kal .ar-sel{min-height:72px}
+ .ar-w:not(:has(.ar-tim)) .ar-kal button.ar-sel:not(.ar-tm) .ar-n{left:5px;top:5px;font-size:14px;line-height:1.15}
+ .ar-w:not(:has(.ar-tim)) .ar-kal button.ar-sel:not(.ar-tm) .ar-cj{left:5px;right:auto;top:23px;font-size:10.5px;line-height:1.2;gap:0}
+ .ar-w:not(:has(.ar-tim)) .ar-kal button.ar-sel:not(.ar-tm) .ar-cj .ar-ik{display:none}
+ .ar-w:not(:has(.ar-tim)) .ar-kal button.ar-sel:not(.ar-tm) .ar-l{left:5px;right:0;top:38px;transform:none;text-align:left;font-size:9px;line-height:1.2;letter-spacing:0;white-space:nowrap}
+ .ar-w:not(:has(.ar-tim)) .ar-kal button.ar-sel:not(.ar-tm) .ar-cl{left:5px;right:2px;bottom:5px;font-size:10.5px;line-height:1.2}
+ .ar-w:not(:has(.ar-tim)) .ar-kal button.ar-sel:not(.ar-tm) .ar-cl::before,.ar-w:not(:has(.ar-tim)) .ar-kal .ar-akt{display:none}
+ .ar-w:not(:has(.ar-tim)) .ar-kal button.ar-sel.ar-rc:not(.ar-tm) .ar-l{display:none}
+}
+/* Tema gelap: kotak gelap di belakang tab hanya saat halaman sudah digulir (aturan lama lebih kuat dari aturan transparan) */
+:root[data-tema="gelap"] body:not(.tergulir) .tab-lengket{background:transparent}
+@media (max-width:700px){:root[data-tema="gelap"] .tim-atas{background:none}}
+/* Teks yang sulit dibaca */
+:root[data-tema="gelap"] .pn-chip.tk-tl{background:color-mix(in srgb,#ff6b5e 20%,transparent);color:#FF9C92}
+:root[data-tema="gelap"] .kt-gil{color:#FF9C92}
+:root[data-tema="gelap"] .cal-utama{color:#04211F}
+:root:not([data-tema="gelap"]) .ar-w button.ar-sel .ar-l{color:color-mix(in srgb,var(--ac) 58%,#0b2320)}
+:root:not([data-tema="gelap"]) .ci-k .ci-grid .ci-lk:not(.bad){color:color-mix(in srgb,var(--ac) 62%,#0b2320)}
+:root:not([data-tema="gelap"]) .ci-jam i.wib{color:color-mix(in srgb,var(--ac) 58%,#0b2320)}
+.sm-ao .sm-lb{opacity:1}
+/* Tabel Performance anggota di layar 901-1180 px (tablet mendatar, laptop kecil): dulu melebar keluar layar */
+@media (min-width:901px) and (max-width:1180px){.pf-c tr:not(.pf-jd) th,.pf-c td{padding-left:4px!important;padding-right:4px!important}.pf-c td *{white-space:normal!important}.pf-c thead th{font-size:9.5px}.pf-c thead th.kiri,.pf-c td.kiri{min-width:104px}.pf-c td.kiri{padding-left:12px!important}.pf-c td.tengah{min-width:56px}.pf-c td .pn-chip{display:inline-block;text-align:center}}
+@media (min-width:901px) and (max-width:1020px){.pf:has(>.pf-c){overflow-x:auto;--stk:0px}}
