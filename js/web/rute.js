@@ -7,6 +7,7 @@
   var BALIK = {}; Object.keys(PETA).forEach(function (k) { if (k !== 'tugas') { BALIK[PETA[k]] = k; } });
   var diApp = false, dariPop = false, bawahBeranda = false;   // bawahBeranda: entri tepat di bawah entri menu sekarang adalah Beranda
   WEB.RUTE = PETA;
+  try { history.scrollRestoration = 'manual'; } catch (e) {}   // Web 1283: peramban tidak boleh memasang posisi gulir lama sendiri saat Kembali ke entri Beranda; posisi gulir diatur aplikasi
   WEB.ruteSet = function (p, dorong) {
     if (location.pathname === p) { return; }
     try { history[dorong ? 'pushState' : 'replaceState']({temps: p}, '', p + location.search); } catch (e) {}

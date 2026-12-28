@@ -150,7 +150,7 @@ function msPulihPanel(kode) {
 function msBuangSemua() {   // logout / ganti mode: semua state menu dibuang
   try { Object.keys(MS_PANEL).forEach(function (k) { var sim = MS_PANEL[k]; if (sim && sim.balik) { RK.tgl = sim.balik.tgl; RK.d = RK.cache[RK.tgl] || sim.balik.d; RK.balik = null; } }); } catch (e) {}
   try { SM.mode = 'daftar'; SM.d = null; SM.tgl = ''; SM.kotor = false; LN_AKHIR = ''; RK.mode = 'daftar'; RK.kartu = null; RK.bulan = ''; RK.kartuBulan = {}; RK.bulanAda = null; RK.bulanIni = ''; RK.riwTgl = null; RK.riwMuat = false; } catch (e) {}
-  MENU_ST = {}; MS_PANEL = {}; msHenti(); MS_LEWATI = true;   // buka() berikutnya (kembali ke Beranda) tidak boleh menyimpan state konteks lama
+  MENU_ST = {}; MS_PANEL = {}; POS = {}; YP = null; msHenti(); MS_LEWATI = true;   // buka() berikutnya (kembali ke Beranda) tidak boleh menyimpan state konteks lama
 }
 function buka(kode) {
   var sebelum = HAL, lew = MS_LEWATI; MS_LEWATI = false;
@@ -172,7 +172,7 @@ function buka(kode) {
   if (lnLanjut) { LN_LANJUT = false; try { new Function(lnLanjut)(); } catch (e) { LN_AKHIR = ''; } }   // kembali ke sub-layar Lainnya yang terakhir dibuka
   window.scrollTo(0, 0);
   if (sebelum !== kode) { msPulih(kode); }   // Index 521: isian, details, dan form terbuka dipulihkan
-  if (sebelum !== kode && POS[kode] > 4) { ypPulihMulai(POS[kode]); }   // Index 521: posisi gulir terakhir dipulihkan untuk semua menu   // Index 516: kembali ke detail/daftar yang tadi dibuka di posisi gulir yang sama
+  if (sebelum !== kode && POS[kode] > 4 && !(kode === 'beranda' && khWm())) { ypPulihMulai(POS[kode]); }   // Web 1283: Beranda WM selalu dibuka dari atas   // Index 521: posisi gulir terakhir dipulihkan untuk semua menu   // Index 516: kembali ke detail/daftar yang tadi dibuka di posisi gulir yang sama
 }
 
 
