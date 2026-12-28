@@ -29,16 +29,16 @@
     var slug = PETA[kode]; if (!slug) { return; }
     var p = '/' + slug;
     if (!diApp) { diApp = true; WEB.ruteSet(p, false); return; }   // masuk aplikasi: ganti entri riwayat
-    if (!dariPop) {
-      var timpa = !!(WEB.lapisanLepas && WEB.lapisanLepas());   // Web 1096: ada entri lapisan di atas = menu menimpa entri itu
+    if (dariPop) { return; }
+    var terapkan = function () {
       var skr = kodeDari(location.pathname);
       /* Web 1108 (AGREED pemilik 21 Des): riwayat menu hanya dua tingkat: [Beranda][menu yang terbuka]. Dari Beranda ke menu = entri baru; dari menu ke menu lain = menimpa entri menu;
          ke Beranda dari menu = kembali ke entri Beranda yang sudah ada. Jadi Kembali di halaman utama menu mana pun langsung ke Beranda, dan keluar aplikasi hanya dari Beranda. */
-      if (timpa) { WEB.ruteSet(p, false); }
-      else if (kode === 'beranda') { if (bawahBeranda && skr && skr !== 'beranda') { bawahBeranda = false; try { history.back(); } catch (e) {} } else { WEB.ruteSet(p, false); } }
+      if (kode === 'beranda') { if (bawahBeranda && skr && skr !== 'beranda') { bawahBeranda = false; try { history.back(); } catch (e) {} } else { WEB.ruteSet(p, false); } }
       else if (!skr || skr === 'beranda') { WEB.ruteSet(p, true); bawahBeranda = true; }
       else { WEB.ruteSet(p, false); }
-    }
+    };
+    if (!(WEB.lapisanBuang && WEB.lapisanBuang(terapkan))) { terapkan(); }   // Web 1288: entri jendela yang terbuka dibuang dulu
   };
   WEB.bukaRuteAwal = function () {
     var k = WEB.ruteAwal; WEB.ruteAwal = '';
