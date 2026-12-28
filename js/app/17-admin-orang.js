@@ -152,7 +152,7 @@ async function tampilPendamping(pesan) {
   d.usulan.forEach(function (x) {
     h += '<div class="baris" style="cursor:default;align-items:flex-start"><div class="grow"><b>' + esc(x.staff_nama) + '</b> <span class="m">diusulkan mendampingi</span> <b>' + esc(x.wm_nama) + '</b>' +
       '<div class="m">' + esc('Staff pendamping untuk Student ' + x.wm_nama + ' · diusulkan oleh ' + (x.pengusul_nama || x.pj_nama) + (x.alasan ? ' · Alasan: ' + x.alasan : '')) + '</div><div class="galat" id="pndAG_' + esc(x.id) + '" role="alert"></div>' +
-      '<div class="m">' + esc(tt('Menunggu persetujuan') + ' ' + x.staff_nama) + '</div></div><button class="s" onclick="pndLepasBuka(\'' + esc(x.id) + '\',\'USUL\',\'A\')">' + esc(tt('Batalkan usulan')) + '</button></div>';
+      '<div class="m">' + esc(tt('Menunggu persetujuan') + ' ' + x.staff_nama) + '</div></div></div>';
   });
   h += '</div><div class="kartu"><h3 style="margin:0 0 6px">Pendamping aktif</h3>';
   if (!d.aktif.length) { h += '<p class="m">Belum ada pendamping aktif.</p>'; }
