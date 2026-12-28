@@ -58,7 +58,7 @@ function asmKartu(a) {
   var wajib = s ? Number(s.jumlah_wajib) || 0 : 0, isiN = s ? Number(s.jumlah_lengkap) || 0 : 0, selesai = wajib > 0 && isiN >= wajib;
   var pg = a[staff ? 2 : 3] || {};   // CH-260: {tetap, peer_lengkap}; kosong bila server lama
   var danton = !staff && buka && (!!pg.tetap || asmDanton(a[2], a[1], info.sabtu));
-  if (!staff && (!buka || (!wajib && !danton))) { return ''; }
+  if (!buka || (!staff && !wajib && !danton)) { return ''; }   // Web 1274: kartu asesmen (termasuk Pengingat Tim) hanya tampil saat periode asesmen dibuka
   if (!buka) {
     return asmBingkai('Pengingat Tim', '<span class="pn-chip pn-k0">' + esc(tt('Asesmen belum dibuka')) + '</span>',
       '<p style="margin:10px 0 0">' + esc(tt('Ingatkan tim di grup WhatsApp untuk mengisi')) + ' <b>' + esc(pgRep(info.jenis)) + '</b>.</p><p class="m" style="margin:8px 0 0">' + esc(tt('Deadline')) + ': <b>' + esc(info.batas + ' ' + info.jam) + '</b></p>',
