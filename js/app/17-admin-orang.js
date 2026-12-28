@@ -81,7 +81,7 @@ function pndHtmlMendampingi(md) {
   var h = '<div class="pnd-dv"></div><h3 style="margin:0 0 2px">Student yang saya dampingi</h3><p class="m" style="margin:0 0 6px">Hanya lihat: RKH dan kehadiran Student, tanpa data pribadi.</p>';
   md.forEach(function (x) {
     h += '<div class="baris" style="cursor:default"><div class="grow"><b>' + esc(x.wm_nama) + '</b><div class="m">' + esc('Penanggung jawab: ' + x.pj_nama + (x.berlaku_dari ? ' · sejak ' + x.berlaku_dari : '')) + '</div></div>' +
-      '<button class="s" onclick="pndKerjaBuka(\'' + esc(x.wm_id) + '\')">Lihat kerja</button></div>';
+      '<button class="s" onclick="pndKerjaBuka(\'' + esc(x.wm_id) + '\')">Lihat kerja</button> <button class="s" onclick="pndLepasBuka(\'' + esc(x.id) + '\',\'AKTIF\',\'W\')">' + esc(tt('Batalkan pendampingan')) + '</button></div>';
   });
   return h;
 }
@@ -106,9 +106,10 @@ async function pndUsulKirim() {
 }
 function pndLepasBuka(id, status, dari) {
   PND.dari = dari; PND.ket.lepas = uuid(); var aktif = status === 'AKTIF';
-  dlg('<h3>' + (aktif ? 'Lepas pendamping' : 'Batalkan usulan') + '</h3><p class="m">' + (aktif ? 'Pendamping tidak lagi dapat melihat RKH dan kehadiran Student ini. Riwayat tetap tersimpan.' : 'Usulan ini dibatalkan.') + '</p>' +
+  var sendiri = dari === 'W', judul = sendiri ? tt('Batalkan pendampingan') : (aktif ? 'Lepas pendamping' : 'Batalkan usulan');
+  dlg('<h3>' + esc(judul) + '</h3><p class="m">' + (sendiri ? esc(tt('Anda tidak lagi dapat melihat RKH dan kehadiran Student ini. Riwayat tetap tersimpan.')) : (aktif ? 'Pendamping tidak lagi dapat melihat RKH dan kehadiran Student ini. Riwayat tetap tersimpan.' : 'Usulan ini dibatalkan.')) + '</p>' +
     '<label for="pndAlasan">Alasan <span>*</span></label><textarea id="pndAlasan" rows="3" maxlength="300" placeholder="Tulis alasan (maks. 300 karakter)"></textarea><div class="galat" id="pndGAlasan" role="alert"></div>' +
-    '<div class="galat" id="pndGalat" role="alert"></div><button id="pndKirim" onclick="pndLepasKirim(\'' + esc(id) + '\')">' + (aktif ? 'Lepas' : 'Batalkan usulan') + '</button> <button class="s" onclick="tutupDlg()">Tutup</button>');
+    '<div class="galat" id="pndGalat" role="alert"></div><button id="pndKirim" onclick="pndLepasKirim(\'' + esc(id) + '\')">' + (sendiri ? esc(judul) : (aktif ? 'Lepas' : 'Batalkan usulan')) + '</button> <button class="s" onclick="tutupDlg()">Tutup</button>');
 }
 async function pndLepasKirim(id) {
   ['pndGAlasan', 'pndGalat'].forEach(function (x) { el(x).textContent = ''; });
@@ -157,8 +158,7 @@ async function tampilPendamping(pesan) {
   h += '</div><div class="kartu"><h3 style="margin:0 0 6px">Pendamping aktif</h3>';
   if (!d.aktif.length) { h += '<p class="m">Belum ada pendamping aktif.</p>'; }
   d.aktif.forEach(function (x) {
-    h += '<div class="baris" style="cursor:default"><div class="grow"><b>' + esc(x.staff_nama) + '</b> <span class="m">mendampingi</span> <b>' + esc(x.wm_nama) + '</b><div class="m">' + esc('Penanggung jawab: ' + x.pj_nama + (x.berlaku_dari ? ' · sejak ' + x.berlaku_dari : '')) + '</div></div>' +
-      '<button class="s" onclick="pndLepasBuka(\'' + esc(x.id) + '\',\'AKTIF\',\'A\')">Lepas</button></div>';
+    h += '<div class="baris" style="cursor:default"><div class="grow"><b>' + esc(x.staff_nama) + '</b> <span class="m">mendampingi</span> <b>' + esc(x.wm_nama) + '</b><div class="m">' + esc('Penanggung jawab: ' + x.pj_nama + (x.berlaku_dari ? ' · sejak ' + x.berlaku_dari : '')) + '</div></div></div>';
   });
   el('isi').innerHTML = h + '</div>';
 }
@@ -805,3 +805,4 @@ async function jnSimpan() {
   JN.ketukan.isi = uuid(); b.disabled = false; el('jnGU').textContent = pesanHasil(r).teks;
 }
 Object.assign(KAMUS, {'Jenjang Student': 'Student Level', 'Isi jenjang': 'Set level', 'Jenjang belum diisi': 'Level not set', 'Pilih jenjang': 'Choose a level', 'Alasan minimal 5 karakter': 'Reason must be at least 5 characters', 'Belum diisi': 'Not set', 'Lengkapi jenjang Anda agar Sertifikat dapat diterbitkan.': 'Please set your level so your Certificate can be issued.', 'Jenjang belum diisi. Hubungi Administrator agar Sertifikat dapat diterbitkan.': 'Level not set. Contact the Administrator so your Certificate can be issued.'});
+Object.assign(KAMUS, {'Batalkan pendampingan': 'End my mentoring', 'Anda tidak lagi dapat melihat RKH dan kehadiran Student ini. Riwayat tetap tersimpan.': 'You will no longer see this Student\'s daily plan and attendance. History is kept.'});
