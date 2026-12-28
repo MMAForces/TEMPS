@@ -27,7 +27,8 @@ function wsAnakAktif(g) {   // submenu menurut hak pengguna. Workspace: RKH, Sub
   if (g === 'pt') { o.push('project', 'task'); return o; }
   if (rkBolehLihat()) { o.push('rkh', 'submission'); }
   if (khWm() || khStaff() || rkButuhTim()) { o.push('kehadiran'); }
-  o.push('jadwal', 'tim');
+  if (khWm() || khStaff()) { o.push('jadwal'); }   // Web 1273: Administrator dan Head tidak lagi punya menu Jadwal Danton & Admin
+  o.push('tim');
   return o;
 }
 function wsToggle(ev, g) {
