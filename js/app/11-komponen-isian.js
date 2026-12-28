@@ -5,24 +5,17 @@ function ddLihat(l) { setTimeout(function () { if (l && !l.hidden && l.scrollInt
    Ada isi lain sejajar (tabel, baris beberapa isian, kartu bersebelahan): daftar melayang di atas tampilan.
    Hanya satu kolom: daftar tetap mendorong isi ke bawah agar tidak ada yang tertutup. */
 var DDL = {sel: '.cb-l,.lok-dd,.dd-l', buka: []};
-function ddlKolomBanyak(w) {
+function ddlKolomBanyak(w) {   // "kolom" = isian: lebih dari satu isian dalam satu tampilan (halaman, pop up, panel) berarti daftar melayang
   var akar = (w.closest && (w.closest('.dlg,[role="dialog"]') || w.closest('#isi'))) || document.body;   // dialog dan panel samping dinilai sendiri
-  for (var n = w; n && n !== akar && n.parentElement; n = n.parentElement) {
-    var r = n.getBoundingClientRect(), s = n.parentElement.children;
-    for (var k = 0; k < s.length; k++) {
-      var x = s[k]; if (x === n) { continue; }
-      var q = x.getBoundingClientRect(); if (!q.width || !q.height) { continue; }
-      if (Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) <= 4 || (q.left < r.right - 2 && q.right > r.left + 2)) { continue; }   // tidak sejajar, atau bertumpuk
-      if (/absolute|fixed/.test(getComputedStyle(x).position)) { continue; }
-      if (q.width >= 100 || x.matches('input,select,textarea,.cb,.dd') || x.querySelector('input,select,textarea')) { return true; }   // tombol kecil di samping isian bukan kolom
-    }
-  }
-  return false;
+  var n = 0, a = akar.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea,.dd');
+  for (var k = 0; k < a.length && n < 2; k++) { var q = a[k].getBoundingClientRect(); if (q.width && q.height) { n++; } }
+  return n > 1;
 }
 function ddlAtur(l) {
   var w = l.parentElement; if (!w) { return; }
-  var a = w.getBoundingClientRect(), i = w.querySelector('input,button'), r = i ? i.getBoundingClientRect() : a;
-  var bawah = window.innerHeight - r.bottom - 12, atas = r.top - 12, keAtas = bawah < 180 && atas > bawah;
+  var p = l.previousElementSibling, i = p && (p.matches('input') || p.querySelector('input')) ? p : (w.querySelector('input:not([type=hidden])') || w.querySelector('button')), r = (i || w).getBoundingClientRect();   // jangkar: isian pemilik daftar, bukan tombol lain di tampilan
+  var vv = window.visualViewport, batasAtas = vv ? vv.offsetTop : 0, batasBawah = vv ? vv.offsetTop + vv.height : window.innerHeight;   // ikut tinggi layar saat keyboard HP terbuka
+  var bawah = batasBawah - r.bottom - 12, atas = r.top - batasAtas - 12, keAtas = bawah < 180 && atas > bawah;
   l.style.maxHeight = Math.max(120, Math.min(280, keAtas ? atas : bawah)) + 'px';
   var lebar = Math.min(Math.max(r.width, 220), window.innerWidth - 16);
   l.style.width = lebar + 'px';
@@ -47,6 +40,7 @@ new MutationObserver(function (ms) {
 }).observe(document.documentElement, {subtree: true, childList: true, attributes: true, attributeFilter: ['hidden']});
 window.addEventListener('scroll', function (e) { if (DDL.buka.length && DDL.buka.indexOf(e.target) < 0) { ddlSemua(); } }, true);
 window.addEventListener('resize', ddlSemua);
+if (window.visualViewport) { window.visualViewport.addEventListener('resize', ddlSemua); window.visualViewport.addEventListener('scroll', ddlSemua); }
 function cbBungkus(ph, tampil) {
   return '<div class="cb"><input class="cb-i" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="' + esc(ph) + '" value="' + esc(tampil || '') + '"><span class="cb-x" aria-hidden="true">▾</span><div class="cb-l" role="listbox" hidden></div></div>';
 }
@@ -169,13 +163,11 @@ function sgDaftar(i) { var id = i.getAttribute('data-dl'), d = id ? document.get
 function sgTutup() { var l = el('sgList'); if (l) { l.remove(); } SG.i = null; }
 function sgGambar(i) {
   var q = i.value.trim().toLowerCase(), a = sgDaftar(i).filter(function (x) { return !q || x.toLowerCase().indexOf(q) >= 0; }).filter(function (x) { return x.toLowerCase() !== q; }).slice(0, 8);
-  var l = el('sgList'); if (!a.length) { sgTutup(); return; }
-  if (!l) { l = document.createElement('div'); l.id = 'sgList'; l.className = 'sg-l'; l.setAttribute('role', 'listbox'); document.body.appendChild(l); }
+  var l = el('sgList'); if (l && SG.i !== i) { l.remove(); l = null; }
+  if (!l) { l = document.createElement('div'); l.id = 'sgList'; l.className = 'lok-dd sg-l'; l.setAttribute('role', 'listbox'); l.hidden = true; i.parentNode.insertBefore(l, i.nextSibling); }
   SG.i = i;
-  var r = i.getBoundingClientRect(), tinggi = window.innerHeight - r.bottom;
-  l.style.left = r.left + 'px'; l.style.width = r.width + 'px';
-  if (tinggi < 170 && r.top > tinggi) { l.style.top = 'auto'; l.style.bottom = (window.innerHeight - r.top + 4) + 'px'; } else { l.style.bottom = 'auto'; l.style.top = (r.bottom + 4) + 'px'; }
   l.innerHTML = a.map(function (x, k) { return '<div class="sg-o' + (k === 0 ? ' on' : '') + '" role="option" data-v="' + esc(x) + '">' + esc(x) + '</div>'; }).join('');
+  if (l.hidden) { l.hidden = false; ddLihat(l); }
 }
 function sgPilih(i, v) { i.value = v; sgTutup(); i.dispatchEvent(new Event('input', {bubbles: true})); }
 document.addEventListener('focusin', function (e) {
@@ -184,7 +176,7 @@ document.addEventListener('focusin', function (e) {
   sgGambar(i);
 });
 document.addEventListener('input', function (e) { var i = e.target; if (i.tagName === 'INPUT' && i.getAttribute('data-dl') && document.activeElement === i) { sgGambar(i); } });
-document.addEventListener('focusout', function (e) { if (e.target.getAttribute && e.target.getAttribute('data-dl')) { setTimeout(sgTutup, 120); } });
+document.addEventListener('focusout', function (e) { var t = e.target; if (t.getAttribute && t.getAttribute('data-dl')) { setTimeout(function () { if (SG.i === t) { sgTutup(); } }, 120); } });   // jangan menutup daftar milik isian berikutnya
 document.addEventListener('mousedown', function (e) { var o = e.target.closest && e.target.closest('.sg-o'); if (o && SG.i) { e.preventDefault(); sgPilih(SG.i, o.getAttribute('data-v')); } });
 document.addEventListener('keydown', function (e) {
   var l = el('sgList'); if (!l || !SG.i || e.target !== SG.i) { return; }
@@ -193,8 +185,6 @@ document.addEventListener('keydown', function (e) {
   else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (os[k]) { os[k].classList.remove('on'); } k = e.key === 'ArrowDown' ? Math.min(os.length - 1, k + 1) : Math.max(0, k - 1); os[k].classList.add('on'); os[k].scrollIntoView({block: 'nearest'}); }
   else if (e.key === 'Enter' && os[k]) { e.preventDefault(); sgPilih(SG.i, os[k].getAttribute('data-v')); }
 });
-window.addEventListener('scroll', function (e) { if (SG.i && !(e.target && e.target.id === 'sgList')) { sgTutup(); } }, true);
-window.addEventListener('resize', sgTutup);
 
 /* ---------- Tanggal: tampil dd/mm/yyyy (sama untuk semua bahasa); nilai kirim tetap AAAA-BB-HH ---------- */
 var TGL = {h: null, y: 0, m: 0, pilih: '', rg: null};

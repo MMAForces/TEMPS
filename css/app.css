@@ -124,7 +124,6 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 header select{background-image:none;padding-right:12px}
 input[type=file].fl-n{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .fl{display:flex;align-items:center;gap:10px;margin:4px 0;flex-wrap:wrap}.fl button{margin:0}.fl .fl-t{color:var(--m);font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-.sg-l{position:fixed;max-height:240px;overflow:auto;background:var(--solid);border:1px solid var(--fline);border-radius:14px;box-shadow:0 12px 28px var(--shadow2);z-index:50;padding:4px}
 .sg-o{padding:9px 12px;border-radius:10px;cursor:pointer;min-height:38px;display:flex;align-items:center}.sg-o.on{background:var(--chip)}
 .rf-h{display:flex;gap:12px;align-items:center;margin-bottom:6px}.rf label{display:block;margin:12px 0 4px}.rf-tgl{padding:10px 12px;border-radius:14px;background:var(--offbg);font-weight:600}
 .rf-ah{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap}.rf-ah #rkPilihSemua{width:auto;min-height:0;padding:5px 12px;font-size:12px;font-weight:600;border-radius:999px;flex:none}   /* Index 602: tombol kecil, tidak mendominasi */.rf-box{max-height:240px;overflow:auto;border:1px solid var(--gl-line);border-radius:16px;padding:4px;margin-top:6px}

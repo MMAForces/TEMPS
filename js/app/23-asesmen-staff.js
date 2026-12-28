@@ -996,7 +996,7 @@ function lvIsi(l) {
   var br = l.baris || [], nb = br.length;
   return '<div class="v-ad v-pp lv-bhs"><div>' + vHr('Leaderboard', 6.6) + '</div><ol>' + br.map(function (x, i) {
     var md = x.nomor && x.nomor <= 3 ? 'v-m' + x.nomor : (x.nomor ? '' : 'v-tk');
-    return '<li class="' + md + '" style="--t:' + (.35 + Math.min(nb - 1 - i, 14) * .12).toFixed(2) + 's;--v:' + Math.max(0, Math.min(100, Number(x.skor) || 0)) + '"><span class="v-ft2"><span class="v-bulat">' + vAvt(x) + '</span><em>' + (x.nomor ? x.nomor : '–') + '</em></span><span class="v-nm">' + esc(x.nama) + '<small>' + (x.nomor ? esc(tt('Attendance')) + ' ' + skpAngka(x.att) + ' · ' + esc(tt('Submission')) + ' ' + skpAngka(x.sub) + ' · ' + esc(tt('Assessment')) + ' ' + skpAngka(x.ass) : esc(tt('Belum masuk peringkat'))) + '</small></span><b>' + skpAngka(x.skor) + '</b></li>';
+    return '<li class="' + md + '" style="--t:' + (.35 + Math.min(nb - 1 - i, 14) * .12).toFixed(2) + 's;--v:' + Math.max(0, Math.min(100, Number(x.skor) || 0)) + '"><span class="v-ft2"><span class="v-bulat">' + vAvt(x) + '</span><em>' + (x.nomor ? x.nomor : '–') + '</em></span><span class="v-nm">' + esc(x.nama) + '<small>' + (x.nomor ? esc(tt('Attendance')) + ' ' + skpAngka(x.att) + ' · ' + esc(tt('Submission')) + ' ' + skpAngka(x.sub) + ' · ' + esc(tt('Assessment')) + ' ' + skpAngka(x.ass) : esc(tt(x.alasan === 'INACTIVE' ? 'Sudah tidak aktif' : 'Belum masuk peringkat'))) + '</small></span><b>' + skpAngka(x.skor) + '</b></li>';
   }).join('') + '</ol></div>';
 }
 function lvLabelLanjut() {
