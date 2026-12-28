@@ -1,6 +1,52 @@
 /* TEMPS-Web | js/app/11-komponen-isian.js | dipecah dari Index.html v860 (baris 7278-7768) | Web 861 | 7 Des 2026 */
 /* ---------- Combobox: kotak pencarian dengan daftar di bawahnya ---------- */
-function ddLihat(l) { setTimeout(function () { if (l && !l.hidden && l.scrollIntoView) { try { l.scrollIntoView({block: 'nearest', behavior: 'smooth'}); } catch (e) { /* abaikan */ } } }, 260); }   // Index 658: setelah daftar terbuka, gulir seperlunya agar seluruh daftar terlihat
+function ddLihat(l) { setTimeout(function () { if (l && !l.hidden && l.scrollIntoView && !l.classList.contains('dd-layang')) { try { l.scrollIntoView({block: 'nearest', behavior: 'smooth'}); } catch (e) { /* abaikan */ } } }, 260); }   // Index 658: setelah daftar terbuka, gulir seperlunya agar seluruh daftar terlihat
+/* ---------- Web 1279: daftar pilihan tidak boleh mendorong isi bila tampilan berkolom ----------
+   Ada isi lain sejajar (tabel, baris beberapa isian, kartu bersebelahan): daftar melayang di atas tampilan.
+   Hanya satu kolom: daftar tetap mendorong isi ke bawah agar tidak ada yang tertutup. */
+var DDL = {sel: '.cb-l,.lok-dd,.dd-l', buka: []};
+function ddlKolomBanyak(w) {
+  var akar = (w.closest && (w.closest('.dlg') || w.closest('#isi'))) || document.body;
+  for (var n = w; n && n !== akar && n.parentElement; n = n.parentElement) {
+    var r = n.getBoundingClientRect(), s = n.parentElement.children;
+    for (var k = 0; k < s.length; k++) {
+      var x = s[k]; if (x === n) { continue; }
+      var q = x.getBoundingClientRect(); if (!q.width || !q.height) { continue; }
+      if (Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) <= 4 || (q.left < r.right - 2 && q.right > r.left + 2)) { continue; }   // tidak sejajar, atau bertumpuk
+      if (/absolute|fixed/.test(getComputedStyle(x).position)) { continue; }
+      if (q.width >= 100 || x.matches('input,select,textarea,.cb,.dd') || x.querySelector('input,select,textarea')) { return true; }   // tombol kecil di samping isian bukan kolom
+    }
+  }
+  return false;
+}
+function ddlAtur(l) {
+  var w = l.parentElement; if (!w) { return; }
+  var a = w.getBoundingClientRect(), i = w.querySelector('input,button'), r = i ? i.getBoundingClientRect() : a;
+  var bawah = window.innerHeight - r.bottom - 12, atas = r.top - 12, keAtas = bawah < 180 && atas > bawah;
+  l.style.maxHeight = Math.max(120, Math.min(280, keAtas ? atas : bawah)) + 'px';
+  var lebar = Math.min(Math.max(r.width, 220), window.innerWidth - 16);
+  l.style.width = lebar + 'px';
+  l.style.left = Math.max(8, Math.min(r.left, window.innerWidth - lebar - 8)) + 'px';
+  l.style.top = (keAtas ? Math.max(8, r.top - 4 - l.offsetHeight) : r.bottom + 4) + 'px';
+}
+function ddlLepas(l) { DDL.buka = DDL.buka.filter(function (x) { return x !== l; }); if (l.classList.contains('dd-layang') && l.hidePopover) { try { l.hidePopover(); } catch (e) {} } }
+function ddlUbah(l) {
+  if (l.hidden) { ddlLepas(l); return; }
+  l.classList.remove('dd-layang'); l.removeAttribute('popover'); ['maxHeight', 'width', 'left', 'top'].forEach(function (k) { l.style[k] = ''; });
+  if (getComputedStyle(l).position !== 'static' || !l.showPopover || !ddlKolomBanyak(l.parentElement)) { return; }   // sudah melayang, peramban lama, atau satu kolom
+  l.classList.add('dd-layang'); l.setAttribute('popover', 'manual');
+  try { l.showPopover(); } catch (e) { l.classList.remove('dd-layang'); l.removeAttribute('popover'); return; }
+  ddlAtur(l); DDL.buka.push(l);
+}
+function ddlSemua() { DDL.buka = DDL.buka.filter(function (l) { return l.isConnected && !l.hidden; }); DDL.buka.forEach(ddlAtur); }
+new MutationObserver(function (ms) {
+  ms.forEach(function (m) {
+    var t = m.target; if (!t.matches || !t.matches(DDL.sel)) { return; }
+    if (m.type === 'attributes') { ddlUbah(t); } else if (DDL.buka.indexOf(t) >= 0) { ddlAtur(t); }   // isi tersaring saat mengetik
+  });
+}).observe(document.documentElement, {subtree: true, childList: true, attributes: true, attributeFilter: ['hidden']});
+window.addEventListener('scroll', function (e) { if (DDL.buka.length && DDL.buka.indexOf(e.target) < 0) { ddlSemua(); } }, true);
+window.addEventListener('resize', ddlSemua);
 function cbBungkus(ph, tampil) {
   return '<div class="cb"><input class="cb-i" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="' + esc(ph) + '" value="' + esc(tampil || '') + '"><span class="cb-x" aria-hidden="true">▾</span><div class="cb-l" role="listbox" hidden></div></div>';
 }

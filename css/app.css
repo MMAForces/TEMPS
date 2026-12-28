@@ -3288,3 +3288,6 @@ html:has(body.tamu-mode){overflow:hidden;scrollbar-gutter:auto}
 /* Tabel Performance anggota di layar 901-1180 px (tablet mendatar, laptop kecil): dulu melebar keluar layar */
 @media (min-width:901px) and (max-width:1180px){.pf-c tr:not(.pf-jd) th,.pf-c td{padding-left:4px!important;padding-right:4px!important}.pf-c td *{white-space:normal!important}.pf-c thead th{font-size:9.5px}.pf-c thead th.kiri,.pf-c td.kiri{min-width:104px}.pf-c td.kiri{padding-left:12px!important}.pf-c td.tengah{min-width:56px}.pf-c td .pn-chip{display:inline-block;text-align:center}}
 @media (min-width:901px) and (max-width:1020px){.pf:has(>.pf-c){overflow-x:auto;--stk:0px}}
+/* Web 1279: daftar pilihan melayang (lapisan teratas) pada tampilan berkolom */
+.cb-l.dd-layang,.lok-dd.dd-layang,.dlg .dd-l.dd-layang{position:fixed!important;inset:auto;margin:0!important;transition:none!important;animation:none!important;overflow-y:auto;overscroll-behavior:contain;background:var(--solid);color:var(--t);border:1px solid var(--fline);border-radius:14px;box-shadow:0 12px 28px var(--shadow2);z-index:60}
+.cb-l.dd-layang[hidden],.lok-dd.dd-layang[hidden],.dlg .dd-l.dd-layang[hidden]{display:none!important}
