@@ -65,6 +65,8 @@ var AKAR_MENU = {
 function menuKeAkar(k) { var f = AKAR_MENU[k]; try { return !!(f && f()); } catch (e) { return false; } }
 function menuKlik(k) { DARI_BARIS = false; if (k === HAL && menuKeAkar(k)) { return; } buka(k); }
 // Satu tempat untuk berpindah halaman dari menu bawah (menandai halaman aktif)
+var TINGGI = {}, TH_T = 0;
+function ypTahan(h) { var i = el('isi'); if (!i) { return; } clearTimeout(TH_T); i.style.minHeight = h ? h + 'px' : ''; if (h) { TH_T = setTimeout(function () { i.style.minHeight = ''; }, 4000); } }
 var POS = {};   // Index 516: posisi gulir terakhir per menu, dipulihkan saat kembali ke menu yang detailnya masih terbuka
 /* ===== Index 521: ATURAN STATE MENU (pemilik 21 Nov): berpindah menu lalu kembali = tampilan terakhir. Disimpan per menu: isian yang belum disimpan (kolom ketik, centang), details yang terbuka, posisi gulir (POS), dan form RKH yang sedang terbuka (panel dilepas dari layar lalu dipasang kembali utuh). Hilang hanya saat refresh, logout, ganti mode, atau pengguna menutup/menyimpannya. ===== */
 var MENU_ST = {}, MS_PANEL = {}, MS_OBS = null, MS_TM = 0, MS_LEWATI = false;
@@ -150,7 +152,7 @@ function msPulihPanel(kode) {
 function msBuangSemua() {   // logout / ganti mode: semua state menu dibuang
   try { Object.keys(MS_PANEL).forEach(function (k) { var sim = MS_PANEL[k]; if (sim && sim.balik) { RK.tgl = sim.balik.tgl; RK.d = RK.cache[RK.tgl] || sim.balik.d; RK.balik = null; } }); } catch (e) {}
   try { SM.mode = 'daftar'; SM.d = null; SM.tgl = ''; SM.kotor = false; LN_AKHIR = ''; RK.mode = 'daftar'; RK.kartu = null; RK.bulan = ''; RK.kartuBulan = {}; RK.bulanAda = null; RK.bulanIni = ''; RK.riwTgl = null; RK.riwMuat = false; } catch (e) {}
-  MENU_ST = {}; MS_PANEL = {}; msHenti(); MS_LEWATI = true;   // buka() berikutnya (kembali ke Beranda) tidak boleh menyimpan state konteks lama
+  MENU_ST = {}; MS_PANEL = {}; POS = {}; TINGGI = {}; YP = null; ypTahan(0); msHenti(); MS_LEWATI = true;   // buka() berikutnya (kembali ke Beranda) tidak boleh menyimpan state konteks lama
 }
 function buka(kode) {
   var sebelum = HAL, lew = MS_LEWATI; MS_LEWATI = false;
@@ -158,7 +160,7 @@ function buka(kode) {
   var lnLanjut = (kode === 'lainnya' && sebelum !== 'lainnya' && !DARI_BARIS && LN_AKHIR && !lew) ? LN_AKHIR : '';
   if (lnLanjut) { DARI_BARIS = true; ASAL = 'lainnya'; ASAL_Y = 0; LN_LANJUT = true; }
   if (kode === 'submission') { if (SM.langsung) { SM.mode = 'form'; } SM.langsung = false; }   // Index 553: berpindah menu lalu kembali = tampilan terakhir (form tetap form, daftar tetap daftar)
-  if (sebelum && sebelum !== kode) { POS[sebelum] = window.scrollY || window.pageYOffset || 0; if (!lew) { msSimpan(sebelum); } }
+  if (sebelum && sebelum !== kode) { TINGGI[sebelum] = el('isi') ? el('isi').offsetHeight : 0; POS[sebelum] = window.scrollY || window.pageYOffset || 0; if (!lew) { msSimpan(sebelum); } }
   /* Index 517: tab awal Task dipilih otomatis hanya saat aplikasi dimuat (refresh), login ulang, atau ganti mode; berpindah menu tidak memilih ulang */
   if (typeof rkPanelTutup === 'function' && el('rkPanel')) { if (sebelum && sebelum !== kode && !lew) { msParkirPanel(sebelum); } else { rkPanelTutup(true); } }   // Index 521: form RKH yang terbuka disimpan, bukan dibuang
   var dr = DARI_BARIS; DARI_BARIS = false; if (!dr) { ASAL = ''; }
@@ -168,11 +170,13 @@ function buka(kode) {
   kepala(judulHal(kode));
   var f = petaHalaman(kode);
   if (sebelum && sebelum !== kode) { entriMulai(); }   // Index 700: pindah menu = halaman kosong lalu animasi kemunculan mengisinya (sekali)
+  var tuju = sebelum !== kode && POS[kode] > 4 ? POS[kode] : 0;
+  ypTahan(tuju ? TINGGI[kode] : 0);   // Web 1284: ruang setinggi halaman terakhir disediakan selagi isinya dimuat
   if (f) { f(); }
   if (lnLanjut) { LN_LANJUT = false; try { new Function(lnLanjut)(); } catch (e) { LN_AKHIR = ''; } }   // kembali ke sub-layar Lainnya yang terakhir dibuka
   window.scrollTo(0, 0);
   if (sebelum !== kode) { msPulih(kode); }   // Index 521: isian, details, dan form terbuka dipulihkan
-  if (sebelum !== kode && POS[kode] > 4) { ypPulihMulai(POS[kode]); }   // Index 521: posisi gulir terakhir dipulihkan untuk semua menu   // Index 516: kembali ke detail/daftar yang tadi dibuka di posisi gulir yang sama
+  if (tuju) { window.scrollTo(0, tuju); ypPulihMulai(tuju); }   // Web 1284: langsung berada di posisi terakhir sebelum layar digambar (tidak tampak bergulir)   // Index 521: posisi gulir terakhir dipulihkan untuk semua menu   // Index 516: kembali ke detail/daftar yang tadi dibuka di posisi gulir yang sama
 }
 
 
