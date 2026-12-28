@@ -112,11 +112,12 @@ function pjGrupHtml(daftar) {
   });
   return h;
 }
+function pjJmlAnggota(p) { return Math.max(0, (Number(p && p.jumlah_anggota) || 0) - (p && p.leader ? 1 : 0)); }   // Web 1275: Leader tidak dihitung sebagai anggota
 function pjKartu(p) {
   var sub = [];
   if (p.category) { sub.push(esc(p.category)); }
   sub.push(esc(tt('Leader')) + ': ' + (p.leader ? esc(p.leader.nama) : '<b>' + esc(tt('belum ada')) + '</b>'));
-  sub.push(p.jumlah_anggota + ' ' + esc(tt('anggota')));
+  if (pjJmlAnggota(p)) { sub.push(pjJmlAnggota(p) + ' ' + esc(tt('anggota'))); }
   var tanda = '';
   var lain = p.hak === 'REPO';
   if (lain) { tanda += '<span class="pn-chip pn-k0">' + esc(tt('Hanya lihat')) + '</span>'; }

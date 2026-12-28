@@ -471,7 +471,7 @@ function arProjectDetil(x) {
   var baris = function (k, v) { return '<div class="pj-r"><span class="m">' + esc(k) + '</span><span>' + v + '</span></div>'; }, bl = x.baseline;
   var kep = '<div class="kartu pj-hd"><div class="pj-hr">' + pjIb('kembali', 'Daftar', 'arKembaliDt()') + '<div class="pj-hn"><h2>' + esc(x.nama) + '</h2>' + (x.tujuan ? '<p class="pj-t" title="' + esc(x.tujuan) + '">' + esc(x.tujuan) + '</p>' : '') + '</div><div class="pj-ha">' + (x.keluar ? '<span class="pill p-off" style="position:static;flex:none">' + esc(tt('Terlibat sampai') + ' ' + tglPendek(x.keluar)) + '</span>' : pjChip(x.status)) + '</div></div></div>';
   var ring = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Ringkasan')) + '</h2></div>' +
-    baris(tt('Kategori'), esc(x.category || '–')) + baris(tt('Staff pemilik'), esc((x.pemilik && x.pemilik.nama) || '–')) + baris('Leader', x.leader ? esc(x.leader.nama) : '–') + baris(tt(x.keluar ? 'Anggota saat itu' : 'Anggota aktif'), String(x.jumlah_anggota || 0)) +
+    baris(tt('Kategori'), esc(x.category || '–')) + baris(tt('Staff pemilik'), esc((x.pemilik && x.pemilik.nama) || '–')) + baris('Leader', x.leader ? esc(x.leader.nama) : '–') + baris(tt(x.keluar ? 'Anggota saat itu' : 'Anggota aktif'), String(pjJmlAnggota(x))) +
     baris(tt('Activity'), String(x.jumlah_activity || 0)) + (x.keluar ? '' : baris(tt('Timeline Project'), bl && bl.mulai ? pjTglTeks(bl.mulai) + ' → ' + pjTglTeks(bl.selesai) : '–')) +
     baris(tt('Peran Anda'), esc(x.peran === 'LEADER' ? 'Leader' : 'Member')) + baris(tt('Bergabung'), (x.dari ? esc(tglPendek(x.dari)) : '–') + (x.sampai ? ' – ' + esc(tglPendek(x.sampai)) : '')) +
     (x.keluar ? '<p class="m" style="margin-top:8px">' + esc(tt('Progress saat Anda keluar') + ': ' + (x.progress_keluar === null || x.progress_keluar === undefined ? 'N/A' : pjPct(x.progress_keluar))) + '</p>' + '<p class="m">' + esc(tt('Keadaan setelah Anda keluar tidak ditampilkan.')) + '</p></div>' : '<div class="dk-rg"><span class="m">' + esc(tt('Progress')) + '</span>' + pjKProg(x.progress) + '</div></div>');
@@ -483,7 +483,7 @@ function arProjKartu(p, ix) {
   var sub = [];
   if (p.category) { sub.push(esc(p.category)); }
   sub.push(esc(tt('Leader')) + ': ' + (p.leader ? esc(p.leader.nama) : '<b>' + esc(tt('belum ada')) + '</b>'));
-  sub.push(p.jumlah_anggota + ' ' + esc(tt('anggota')));
+  if (pjJmlAnggota(p)) { sub.push(pjJmlAnggota(p) + ' ' + esc(tt('anggota'))); }
   var tanda = p.peran ? '<span class="pn-chip pn-k0">' + esc(p.peran === 'LEADER' ? 'Leader' : 'Member') + '</span>' : '';
   return '<button type="button" class="kartu pj-k" onclick="arDetil(\'project\',' + ix + ')"><div class="pn-st"><h2>' + esc(p.nama) + '</h2><span class="grow"></span>' + (p.keluar ? '<span class="pill p-off" style="position:static;flex:none">' + esc(tt('Terlibat sampai') + ' ' + tglPendek(p.keluar)) + '</span>' : pjChip(p.status)) + '</div>' +
     '<p class="m pj-s">' + sub.join(' · ') + '</p>' + (p.tujuan ? '<p class="pj-t">' + esc(p.tujuan) + '</p>' : '') + (tanda ? '<div class="skp-ch" style="margin-top:8px">' + tanda + '</div>' : '') + (p.keluar ? '<p class="m" style="margin-top:8px">' + esc(tt('Progress saat Anda keluar') + ': ' + (p.progress_keluar === null || p.progress_keluar === undefined ? 'N/A' : pjPct(p.progress_keluar))) + '</p>' : pjKProg(p.progress)) + pjKTim(p.tim_ringkas) + '</button>';
