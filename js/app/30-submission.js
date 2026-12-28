@@ -324,6 +324,10 @@ function stikiPindai() {
   });   // judul kartu Submission menempel tepat di bawah header tanggal
   Array.prototype.forEach.call(document.querySelectorAll('.sm-gr, .rk-gr, .pf-grid, .bd-g'), function (g) {
     var k = Array.prototype.filter.call(g.children, function (c) { return getComputedStyle(c).display !== 'contents'; });
+    // Web 1285: susunan kolom tidak dibongkar-pasang lagi bila ukurannya tidak berubah (dulu terulang tiap detik mengikuti hitung mundur dan membuat halaman bergeser sendiri)
+    var ukur = function () { return [window.innerWidth, window.innerHeight, getComputedStyle(g).getPropertyValue('--hh'), getComputedStyle(g).getPropertyValue('--angh')].concat(k.map(function (c) { return c.offsetHeight + ':' + c.style.position + ':' + c.style.top; })).join('|'); };
+    if (g._stk && g._stk === ukur()) { return; }
+    g._stk = '';
     k.forEach(function (c) { c.style.position = ''; c.style.top = ''; c.style.alignSelf = ''; });
     if (k.length < 2) { return; }
     var ai = getComputedStyle(g).alignItems; if (ai === 'stretch' || ai === 'normal') { return; }   // tampilan yang memang menyamakan tinggi
@@ -340,6 +344,7 @@ function stikiPindai() {
         c.style.position = 'sticky'; c.style.top = top + 'px'; c.style.alignSelf = 'start';
       });
     });
+    g._stk = ukur();
   });
 }
 (function () {
