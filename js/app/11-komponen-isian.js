@@ -6,7 +6,7 @@ function ddLihat(l) { setTimeout(function () { if (l && !l.hidden && l.scrollInt
    Hanya satu kolom: daftar tetap mendorong isi ke bawah agar tidak ada yang tertutup. */
 var DDL = {sel: '.cb-l,.lok-dd,.dd-l', buka: []};
 function ddlKolomBanyak(w) {
-  var akar = (w.closest && (w.closest('.dlg') || w.closest('#isi'))) || document.body;
+  var akar = (w.closest && (w.closest('.dlg,[role="dialog"]') || w.closest('#isi'))) || document.body;   // dialog dan panel samping dinilai sendiri
   for (var n = w; n && n !== akar && n.parentElement; n = n.parentElement) {
     var r = n.getBoundingClientRect(), s = n.parentElement.children;
     for (var k = 0; k < s.length; k++) {
