@@ -367,19 +367,23 @@ async function rkgKartuGambar(d, kop) {   // satu gambar kartu HD: tata letak 10
   var lg = c.createLinearGradient(0, HD, 0, H - FT); lg.addColorStop(0, '#EEF7F5'); lg.addColorStop(1, '#FFFFFF'); c.fillStyle = lg; c.fillRect(0, 0, W, H);
   // header
   lg = c.createLinearGradient(0, 0, W, HD); lg.addColorStop(0, '#0B4F4D'); lg.addColorStop(1, '#0E7C7B'); c.fillStyle = lg; c.fillRect(0, 0, W, HD);
-  c.fillStyle = '#FFFFFF'; rkgRR(c, 28, 14, 92, 92, 22); c.fill();
-  if (gLogo) { var lw = 68, lh = gLogo.height * lw / gLogo.width; if (lh > 68) { lh = 68; lw = gLogo.width * lh / gLogo.height; } c.drawImage(gLogo, 28 + (92 - lw) / 2, 14 + (92 - lh) / 2, lw, lh); }
-  c.textAlign = 'left'; c.fillStyle = '#FFFFFF'; c.font = '600 19px ' + RKG_SANS; sp(0.76); c.fillText(String(kop.perusahaan).toUpperCase(), 136, 30);
-  c.font = '400 14px ' + RKG_SANS; sp(1.68); c.fillStyle = '#CFEDE9'; c.fillText(String(kop.departemen).toUpperCase() + (kop.kode ? ' · ' + kop.kode : ''), 136, 54); sp(0);
-  var px = 136, py = 74, pil = function (ik, teks) {
-    c.font = '600 14.5px ' + RKG_SANS; var tw = c.measureText(teks).width, w = 13 + 18 + 7 + tw + 13;
-    c.fillStyle = 'rgba(255,255,255,.18)'; rkgRR(c, px, py, w, 29, 14.5); c.fill();
-    if (ik) { c.drawImage(ik, px + 13, py + 5.5, 18, 18); } c.fillStyle = '#FFFFFF'; c.fillText(teks, px + 13 + 18 + 7, py + 15); px += w + 8;
-  };
-  if (kop.staff) { pil(ikPil, 'Tim ' + kop.staff + (kop.jabatan ? ' · ' + kop.jabatan : '')); }
-  pil(ikDaf, n + ' ' + tt('kegiatan'));
-  c.textAlign = 'right'; c.fillStyle = '#FFFFFF'; c.font = '47px ' + RKG_SERIF; c.fillText(String((d.generator && d.generator.judul) || 'Rencana Kerja Harian').replace(/\*/g, '').trim(), W - 28, 40);
-  c.font = '400 23px ' + RKG_SANS; c.fillStyle = 'rgba(255,255,255,.88)'; c.fillText(rkgTgl(d.tanggal), W - 28, 82);
+  var LX = W - 28 - 92, TX = LX - 16;   // 28 Des 2026: logo + nama perusahaan di kanan, judul + tanggal di kiri
+  c.fillStyle = '#FFFFFF'; rkgRR(c, LX, 14, 92, 92, 22); c.fill();
+  if (gLogo) { var lw = 68, lh = gLogo.height * lw / gLogo.width; if (lh > 68) { lh = 68; lw = gLogo.width * lh / gLogo.height; } c.drawImage(gLogo, LX + (92 - lw) / 2, 14 + (92 - lh) / 2, lw, lh); }
+  var nmPt = String(kop.perusahaan).toUpperCase(), nmDp = String(kop.departemen).toUpperCase() + (kop.kode ? ' · ' + kop.kode : '');
+  c.textAlign = 'right'; c.fillStyle = '#FFFFFF'; c.font = '600 19px ' + RKG_SANS; sp(0.76); c.fillText(nmPt, TX, 30); var lebarKop = c.measureText(nmPt).width;
+  c.font = '400 14px ' + RKG_SANS; sp(1.68); c.fillStyle = '#CFEDE9'; c.fillText(nmDp, TX, 54); lebarKop = Math.max(lebarKop, c.measureText(nmDp).width); sp(0);
+  var daftarPil = []; if (kop.staff) { daftarPil.push([ikPil, 'Tim ' + kop.staff + (kop.jabatan ? ' · ' + kop.jabatan : '')]); } daftarPil.push([ikDaf, n + ' ' + tt('kegiatan')]);
+  c.textAlign = 'left'; c.font = '600 14.5px ' + RKG_SANS;
+  var lebarPil = daftarPil.map(function (q) { return 13 + 18 + 7 + c.measureText(q[1]).width + 13; });
+  var totalPil = lebarPil.reduce(function (t, w) { return t + w + 8; }, -8), px = TX - totalPil, py = 74;
+  daftarPil.forEach(function (q, i) {
+    var w = lebarPil[i]; c.fillStyle = 'rgba(255,255,255,.18)'; rkgRR(c, px, py, w, 29, 14.5); c.fill();
+    if (q[0]) { c.drawImage(q[0], px + 13, py + 5.5, 18, 18); } c.fillStyle = '#FFFFFF'; c.fillText(q[1], px + 13 + 18 + 7, py + 15); px += w + 8;
+  });
+  var maksJudul = TX - Math.max(lebarKop, totalPil) - 24 - 28;   // judul panjang dirapatkan agar tidak menimpa blok kanan
+  c.textAlign = 'left'; c.fillStyle = '#FFFFFF'; c.font = '47px ' + RKG_SERIF; c.fillText(String((d.generator && d.generator.judul) || 'Rencana Kerja Harian').replace(/\*/g, '').trim(), 28, 40, maksJudul);
+  c.font = '400 23px ' + RKG_SANS; c.fillStyle = 'rgba(255,255,255,.88)'; c.fillText(rkgTgl(d.tanggal), 28, 82);
   // kartu
   kol.forEach(function (l, ci) {
     var x = PX + ci * (CW + 16), cw = n === 1 ? W - 2 * PX : CW, y = HD + PY, tamb = (KH - tinggiKol(l)) / l.length;
