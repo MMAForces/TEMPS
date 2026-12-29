@@ -1,6 +1,6 @@
 /* TEMPS-Web | js/app/29-rkh-ubah.js | dipecah dari Index.html v860 (baris 15572-15779) | Web 861 | 7 Des 2026 */
 /* ===== CH-148 (Index 609): ubah beberapa rencana sekaligus setelah Submit (hanya Danton dan Staff). Daftar tampil seketika dari data layar; perubahan dicatat di memori dan dikirim sekali saat Simpan semua ===== */
-function rkBanyakBisa(d) { return !!(d && d.hari_kerja && !d.final && d.hak && d.hak.buat && d.rencana); }   // Index 617: berlaku untuk RKH draft maupun yang sudah Submit (ubah satu per satu ditiadakan)
+function rkBanyakBisa(d) { return !!(d && d.hari_kerja && !d.final && d.hak && d.hak.buat && d.rencana && (d.total_tim !== 0 || d.rencana.length)); }   // Index 617: berlaku untuk RKH draft maupun yang sudah Submit (ubah satu per satu ditiadakan)
 function rkBanyakJumlah() { var B = RK.banyak; return B ? Object.keys(B.ubah).length + Object.keys(B.hapus).length + B.baru.length : 0; }
 function rkBanyakBuka() {
   var d = RK.d; if (!rkBanyakBisa(d) || RK.banyak || RK.banyakMembuka) { return; }   // Index 619: tombol tetap tampil saat panel terbuka; klik ulang tidak melakukan apa-apa
@@ -161,9 +161,9 @@ async function rkSegarkanForm(pesan) {   // orang lain lebih dulu menyimpan: mua
 }
 
 function rkHapusKonfirm(id) {
-  var r = RK.d.rencana.filter(function (x) { return x.id === id; })[0]; if (!r) { return; }
+  var r = rkSemuaRencana(RK.d).filter(function (x) { return x.id === id; })[0]; if (!r) { return; }
   RK.form = {id: id, versi: r.versi};
-  dlg('<h3>Hapus rencana?</h3><p class="m">' + esc(rkTeksJamR(r) + ' · ' + r.sub) + '. Orang yang terplot di rencana ini akan kembali memiliki celah.</p><div class="galat" id="rkGalat"></div>' +
+  dlg('<h3>Hapus rencana?</h3><p class="m">' + esc(rkTeksJamR(r) + ' · ' + r.sub) + (r.staff_sendiri ? '.' : '. Orang yang terplot di rencana ini akan kembali memiliki celah.') + '</p><div class="galat" id="rkGalat"></div>' +
     '<button id="rkKirim" onclick="rkHapus()">Hapus</button> <button class="s" onclick="tutupDlg()">Batal</button>');
 }
 function rkPerluKonfirm(r) {
