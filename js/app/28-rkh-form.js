@@ -434,7 +434,7 @@ function rkSegarOrang(dariPic) {
   el('rkPicGt').innerHTML = pa ? rkAksiGantt(false) + rkGantt(pa, sl, '') : '';
   var info = '';
   if (pa) { var ke = sl.length ? rkKeadaanDaftar(pa, sl) : null; info = ke ? (ke.sibuk ? 'PIC bentrok: ' + ke.teks.join('; ') : 'PIC tersedia sepanjang waktu kegiatan.') : 'Pilih waktu kegiatan untuk mengecek ketersediaan PIC.'; }
-  else if (f.pakaiSaya && pic === d.saya_id) { info = tt('Tanpa anggota, kegiatan ini tercatat sebagai kegiatan Anda sendiri.'); }
+  else if (f.pakaiSaya && pic === d.saya_id && !Object.keys(f.agg).some(function (k) { return f.agg[k] && f.agg[k].length; })) { info = tt('Tanpa anggota, kegiatan ini tercatat sebagai kegiatan Anda sendiri.'); }   // CH-275: hanya bila memang tanpa anggota terpilih
   else { info = 'Pilih PIC.'; }
   var ip = el('rkPicInfo'); ip.textContent = info; ip.className = 'm' + (pa && sl.length && rkKeadaanDaftar(pa, sl).sibuk ? ' rf-bad' : '');
   if (f.hanyaSaya) {   // CH-275: susunan form sama, hanya pilihan anggota yang tidak ada
