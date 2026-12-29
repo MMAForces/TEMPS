@@ -160,7 +160,9 @@ function rkHdIsi(ctx, kanan, sub) {   // isi header "Hari ini ▾": ctx 'rk' (RK
 }
 function rkDtKlik(ctx) { if (ctx === 'sm') { smRoda(); } else { rkRoda(); } }   // CH-100: klik tanggal langsung membuka kalender
 function rkTambahDetailTampil() {   // Index 618: halaman detail: tombol Tambah hanya untuk draft yang dapat diisi (tanggal mengikuti draft); RKH Submit tanpa hak: tombol menjelaskan penguncian; Final/libur: tidak ada
-  var d = RK.d; if (!d || !d.hari_kerja || d.final || !d.hak) { return false; }
+  var d = RK.d; if (!d || !d.hari_kerja || !d.hak) { return false; }
+  if (d.hak.kegiatan_staff) { return true; }   // CH-275: kegiatan Staff sendiri dapat ditambah sampai akhir hari, juga sesudah Final
+  if (d.final) { return false; }
   return d.submit ? !d.hak.buat : !!d.hak.buat;
 }
 function rkHeader(bisaTambah) {   // header lengket di dalam kartu: "Hari ini ▾" (kiri); tombol "+ Tambah rencana kerja" dan "Submit RKH" (kanan)
@@ -179,7 +181,7 @@ function rkDdToggle(e) {
 function rkDdPilih(t) { rkDdTutup(); if (DDK === 'sm') { if (!t) { smRoda(); } else if (t !== SM.tgl) { smPilihTgl(t); } return; } if (!t) { rkRoda(); } else if (t !== RK.tgl) { rkPilihTgl(t); } }
 function rkChipDetail(d) {   // Index 585: chip status di bawah tanggal, sama dengan kartu di daftar RKH
   var st = d.final ? '<span class="pn-chip pn-k3">' + esc(tt('Final')) + '</span>' : (d.submit ? '<span class="pn-chip pn-k3">' + esc(tt('Disubmit')) + '</span>' : '<span class="pn-chip pn-k1">' + esc(tt('Draft')) + '</span>');
-  return st + (d.lengkap ? '<span class="pn-chip pn-k2">' + esc(tt('Lengkap')) + '</span>' : '<span class="pn-chip tk-tl">' + esc(tt('Belum lengkap')) + '</span>');
+  return st + (d.total_tim === 0 ? '' : d.lengkap ? '<span class="pn-chip pn-k2">' + esc(tt('Lengkap')) + '</span>' : '<span class="pn-chip tk-tl">' + esc(tt('Belum lengkap')) + '</span>');
 }
 var IK_ADM = '<svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM6 5.5h12V21H6z"/></svg>', IK_DTN = '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>';
 function rkInfoKartu(d) {   // Index 586: kartu info tiga kolom seperti Submission: Orang (Danton dulu) | Batas waktu | Status dan Submit
@@ -227,9 +229,9 @@ function rkRiwayatGambar() {   // Index 582: Riwayat RKH kini menjadi kelompok k
 /* ===== Index 582 (CH-146): halaman RKH = kartu per tanggal (kaca, 2 kolom, berkelompok) -> klik = rincian RKH tanggal itu ===== */
 function rkKartuUpsert(d) {   // hasil simpan/hapus langsung memperbarui kartu tanpa menunggu kalender dimuat ulang
   var l = (RK.kartu || []).filter(function (x) { return x.t !== d.tanggal; });
-  if (d.rencana && d.rencana.length) {
+  if (rkSemuaRencana(d).length) {
     var pm = rkPetaOrang(d), fi = function (id) { var o = pm[id] || {}; return {ada: !!o.ada_foto, jk: o.jk || ''}; }, ah0 = d.admin_harian || {}, dn0 = d.danton || {}, ah = ah0.id ? ah0 : (d.admin_draft || {}), dn = dn0.id ? dn0 : (d.danton_draft || {}), fa = fi(ah.id), fd = fi(dn.id);
-    l.push({t: d.tanggal, n: d.rencana.length, final: !!d.final, lengkap: !!d.lengkap, submit: d.submit ? d.submit.waktu : '', kerja: !!d.hari_kerja, draft: !!((!ah0.id && ah.id) || (!dn0.id && dn.id)), admin_id: ah.id || '', admin_nama: ah.nama || '', admin_foto: fa.ada, admin_jk: fa.jk, danton_id: dn.id || '', danton_nama: dn.nama || '', danton_foto: fd.ada, danton_jk: fd.jk});
+    l.push({t: d.tanggal, n: d.rencana.length, ns: (d.staff_rencana || []).length, staff_saja: d.total_tim === 0 && !d.rencana.length, final: !!d.final, lengkap: !!d.lengkap, submit: d.submit ? d.submit.waktu : '', kerja: !!d.hari_kerja, draft: !!((!ah0.id && ah.id) || (!dn0.id && dn.id)), admin_id: ah.id || '', admin_nama: ah.nama || '', admin_foto: fa.ada, admin_jk: fa.jk, danton_id: dn.id || '', danton_nama: dn.nama || '', danton_foto: fd.ada, danton_jk: fd.jk});
   }
   RK.kartu = l.sort(function (a, b) { return a.t < b.t ? -1 : 1; });
 }
@@ -249,9 +251,9 @@ function rkKartuHtml(x) {
   var h0 = rkIsoHariIni(), perlu = !!(TND_X && TND_X.rkh_tgl === x.t && !x.submit && (TND.rkh || 0) > 0);
   var rel = x.t === h0 ? tt('Hari ini') : (x.t === rkGeser(h0, 1) ? tt('Besok') : (x.t === rkGeser(h0, -1) ? tt('Kemarin') : ''));
   var st = x.final ? '<span class="pn-chip pn-k3">' + esc(tt('Final')) + '</span>' : (x.submit ? '<span class="pn-chip pn-k3">' + esc(tt('Disubmit')) + '</span>' : '<span class="pn-chip pn-k1">' + esc(tt('Draft')) + '</span>');
-  var lk = ktLengkap(x.lengkap);
-  var info = [x.n + ' ' + tt('rencana activity')];
-  if (x.submit) { info.push(tt('Disubmit') + ' ' + rkWkt(x.submit)); } else if (!x.final && RK.cutoff) { info.push('Cutoff ' + RK.cutoff + ' WIB'); }
+  var lk = x.staff_saja ? '' : ktLengkap(x.lengkap);
+  var info = [(x.n + (x.ns || 0)) + ' ' + tt('rencana activity')];
+  if (x.submit) { info.push(tt('Disubmit') + ' ' + rkWkt(x.submit)); } else if (!x.final && !x.staff_saja && RK.cutoff) { info.push('Cutoff ' + RK.cutoff + ' WIB'); }
   var orang = rkOrangKartu(x.danton_id, x.danton_nama, x.danton_foto, x.danton_jk, 'Danton', x.draft);   // Index 622: daftar RKH hanya menampilkan Danton (tanggung jawab Danton); Admin Harian hanya di daftar Submission
   return '<button type="button" class="kartu pj-k sm-k2' + (perlu ? ' pj-perlu' : '') + '" onclick="rkBuka(\'' + esc(x.t) + '\')"><div class="pn-st"><h2>' + esc(smTglPanjang(x.t)) + '</h2><span class="grow"></span>' +
     (perlu ? '<span class="pn-chip pj-tn">' + esc(tt('Tindakan')) + '</span>' : '') + st + lk + '</div>' +

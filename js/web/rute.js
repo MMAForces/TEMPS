@@ -38,7 +38,7 @@
       else if (!skr || skr === 'beranda') { WEB.ruteSet(p, true); bawahBeranda = true; }
       else { WEB.ruteSet(p, false); }
     };
-    if (!(WEB.lapisanBuang && WEB.lapisanBuang(terapkan))) { terapkan(); }   // Web 1288: entri jendela yang terbuka dibuang dulu
+    if (!(WEB.lapisanBuang && WEB.lapisanBuang(terapkan))) { terapkan(); }   // Web 1290: entri jendela yang terbuka dibuang dulu
   };
   WEB.bukaRuteAwal = function () {
     var k = WEB.ruteAwal; WEB.ruteAwal = '';

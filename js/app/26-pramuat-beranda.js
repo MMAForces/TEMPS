@@ -137,7 +137,7 @@ function rkTerapkan(d) {   // data terbaru dari server (hasil simpan/hapus) dipa
   rkSkew(d); rkJkBelajar(d);
   RK.cache[d.tanggal] = d; RK.tT[d.tanggal] = Date.now();
   var kal = (RK.kal || []).filter(function (t) { return t !== d.tanggal; });
-  if (d.rencana && d.rencana.length && d.tanggal >= rkIsoHariIni()) { kal.push(d.tanggal); }
+  if (rkSemuaRencana(d).length && d.tanggal >= rkIsoHariIni()) { kal.push(d.tanggal); }
   RK.kal = kal.sort(); rkKartuUpsert(d);
   if (RK.balik && d.tanggal === RK.balik.tgl) { RK.balik.d = d; if (el('rkWadah')) { rkGambarAman(); } }
   if (d.tanggal === RK.tgl) { RK.d = d; if (el('rkWadah') && !RK.balik) { rkGambar(); } if (RK.form && el('rkPanel')) { rkSegarOrang(); } }
@@ -693,11 +693,12 @@ function rkAlasanTutup(d) {
   if (d.submit && !d.hak.buat) { return 'RKH ' + khTgl(d.tanggal) + ' sudah disubmit Danton; hanya Danton dan Staff yang dapat mengubahnya.'; }
   return 'Anda belum dapat menambah rencana pada ' + khTgl(d.tanggal) + '.';
 }
-function rkMinTglForm() { var h = rkIsoHariIni(), dh = RK.cache[h]; return (dh && dh.hak && !dh.hak.buat) ? rkGeser(h, 1) : h; }   // hari ini sudah tertutup: pilihan mulai besok
+function rkMinTglForm() { var h = rkIsoHariIni(), dh = RK.cache[h]; return (dh && dh.hak && !rkBisaIsi(dh)) ? rkGeser(h, 1) : h; }   // hari ini sudah tertutup: pilihan mulai besok
 function rkTglTambah() {   // tanggal tujuan form: tanggal yang dilihat bila bisa diisi, selain itu hari terbuka berikutnya (sudah dihitung server)
-  if (RK.d && RK.d.tanggal === RK.tgl && RK.d.hak && RK.d.hak.buat) { return RK.tgl; }
+  var ini = RK.d && RK.d.tanggal === RK.tgl && rkBisaIsi(RK.d);
+  if (ini && (RK.d.hak.buat || !RK.d.anggota.length)) { return RK.tgl; }   // CH-275: punya anggota dan rencana tim sudah ditutup: buka hari berikutnya
   var t = RK.tambahDari[RK.tgl], d = t && RK.cache[t];
-  return (d && d.hak && d.hak.buat && t >= rkIsoHariIni()) ? t : '';
+  return (d && rkBisaIsi(d) && t >= rkIsoHariIni()) ? t : (ini ? RK.tgl : '');
 }
 function rkAktifkan(t) {   // form bekerja pada tanggal t; halaman di belakang tetap pada tanggal yang dilihat
   if (t !== RK.tgl) { RK.balik = {tgl: RK.tgl, d: RK.d}; RK.tgl = t; RK.d = RK.cache[t]; }
