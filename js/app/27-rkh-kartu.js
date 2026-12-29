@@ -140,7 +140,7 @@ function rkAktivitasHtml(d, judul, picAtas) {   // daftar Activity direncanakan 
         (picAtas ? '' : picH);
       if (kp.length) {
         h += '<div class="ak-c">' + kp.map(function (x) {
-          return '<div class="ak-s' + (sm ? ' ak-s1' : '') + '">' + (sm ? '' : '<div class="ak-sj">' + rkIkJam() + '<b>' + esc(rkJamTeks(x.m) + ' - ' + rkJamTeks(x.s) + ' WIB') + '</b></div>') + '<div class="ak-sn dk-tip" data-tip="' + esc(tt('Anggota') + ': ' + rkDan(x.nama)) + '">' + rkAvTumpuk(pm, x.ids || [], null, 3) + '<span>' + esc(x.nama.length > 3 ? x.nama.length + ' ' + tt('anggota') : rkDan(x.nama)) + '</span></div></div>';
+          return '<div class="ak-s' + (sm ? ' ak-s1' : '') + '">' + (sm ? '' : '<div class="ak-sj">' + rkIkJam() + '<b>' + esc(rkJamTeks(x.m) + ' - ' + rkJamTeks(x.s) + ' WIB') + '</b></div>') + '<div class="ak-sn dk-tip" data-tip="' + esc(tt('Anggota') + ': ' + rkDan(x.nama)) + '">' + rkAvTumpuk(pm, x.ids || [], null, 3) + '<span>' + esc(x.nama.length > 3 ? x.nama.length + ' ' + tt('anggota') : rkDan(x.nama.map(function (n, j) { var id = (x.ids || [])[j], stf = (d.anggota || []).some(function (q) { return q.id === id && q.tipe === 'STAFF'; }); return n + (stf ? ' · Staff' : ''); }))) + '</span></div></div>';
         }).join('') + '</div>';
       } else if (!r.staff_sendiri) { h += '<div class="m ak-0">Tanpa anggota; PIC mengerjakan sendiri.</div>'; }
       h += '</div>';
