@@ -695,9 +695,10 @@ function rkAlasanTutup(d) {
 }
 function rkMinTglForm() { var h = rkIsoHariIni(), dh = RK.cache[h]; return (dh && dh.hak && !rkBisaIsi(dh)) ? rkGeser(h, 1) : h; }   // hari ini sudah tertutup: pilihan mulai besok
 function rkTglTambah() {   // tanggal tujuan form: tanggal yang dilihat bila bisa diisi, selain itu hari terbuka berikutnya (sudah dihitung server)
-  if (RK.d && RK.d.tanggal === RK.tgl && rkBisaIsi(RK.d)) { return RK.tgl; }
+  var ini = RK.d && RK.d.tanggal === RK.tgl && rkBisaIsi(RK.d);
+  if (ini && (RK.d.hak.buat || !RK.d.anggota.length)) { return RK.tgl; }   // CH-275: punya anggota dan rencana tim sudah ditutup: buka hari berikutnya
   var t = RK.tambahDari[RK.tgl], d = t && RK.cache[t];
-  return (d && rkBisaIsi(d) && t >= rkIsoHariIni()) ? t : '';
+  return (d && rkBisaIsi(d) && t >= rkIsoHariIni()) ? t : (ini ? RK.tgl : '');
 }
 function rkAktifkan(t) {   // form bekerja pada tanggal t; halaman di belakang tetap pada tanggal yang dilihat
   if (t !== RK.tgl) { RK.balik = {tgl: RK.tgl, d: RK.d}; RK.tgl = t; RK.d = RK.cache[t]; }

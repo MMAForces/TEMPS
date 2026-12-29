@@ -269,9 +269,11 @@ function rkSnapForm() {
     subs: JSON.parse(JSON.stringify(f.subs || [])), sesi: JSON.parse(JSON.stringify(f.sesi || [])), pic: el('rkPic') ? el('rkPic').value : '', agg: JSON.parse(JSON.stringify(f.agg)), lok: JSON.parse(JSON.stringify(f.lok || {ids: [], baru: []}))};
 }
 function rkCatTerkunci(tgl) {   // v269: catatan bila ada hari kerja sebelum tanggal form yang sudah terkunci (Submit Danton / Final)
-  var h = rkIsoHariIni(), l = [];
-  Object.keys(RK.cache).sort().forEach(function (k) { var x = RK.cache[k]; if (k >= h && k < tgl && x && x.hari_kerja && x.hak && !x.hak.buat) { l.push(khTgl(k)); } });
-  return l.length ? '<p class="m" style="margin:4px 0 0">' + esc((l.length > 1 ? 'Tanggal ' + l.join(', ') + ' terkunci' : 'Tanggal ' + l[0] + ' terkunci') + ' (RKH sudah disubmit Danton atau sudah Final), jadi tidak bisa ditambah. Bila perlu mengubahnya, hubungi Danton; Danton yang berwenang membukanya kembali.') + '</p>' : '';
+  var h = rkIsoHariIni(), l = [], s = [];
+  Object.keys(RK.cache).sort().forEach(function (k) { var x = RK.cache[k]; if (k >= h && k < tgl && x && x.hari_kerja && x.hak && !x.hak.buat) { (x.hak.kegiatan_staff ? s : l).push(khTgl(k)); } });
+  var p = function (t) { return '<p class="m" style="margin:4px 0 0">' + esc(t) + '</p>'; };
+  return (l.length ? p('Tanggal ' + l.join(', ') + ' terkunci (RKH sudah disubmit Danton atau sudah Final), jadi tidak bisa ditambah. Bila perlu mengubahnya, hubungi Danton; Danton yang berwenang membukanya kembali.') : '') +
+    (s.length && RK.d && RK.d.anggota.length ? p('Rencana anggota ' + s.join(', ') + ' sudah ditutup. Untuk kegiatan Anda sendiri, pilih tanggal itu.') : '');   // CH-275
 }
 async function rkForm(id, snap) {
   var d = RK.d; if (!d) { return; }
@@ -319,9 +321,9 @@ async function rkForm(id, snap) {
     : '<p class="m">Usulan ini direview oleh Staff. Sampai diputuskan, rencana tetap dihitung terplot dan RKH tetap dapat disubmit; usulan hanya dapat dipakai pada rencana Anda sendiri. Bila nama sudah ada di katalog, Anda diminta memilihnya dari daftar.</p></div>') +
     rkLokHtml(lama, snap) +
     '<label>Waktu kegiatan</label><div id="rkJamW"></div><div class="pita" id="rkSayaBentrok" role="status" style="display:none"></div>' +
-    '<div id="rkOrangW"' + (hanyaSaya ? ' style="display:none"' : '') + '><label>PIC' + (picWajib ? ' <span>*</span>' : '') + ' <span class="m">· terlibat sepanjang waktu kegiatan</span></label>' + rkCb('rkPic', 'Pilih PIC', picOpsi, picAwal, 'rkSegarOrang(true)', false) + '<div id="rkPicGt"></div><div class="m" id="rkPicInfo" aria-live="polite"></div>' +
-    '<div class="rf-ah"><label style="margin:0">Anggota (opsional)</label><button type="button" class="s" id="rkPilihSemua" onclick="rkPilihSemuaTersedia()">Pilih semua yang tersedia</button></div>' +
-    '<div class="gt-lg" aria-hidden="true"><span><i class="g1"></i>Tersedia</span><span><i class="g2"></i>Terplot</span><span><i class="g3"></i>Di luar jam kerja / istirahat</span><span><i class="gb"></i>Dipilih</span><span><b class="nm nm-e">Employee</b></span><span><b class="nm nm-s">Student</b></span></div>' +
+    '<div id="rkOrangW"><label>PIC' + (picWajib ? ' <span>*</span>' : '') + ' <span class="m">· terlibat sepanjang waktu kegiatan</span></label>' + rkCb('rkPic', 'Pilih PIC', picOpsi, picAwal, 'rkSegarOrang(true)', false) + '<div id="rkPicGt"></div><div class="m" id="rkPicInfo" aria-live="polite"></div>' +
+    '<div class="rf-ah"><label style="margin:0">Anggota (opsional)</label><button type="button" class="s" id="rkPilihSemua" onclick="rkPilihSemuaTersedia()"' + (hanyaSaya ? ' style="display:none"' : '') + '>Pilih semua yang tersedia</button></div>' +
+    '<div class="gt-lg" aria-hidden="true"' + (hanyaSaya ? ' style="display:none"' : '') + '><span><i class="g1"></i>Tersedia</span><span><i class="g2"></i>Terplot</span><span><i class="g3"></i>Di luar jam kerja / istirahat</span><span><i class="gb"></i>Dipilih</span><span><b class="nm nm-e">Employee</b></span><span><b class="nm nm-s">Student</b></span></div>' +
     '<div class="rf-box bt-box" id="rkAggBox" role="group" aria-label="Anggota"></div><div class="m" id="rkAggInfo"></div></div></div>';
   var ft = '<div class="galat" id="rkGalat" role="alert"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="rkKirim" onclick="rkSimpan()">' + (RK.banyak ? 'Terapkan' : 'Simpan') + '</button> <button class="s" onclick="rkPanelTutup()">Batal</button></div>';
   rkPanelBuka(h, ft);
@@ -435,6 +437,11 @@ function rkSegarOrang(dariPic) {
   else if (f.pakaiSaya && pic === d.saya_id) { info = tt('Tanpa anggota, kegiatan ini tercatat sebagai kegiatan Anda sendiri.'); }
   else { info = 'Pilih PIC.'; }
   var ip = el('rkPicInfo'); ip.textContent = info; ip.className = 'm' + (pa && sl.length && rkKeadaanDaftar(pa, sl).sibuk ? ' rf-bad' : '');
+  if (f.hanyaSaya) {   // CH-275: susunan form sama, hanya pilihan anggota yang tidak ada
+    var lamaSendiri = f.id && (d.staff_rencana || []).some(function (x) { return x.id === f.id; });
+    box.innerHTML = '<p class="m" style="margin:0;padding:10px 12px">' + esc(tt(!d.anggota.length ? 'Belum ada anggota di tim Anda.' : (lamaSendiri && d.hak.buat ? 'Kegiatan ini hanya untuk Anda sendiri.' : 'Rencana anggota pada tanggal ini sudah ditutup.'))) + '</p>';
+    el('rkAggInfo').textContent = ''; return;
+  }
   var rows = d.anggota.filter(function (a) { return a.id !== pic; }).map(function (a) {
     var sah = a.tidak_tersedia === 'SAH', cek = f.agg.hasOwnProperty(a.id) && !sah, rr = cek ? rkRentangAnggota(a.id) : [];
     return {a: a, sah: sah, cek: cek, rr: rr, penuh: rkPenuh(a), tt: rkTakTersedia(a, sl)};
