@@ -75,7 +75,7 @@ function rkAvTumpuk(pm, ids, namaDari, maks) {   // avatar anggota bertumpuk (ma
   maks = maks || 5; var tampil = ids.slice(0, maks), sisa = ids.length - tampil.length;
   return '<span class="avs" aria-hidden="true">' + tampil.map(function (id) { return rkAv(pm, id, namaDari && namaDari[id]); }).join('') + (sisa > 0 ? '<div class="avt mo">+' + sisa + '</div>' : '') + '</span>';
 }
-Object.assign(KAMUS, {"Saya sendiri": "Myself", "Saya ikut": "I'm joining", "Batal ikut": "Cancel joining", "Didampingi": "Accompanied by", "Tanpa anggota, kegiatan ini tercatat sebagai kegiatan Anda sendiri.": "Without members, this is recorded as your own activity."});
+Object.assign(KAMUS, {"Saya sendiri": "Myself", "Main baru…": "New Main…", "Jam ini bentrok dengan": "This time overlaps with", "Tetap bisa disimpan.": "You can still save.", "Saya ikut": "I'm joining", "Batal ikut": "Cancel joining", "Didampingi": "Accompanied by", "Tanpa anggota, kegiatan ini tercatat sebagai kegiatan Anda sendiri.": "Without members, this is recorded as your own activity."});
 /* CH-275: kegiatan Staff dikirim server terpisah (staff_rencana) agar hitungan tim dan Submit tidak terpengaruh; di daftar, teks, dan gambar ia digabung tanpa label khusus */
 function rkSemuaRencana(d) { return (d.rencana || []).concat(d.staff_rencana || []); }
 function rkBisaIsi(d) { var h = (d && d.hak) || {}; return !!(h.buat || h.kegiatan_staff); }
@@ -87,12 +87,26 @@ function rkAksiStaff(d, r) {   // hanya di rincian RKH: ubah/hapus kegiatan Staf
   if (!d.hak.ikut || (r.pic && r.pic.id === d.saya_id)) { return ''; }
   return '<div style="margin-top:6px">' + tb(r.saya_ikut ? 'Batal ikut' : 'Saya ikut', 'rkIkut(' + id + ',' + (r.saya_ikut ? 'false' : 'true') + ',this)') + '</div>';
 }
+// Jam Staff sendiri yang bentrok hanya diperingatkan (kegiatan yang ia pimpin atau ikuti); jam anggota tetap ditolak seperti biasa
+function rkBentrokSaya(d, sesi, kecuali) {
+  var out = [];
+  rkSemuaRencana(d).forEach(function (r) {
+    if (r.id === kecuali || !((r.pic && r.pic.id === d.saya_id) || r.saya_ikut)) { return; }
+    var lain = (r.sesi && r.sesi.length ? r.sesi : [[r.jam_mulai, r.jam_selesai]]).map(function (z) { return [rkMenit(z[0]), rkMenit(z[1])]; });
+    if (sesi.some(function (a) { return lain.some(function (x) { return a[0] < x[1] && x[0] < a[1]; }); })) { out.push(r.sub + ' (' + lain.map(function (x) { return rkJamTeks(x[0]) + '–' + rkJamTeks(x[1]); }).join(', ') + ')'); }
+  });
+  return out.length ? tt('Jam ini bentrok dengan') + ' ' + out.join('; ') + '.' : '';
+}
 async function rkIkut(id, ikut, b) {
   var d = RK.d; if (!d) { return; }
   if (b) { b.disabled = true; }
   var r = await tulisAman('rkh_ikut', {tanggal: d.tanggal, id: id, ikut: ikut});
   if (r.data && r.data.lihat) { rkTerapkan(r.data.lihat); }
-  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { toastKh(tt('Tersimpan.')); return; }
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') {
+    var x = ikut && rkSemuaRencana(d).filter(function (z) { return z.id === id; })[0];
+    var bs = x ? rkBentrokSaya(d, (x.sesi && x.sesi.length ? x.sesi : [[x.jam_mulai, x.jam_selesai]]).map(function (z) { return [rkMenit(z[0]), rkMenit(z[1])]; }), id) : '';
+    toastKh(bs ? tt('Tersimpan.') + ' ' + bs : tt('Tersimpan.')); return;
+  }
   toastKh(pesanHasil(r).teks); if (b) { b.disabled = false; }
 }
 function rkAktivitasHtml(d, judul, picAtas) {   // daftar Activity direncanakan per kategori (dipakai menu RKH dan Beranda WM)

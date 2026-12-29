@@ -217,12 +217,20 @@ function smLompatCelah() {   // Index 536: lompat ke isian yang masih kosong (wa
   Array.prototype.forEach.call(document.querySelectorAll('#smWadah .smItem[data-run="1"]'), function (c) {
     if (tuju) { return; }
     var k = c.querySelector('[data-f="kirim"]'), pc = c.querySelector('[data-f="pic"]');
-    if (k && !k.value) { tuju = k; } else if (pc && !pc.value) { tuju = pc; }
+    if (k && !k.value && !smTanpaAr(c)) { tuju = k; } else if (pc && !pc.value) { tuju = pc; }
   });
   if (!tuju) { var dr = el('smDr'); if (dr && !dr.value) { tuju = dr; } }
   if (!tuju) { window.scrollTo({top: 0, behavior: 'smooth'}); return; }
   tuju.scrollIntoView({block: 'center', behavior: 'smooth'});
   try { tuju.focus({preventScroll: true}); } catch (e) {}
+}
+/* CH-275: kegiatan ber-PIC Staff tidak wajib Activity Report; bila Danton mengganti PIC aktual ke anggota, isiannya muncul lagi */
+function smTanpaAr(c) { var st = c.getAttribute('data-stf'), pc = c.querySelector('[data-f="pic"]'); if (!st) { return false; } return pc ? pc.value === st : c.getAttribute('data-tanpaar') === '1'; }
+function smPicGanti(sel) {
+  var c = sel.closest('.smItem'); if (!c) { return; }
+  var t = smTanpaAr(c);
+  Array.prototype.forEach.call(c.querySelectorAll('.smArF'), function (x) { x.style.display = t ? 'none' : ''; });
+  var ket = c.querySelector('.smArKet'); if (ket) { ket.hidden = !t; }
 }
 function smPill(t, kls) { return '<span class="pill ' + (kls || 'p-wait') + '" style="position:static;margin-right:4px">' + esc(t) + '</span>'; }
 function smTanda(d) {
@@ -235,21 +243,22 @@ function smTanda(d) {
 }
 function smItemHtml(x, j, d, edit, no) {
   var run = x.status === 'RUNNING', p = d.pilihan, adaD = d.daily_report.ada_danton, t3 = d.tanda_daily_report.aktif;
-  var h = '<div class="smItem ak-b" data-j="' + j + '" data-ref="' + esc(x.ref) + '" data-id="' + esc(x.id) + '" data-sub="' + esc(x.sub_id) + '" data-usul="' + (j === 'T' && x.usulan_pending ? 1 : 0) + '" data-dl="' + esc(String(x.dl_dasar)) + '" data-kirim="' + esc(x.waktu_kirim || '') + '" data-lembur="' + esc(String(x.menit_lembur || 0)) + '" data-pic="' + esc(x.pic_nama || '') + '" data-tanda="' + esc(x.tanda || '') + '" data-wr="' + esc(x.waktu_realisasi || '') + '" data-run="' + (run ? 1 : 0) + '">';
+  var h = '<div class="smItem ak-b" data-j="' + j + '" data-ref="' + esc(x.ref) + '" data-id="' + esc(x.id) + '" data-sub="' + esc(x.sub_id) + '" data-usul="' + (j === 'T' && x.usulan_pending ? 1 : 0) + '" data-dl="' + esc(String(x.dl_dasar)) + '" data-kirim="' + esc(x.waktu_kirim || '') + '" data-lembur="' + esc(String(x.menit_lembur || 0)) + '" data-pic="' + esc(x.pic_nama || '') + '" data-tanda="' + esc(x.tanda || '') + '" data-wr="' + esc(x.waktu_realisasi || '') + '" data-run="' + (run ? 1 : 0) + '"' + (x.pic_staff ? ' data-stf="' + esc(x.pic_staff) + '" data-tanpaar="' + (x.tanpa_ar ? 1 : 0) + '"' : '') + '>';
+  var tanpa = !!x.tanpa_ar, sembunyi = tanpa ? ' style="display:none"' : '';
   h += '<div class="ak-t"><div class="grow"><b>' + (no ? no + '. ' : '') + esc(x.sub || x.nama) + '</b>' + (j === 'T' && x.usul_sub_baru ? ' <span class="pn-chip pn-k1">' + esc(tt('Baru')) + '</span>' : '') + (j === 'R' ? ' <span class="m">(' + esc(x.jam_mulai + ' - ' + x.jam_selesai) + ')</span>' : (x.waktu_realisasi && !edit ? ' <span class="m smWrH">(' + esc(sjTeks(x.waktu_realisasi)) + ')</span>' : '')) + '</div>' +
     (j === 'T' && edit ? pjIb('hapus', 'Hapus aktivitas tambahan', 'smHapusTambahan(this)') : '') + '</div>';   // Index 566: judul Sub menempel (sticky); tombol hapus ikon di ujung kanan judul
   h += '<div class="ak-h">' + (j === 'T' ? '' : '<div class="grow"><div class="m">' + esc(x.category || x.main || '') + '</div></div>') + '<div class="smPk">' + '<span class="pill p-ok smNilai" style="position:static" hidden></span>' +
     (x.usul_terkirim && j === 'T' ? smPill('Usulan menunggu review Staff') : '') + (x.tanda ? smPill(x.tanda + ' · ' + x.tanda_label) : '') + (run && x.menit_terlambat > 0 ? smPill('Terlambat ' + durTeks(x.menit_terlambat), 'p-off') : '') +
-    (!run ? smPill(tt('Tidak terlaksana'), 'p-off') : '') + (!edit ? (run ? '<span class="pill sm-dl" style="position:static;margin:0">Waktu kirim report <b>' + esc(x.waktu_kirim || '—') + '</b>' + (x.waktu_kirim ? ' WIB' : '') + '</span>' : '')   // WEB 1154: saat melihat, waktu kirim yang ditonjolkan
-      : (x.dl_dasar !== '' && x.dl_dasar !== undefined ? '<span class="pill sm-dl smDlB" style="position:static;margin:0' + (run ? '' : ';display:none') + '">Deadline report <b class="smDl">' + esc(x.tenggat || '') + '</b> WIB</span>' : '')) + '</div></div>';
+    (!run ? smPill(tt('Tidak terlaksana'), 'p-off') : '') + (!edit ? (run && !tanpa ? '<span class="pill sm-dl" style="position:static;margin:0">Waktu kirim report <b>' + esc(x.waktu_kirim || '—') + '</b>' + (x.waktu_kirim ? ' WIB' : '') + '</span>' : '')   // WEB 1154: saat melihat, waktu kirim yang ditonjolkan
+      : (x.dl_dasar !== '' && x.dl_dasar !== undefined ? '<span class="pill sm-dl smDlB smArF" style="position:static;margin:0' + (run && !tanpa ? '' : ';display:none') + '">Deadline report <b class="smDl">' + esc(x.tenggat || '') + '</b> WIB</span>' : '')) + '</div></div>';
   if (!edit) {
     h += '<div class="m">PIC: ' + esc(x.pic_nama || '—') + (x.anggota_nama.length ? ' · Anggota: ' + esc(x.anggota_nama.join(', ')) : '') + '</div>';
     if (!run) { h += '<div class="m">' + esc(tt('Alasan tidak terlaksana')) + ': ' + esc(x.alasan_not_run || '—') + '</div>'; }
     else {
       var kaki = [];
-      if (x.dl_dasar !== '' && x.dl_dasar !== undefined) { kaki.push('Deadline report: ' + esc(x.tenggat || '—') + ' WIB'); }
+      if (x.dl_dasar !== '' && x.dl_dasar !== undefined && !tanpa) { kaki.push('Deadline report: ' + esc(x.tenggat || '—') + ' WIB'); }
       if (x.menit_lembur) { kaki.push('Lembur ' + x.menit_lembur + ' mnt'); }
-      if (adaD && !x.tanda && !t3) { kaki.push('Ceklis: ' + (x.ceklis ? 'ya' : 'belum')); }
+      if (adaD && !x.tanda && !t3 && !tanpa) { kaki.push('Ceklis: ' + (x.ceklis ? 'ya' : 'belum')); }
       if (kaki.length) { h += '<div class="m">' + kaki.join(' · ') + '</div>'; }
     }
     if (x.tanda_alasan) { h += '<div class="m">Alasan tanda: ' + esc(x.tanda_alasan) + '</div>'; }
@@ -260,17 +269,18 @@ function smItemHtml(x, j, d, edit, no) {
   if (j === 'R') {
     h += '<div class="sm-g sm-st"><label>Status</label><select data-f="status" onchange="smStatus(this)"><option value="RUNNING"' + (run ? ' selected' : '') + '>' + esc(tt('Terlaksana')) + '</option><option value="NOT_RUN"' + (!run ? ' selected' : '') + '>' + esc(tt('Tidak terlaksana')) + '</option></select></div>';
   }
-  h += '<div class="smRun smRunF" style="display:' + (run ? '' : 'none') + '"><div class="sm-g sm-g2"><div><label>Waktu kirim Activity Report</label><input type="text" readonly class="jm-in" data-f="kirim" data-judul="Waktu kirim Activity Report" placeholder="--:--" onclick="jmBuka(this)" value="' + esc(x.waktu_kirim) + '"></div>' +
+  h += '<div class="smRun smRunF" style="display:' + (run ? '' : 'none') + '"><div class="sm-g sm-g2"><div class="smArF"' + sembunyi + '><label>Waktu kirim Activity Report</label><input type="text" readonly class="jm-in" data-f="kirim" data-judul="Waktu kirim Activity Report" placeholder="--:--" onclick="jmBuka(this)" value="' + esc(x.waktu_kirim) + '"></div>' +
     '<div><label>Lembur (menit)</label><input type="number" min="0" max="1440" data-f="lembur" value="' + esc(String(x.menit_lembur || 0)) + '"></div></div>' +
-    '<div class="sm-g sm-g3"><label>PIC aktual</label><select data-f="pic"><option value="">Pilih PIC</option>' + (x.pic_id && x.pic_id === x.pic_rkh_id && !p.anggota.some(function (a) { return a.id === x.pic_id; }) ? '<option value="' + esc(x.pic_id) + '" selected>' + esc(x.pic_nama) + '</option>' : '') + p.anggota.map(function (a) { return '<option value="' + esc(a.id) + '"' + (x.pic_id === a.id ? ' selected' : '') + '>' + esc(a.nama) + '</option>'; }).join('') + '</select>' + (x.pic_izin_mulai && !x.pic_id ? '<p class="m">' + esc(tt('PIC rencana izin sebagian hari')) + ' (' + esc(x.pic_izin_mulai) + '). ' + esc(tt('Pilih PIC aktual yang benar-benar memimpin kegiatan ini.')) + '</p>' : '') + '</div></div>';
+    '<div class="sm-g sm-g3"><label>PIC aktual</label><select data-f="pic"' + (x.pic_staff ? ' onchange="smPicGanti(this)"' : '') + '><option value="">Pilih PIC</option>' + (x.pic_id && x.pic_id === x.pic_rkh_id && !p.anggota.some(function (a) { return a.id === x.pic_id; }) ? '<option value="' + esc(x.pic_id) + '" selected>' + esc(x.pic_nama) + '</option>' : '') + p.anggota.map(function (a) { return '<option value="' + esc(a.id) + '"' + (x.pic_id === a.id ? ' selected' : '') + '>' + esc(a.nama) + '</option>'; }).join('') + '</select>' + (x.pic_izin_mulai && !x.pic_id ? '<p class="m">' + esc(tt('PIC rencana izin sebagian hari')) + ' (' + esc(x.pic_izin_mulai) + '). ' + esc(tt('Pilih PIC aktual yang benar-benar memimpin kegiatan ini.')) + '</p>' : '') + '</div></div>';
   h += '<div class="smNot" style="display:' + (run ? 'none' : '') + '"><label>' + esc(tt('Alasan tidak terlaksana')) + ' <span>*</span></label><input data-f="alasan" maxlength="300" value="' + esc(x.alasan_not_run) + '"></div></div>';
   h += '<div class="smRun" style="display:' + (run ? '' : 'none') + '">';
+  if (x.pic_staff) { h += '<p class="m smArKet" style="margin:0 0 6px"' + (tanpa ? '' : ' hidden') + '>' + esc(tt('PIC Staff: Activity Report tidak diwajibkan.')) + '</p>'; }
   h += '<details><summary class="m" style="cursor:pointer">Anggota aktual (' + x.anggota_ids.length + ')</summary>' + p.anggota.map(function (a) {
     return '<label style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" style="width:auto" data-f="agg" value="' + esc(a.id) + '"' + (x.anggota_ids.indexOf(a.id) >= 0 ? ' checked' : '') + '> ' + esc(a.nama) + '</label>'; }).join('') + '</details>';
   if (adaD) {
     if (x.tanda) { h += '<p class="m" style="margin-top:6px">Ceklis: ' + esc(x.ceklis_label) + '</p>'; }
     else if (t3) { h += '<p class="m" style="margin-top:6px">Ceklis: ' + esc(x.ceklis_label) + '</p>'; }
-    else { h += '<label class="sm-ck"><input type="checkbox" data-f="ceklis"' + (x.ceklis ? ' checked' : '') + '> Sudah direkap di Daily Report oleh Danton Harian</label>'; }
+    else { h += '<label class="sm-ck smArF"' + sembunyi + '><input type="checkbox" data-f="ceklis"' + (x.ceklis ? ' checked' : '') + '> Sudah direkap di Daily Report oleh Danton Harian</label>'; }
   }
   h += '</div>';
   if (x.tanda_alasan) { h += '<div class="m">Alasan tanda: ' + esc(x.tanda_alasan) + '</div>'; }
@@ -375,7 +385,7 @@ function smHitung() {
     var lembur = edit && f('lembur') ? (parseInt(f('lembur').value, 10) || 0) : (parseInt(c.getAttribute('data-lembur'), 10) || 0), tg = Math.min(pn.tutup, dasar + Math.max(0, lembur));
     if (tg > maks) { maks = tg; }
     var dl = c.querySelector('.smDl'); if (dl) { dl.textContent = smHm(tg); }
-    var kirim = smMnt(edit && f('kirim') ? f('kirim').value : c.getAttribute('data-kirim'));
+    var kirim = smTanpaAr(c) ? null : smMnt(edit && f('kirim') ? f('kirim').value : c.getAttribute('data-kirim'));
     if (kirim !== null && c.getAttribute('data-tanda') !== 'T1' && (edit && f('ceklis') ? !f('ceklis').checked : c.getAttribute('data-tanda') === 'T2')) { adaT2 = true; var bn = c.querySelector('.ak-t b'); t2n.push(bn ? bn.textContent.replace(/^\d+\.\s*/, '') : 'Activity'); }   // Index 572: ada activity terkirim tetapi belum direkap Danton
     var pic = edit && f('pic') && f('pic').value ? f('pic').options[f('pic').selectedIndex].text : c.getAttribute('data-pic');
     if (nl) { if (kirim === null || c.getAttribute('data-tanda') === 'T1') { nl.hidden = true; } else { nl.textContent = 'Nilai : ' + ciNilai(smNilaiTelat(kirim - tg, pn)) + ' ➔ ' + (pic || '—'); nl.hidden = false; } }
@@ -568,7 +578,7 @@ function smGalatKeras() {   // Index 566: hal yang pasti ditolak server saat Sub
     var b = c.querySelector('.ak-t b'), nm = (b ? b.textContent : '') || 'Activity', run = f('status') ? f('status').value === 'RUNNING' : c.getAttribute('data-run') === '1';
     if (!run) { if (!(f('alasan') && f('alasan').value.trim())) { out.push(nm + ': ' + tt('alasan tidak terlaksana wajib diisi')); } }
     else {
-      if (f('ceklis') && f('ceklis').checked && !(f('kirim') && f('kirim').value)) { out.push(nm + ': ' + tt('waktu kirim wajib diisi karena sudah dicentang direkap')); }
+      if (f('ceklis') && f('ceklis').checked && !smTanpaAr(c) && !(f('kirim') && f('kirim').value)) { out.push(nm + ': ' + tt('waktu kirim wajib diisi karena sudah dicentang direkap')); }
       if (f('pic') && !f('pic').value) { out.push(nm + ': ' + tt('PIC wajib diisi')); }
     }
   });
@@ -580,7 +590,7 @@ function smCelahLokal() {   // Index 569: tebak celah T1/T2/T3 dari isi form aga
   Array.prototype.forEach.call(w.querySelectorAll('.smItem'), function (c) {
     var f = function (n) { return c.querySelector('[data-f="' + n + '"]'); }, j = c.getAttribute('data-j');
     if (j === 'T' && !c.getAttribute('data-sub') && c.getAttribute('data-usul') !== '1') { return; }
-    var run = f('status') ? f('status').value === 'RUNNING' : c.getAttribute('data-run') === '1'; if (!run) { return; }
+    var run = f('status') ? f('status').value === 'RUNNING' : c.getAttribute('data-run') === '1'; if (!run || smTanpaAr(c)) { return; }
     var kirim = f('kirim') ? f('kirim').value : '', ck = f('ceklis') ? f('ceklis').checked : false, tn = c.getAttribute('data-tanda') || '', jn = '';
     if (!kirim) { if (!ck) { jn = 'T1'; } } else if (ada && dr && !ck) { jn = 'T2'; }
     if (!jn || tn === jn) { return; }
@@ -1006,4 +1016,4 @@ async function smPutus(k) {
   khPesan('smGalatD', pesanHasil(r).teks); if (b) { b.disabled = false; }
 }
 
-Object.assign(KAMUS, {'Lihat isi laporan': 'View report content', 'Isi laporan': 'Report content', 'Rata-rata': 'Average', 'tidak dinilai': 'not scored', 'terlambat': 'late', 'Nilai waktu kirim': 'Submission time score'});
+Object.assign(KAMUS, {'PIC Staff: Activity Report tidak diwajibkan.': 'Staff PIC: Activity Report is not required.', 'Lihat isi laporan': 'View report content', 'Isi laporan': 'Report content', 'Rata-rata': 'Average', 'tidak dinilai': 'not scored', 'terlambat': 'late', 'Nilai waktu kirim': 'Submission time score'});

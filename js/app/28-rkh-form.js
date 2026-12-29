@@ -301,7 +301,7 @@ async function rkForm(id, snap) {
   var agg = {};
   if (snap) { Object.keys(snap.agg).forEach(function (k) { if (d.anggota.some(function (a) { return a.id === k; })) { agg[k] = snap.agg[k]; } }); } else if (lama) { lama.anggota.forEach(function (a) { agg[a.id] = a.rentang.map(function (x) { return [rkMenit(x[0]), rkMenit(x[1])]; }); }); }
   RK.form = {id: id, versi: lama ? lama.versi : '', subs: subs0, sesi: snap ? snap.sesi : (lama ? (lama.sesi && lama.sesi.length ? lama.sesi : [[lama.jam_mulai, lama.jam_selesai]]).map(function (z) { return [rkMenit(z[0]), rkMenit(z[1])]; }) : []), pic: picAwal, agg: agg, lok: snap && snap.lok ? snap.lok : {ids: lama ? (lama.lokasi || []).map(function (x) { return x.id; }) : [], baru: []}, lokLama: lama ? (lama.lokasi || []) : []};
-  var mainOpsi = kat.main.filter(function (m) { return m.status === 'ACTIVE'; }).map(function (m) { return [m.id, m.nama]; }); if (!hanyaSaya) { mainOpsi.push(['__BARU__', '＋ Usulkan Main baru…']); }
+  var mainOpsi = kat.main.filter(function (m) { return m.status === 'ACTIVE'; }).map(function (m) { return [m.id, m.nama]; }); mainOpsi.push(['__BARU__', hanyaSaya ? '＋ ' + tt('Main baru…') : '＋ Usulkan Main baru…']);
   RK.form.pakaiSaya = pakaiSaya; RK.form.hanyaSaya = hanyaSaya;
   var tglBox = (RK.banyak || RK.mode === 'rincian') ? '<div class="rentang kosong" style="cursor:default">' + esc(tglPanjang(d.tanggal)) + '</div>' : rkTglFormHtml(d.tanggal);   // Index 618: tanggal hanya dapat dipilih saat Tambah dari halaman utama; dari halaman detail draft dan di panel Ubah beberapa, tanggal mengikuti RKH yang dibuka (tidak dapat diubah)
   var picOpsi = (hanyaSaya ? [] : d.anggota.map(function (a) { return [a.id, a.nama + (a.id === d.saya_id ? ' (saya)' : '')]; }));
@@ -318,7 +318,7 @@ async function rkForm(id, snap) {
       '<p class="m">Anda Staff, jadi usulan ini langsung disetujui dan masuk katalog Anda; tidak perlu review. Category berlaku untuk semua Sub baru pada rencana ini. Bila nama sudah ada di katalog, Anda diminta memilihnya dari daftar.</p></div></div>'
     : '<p class="m">Usulan ini direview oleh Staff. Sampai diputuskan, rencana tetap dihitung terplot dan RKH tetap dapat disubmit; usulan hanya dapat dipakai pada rencana Anda sendiri. Bila nama sudah ada di katalog, Anda diminta memilihnya dari daftar.</p></div>') +
     rkLokHtml(lama, snap) +
-    '<label>Waktu kegiatan</label><div id="rkJamW"></div>' +
+    '<label>Waktu kegiatan</label><div id="rkJamW"></div><div class="pita" id="rkSayaBentrok" role="status" style="display:none"></div>' +
     '<div id="rkOrangW"' + (hanyaSaya ? ' style="display:none"' : '') + '><label>PIC' + (picWajib ? ' <span>*</span>' : '') + ' <span class="m">· terlibat sepanjang waktu kegiatan</span></label>' + rkCb('rkPic', 'Pilih PIC', picOpsi, picAwal, 'rkSegarOrang(true)', false) + '<div id="rkPicGt"></div><div class="m" id="rkPicInfo" aria-live="polite"></div>' +
     '<div class="rf-ah"><label style="margin:0">Anggota (opsional)</label><button type="button" class="s" id="rkPilihSemua" onclick="rkPilihSemuaTersedia()">Pilih semua yang tersedia</button></div>' +
     '<div class="gt-lg" aria-hidden="true"><span><i class="g1"></i>Tersedia</span><span><i class="g2"></i>Terplot</span><span><i class="g3"></i>Di luar jam kerja / istirahat</span><span><i class="gb"></i>Dipilih</span><span><b class="nm nm-e">Employee</b></span><span><b class="nm nm-s">Student</b></span></div>' +
@@ -426,6 +426,7 @@ function rkSegarOrang(dariPic) {
   var d = RK.d, f = RK.form, box = el('rkAggBox'); if (!d || !f || !box) { return; }
   rkIsiPicOpsi();
   var rg = rkRentangKegiatan(), sl = rkSesi(), pic = el('rkPic').value; f.pic = pic;
+  var sb = el('rkSayaBentrok'); if (sb) { var bs = pic && pic === d.saya_id && d.hak.kegiatan_staff ? rkBentrokSaya(d, sl, f.id) : ''; sb.textContent = bs ? bs + ' ' + tt('Tetap bisa disimpan.') : ''; sb.style.display = bs ? '' : 'none'; }
   if (pic && f.agg.hasOwnProperty(pic)) { delete f.agg[pic]; }   // PIC tidak boleh jadi anggota
   var pa = d.anggota.filter(function (x) { return x.id === pic; })[0];
   el('rkPicGt').innerHTML = pa ? rkAksiGantt(false) + rkGantt(pa, sl, '') : '';
