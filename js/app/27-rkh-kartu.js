@@ -80,10 +80,15 @@ Object.assign(KAMUS, {"Belum ada anggota di tim Anda.": "Your team has no member
 function rkSemuaRencana(d) { return (d.rencana || []).concat(d.staff_rencana || []); }
 function rkBisaIsi(d) { var h = (d && d.hak) || {}; return !!(h.buat || h.kegiatan_staff); }
 function rkDidampingi(r) { return (r.didampingi || []).map(function (x) { return x.nama; }).join(', '); }
+function rkAksiStaffKanan(d, r) {   // CH-275 v1294: Ubah/Hapus kecil di ujung kanan baris judul kegiatan Staff sendiri
+  if (!d.rb_aksi || !d.hak || !r.staff_sendiri || !r.bisa_ubah) { return ''; }
+  var id = "'" + esc(r.id) + "'", tb = function (l, f) { return '<button type="button" class="s" style="margin:0;padding:2px 8px;font-size:12px;line-height:1.4" onclick="' + f + '">' + esc(tt(l)) + '</button>'; };
+  return '<div style="display:flex;gap:4px;flex:none;align-self:flex-start;margin-left:auto">' + tb('Ubah', 'rkForm(' + id + ')') + tb('Hapus', 'rkHapusKonfirm(' + id + ')') + '</div>';
+}
 function rkAksiStaff(d, r) {   // hanya di rincian RKH: ubah/hapus kegiatan Staff sendiri, dan Saya ikut pada kegiatan tim
   if (!d.rb_aksi || !d.hak) { return ''; }
   var id = "'" + esc(r.id) + "'", tb = function (l, f) { return '<button type="button" class="s" style="margin:0;padding:4px 10px;font-size:13px" onclick="' + f + '">' + esc(tt(l)) + '</button>'; };
-  if (r.staff_sendiri) { return r.bisa_ubah ? '<div style="display:flex;gap:6px;margin-top:6px">' + tb('Ubah', 'rkForm(' + id + ')') + tb('Hapus', 'rkHapusKonfirm(' + id + ')') + '</div>' : ''; }
+  if (r.staff_sendiri) { return ''; }   // CH-275 v1294: Ubah/Hapus kegiatan Staff sendiri dipindah ke baris judul (rkAksiStaffKanan)
   if (!d.hak.ikut || (r.pic && r.pic.id === d.saya_id)) { return ''; }
   return '<div style="margin-top:6px">' + tb(r.saya_ikut ? 'Batal ikut' : 'Saya ikut', 'rkIkut(' + id + ',' + (r.saya_ikut ? 'false' : 'true') + ',this)') + '</div>';
 }
@@ -124,14 +129,14 @@ function rkAktivitasHtml(d, judul, picAtas) {   // daftar Activity direncanakan 
     g.l.forEach(function (r, i) {
       var kp = rkKeping(r, d), tg = rkSesiGabung(r, d), sm = kp.length > 0 && kp.every(function (x) { return x.nama.join('|') === kp[0].nama.join('|'); }) && rkSamaRg(kp.map(function (x) { return [x.m, x.s]; }), tg);   // sm: semua anggota ikut seluruh jam kegiatan, jadi jam tidak diulang di tiap kotak
       if (sm) { kp = [kp[0]]; }
-      var picH = '<div class="ak-pic dk-tip" data-tip="' + esc((r.pic.nama || '—') + ' · PIC') + '">' + rkAv(pm, r.pic.id, r.pic.nama, 'k') + '<b>' + esc(r.pic.nama || '—') + '</b><span class="m">PIC</span></div>';
+      var picH = '<div class="ak-pic dk-tip" data-tip="' + esc((r.pic.nama || '—') + ' · PIC') + '">' + rkAv(pm, r.pic.id, r.pic.nama, 'k') + '<b>' + esc(r.pic.nama || '—') + '</b><span class="m">PIC</span>' + (d.tim && r.pic.id === d.tim.id ? '<span class="m">· Staff</span>' : '') + '</div>';   // CH-275 v1294: label Staff hanya di halaman (tidak ikut teks/gambar)
       h += '<div class="ak-b"><div class="ak-h"><div class="grow"><b>' + (i + 1) + '. ' + esc(r.sub) + '</b> <span class="m">(' + esc(rkTeksJamR(r, d).replace(/–/g, ' - ')) + ')</span>' +
 
         '<div class="m">' + esc(r.category || r.main) + ' · dibuat oleh ' + esc(r.pembuat.nama || '—') + '</div>' +
         (rkDidampingi(r) ? '<div class="m">' + esc(tt('Didampingi')) + ': ' + esc(rkDidampingi(r)) + '</div>' : '') + rkAksiStaff(d, r) +
         (r.lokasi && r.lokasi.length ? '<div class="m ak-lk">Lokasi: ' + esc(r.lokasi.map(function (x) { return x.nama + (x.status === 'PENDING' ? ' (menunggu persetujuan Staff)' : ''); }).join(', ')) + '</div>' : '') +
         (r.usulan_pending ? '<div class="m"><span class="pill p-wait" style="position:static">' + (d.final ? 'Usulan belum direview saat Final' : 'Usulan menunggu review Staff') + '</span></div>' : '') + (picAtas ? picH : '') + '</div>' +
-        (d.rb_st && d.rb_st[r.id] ? '<span class="pill ' + (d.rb_st[r.id] === 'NOT_RUN' ? 'p-wait' : 'p-ok') + '" style="position:static;flex:none;align-self:flex-start">' + tt(d.rb_st[r.id] === 'NOT_RUN' ? 'Tidak terlaksana' : 'Terlaksana') + '</span>' : '') + '' + '</div>' +
+        rkAksiStaffKanan(d, r) + (d.rb_st && d.rb_st[r.id] ? '<span class="pill ' + (d.rb_st[r.id] === 'NOT_RUN' ? 'p-wait' : 'p-ok') + '" style="position:static;flex:none;align-self:flex-start">' + tt(d.rb_st[r.id] === 'NOT_RUN' ? 'Tidak terlaksana' : 'Terlaksana') + '</span>' : '') + '' + '</div>' +
         (picAtas ? '' : picH);
       if (kp.length) {
         h += '<div class="ak-c">' + kp.map(function (x) {
