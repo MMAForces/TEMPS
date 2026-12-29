@@ -118,7 +118,7 @@ function rkAktivitasHtml(d, judul, picAtas) {   // daftar Activity direncanakan 
   var semua = rkSemuaRencana(d);
   var lp = d.rb_lipat && semua.length ? d.rb_lipat : '';   // Beranda Staff: daftar RKH bisa dibuka/ditutup, bawaan tertutup
   var h = (lp ? '<details class="rk-sek rb-rk"' + (RB.rkh[lp] ? ' open' : '') + ' ontoggle="RB.rkh[\'' + lp + '\']=this.open"><summary>' : '<div class="rk-sek">') + '<h4' + (d.rb_kanan ? ' style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"' : '') + '>' + (d.rb_penuh ? esc(d.rb_penuh) : esc(judul) + ' (' + semua.length + ')' + (d.rb_suf ? esc(d.rb_suf) : '')) + (d.rb_kanan ? '<span style="margin-left:auto;font-weight:500">' + d.rb_kanan + '</span>' : '') + '</h4>' + (lp ? '<span class="rb-cv" aria-hidden="true">›</span></summary><div class="rk-isi">' : '');
-  if (!semua.length) { return h + '<p class="m">Belum ada rencana untuk tanggal ini.</p></div>'; }
+  if (!semua.length) { return h + '<p class="m">Belum ada rencana untuk tanggal ini.</p>' + ajkLepasHtml(d) + '</div>'; }
   var grup = [], peta = {}, pm = rkPetaOrang(d);
   var nU = function (v) { return v === undefined || v === null ? 9999 : v; };   // CH-104: urutan Main/Sub mengikuti urutan katalog Staff
   semua.slice().sort(function (a, b) { return nU(a.um) - nU(b.um) || (a.jam_mulai < b.jam_mulai ? -1 : (a.jam_mulai > b.jam_mulai ? 1 : 0)); })
@@ -133,7 +133,7 @@ function rkAktivitasHtml(d, judul, picAtas) {   // daftar Activity direncanakan 
       h += '<div class="ak-b"><div class="ak-h"><div class="grow"><b>' + (i + 1) + '. ' + esc(r.sub) + '</b> <span class="m">(' + esc(rkTeksJamR(r, d).replace(/–/g, ' - ')) + ')</span>' +
 
         '<div class="m">' + esc(r.category || r.main) + ' · dibuat oleh ' + esc(r.pembuat.nama || '—') + '</div>' +
-        (rkDidampingi(r) ? '<div class="m">' + esc(tt('Didampingi')) + ': ' + esc(rkDidampingi(r)) + '</div>' : '') + rkAksiStaff(d, r) +
+        (rkDidampingi(r) ? '<div class="m">' + esc(tt('Didampingi')) + ': ' + esc(rkDidampingi(r)) + '</div>' : '') + ajkBarisHtml(d, r) + rkAksiStaff(d, r) +
         (r.lokasi && r.lokasi.length ? '<div class="m ak-lk">Lokasi: ' + esc(r.lokasi.map(function (x) { return x.nama + (x.status === 'PENDING' ? ' (menunggu persetujuan Staff)' : ''); }).join(', ')) + '</div>' : '') +
         (r.usulan_pending ? '<div class="m"><span class="pill p-wait" style="position:static">' + (d.final ? 'Usulan belum direview saat Final' : 'Usulan menunggu review Staff') + '</span></div>' : '') + (picAtas ? picH : '') + '</div>' +
         rkAksiStaffKanan(d, r) + (d.rb_st && d.rb_st[r.id] ? '<span class="pill ' + (d.rb_st[r.id] === 'NOT_RUN' ? 'p-wait' : 'p-ok') + '" style="position:static;flex:none;align-self:flex-start">' + tt(d.rb_st[r.id] === 'NOT_RUN' ? 'Tidak terlaksana' : 'Terlaksana') + '</span>' : '') + '' + '</div>' +
@@ -147,7 +147,7 @@ function rkAktivitasHtml(d, judul, picAtas) {   // daftar Activity direncanakan 
     });
     h += '</div>';
   });
-  return h + (lp ? '</div></details>' : '</div>');
+  return h + ajkLepasHtml(d) + (lp ? '</div></details>' : '</div>');
 }
 function rkSekAktivitas(d) { return rkAktivitasHtml(d, d.rb_judul || (d.final ? 'Activity direncanakan' : 'Rencana activity'), true); }
 function rkBtSegmen(a, d) {   // segmen bar: ok = sudah terplot, no = belum terplot (di jam kerja), luar = di luar jam kerja / istirahat
@@ -169,6 +169,7 @@ function rkAktOrang(d, id) {   // kegiatan yang diikuti seseorang: [{m, s, r}] (
     else if (r.pic && r.pic.id === id) { l = r.sesi && r.sesi.length ? r.sesi : [[r.jam_mulai, r.jam_selesai]]; }
     l.forEach(function (z) { out.push({m: rkMenit(z[0]), s: rkMenit(z[1]), r: r}); });
   });
+  (d.anggota || []).forEach(function (a) { if (a.id === id) { ajkTerplot(a).forEach(function (x) { out.push({m: rkMenit(x.mulai), s: rkMenit(x.selesai), r: {main: '', sub: x.sub}}); }); } });   // CH-275 tahap 2: jam membantu Staff pendamping
   return out;
 }
 function rkAktTip(x) { return (x.r.main ? x.r.main + ' › ' : '') + x.r.sub + '|' + rkJamTeks(x.m) + ' - ' + rkJamTeks(x.s) + ' WIB'; }
@@ -277,7 +278,7 @@ function rkgTeks(d) {   // teks RKH untuk ditempel (huruf tebal gaya WhatsApp: *
   var g = d.generator || {}, L = [], nU = function (v) { return v === undefined || v === null ? 9999 : v; };
   L.push(g.judul || 'Rencana Kerja Harian'); L.push(rkgTgl(d.tanggal)); L.push('');
   var grup = [], peta = {};
-  rkSemuaRencana(d).slice().sort(function (a, b) { return nU(a.um) - nU(b.um) || (a.jam_mulai < b.jam_mulai ? -1 : (a.jam_mulai > b.jam_mulai ? 1 : 0)); })
+  ajkRencanaKirim(d).slice().sort(function (a, b) { return nU(a.um) - nU(b.um) || (a.jam_mulai < b.jam_mulai ? -1 : (a.jam_mulai > b.jam_mulai ? 1 : 0)); })
     .forEach(function (r) { var k = r.main || ''; if (!peta[k]) { peta[k] = {nama: k, l: []}; grup.push(peta[k]); } peta[k].l.push(r); });
   grup.forEach(function (q) { q.l.sort(function (a, b) { return nU(a.us) - nU(b.us) || (a.jam_mulai < b.jam_mulai ? -1 : (a.jam_mulai > b.jam_mulai ? 1 : 0)); }); });
   grup.forEach(function (q, gi) {
@@ -291,11 +292,13 @@ function rkgTeks(d) {   // teks RKH untuk ditempel (huruf tebal gaya WhatsApp: *
       if (q.l.length > 1) { L.push((i + 1) + '. ' + r.sub); } else { L.push('- Kegiatan : ' + r.sub); }
       if (lok.length) { L.push('- Lokasi : ' + lok.join(', ')); }
       L.push('- Waktu : ' + rkSesiGabung(r, d).map(function (z) { return rkgRg(rkJamTeks(z[0]), rkJamTeks(z[1])); }).join(', ')); L.push('- PIC : ' + ((r.pic && r.pic.nama) || '-'));
-      if (!r.staff_sendiri) { L.push('- Anggota : ' + (angTeks || '-')); }
+      if (!r.staff_sendiri || (r.anggota || []).length) { L.push('- Anggota : ' + (angTeks || '-')); }
       if (rkDidampingi(r)) { L.push('- Didampingi : ' + rkDidampingi(r)); }
+      ajkCatatanTeks(r.catatan, d).forEach(function (t) { L.push('- Catatan : ' + t); });
       L.push('');
     });
   });
+  var cl = ajkCatatanTeks(d.catatan_lepas, d); if (cl.length) { cl.forEach(function (t) { L.push('Catatan : ' + t); }); L.push(''); }
   if (d.total_tim !== 0 || d.rencana.length) { L.push('*Total Tim = ' + (d.total_tim || 0) + ' Orang*'); L.push('*Danton Harian : ' + ((d.danton && d.danton.nama) || '-') + '*'); }   // CH-275: Staff tanpa anggota
   var ft = rkgFooter(g.footer); if (ft.length) { L.push(''); ft.forEach(function (x) { L.push(x); }); }
   var pn = rkgBaris(g.penutup); if (pn.length) { L.push(''); pn.forEach(function (x) { L.push(x); }); }
@@ -320,6 +323,7 @@ function rkSalin() {
 /* ===== WEB 1131: gambar kartu RKH (canvas, satu gambar, tinggi menyesuaikan) + dialog Kirim RKH dengan pratinjau ruang obrolan WhatsApp ===== */
 var RKG_PAL = [['#E4F4F0', '#BFE0D9', '#0E7C7B', '#0B4F4D'], ['#E5F0FB', '#C2DAF0', '#3B82B6', '#1F4E79'], ['#EEEAFB', '#D3CCF0', '#7A63C4', '#4A3A8C'], ['#FDEEE2', '#F5D2B8', '#BF6420', '#8A4B1B'], ['#FCF5D9', '#EBDD9B', '#977B14', '#7A6213'], ['#FCE7EB', '#F2C3CD', '#C75A73', '#8A2F47'], ['#E9F3DE', '#CBE1B3', '#4F7F23', '#3F6120'], ['#DFF4F7', '#B5E0E8', '#1B9AAA', '#0E5F6B'], ['#E6EBFA', '#C5D0F0', '#5B72C9', '#2F428C'], ['#F3EEE4', '#DDD2BB', '#85703F', '#6B5A33']];
 var RKG_IK = {
+  cat: '<path d="M4 4h16v11l-5 5H4z"/><path d="M15 20v-5h5"/><path d="M8 9h8"/><path d="M8 13h4"/>',
   pin: '<path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/>',
   jam: '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 7v5l3 3"/>',
   pic: '<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h2.5"/><path d="M17 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M19 15.5v1.5"/><path d="M19 21v1.5"/><path d="M22 17.25l-1.3 .75"/><path d="M17.3 20l-1.3 .75"/><path d="M16 17.25l1.3 .75"/><path d="M20.7 20l1.3 .75"/>',
@@ -351,18 +355,21 @@ function rkgRR(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x 
 function rkgCampur(a, b, t) { var p = function (s) { return [1, 3, 5].map(function (i) { return parseInt(s.substr(i, 2), 16); }); }, x = p(a), y = p(b); return 'rgb(' + x.map(function (v, i) { return Math.round(v + (y[i] - v) * t); }).join(',') + ')'; }
 function rkgSusun(d) {   // data kartu: Main Activity berurutan menurut katalog Staff, tiap Main berisi Sub Activity berurutan menurut katalog
   var nU = function (v) { return v === undefined || v === null ? 9999 : v; }, grup = [], peta = {};
-  rkSemuaRencana(d).slice().sort(function (a, b) { return nU(a.um) - nU(b.um) || (a.jam_mulai < b.jam_mulai ? -1 : (a.jam_mulai > b.jam_mulai ? 1 : 0)); })
+  ajkRencanaKirim(d).slice().sort(function (a, b) { return nU(a.um) - nU(b.um) || (a.jam_mulai < b.jam_mulai ? -1 : (a.jam_mulai > b.jam_mulai ? 1 : 0)); })
     .forEach(function (r) { var k = r.main || ''; if (!peta[k]) { peta[k] = {nama: k, l: []}; grup.push(peta[k]); } peta[k].l.push(r); });
   grup.forEach(function (q) { q.l.sort(function (a, b) { return nU(a.us) - nU(b.us) || (a.jam_mulai < b.jam_mulai ? -1 : (a.jam_mulai > b.jam_mulai ? 1 : 0)); }); });
-  return grup.map(function (q) {
+  var lepas = ajkCatatanTeks(d.catatan_lepas, d);
+  var hasil = grup.map(function (q) {
     return {nama: q.nama || tt('Lainnya'), acts: q.l.map(function (r, i) {
       var lok = (r.lokasi || []).filter(function (x) { return x.status === 'ACTIVE'; }).map(function (x) { return x.nama; });
       var kets = (r.anggota || []).map(function (a) { return rkAngKet(r, a, d); }), adaBeda = kets.some(function (k) { return !!k; });
-      return {sub: q.l.length > 1 ? (i + 1) + '. ' + r.sub : r.sub, lok: lok.join(', '),
+      return {cat: ajkCatatanTeks(r.catatan, d), sub: q.l.length > 1 ? (i + 1) + '. ' + r.sub : r.sub, lok: lok.join(', '),
         waktu: rkSesiGabung(r, d).map(function (z) { return rkgRg(rkJamTeks(z[0]), rkJamTeks(z[1])); }).join(', '), pic: (r.pic && r.pic.nama) || '',
         ang: (adaBeda ? rkAnggotaJam(r, d) : rkAngNama(r, d)) + (rkDidampingi(r) ? ((r.anggota || []).length ? ' · ' : '') + tt('Didampingi') + ': ' + rkDidampingi(r) : '')};
     })};
   });
+  if (lepas.length) { hasil.push({nama: tt('Catatan'), acts: (d.catatan_lepas || []).map(function (x) { return {sub: x.nama, lok: '', waktu: ajkJam(x.sesi, d), pic: '', ang: '', cat: [x.kegiatan]}; })}); }
+  return hasil;
 }
 async function rkgKopMuat() {   // nama perusahaan + logo (Profil penerbit dokumen), kode departemen + jabatan + nama Staff (struktur tim)
   var kop = {perusahaan: 'BUMITAMA GUNAJAYA AGRO GROUP', departemen: 'CORPORATE DEVELOPMENT', logo: '', kode: '', staff: '', jabatan: ''};
@@ -382,7 +389,7 @@ async function rkgKartuGambar(d, kop) {   // satu gambar kartu HD: tata letak 10
     var wi = cw - 24 - 17; c.font = F_J; var jl = rkgWrap(c, g.nama, wi - 37), hT = Math.max(27, jl.length * 20.4) + 5;
     var acts = g.acts.map(function (a) {
       c.font = F_S; var sl = rkgWrap(c, a.sub, wi); c.font = F_I; var rows = [];
-      [['pin', a.lok], ['jam', a.waktu], ['pic', a.pic], ['ang', a.ang]].forEach(function (r) { if (r[1]) { rows.push({ik: r[0], l: rkgWrap(c, r[1], wi - 26)}); } });
+      [['pin', a.lok], ['jam', a.waktu], ['pic', a.pic], ['ang', a.ang]].concat((a.cat || []).map(function (t) { return ['cat', t]; })).forEach(function (r) { if (r[1]) { rows.push({ik: r[0], l: rkgWrap(c, r[1], wi - 26)}); } });
       return {sl: sl, rows: rows, h: 1 + 6 + sl.length * LH + 1 + rows.reduce(function (t, r) { return t + 2 + r.l.length * LH; }, 0) + 4};
     });
     return {jl: jl, hT: hT, acts: acts, h: 1 + 12 + hT + acts.reduce(function (t, a) { return t + a.h; }, 0) + 10 + 1};
@@ -402,7 +409,7 @@ async function rkgKartuGambar(d, kop) {   // satu gambar kartu HD: tata letak 10
   var ikon = {}; for (var i = 0; i < 4; i++) { /* ikon per warna dimuat di bawah */ }
   var gLogo = await rkgMuatGbr(kop.logo), gTemps = await rkgMuatGbr('/img/ikon-192.png');
   var ikPil = await rkgIkan('ang', '#FFFFFF'), ikDaf = await rkgIkan('daftar', '#FFFFFF');
-  var ikW = {}; for (var gi = 0; gi < n; gi++) { var w2 = RKG_PAL[gi % 10][2]; if (!ikW[w2]) { ikW[w2] = {}; for (var nm in {pin: 1, jam: 1, pic: 1, ang: 1}) { ikW[w2][nm] = await rkgIkan(nm, w2); } } }
+  var ikW = {}; for (var gi = 0; gi < n; gi++) { var w2 = RKG_PAL[gi % 10][2]; if (!ikW[w2]) { ikW[w2] = {}; for (var nm in {pin: 1, jam: 1, pic: 1, ang: 1, cat: 1}) { ikW[w2][nm] = await rkgIkan(nm, w2); } } }
   var SK = Math.max(1, Math.min(2, 4096 / H));   // HD: sisi terpanjang maks. 4096 px
   cv.width = Math.round(W * SK); cv.height = Math.ceil(H * SK); c = cv.getContext('2d'); c.setTransform(SK, 0, 0, SK, 0, 0); c.textBaseline = 'middle';
   var sp = function (px) { try { c.letterSpacing = px + 'px'; } catch (e) { /* tanpa jarak huruf */ } };
@@ -416,7 +423,7 @@ async function rkgKartuGambar(d, kop) {   // satu gambar kartu HD: tata letak 10
   var nmPt = String(kop.perusahaan).toUpperCase(), nmDp = String(kop.departemen).toUpperCase() + (kop.kode ? ' · ' + kop.kode : '');
   c.textAlign = 'right'; c.fillStyle = '#FFFFFF'; c.font = '600 19px ' + RKG_SANS; sp(0.76); c.fillText(nmPt, TX, 30); var lebarKop = c.measureText(nmPt).width;
   c.font = '400 14px ' + RKG_SANS; sp(1.68); c.fillStyle = '#CFEDE9'; c.fillText(nmDp, TX, 54); lebarKop = Math.max(lebarKop, c.measureText(nmDp).width); sp(0);
-  var daftarPil = []; if (kop.staff) { daftarPil.push([ikPil, 'Tim ' + kop.staff + (kop.jabatan ? ' · ' + kop.jabatan : '')]); } daftarPil.push([ikDaf, n + ' ' + tt('kegiatan')]);
+  var daftarPil = []; if (kop.staff) { daftarPil.push([ikPil, 'Tim ' + kop.staff + (kop.jabatan ? ' · ' + kop.jabatan : '')]); } daftarPil.push([ikDaf, (n - ((d.catatan_lepas || []).length ? 1 : 0)) + ' ' + tt('kegiatan')]);
   c.textAlign = 'left'; c.font = '600 14.5px ' + RKG_SANS;
   var lebarPil = daftarPil.map(function (q) { return 13 + 18 + 7 + c.measureText(q[1]).width + 13; });
   var totalPil = lebarPil.reduce(function (t, w) { return t + w + 8; }, -8), px = TX - totalPil, py = 74;
@@ -458,8 +465,10 @@ async function rkgKartuGambar(d, kop) {   // satu gambar kartu HD: tata letak 10
   // footer
   c.save(); c.shadowColor = 'rgba(11,79,77,.35)'; c.shadowBlur = 14 * SK; c.shadowOffsetY = -6 * SK; c.fillStyle = '#D3EAE5'; c.fillRect(0, H - FT, W, FT); c.restore();
   c.fillStyle = '#D3EAE5'; c.fillRect(0, H - FT, W, FT); c.fillStyle = '#0E7C7B'; c.fillRect(0, H - FT, W, 4);
+  if (d.total_tim !== 0 || d.rencana.length) {   // Staff tanpa anggota: tanpa Total Tim dan Danton, sama dengan teks salinan
   c.textAlign = 'left'; c.fillStyle = '#12312D'; c.font = '600 17px ' + RKG_SANS; c.fillText('Total Tim = ' + (d.total_tim || 0) + ' Orang', 28, H - FT + 4 + 20);
   c.fillStyle = '#4F6B67'; c.font = '400 14px ' + RKG_SANS; c.fillText('Danton Harian : ' + ((d.danton && d.danton.nama) || '-'), 28, H - FT + 4 + 40);
+  }
   var xi = W - 28 - 40; if (gTemps) { c.save(); rkgRR(c, xi, H - FT + 4 + 8, 40, 40, 10); c.clip(); c.drawImage(gTemps, xi, H - FT + 4 + 8, 40, 40); c.restore(); }
   c.textAlign = 'right'; c.fillStyle = '#0E7C7B'; c.font = '26px ' + RKG_SERIF; c.fillText('TEMPS', xi - 10, H - FT + 4 + 19);
   c.fillStyle = '#4F6B67'; c.font = '400 11.5px ' + RKG_SANS; sp(0.46); c.fillText('Team Management & Performance System', xi - 10, H - FT + 4 + 40); sp(0);
@@ -637,12 +646,13 @@ function rkRincianRangka() {   // kerangka rincian: kartu atas + dua kolom, seuk
 /* ===== CH-149 (Index 612): kartu "Riwayat RKH" per tanggal (garis waktu seperti Riwayat Task/Project). Data aksi rkh_riwayat: dari cache seketika, disegarkan senyap di latar; kerangka hanya bila belum ada cache. ===== */
 var RK_RW = {};
 Object.assign(KAMUS, {"Kirim RKH": "Send RKH", "Kirim": "Send", "Pratinjau pesan. Pilih grup WhatsApp tujuan pada langkah berikutnya.": "Message preview. Pick the WhatsApp group in the next step.", "Bagikan ke grup": "Share to group", "Salin teks": "Copy text", "Tersalin": "Copied", "Peramban menahan jendela baru. Izinkan pop-up, atau pakai tombol Salin teks.": "The browser blocked the new window. Allow pop-ups, or use Copy text.", "Salin RKH": "Copy RKH", "Riwayat RKH": "RKH History", "Rencana ditambahkan": "Plan added", "Rencana diubah": "Plan edited", "Rencana dihapus": "Plan deleted", "Rencana dipindah ke tanggal lain": "Plan moved to another date", "Rencana dipindah dari tanggal lain": "Plan moved from another date", "RKH disubmit": "RKH submitted", "RKH final (Cutoff)": "RKH finalized (Cutoff)", "Pemegang RKH beralih": "RKH holder changed", "oleh Staff": "by Staff", "Submit gugur": "Submit cancelled", "Waktu kirim": "Submitted at", "Sistem": "System", "Tampilkan semua": "Show all", "Sembunyikan": "Hide"});
-var RW_JUDUL = {RENCANA_BUAT: 'Rencana ditambahkan', RENCANA_UBAH: 'Rencana diubah', RENCANA_HAPUS: 'Rencana dihapus', RENCANA_PINDAH_KELUAR: 'Rencana dipindah ke tanggal lain', RENCANA_PINDAH_MASUK: 'Rencana dipindah dari tanggal lain', SUBMIT: 'RKH disubmit', FINAL: 'RKH final (Cutoff)', PEMEGANG_BERALIH: 'Pemegang RKH beralih'};
+var RW_JUDUL = {RENCANA_BUAT: 'Rencana ditambahkan', RENCANA_UBAH: 'Rencana diubah', RENCANA_HAPUS: 'Rencana dihapus', RENCANA_PINDAH_KELUAR: 'Rencana dipindah ke tanggal lain', RENCANA_PINDAH_MASUK: 'Rencana dipindah dari tanggal lain', SUBMIT: 'RKH disubmit', FINAL: 'RKH final (Cutoff)', PEMEGANG_BERALIH: 'Pemegang RKH beralih', AJAKAN_SETUJU: 'Ajakan Staff pendamping disetujui', AJAKAN_POTONG: 'Jam Student dipotong karena ajakan', AJAKAN_PLOT: 'Jam ajakan yang batal diplot'};
 function rkRwEvent(riw) {
   return (riw || []).map(function (e) {
     var j = String(e.jenis || ''), staff = /_STAFF$/.test(j), dasar = j.replace(/_STAFF$/, ''), w = String(e.waktu || ''), lama = String(e.lama || ''), baru = String(e.baru || ''), isi = '';
     if (dasar === 'RENCANA_BUAT') { isi = baru; }
     else if (dasar === 'RENCANA_UBAH') { isi = (lama ? lama + ' → ' : '') + baru; }
+    else if (dasar === 'AJAKAN_POTONG') { isi = lama + ' → ' + baru; }
     else if (dasar === 'RENCANA_HAPUS') { isi = lama; }
     else if (dasar === 'RENCANA_PINDAH_KELUAR') { isi = lama + (baru ? ' (' + baru + ')' : ''); }
     else if (dasar === 'RENCANA_PINDAH_MASUK') { isi = baru + (lama ? ' (' + lama + ')' : ''); }
@@ -685,7 +695,7 @@ function rkGambar() {
   var dariSk = !!w.querySelector('.rk-w.sk');   // WEB 1152: rincian masuk beranimasi (dari daftar, atau dari kerangka)
   if (!d.hari_kerja) { w.innerHTML = '<div class="rk-w"><div class="kartu rk-k1 rk-top">' + rkHeader(rkBisaTambah()) + '</div><div class="kartu rk-sk"><p class="m" style="margin:0">' + esc(khTgl(d.tanggal)) + ' hari libur, jadi RKH tidak dibuat.</p></div></div>'; rkMasuk(dariSk); rkRiwayatGambar(); return; }
   var pt = (d.submit_gugur && !d.final ? '<div class="pita">Submit sebelumnya gugur karena ada perubahan. Pemegang RKH perlu Submit ulang setelah RKH lengkap; waktu kirim menjadi waktu Submit ulang dan memengaruhi nilai Submission.</div>' : '') + rkSekDeadline(d);
-  var h = '<div class="rk-w"><div class="kartu rk-k1 rk-top">' + rkHeader(rkBisaTambah()) + '</div>' + rkInfoKartu(d) +
+  var h = '<div class="rk-w"><div class="kartu rk-k1 rk-top">' + rkHeader(rkBisaTambah()) + '</div>' + ajkKartuHtml(d) + rkInfoKartu(d) +
     (pt ? '<div class="sm-ph rk-ph">' + pt + '</div>' : '') + rkKartuSek(rkSekSubmit(d)) +
     '<div class="rk-gr">' + rkKartuSek(rkSekAktivitas(Object.assign({}, d, {rb_aksi: true}))) + '<div class="rk-kn sm-kanan">' + rkKartuSek(rkSekBelumTerplot(d)) + rkKartuSek(rkSekTidakHadir(d)) + '</div></div>' + rkRwKartu(d) + '</div>';
   w.innerHTML = h; rkMasuk(dariSk); rkRiwayatGambar(); rkDlMulai(); fotoMuat(); rkTandai(); rkRwSegar();
@@ -703,3 +713,127 @@ async function rkKatalogSiap() {
 }
 function rkMenit(t) { var p = String(t || '').split(':'); return p.length === 2 ? +p[0] * 60 + +p[1] : NaN; }
 function rkJamTeks(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+
+/* ===== CH-275 tahap 2 (Web 1297): ajakan Student dampingan oleh Staff pendamping ===== */
+(function (k) { Object.keys(k).forEach(function (x) { if (!KAMUS.hasOwnProperty(x)) { KAMUS[x] = k[x]; } }); })({"Catatan": "Note", "Rencana tersimpan. Status ajakan terlihat di rincian RKH.": "Plan saved. The invitation status is shown in the RKH details.", "Ajakan Staff pendamping": "Mentor invitations", "Setuju": "Approve", "Tolak": "Decline", "Cabut persetujuan": "Withdraw approval", "Jawab sebelum": "Answer before", "Menunggu persetujuan": "Awaiting approval", "Disetujui": "Approved", "Ditolak": "Declined", "Tidak dijawab": "Not answered", "Dicabut": "Withdrawn", "Dibatalkan": "Cancelled", "Mengajak": "Invited", "Student dampingan (opsional)": "Mentored Students (optional)", "Jam kosong karena ajakan batal": "Empty hours from a cancelled invitation", "Plot": "Assign", "Setujui ajakan?": "Approve invitation?", "Tolak ajakan?": "Decline invitation?", "Cabut persetujuan?": "Withdraw approval?", "Pilih PIC pengganti": "Choose a new PIC", "Pilih kegiatan": "Choose an activity", "Tersimpan.": "Saved."});
+var AJK = {};   // ajakan yang sedang tampil: id -> {o, tanggal}
+function ajkJam(sesi, d) { return rkSesiTeks({sesi: sesi}, d); }
+function ajkTerplot(a) { return (a.terplot || []).filter(function (x) { return String(x.rencana_id).indexOf('AJK:') === 0; }); }
+function ajkJamH(sesi, d) { return ajkJam(sesi, d).replace(/(\d{2})\.(\d{2})/g, '$1:$2'); }   // di halaman memakai titik dua; teks dan gambar memakai titik
+function ajkCatatanTeks(l, d, hal) { return (l || []).map(function (x) { return x.nama + ' – ' + x.kegiatan + ' (' + (hal ? ajkJamH : ajkJam)(x.sesi, d) + ')'; }); }
+function ajkRencanaKirim(d) {   // untuk teks dan gambar: Student yang ajakannya sudah disetujui tampil sebagai anggota kegiatan pendamping
+  return rkSemuaRencana(d).map(function (r) {
+    var t = (r.tamu || []).filter(function (x) { return x.status === 'SETUJU'; }); if (!t.length) { return r; }
+    return Object.assign({}, r, {anggota: (r.anggota || []).concat(t.map(function (x) { return {id: x.wm_id, nama: x.wm_nama, rentang: x.sesi}; }))});
+  });
+}
+function ajkPil(s) {
+  var m = {MENUNGGU: ['p-wait', 'Menunggu persetujuan'], SETUJU: ['p-ok', 'Disetujui'], DITOLAK: ['p-off', 'Ditolak'], KEDALUWARSA: ['p-off', 'Tidak dijawab'], DICABUT: ['p-off', 'Dicabut']}[s] || ['p-off', 'Dibatalkan'];
+  return '<span class="pill ' + m[0] + '" style="position:static">' + esc(tt(m[1])) + '</span>';
+}
+function ajkBarisHtml(d, r) {   // baris pada satu kegiatan: Student yang diajak (sisi pendamping) dan catatan (sisi tim penanggung jawab)
+  var h = (r.tamu || []).length ? '<div class="m" style="display:flex;gap:4px 8px;flex-wrap:wrap;align-items:center;margin-top:4px">' + esc(tt('Mengajak')) + ': ' + r.tamu.map(function (x) {
+    return '<span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"><b>' + esc(x.wm_nama) + '</b>' + ajkPil(x.status) + (x.status === 'MENUNGGU' ? '<span>' + esc(x.pj_sebut) + '</span>' : '') + ((x.status === 'DICABUT' || x.status === 'DITOLAK' || x.status === 'DIBATALKAN') && x.alasan ? '<span>' + esc(x.alasan) + '</span>' : '') + '</span>'; }).join('') + '</div>' : '';
+  return h + ajkCatatanTeks(r.catatan, d, true).map(function (t) { return '<div class="m">' + esc(tt('Catatan')) + ': ' + esc(t) + '</div>'; }).join('');
+}
+function ajkLepasHtml(d) { var l = ajkCatatanTeks(d.catatan_lepas, d, true); return l.length ? '<div class="ak-g">' + l.map(function (t) { return '<div class="m">' + esc(tt('Catatan')) + ': ' + esc(t) + '</div>'; }).join('') + '</div>' : ''; }
+function ajkKartuHtml(d) {   // di atas daftar kegiatan (RKH dan Beranda Staff): ajakan untuk dijawab, jam kosong karena batal
+  var masuk = d.ajakan_masuk || [], batal = d.jam_batal || [], h = '';
+  if (!masuk.length && !batal.length) { return ''; }
+  var tb = function (l, f, s) { return '<button type="button"' + (s ? ' class="s"' : '') + ' style="margin:0;padding:6px 14px;font-size:14px" onclick="' + f + '">' + esc(tt(l)) + '</button>'; };
+  masuk.concat(batal).forEach(function (o) { AJK[o.id] = {o: o, d: d}; });
+  masuk.forEach(function (o) {
+    if (!o.bisa_putus && !o.bisa_cabut && o.status === 'SETUJU') { return; }   // sudah tampil sebagai catatan kegiatan
+    var id = "'" + esc(o.id) + "'";
+    h += '<div class="pita" style="display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center"><div class="grow" style="flex:1 1 220px"><b>' + esc(o.staff_sebut) + '</b> ' + esc(BAHASA === 'en' ? 'invites' : 'mengajak') + ' <b>' + esc(o.wm_nama) + '</b>: ' + esc(o.kegiatan.replace(/^Support .*? : /, '')) + ' (' + esc(ajkJamH(o.sesi, d)) + ')' +
+      '<div class="m">' + (o.status === 'SETUJU' ? ajkPil('SETUJU') : (o.bisa_putus ? esc(tt('Jawab sebelum')) + ' <b>' + esc(khTgl(d.tanggal)) + ', ' + esc(o.batas) + ' WIB</b>' : ajkPil('MENUNGGU'))) + '</div></div>' +
+      (o.bisa_putus ? '<div style="display:flex;gap:6px">' + tb('Setuju', 'ajkSetuju(' + id + ')') + tb('Tolak', 'ajkTolak(' + id + ')', true) + '</div>' : (o.bisa_cabut ? tb('Cabut persetujuan', 'ajkCabut(' + id + ')', true) : '')) + '</div>';
+  });
+  batal.forEach(function (o) {
+    h += '<div class="pita" style="display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center"><div class="grow" style="flex:1 1 220px"><b>' + esc(o.wm_nama) + '</b> · ' + esc(ajkJamH(o.sesi, d)) + '<div class="m">' + esc(tt('Jam kosong karena ajakan batal')) + ' (' + esc(o.staff_sebut) + '). ' +
+      esc(d.submit ? (BAHASA === 'en' ? 'Assigning it does not void the Submit.' : 'Memplotnya tidak membatalkan Submit.') : '') + '</div></div>' + (o.bisa_plot ? tb('Plot', "ajkPlotDlg('" + esc(o.id) + "')") : '') + '</div>';
+  });
+  return h ? '<div class="sm-ph" style="margin-bottom:10px">' + h + '</div>' : '';
+}
+function ajkTombol(l, f) { return '<div class="galat" id="ajkGalat" role="alert"></div><button id="ajkKirim" onclick="' + f + '">' + esc(tt(l)) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Kembali')) + '</button>'; }
+function ajkJudul(x) { return '<p class="m">' + esc(x.o.staff_sebut) + ' ' + esc(BAHASA === 'en' ? 'invites' : 'mengajak') + ' <b>' + esc(x.o.wm_nama) + '</b>: ' + esc(x.o.kegiatan) + ' (' + esc(ajkJamH(x.o.sesi, x.d)) + ')</p>'; }
+function ajkSetuju(id) {
+  var x = AJK[id]; if (!x) { return; }
+  var o = x.o, nm = o.wm_nama, pic = o.dampak.some(function (q) { return q.pic; }), en = BAHASA === 'en';
+  var h = '<h3>' + esc(tt('Setujui ajakan?')) + '</h3>' + ajkJudul(x);
+  if (pic) { h += '<div class="pita pita-tk" role="alert">' + esc(en ? nm + ' is the PIC in your team plan. Check the impact below.' : nm + ' adalah PIC di rencana tim Anda. Periksa dampaknya di bawah.') + '</div>'; }
+  o.dampak.forEach(function (q, i) {
+    var sisa = q.sisa.length ? ajkJamH(q.sisa, x.d) : '', t;
+    if (q.sendirian) { t = sisa ? (en ? 'activity time becomes ' : 'jam kegiatan menjadi ') + sisa : (en ? 'the activity is removed' : 'kegiatan dihapus, karena tidak ada anggota lain'); }
+    else { t = sisa ? nm + (en ? ' stays as a member for ' : (q.pic ? ' menjadi anggota pada ' : ' tetap ikut pada ')) + sisa : nm + (en ? ' leaves this activity' : ' keluar dari kegiatan ini'); }
+    h += '<div style="margin:10px 0"><b>' + esc(q.sub) + '</b><div class="m">' + esc(t) + '</div>' +
+      (q.pic && !q.sendirian ? (q.calon.length ? rkCb('ajkPic' + i, tt('Pilih PIC pengganti'), q.calon.map(function (c) { return [c.id, c.nama]; }), q.calon.length === 1 ? q.calon[0].id : '', '', false) : '<div class="rf-bad">' + esc(en ? 'No member is free for the whole activity to become PIC. Change the plan first.' : 'Tidak ada anggota yang bebas sepanjang kegiatan untuk menjadi PIC. Ubah dulu rencananya.') + '</div>') : '') + '</div>';
+  });
+  h += '<p class="m">' + esc(x.d.submit ? (en ? 'Submit and its time stay the same.' : 'Submit dan waktu Submit tidak berubah.') + (o.dampak.length ? ' ' + (en ? 'The Danton is notified to resend the plan to the group.' : 'Danton diberi tahu untuk mengirim ulang RKH ke grup.') : '') : '') + '</p>';
+  dlg(h + ajkTombol('Setuju', "ajkSetujuKirim('" + esc(id) + "')"));
+}
+function ajkSetujuKirim(id) {
+  var x = AJK[id], g = {}, kurang = false; if (!x) { return; }
+  x.o.dampak.forEach(function (q, i) { if (q.pic && !q.sendirian) { var v = elAtas('ajkPic' + i) ? elAtas('ajkPic' + i).value : ''; if (!v) { kurang = true; } g[q.id] = v; } });
+  if (kurang) { khPesan('ajkGalat', tt('Pilih PIC pengganti')); return; }
+  ajkKirim('rkh_ajakan_putus', x, {id: id, keputusan: 'SETUJU', konfirmasi: true, pic_ganti: g});
+}
+function ajkTolak(id) { var x = AJK[id]; if (x) { dlg('<h3>' + esc(tt('Tolak ajakan?')) + '</h3>' + ajkJudul(x) + '<label for="ajkAlasan">' + esc(tt('Alasan (opsional)')) + '</label><input id="ajkAlasan" maxlength="300">' + ajkTombol('Tolak', "ajkAlasanKirim('" + esc(id) + "',false)")); } }
+function ajkCabut(id) { var x = AJK[id]; if (x) { dlg('<h3>' + esc(tt('Cabut persetujuan?')) + '</h3>' + ajkJudul(x) + '<p class="m">' + esc(BAHASA === 'en' ? 'Those hours become empty and must be assigned again; they are not restored automatically.' : 'Jam itu menjadi kosong dan perlu diplot ulang; tidak dikembalikan otomatis.') + '</p><label for="ajkAlasan">' + esc(tt('Alasan')) + ' *</label><input id="ajkAlasan" maxlength="300">' + ajkTombol('Cabut persetujuan', "ajkAlasanKirim('" + esc(id) + "',true)")); } }
+function ajkAlasanKirim(id, cabut) {
+  var x = AJK[id], a = elAtas('ajkAlasan') ? elAtas('ajkAlasan').value.trim() : ''; if (!x) { return; }
+  if (cabut && !a) { khPesan('ajkGalat', tt('Alasan wajib diisi')); return; }
+  ajkKirim(cabut ? 'rkh_ajakan_cabut' : 'rkh_ajakan_putus', x, cabut ? {id: id, alasan: a} : {id: id, keputusan: 'TOLAK', alasan: a});
+}
+async function ajkPlotDlg(id) {
+  var x = AJK[id]; if (!x) { return; }
+  await rkKatalogSiap(); var sub = ((KAT.d && KAT.d.sub) || []).filter(function (s) { return s.status === undefined || s.status === 'ACTIVE'; }), en = BAHASA === 'en';
+  var ops = (x.o.pilihan || []).map(function (q) { return ['A:' + q.id, (en ? 'Join: ' : 'Gabung: ') + q.sub + ' (' + ajkJamH(q.sesi, x.d) + ')']; }).concat(sub.map(function (s) { return ['S:' + s.id, (en ? 'New: ' : 'Kegiatan baru: ') + s.nama]; }));
+  dlg('<h3>Plot ' + esc(x.o.wm_nama) + '</h3><p class="m">' + esc(ajkJamH(x.o.sesi, x.d)) + '. ' + esc(en ? 'For a new activity, the Student becomes the PIC.' : 'Pada kegiatan baru, Student ini menjadi PIC.') + '</p>' + rkCb('ajkKeg', tt('Pilih kegiatan'), ops, '', '', false) + ajkTombol('Simpan', "ajkPlotKirim('" + esc(id) + "')"));
+}
+function ajkPlotKirim(id) {
+  var x = AJK[id], v = elAtas('ajkKeg') ? elAtas('ajkKeg').value : ''; if (!x) { return; } if (!v) { khPesan('ajkGalat', tt('Pilih kegiatan')); return; }
+  ajkKirim('rkh_ajakan_plot', x, v.charAt(0) === 'A' ? {id: id, activity_id: v.slice(2)} : {id: id, sub_id: v.slice(2)});
+}
+async function ajkKirim(aksi, x, p) {
+  var b = elAtas('ajkKirim'); if (b) { b.disabled = true; }
+  var d = x.d, r = await tulisAman(aksi, Object.assign({tanggal: d.tanggal}, d.tim ? {tim_id: d.tim.id} : {}, p)), lh = r.data && r.data.lihat;
+  if (lh) { rkTerapkan(lh); if (el('rbIsi') && RB.lihat) { Object.keys(RB.lihat).forEach(function (k) { if (RB.lihat[k] && RB.lihat[k].tanggal === lh.tanggal && RB.lihat[k].tim && lh.tim && RB.lihat[k].tim.id === lh.tim.id) { RB.lihat[k] = lh; } }); rbGambar(); } }
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { tutupDlg(); toastKh(tt('Tersimpan.')); return; }
+  khPesan('ajkGalat', pesanHasil(r).teks); if (b) { b.disabled = false; }
+}
+/* ---- bagian "Student dampingan" pada form ---- */
+function ajkTamuAwal(d, lama, snap) {
+  var o = {}, ids = snap ? (snap.tamu || []) : ((lama && lama.tamu) || []).filter(function (x) { return x.status === 'MENUNGGU' || x.status === 'SETUJU'; }).map(function (x) { return x.wm_id; });
+  ids.forEach(function (id) { if ((d.dampingan || []).some(function (a) { return a.id === id; })) { o[id] = true; } });
+  return o;
+}
+function ajkTamuKeadaan(a) {   // {k: 'off'|'kosong'|'terisi', t: keterangan}
+  var f = RK.form, d = RK.d, sl = rkSesi(), iris = function (l) { return l.filter(function (x) { return sl.some(function (z) { return z[0] < x.s && x.m < z[1]; }); }); };
+  if (a.tidak_tersedia) { return {k: 'off', t: BAHASA === 'en' ? 'Not available on this date (leave or sick).' : 'Tidak tersedia pada tanggal ini (izin, sakit, atau cuti).'}; }
+  if (!sl.length) { return {k: 'tunggu', t: BAHASA === 'en' ? 'Choose the activity time first.' : 'Pilih waktu kegiatan dulu.'}; }
+  var lain = []; (a.ajakan || []).forEach(function (q) { if (q.sumber_id !== f.id) { q.sesi.forEach(function (z) { lain.push({m: rkMenit(z[0]), s: rkMenit(z[1]), nama: q.kegiatan}); }); } });
+  var bl = iris(lain); if (bl.length) { return {k: 'off', t: (BAHASA === 'en' ? 'Already invited: ' : 'Sudah diajak: ') + bl[0].nama + ' (' + rkJamTeks(bl[0].m) + '–' + rkJamTeks(bl[0].s) + ').'}; }
+  var isi = iris((a.terplot || []).map(function (x) { return {m: rkMenit(x.mulai), s: rkMenit(x.selesai), nama: x.sub}; }));
+  if (isi.length && !a.submit) { return {k: 'off', t: BAHASA === 'en' ? a.nama + ' is already in the team plan at the chosen time. Ask ' + a.pj_sebut + ' to agree and free that time first.' : 'Pada jam yang dipilih, ' + a.nama + ' sudah ada di rencana tim. Konfirmasikan ke ' + a.pj_sebut + ' untuk mengajak timnya dan mengosongkannya dulu.'}; }
+  if (isi.length) { var nm = isi.map(function (x) { return x.nama; }).filter(function (x, i, l) { return l.indexOf(x) === i; }).join(', '); return {k: 'terisi', t: BAHASA === 'en' ? 'Currently in ' + nm + ' (team of ' + a.pj_sebut + '). Sent as an invitation awaiting approval.' : 'Sedang di ' + nm + ' (tim ' + a.pj_sebut + '). Dikirim sebagai ajakan, menunggu persetujuan.'}; }
+  return {k: 'kosong', t: BAHASA === 'en' ? 'Free. Sent as an invitation awaiting approval from ' + a.pj_sebut + '.' : 'Kosong. Dikirim sebagai ajakan, menunggu persetujuan ' + a.pj_sebut + '.'};
+}
+function ajkTamuStatus(id) { var f = RK.form, r = f && f.id ? rkSemuaRencana(RK.d).filter(function (x) { return x.id === f.id; })[0] : null; return r ? ((r.tamu || []).filter(function (x) { return x.wm_id === id; })[0] || {}).status || '' : ''; }
+function ajkTamuGambar() {
+  var w = el('rkTamuW'), d = RK.d, f = RK.form; if (!w || !d || !f) { return; }
+  var l = RK.banyak ? [] : (d.dampingan || []); if (!l.length) { w.innerHTML = ''; return; }
+  var sl = rkSesi(), tutup = !d.hak.ajak, mx = 0; l.forEach(function (a) { mx = Math.max(mx, a.nama.length); });
+  w.innerHTML = '<label>' + esc(tt('Student dampingan (opsional)')) + '</label><p class="m" style="margin:0 0 6px">' + esc(tutup ? (BAHASA === 'en' ? 'Invitations for this date closed at ' + (d.ajak_batas || '06:00') + ' WIB.' : 'Ajakan untuk tanggal ini sudah ditutup pukul ' + (d.ajak_batas || '06:00') + ' WIB.') : (BAHASA === 'en' ? 'They join for the whole activity time, after their supervising Staff approves (by 06:30 WIB that day).' : 'Ikut sepanjang waktu kegiatan, setelah disetujui Staff penanggung jawabnya (paling lambat 06:30 WIB hari itu).')) + '</p>' +
+    '<div class="rf-box bt-box" role="group" aria-label="' + esc(tt('Student dampingan (opsional)')) + '" style="--nmw:min(46%,' + Math.max(96, Math.round(mx * 8.6 + 62)) + 'px);--nmm:min(42%,' + Math.max(92, Math.round(mx * 7.2 + 28)) + 'px)">' + rkAksiGantt(true) + l.map(function (a) {
+    var cek = !!f.tamu[a.id], q = ajkTamuKeadaan(a), st = cek ? ajkTamuStatus(a.id) : '', mati = !cek && (tutup || q.k === 'off' || q.k === 'tunggu'), ax = Object.assign({}, a, {terplot: (a.terplot || []).concat.apply(a.terplot || [], (a.ajakan || []).filter(function (z) { return z.sumber_id !== f.id; }).map(function (z) { return z.sesi.map(function (y) { return {rencana_id: 'L', sub: z.kegiatan, mulai: y[0], selesai: y[1]}; }); }))});
+    var ket = cek && q.k !== 'off' && st === 'SETUJU' ? ajkPil('SETUJU') : (cek && q.k === 'off' ? '<div class="rf-bad">' + esc(q.t) + '</div>' : esc(q.t));
+    return '<div class="rf-o2' + (mati ? ' off' : '') + '"><div class="rf-n"><label class="rf-cb" for="rkT' + esc(a.id) + '"><input type="checkbox" id="rkT' + esc(a.id) + '" style="width:auto"' + (cek ? ' checked' : '') + (mati ? ' disabled' : '') + ' onchange="ajkTamuPilih(\'' + esc(a.id) + '\',this.checked)"><span class="nm nm-s">' + esc(a.nama) + '</span></label></div><div class="rf-g">' + rkGantt(ax, cek ? sl : [], '') + '</div><div class="rf-k m">' + ket + '</div></div>';
+  }).join('') + '</div>';
+}
+function ajkTamuPilih(id, on) { var f = RK.form; if (!f) { return; } if (on) { f.tamu[id] = true; } else { delete f.tamu[id]; } ajkTamuGambar(); rkTombolSimpan(); }
+function ajkTamuBentrok() {
+  var f = RK.form, d = RK.d, out = []; if (!f || !f.tamu || RK.banyak || !d) { return out; }
+  (d.dampingan || []).forEach(function (a) { if (f.tamu[a.id]) { var q = ajkTamuKeadaan(a); if (q.k === 'off') { out.push(a.nama + ': ' + q.t.replace(/\.$/, '')); } } });
+  return out;
+}

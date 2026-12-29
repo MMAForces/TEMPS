@@ -37,7 +37,7 @@ function rkBanyakObj(p, lama, kunci) {   // bentuk rencana (seperti rkh_lihat) d
   var sesi = (p.sesi && p.sesi.length ? p.sesi : [[p.jam_mulai, p.jam_selesai]]).map(function (z) { return [z[0], z[1]]; });
   var kt = d.lokasi_katalog || [], lama0 = (lama && lama.lokasi) || [];
   var lok = (p.lokasi_ids || []).map(function (id) { return kt.filter(function (x) { return x.id === id; })[0] || lama0.filter(function (x) { return x.id === id; })[0] || {id: id, nama: id}; });
-  return {id: kunci || p.id, versi: lama ? lama.versi : '', sub_id: usul ? '' : (p.sub_id || (lama ? lama.sub_id : '')), main: main ? main.nama : (lama ? lama.main : ''), sub: rkSubGabung([sub ? sub.nama : (lama ? (lama.sub_utama || lama.sub) : '')].concat(sxNama, sxUsul)), sub_usul_tambahan: sxUsul, usul_primer: usul, sub_utama: sub ? sub.nama : (lama ? (lama.sub_utama || lama.sub) : ''), sub_tambahan: p.sub_tambahan !== undefined ? p.sub_tambahan.slice() : (lama ? (lama.sub_tambahan || []) : []), category: lama ? lama.category : '', um: lama ? lama.um : 9999, us: lama ? lama.us : 9999,
+  return {id: kunci || p.id, tamu: lama ? lama.tamu : [], catatan: lama ? lama.catatan : [], versi: lama ? lama.versi : '', sub_id: usul ? '' : (p.sub_id || (lama ? lama.sub_id : '')), main: main ? main.nama : (lama ? lama.main : ''), sub: rkSubGabung([sub ? sub.nama : (lama ? (lama.sub_utama || lama.sub) : '')].concat(sxNama, sxUsul)), sub_usul_tambahan: sxUsul, usul_primer: usul, sub_utama: sub ? sub.nama : (lama ? (lama.sub_utama || lama.sub) : ''), sub_tambahan: p.sub_tambahan !== undefined ? p.sub_tambahan.slice() : (lama ? (lama.sub_tambahan || []) : []), category: lama ? lama.category : '', um: lama ? lama.um : 9999, us: lama ? lama.us : 9999,
     jam_mulai: p.jam_mulai, jam_selesai: p.jam_selesai, sesi: sesi, pic: {id: p.pic_id, nama: nm(p.pic_id)},
     anggota: (p.anggota_ids || []).filter(function (id) { return id !== p.pic_id; }).map(function (id) { return {id: id, nama: nm(id), rentang: (p.anggota_rentang && p.anggota_rentang[id]) || sesi, kustom: !!(p.anggota_rentang && p.anggota_rentang[id])}; }),
     lokasi: lok, pembuat: lama ? lama.pembuat : {id: d.saya_id, nama: nm(d.saya_id)}, usulan_pending: adaUsul, usul_sub_baru: adaUsul, usul_main_baru: adaUsul && !!p.usul_main_nama && !p.usul_main_id && !(kat.main || []).some(function (m) { return String(m.nama).trim().toLowerCase() === String(p.usul_main_nama).trim().toLowerCase(); }), penanda: '', bisa_ubah: true};
@@ -54,6 +54,7 @@ function rkBanyakD2() {   // data hari itu menurut keadaan setelah semua perubah
       if (r.pic.id === a.id) { iv = r.sesi; } else { var q = r.anggota.filter(function (x) { return x.id === a.id; })[0]; if (q) { iv = q.rentang; } }
       if (iv) { iv.forEach(function (x) { t.push({rencana_id: r.id, sub: r.sub, mulai: x[0], selesai: x[1]}); }); }
     });
+    ajkTerplot(a).forEach(function (x) { t.push(x); });   // CH-275 tahap 2: jam ajakan tetap terkunci
     t.sort(function (x, y) { return x.mulai < y.mulai ? -1 : (x.mulai > y.mulai ? 1 : 0); });
     return Object.assign({}, a, {terplot: t});
   });

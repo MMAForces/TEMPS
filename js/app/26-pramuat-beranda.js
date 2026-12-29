@@ -379,7 +379,7 @@ function rbLihatHtml(d, opsi) {   // Staff/Executive: isi seperti kartu RKH (Act
   var kn = opsi.kanan !== undefined ? opsi.kanan : (sm && d.rencana.length && !sm.submit ? (bj ? '<span class="pill p-ok" style="position:static">' + (BAHASA === 'en' ? 'In progress' : 'Sedang berlangsung') + '</span>' : (d.tanggal === rkIsoHariIni() && !rbKerjaSelesai() && !isNaN(mulaiT) ? '<span class="pill p-wait" style="position:static">' + (BAHASA === 'en' ? 'Starts at ' : 'Mulai pukul ') + esc(rkJamTeks(mulaiT)) + '</span>' : '<span class="pill p-wait" style="position:static">Menunggu submission</span>')) : '');
   var dv = Object.assign({}, d, {rencana: d.rencana.map(function (r) { return Object.assign({}, r, {bisa_ubah: false}); }), rb_suf: opsi.suf || '', rb_penuh: opsi.penuh || '', rb_judul: opsi.suf || opsi.besok ? '' : 'RKH Tim', rb_lipat: opsi.besok ? 'besok' : 'hari', rb_kanan: kn, rb_st: sm && sm.submit ? sm.status : null}), sv = RK.d, h = '';
   RK.d = dv;
-  try { h = opsi.hanyaTl ? rbTimelineTim(dv) : ((opsi.suf || opsi.besok ? '' : rbTimelineTim(dv)) + rkSekAktivitas(dv) + rkSekBelumTerplot(dv)); } finally { RK.d = sv; }
+  try { h = opsi.hanyaTl ? rbTimelineTim(dv) : (ajkKartuHtml(dv) + (opsi.suf || opsi.besok ? '' : rbTimelineTim(dv)) + rkSekAktivitas(dv) + rkSekBelumTerplot(dv)); } finally { RK.d = sv; }
   if (opsi.hanyaTl) { return h; }
   return h + '<div style="margin-top:8px"><button class="s" onclick="rbBuka(\'' + esc(d.tanggal) + '\',\'' + esc(RB.tim || '') + '\')">Lihat selengkapnya ›</button></div>';
 }
