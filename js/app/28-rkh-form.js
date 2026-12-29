@@ -307,7 +307,7 @@ async function rkForm(id, snap) {
   RK.form.pakaiSaya = pakaiSaya; RK.form.hanyaSaya = hanyaSaya;
   var tglBox = (RK.banyak || RK.mode === 'rincian') ? '<div class="rentang kosong" style="cursor:default">' + esc(tglPanjang(d.tanggal)) + '</div>' : rkTglFormHtml(d.tanggal);   // Index 618: tanggal hanya dapat dipilih saat Tambah dari halaman utama; dari halaman detail draft dan di panel Ubah beberapa, tanggal mengikuti RKH yang dibuka (tidak dapat diubah)
   var picOpsi = (hanyaSaya ? [] : d.anggota.map(function (a) { return [a.id, a.nama + (a.id === d.saya_id ? ' (saya)' : '')]; }));
-  if (pakaiSaya) { picOpsi.unshift([d.saya_id, tt('Saya sendiri')]); }
+  if (pakaiSaya) { picOpsi.unshift([d.saya_id, tt('Saya sendiri') + (d.tim && d.tim.nama ? ' (' + d.tim.nama + ')' : '')]); }
   var h = '<div class="rf">' + rkKepala(lama ? 'Ubah Rencana Kegiatan' : 'Buat Rencana Kegiatan', 'Rencanakan kegiatan untuk tanggal yang dipilih.') +
     (RK.banyak ? '<div class="pita">' + esc(tt('Perubahan ini baru tersimpan setelah Anda menekan Simpan semua di daftar.')) + '</div>' : '') +
     (!RK.banyak && !hanyaSaya && d.hak.staff_pasca ? '<div class="pita">RKH sudah disubmit Danton. Perubahan Anda tersimpan langsung, Submit Danton tetap berlaku, dan Danton diberi tahu. RKH harus tetap lengkap.</div>' : '') +
@@ -420,7 +420,7 @@ function rkIsiPicOpsi() {   // PIC hanya orang yang tersedia sepanjang waktu keg
   var sig = ada.map(function (a) { return a.id; }).join(',');
   if (sel.getAttribute('data-sig') === sig) { return; }
   sel.setAttribute('data-sig', sig);
-  var opSaya = RK.form && RK.form.pakaiSaya ? '<option value="' + esc(d.saya_id) + '"' + (cur === d.saya_id ? ' selected' : '') + '>' + esc(tt('Saya sendiri')) + '</option>' : '';
+  var opSaya = RK.form && RK.form.pakaiSaya ? '<option value="' + esc(d.saya_id) + '"' + (cur === d.saya_id ? ' selected' : '') + '>' + esc(tt('Saya sendiri') + (d.tim && d.tim.nama ? ' (' + d.tim.nama + ')' : '')) + '</option>' : '';
   if (RK.form && RK.form.hanyaSaya) { sel.innerHTML = opSaya; return; }
   sel.innerHTML = '<option value="">Pilih PIC</option>' + opSaya + ada.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === cur ? ' selected' : '') + '>' + esc(a.nama + (a.id === d.saya_id ? ' (saya)' : '')) + '</option>'; }).join('');
 }
