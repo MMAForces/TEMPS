@@ -243,7 +243,7 @@ function rkDlMulai() {
   if (el('rkDlT') || el('rkNlV')) { RK.dlT = setInterval(rkDlDetak, 1000); }
 }
 function rkSubmitAlasan(d) {   // alasan tombol Submit belum aktif ('' bila aktif)
-  if (!d.rencana.length) { return 'Belum ada rencana kegiatan.'; }
+  if (!d.rencana.length && !d.hanya_ajakan) { return 'Belum ada rencana kegiatan.'; }
   if (d.celah.length) { return 'Masih ada ' + d.celah.length + ' anggota tim aktif yang belum terplot penuh pada jam kerja. Lengkapi dulu agar RKH dapat disubmit.'; }
   return d.bisa_submit ? '' : 'RKH belum dapat disubmit.';
 }
@@ -256,9 +256,10 @@ function rkTombolSubmit(d) {   // CH-100: tombol Submit di header, di kanan "+ T
 var IK_SALIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 var IK_KIRIM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
 function rkTombolSalin(d) {   // WEB 1129: tombol Kirim RKH (dulu Salin RKH): membuka dialog pratinjau teks, lalu Bagikan ke grup / Salin teks; di kiri "+ Tambah rencana kerja"
-  if (!d || !d.hari_kerja || !(d.submit || d.final || d.total_tim === 0) || !rkSemuaRencana(d).length) { return ''; }   // setelah RKH disubmit Danton atau otomatis Final karena Cutoff
+  if (!d || !d.hari_kerja || !(d.submit || d.final || d.total_tim === 0) || !rkAdaKirim(d)) { return ''; }   // setelah RKH disubmit Danton atau otomatis Final karena Cutoff
   return '<button type="button" class="s pj-ib rk-cp rk-ik" id="rkSalinBtn" onclick="rkKirimBuka()" data-tip="' + esc(tt('Kirim RKH')) + '" aria-label="' + esc(tt('Kirim RKH')) + '">' + IK_KIRIM + '<span class="rk-cpt">' + esc(tt('Kirim')) + '</span></button>';
 }
+function rkAdaKirim(d) { return !!(rkSemuaRencana(d).length || (d.catatan_lepas || []).length); }   // CH-275: tim yang seluruh anggotanya diajak tetap bisa mengirim catatannya
 var RKG_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 function rkgTgl(t) { var p = t.split('-'), dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); return RKG_HARI[dt.getUTCDay()] + ', ' + (+p[2]) + ' ' + KR_BLN.id[+p[1] - 1] + ' ' + p[0]; }
 function rkgRg(a, b) { return String(a).replace(':', '.') + ' - ' + String(b).replace(':', '.'); }
@@ -316,7 +317,7 @@ function rkSalinAnim() {   // animasi setelah tombol Salin diklik: ikon berubah 
   RK.salinT = setTimeout(function () { var x = el('rkSalinBtn'); if (x) { x.classList.remove('ok'); x.innerHTML = IK_SALIN + '<span class="rk-cpt">Salin</span>'; } }, 1800);
 }
 function rkSalin() {
-  var d = RK.d; if (!d || !d.rencana || !d.rencana.length) { return; }
+  var d = RK.d; if (!d || !d.rencana || !rkAdaKirim(d)) { return; }
   var t = rkgTeks(d), ok = function () { var b = el('rkSalinTks'); if (b) { b.innerHTML = IK_CEK + '<span>' + esc(tt('Tersalin')) + '</span>'; clearTimeout(RK.salinT); RK.salinT = setTimeout(function () { var x = el('rkSalinTks'); if (x) { x.innerHTML = IK_SALIN + '<span>' + esc(tt('Salin teks')) + '</span>'; } }, 1800); } toastKh('RKH disalin. Tempel di WhatsApp atau aplikasi lain.'); };
   if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(ok, function () { rkSalinCadangan(t, ok); }); } else { rkSalinCadangan(t, ok); }
 }
@@ -487,7 +488,7 @@ var WA_IK = {
 };
 function rkKirimKet(teks) { var e = el('rkWaKet'); if (e) { e.textContent = teks; e.hidden = false; e.scrollIntoView({block: 'nearest'}); } else { toastKh(teks); } }   // petunjuk tampil di dalam dialog Kirim RKH
 function rkKirimBuka() {   // WEB 1131: dialog Kirim RKH: pratinjau ruang obrolan WhatsApp (gambar kartu + teks, dapat digulir), Bagikan ke grup, Salin teks, Simpan gambar
-  var d = RK.d; if (!d || !d.rencana || !d.rencana.length) { return; }
+  var d = RK.d; if (!d || !d.rencana || !rkAdaKirim(d)) { return; }
   var t = rkgTeks(d), pv = esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>'), jam = rkgJam();
   if (RK.kirim && RK.kirim.url) { try { URL.revokeObjectURL(RK.kirim.url); } catch (e) { /* abaikan */ } }
   RK.kirim = {d: d, blob: null, url: ''};
@@ -533,7 +534,7 @@ async function rkSalinGambar() {
   var b = el('rkSalinGbr'); if (b) { b.innerHTML = IK_CEK + '<span>' + esc(tt('Tersalin')) + '</span>'; clearTimeout(RK.salinT); RK.salinT = setTimeout(function () { var x = el('rkSalinGbr'); if (x) { x.innerHTML = IK_SALIN + '<span>' + esc(tt('Copy gambar')) + '</span>'; } }, 1800); }
 }
 async function rkBagikan() {   // WEB 1221: gambar disalin; HP: lembar bagikan (gambar + teks); komputer: tautan wa.me (teks terisi, gambar ditempel)
-  var d = RK.d, S = RK.kirim || {}; if (!d || !d.rencana || !d.rencana.length) { return; }
+  var d = RK.d, S = RK.kirim || {}; if (!d || !d.rencana || !rkAdaKirim(d)) { return; }
   var t = rkgTeks(d), salin = rkTulisPapan(S.blob), data = null;
   if (rkHp() && navigator.share) {
     if (S.blob) { try { var f = new File([S.blob], 'RKH ' + d.tanggal + '.png', {type: 'image/png'}); if (navigator.canShare && navigator.canShare({files: [f]})) { data = {files: [f], text: t}; } } catch (e) { data = null; } }
