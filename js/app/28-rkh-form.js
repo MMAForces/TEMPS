@@ -266,7 +266,7 @@ function rkUsulTampil() {   // blok usulan tampil bila Main baru atau ada Sub ba
 function rkSnapForm() {
   var f = RK.form; if (!f || !el('rkMain')) { return null; }
   return {main: el('rkMain').value, usulMain: el('rkUsulMainBaru') ? el('rkUsulMainBaru').value : '', usulCat: el('rkUsulCat') ? el('rkUsulCat').value : '', usulCatBaru: el('rkUsulCatBaru') ? el('rkUsulCatBaru').value : '',
-    subs: JSON.parse(JSON.stringify(f.subs || [])), sesi: JSON.parse(JSON.stringify(f.sesi || [])), pic: el('rkPic') ? el('rkPic').value : '', agg: JSON.parse(JSON.stringify(f.agg)), lok: JSON.parse(JSON.stringify(f.lok || {ids: [], baru: []}))};
+    subs: JSON.parse(JSON.stringify(f.subs || [])), sesi: JSON.parse(JSON.stringify(f.sesi || [])), pic: el('rkPic') ? el('rkPic').value : '', agg: JSON.parse(JSON.stringify(f.agg)), tamu: Object.keys(f.tamu || {}), lok: JSON.parse(JSON.stringify(f.lok || {ids: [], baru: []}))};
 }
 function rkCatTerkunci(tgl) {   // v269: catatan bila ada hari kerja sebelum tanggal form yang sudah terkunci (Submit Danton / Final)
   var h = rkIsoHariIni(), l = [], s = [];
@@ -304,6 +304,7 @@ async function rkForm(id, snap) {
   if (snap) { Object.keys(snap.agg).forEach(function (k) { if (d.anggota.some(function (a) { return a.id === k; })) { agg[k] = snap.agg[k]; } }); } else if (lama) { lama.anggota.forEach(function (a) { agg[a.id] = a.rentang.map(function (x) { return [rkMenit(x[0]), rkMenit(x[1])]; }); }); }
   RK.form = {id: id, versi: lama ? lama.versi : '', subs: subs0, sesi: snap ? snap.sesi : (lama ? (lama.sesi && lama.sesi.length ? lama.sesi : [[lama.jam_mulai, lama.jam_selesai]]).map(function (z) { return [rkMenit(z[0]), rkMenit(z[1])]; }) : []), pic: picAwal, agg: agg, lok: snap && snap.lok ? snap.lok : {ids: lama ? (lama.lokasi || []).map(function (x) { return x.id; }) : [], baru: []}, lokLama: lama ? (lama.lokasi || []) : []};
   var mainOpsi = kat.main.filter(function (m) { return m.status === 'ACTIVE'; }).map(function (m) { return [m.id, m.nama]; }); mainOpsi.push(['__BARU__', hanyaSaya ? '＋ ' + tt('Main baru…') : '＋ Usulkan Main baru…']);
+  RK.form.tamu = ajkTamuAwal(d, lama, snap);
   RK.form.pakaiSaya = pakaiSaya; RK.form.hanyaSaya = hanyaSaya;
   var tglBox = (RK.banyak || RK.mode === 'rincian') ? '<div class="rentang kosong" style="cursor:default">' + esc(tglPanjang(d.tanggal)) + '</div>' : rkTglFormHtml(d.tanggal);   // Index 618: tanggal hanya dapat dipilih saat Tambah dari halaman utama; dari halaman detail draft dan di panel Ubah beberapa, tanggal mengikuti RKH yang dibuka (tidak dapat diubah)
   var picOpsi = (hanyaSaya ? [] : d.anggota.map(function (a) { return [a.id, a.nama + (a.id === d.saya_id ? ' (saya)' : '')]; }));
@@ -324,7 +325,7 @@ async function rkForm(id, snap) {
     '<div id="rkOrangW"><label>PIC' + (picWajib ? ' <span>*</span>' : '') + ' <span class="m">· terlibat sepanjang waktu kegiatan</span></label>' + rkCb('rkPic', 'Pilih PIC', picOpsi, picAwal, 'rkSegarOrang(true)', false) + '<div id="rkPicGt"></div><div class="m" id="rkPicInfo" aria-live="polite"></div>' +
     '<div class="rf-ah"><label style="margin:0">Anggota (opsional)</label><button type="button" class="s" id="rkPilihSemua" onclick="rkPilihSemuaTersedia()"' + (hanyaSaya ? ' style="display:none"' : '') + '>Pilih semua yang tersedia</button></div>' +
     '<div class="gt-lg" aria-hidden="true"' + (hanyaSaya ? ' style="display:none"' : '') + '><span><i class="g1"></i>Tersedia</span><span><i class="g2"></i>Terplot</span><span><i class="g3"></i>Di luar jam kerja / istirahat</span><span><i class="gb"></i>Dipilih</span><span><b class="nm nm-e">Employee</b></span><span><b class="nm nm-s">Student</b></span></div>' +
-    '<div class="rf-box bt-box" id="rkAggBox" role="group" aria-label="Anggota"></div><div class="m" id="rkAggInfo"></div></div></div>';
+    '<div class="rf-box bt-box" id="rkAggBox" role="group" aria-label="Anggota"></div><div class="m" id="rkAggInfo"></div></div><div id="rkTamuW"></div></div>';
   var ft = '<div class="galat" id="rkGalat" role="alert"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="rkKirim" onclick="rkSimpan()">' + (RK.banyak ? 'Terapkan' : 'Simpan') + '</button> <button class="s" onclick="rkPanelTutup()">Batal</button></div>';
   rkPanelBuka(h, ft);
   rkUsulTampil(); rkSubGambar(); rkJamGambar(); rkSegarOrang(true); rkLokGambar();
@@ -426,7 +427,7 @@ function rkIsiPicOpsi() {   // PIC hanya orang yang tersedia sepanjang waktu keg
 }
 function rkSegarOrang(dariPic) {
   var d = RK.d, f = RK.form, box = el('rkAggBox'); if (!d || !f || !box) { return; }
-  rkIsiPicOpsi();
+  rkIsiPicOpsi(); ajkTamuGambar();
   var rg = rkRentangKegiatan(), sl = rkSesi(), pic = el('rkPic').value; f.pic = pic;
   var sb = el('rkSayaBentrok'); if (sb) { var bs = pic && pic === d.saya_id && d.hak.kegiatan_staff ? rkBentrokSaya(d, sl, f.id) : ''; sb.textContent = bs ? bs + ' ' + tt('Tetap bisa disimpan.') : ''; sb.style.display = bs ? '' : 'none'; }
   if (pic && f.agg.hasOwnProperty(pic)) { delete f.agg[pic]; }   // PIC tidak boleh jadi anggota
@@ -441,7 +442,7 @@ function rkSegarOrang(dariPic) {
   if (f.hanyaSaya) {   // CH-275: susunan form sama, hanya pilihan anggota yang tidak ada
     var lamaSendiri = f.id && (d.staff_rencana || []).some(function (x) { return x.id === f.id; });
     box.innerHTML = '<p class="m" style="margin:0;padding:10px 12px">' + esc(tt(!d.anggota.length ? 'Belum ada anggota di tim Anda.' : (lamaSendiri && d.hak.buat ? 'Kegiatan ini hanya untuk Anda sendiri.' : 'Rencana anggota pada tanggal ini sudah ditutup.'))) + '</p>';
-    el('rkAggInfo').textContent = ''; return;
+    el('rkAggInfo').textContent = ''; rkTombolSimpan(); return;
   }
   var rows = d.anggota.filter(function (a) { return a.id !== pic; }).map(function (a) {
     var sah = a.tidak_tersedia === 'SAH', cek = f.agg.hasOwnProperty(a.id) && !sah, rr = cek ? rkRentangAnggota(a.id) : [];
@@ -476,7 +477,7 @@ function rkBentrokList() {   // semua bentrok pada isian form saat ini (PIC dan 
     var a = d.anggota.filter(function (q) { return q.id === id; })[0]; if (!a) { return; }
     rkRentangAnggota(id).forEach(function (r) { var k = rkKeadaanRentang(a, r[0], r[1]); if (k.sibuk) { out.push(a.nama + ' ' + rkTeksRg(r) + ': ' + k.teks.join('; ')); } });
   });
-  return out;
+  return out.concat(ajkTamuBentrok());
 }
 function rkTombolSimpan() {   // tombol Simpan rencana tidak dapat diketuk selama ada bentrok
   var b = el('rkKirim'), f = RK.form; if (!b || !f || !el('rkPic') || f.mengirim) { return; }
@@ -713,12 +714,13 @@ async function rkSimpan() {
     // Index 651 (CH-163): lokasi baru kini boleh di mode ubah banyak; dibuat server saat "Simpan semua"
     rkBanyakTerapkan(p, f); return;
   }
+  if (d.dampingan) { p.tamu_ids = Object.keys(f.tamu || {}); }   // CH-275 tahap 2: Student dampingan yang diajak
   if (f.id) { p.id = f.id; p.versi = f.versi; }
   RK.ulang = {aksi: 'rkh_simpan', p: p};
   var r = await tulisAman('rkh_simpan', p);
   if (rkPerluKonfirm(r)) { f.mengirim = false; rkTombolSimpan(); return; }
   var lh = r.data && r.data.lihat;
-  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { rkPanelTutup(false, true); rkSelesaiTulis(lh); toastKh('Rencana tersimpan.'); return; }
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { rkPanelTutup(false, true); rkSelesaiTulis(lh); toastKh(r.data && r.data.peringatan ? r.data.peringatan : (p.tamu_ids && p.tamu_ids.length ? tt('Rencana tersimpan. Status ajakan terlihat di rincian RKH.') : 'Rencana tersimpan.')); return; }
   if (r.kode_hasil === 'BERUBAH') { if (lh) { rkTerapkan(lh); } else { delete RK.cache[RK.tgl]; rkMuat(); } khPesan('rkGalat', 'Rencana ini baru saja diubah orang lain. Tutup dan buka kembali untuk melihat versi terbaru.'); f.mengirim = false; rkTombolSimpan(); return; }
   var pt = pesanHasil(r).teks;
   if (r.kode_hasil === 'DITOLAK' && /sudah terplot/.test(pt)) { if (lh) { rkTerapkan(lh); khPesan('rkGalat', pt + ' Ketersediaan sudah diperbarui dari server (lihat batang merah). Ubah rentang atau lepaskan orangnya, lalu simpan lagi.'); } else { await rkSegarkanForm(pt); } f.mengirim = false; rkTombolSimpan(); return; }

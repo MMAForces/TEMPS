@@ -252,7 +252,7 @@ function smItemHtml(x, j, d, edit, no) {
     (!run ? smPill(tt('Tidak terlaksana'), 'p-off') : '') + (!edit ? (run && !tanpa ? '<span class="pill sm-dl" style="position:static;margin:0">Waktu kirim report <b>' + esc(x.waktu_kirim || '—') + '</b>' + (x.waktu_kirim ? ' WIB' : '') + '</span>' : '')   // WEB 1154: saat melihat, waktu kirim yang ditonjolkan
       : (x.dl_dasar !== '' && x.dl_dasar !== undefined ? '<span class="pill sm-dl smDlB smArF" style="position:static;margin:0' + (run && !tanpa ? '' : ';display:none') + '">Deadline report <b class="smDl">' + esc(x.tenggat || '') + '</b> WIB</span>' : '')) + '</div></div>';
   if (!edit) {
-    h += '<div class="m">PIC: ' + esc(x.pic_nama || '—') + (x.anggota_nama.length ? ' · Anggota: ' + esc(x.anggota_nama.join(', ')) : '') + '</div>';
+    h += '<div class="m">PIC: ' + esc(x.pic_nama || '—') + (x.anggota_nama.length ? ' · Anggota: ' + esc(x.anggota_nama.join(', ')) : '') + '</div>' + (x.catatan_ajakan || []).map(function (t) { return '<div class="m">' + esc(tt('Catatan')) + ': ' + esc(t) + '</div>'; }).join('');
     if (!run) { h += '<div class="m">' + esc(tt('Alasan tidak terlaksana')) + ': ' + esc(x.alasan_not_run || '—') + '</div>'; }
     else {
       var kaki = [];

@@ -221,7 +221,7 @@ var MENU_NOTIF = {
   'N-45': 'nilai', 'N-46': 'nilai', 'N-47': 'nilai', 'N-48': 'nilai', 'N-49': 'nilai', 'N-55': 'nilai', 'N-93': 'nilai',
   'N-51': 'performa', 'N-52': 'performa', 'N-53': 'performa', 'N-54': 'performa', 'N-94': 'performa',
   'N-16': 'jadwal', 'N-17': 'jadwal', 'N-18': 'jadwal', 'N-19': 'jadwal', 'N-20': 'jadwal', 'N-26': 'jadwal', 'N-36': 'jadwal',
-  'N-25': 'rkh', 'N-28': 'rkh', 'N-29': 'rkh', 'N-30': 'rkh', 'N-95': 'rkh',
+  'N-25': 'rkh', 'N-28': 'rkh', 'N-29': 'rkh', 'N-30': 'rkh', 'N-95': 'rkh', 'N-102': 'rkh', 'N-103': 'rkh', 'N-104': 'rkh', 'N-105': 'rkh',
   'N-38': 'submission', 'N-39': 'submission', 'N-40': 'submission', 'N-42': 'submission', 'N-43': 'submission', 'N-50': 'submission',
   'N-32': 'kehadiran', 'N-34': 'kehadiran', 'N-35': 'kehadiran',
   'N-91': 'tim', 'N-92': 'tim'
