@@ -121,9 +121,10 @@ async function tampilKalender(tahun) {
   if (r.kode_hasil !== 'OK') { el('konf').innerHTML = galatBox(r); return; }
   var d = r.data, y = new Date().getFullYear(), opsi = '';
   [y - 1, y, y + 1, y + 2].forEach(function (t) { opsi += '<option value="' + t + '"' + (String(t) === th ? ' selected' : '') + '>' + t + '</option>'; });
-  var h = '<div class="kartu"><label>Tahun</label><select onchange="tampilKalender(this.value)">' + opsi + '</select>' +
+  KONF.libur = d.libur;
+  var h = '<div class="kartu"><b>Hari libur</b><label>Tahun</label><select onchange="tampilKalender(this.value)">' + opsi + '</select>' +
     (d.libur.length ? '<div class="gulir"><table class="tb-libur"><tr><th>Tanggal</th><th>Nama</th><th>Kutipan</th><th>Sumber kutipan</th><th>Ucapan</th><th>Sumber</th><th></th></tr>' + d.libur.map(function (x) {
-      return '<tr><td>' + esc(x.tanggal) + '</td><td>' + esc(x.nama) + '</td><td class="lb-t">' + esc(x.kutipan || '-') + '</td><td>' + esc(x.sumber_kutipan || '-') + '</td><td class="lb-t">' + esc(x.ucapan || '-') + '</td><td>' + esc(x.sumber) + '</td><td>' + (x.terkunci ? '<span class="m">terkunci</span>' : '<button class="k s" onclick="hapusLibur(\'' + x.id + '\',\'' + x.versi + '\')">Hapus</button>') + '</td></tr>'; }).join('') + '</table></div>' : '<p class="m">Belum ada hari libur pada tahun ini.</p>') +
+      return '<tr><td>' + esc(x.tanggal) + '</td><td>' + esc(x.nama) + '</td><td class="lb-t">' + esc(x.kutipan || '-') + '</td><td>' + esc(x.sumber_kutipan || '-') + '</td><td class="lb-t">' + esc(x.ucapan || '-') + '</td><td>' + esc(x.sumber) + '</td><td>' + (x.terkunci ? '<span class="m">terkunci</span>' : '<button class="k s" onclick="dlgLibur(\'' + x.id + '\')">Ubah</button> <button class="k s" onclick="hapusLibur(\'' + x.id + '\',\'' + x.versi + '\')">Hapus</button>') + '</td></tr>'; }).join('') + '</table></div>' : '<p class="m">Belum ada hari libur pada tahun ini.</p>') +
     '<p class="m">Senin sampai Sabtu hari kerja; Minggu libur. Tanggal yang sudah lewat tidak dapat diubah.</p></div>' +
     '<div class="kartu"><b>Tambah satu hari libur</b>' + tglF('kTgl', '') + '<input id="kNama" maxlength="100" placeholder="Nama libur"><div class="galat" id="kGalat"></div><button onclick="tambahLibur()">Tambah</button></div>' +
     '<div class="kartu"><b>Impor dari CSV</b><p class="m">Kolom: tanggal (AAAA-BB-HH), nama_libur, dan opsional kutipan, sumber, ucapan untuk kartu ucapan (kosong = teks bawaan). Pemisah koma, UTF-8.</p>' +
@@ -138,6 +139,20 @@ async function tambahLibur() {
   el('kGalat').textContent = '';
   var r = await tulisAman('kalender_tambah', {tanggal: el('kTgl').value, nama: el('kNama').value}), m = pesanHasil(r);
   if (m.ok) tampilKonfigurasi('kalender'); else el('kGalat').textContent = m.teks;
+}
+function dlgLibur(id) {
+  var x = KONF.libur.filter(function (l) { return String(l.id) === id; })[0]; if (!x) return;
+  dlg('<h3>Ubah hari libur</h3><p class="m">' + esc(x.tanggal) + '</p><label>Nama libur</label><input id="lNama" maxlength="100" value="' + esc(x.nama) + '">' +
+    '<label>Kutipan</label><textarea id="lKutipan" rows="3" maxlength="180">' + esc(x.kutipan || '') + '</textarea>' +
+    '<label>Sumber kutipan</label><input id="lSumber" maxlength="80" value="' + esc(x.sumber_kutipan || '') + '">' +
+    '<label>Ucapan</label><textarea id="lUcapan" rows="3" maxlength="200">' + esc(x.ucapan || '') + '</textarea>' +
+    '<p class="m">Kosongkan untuk memakai teks bawaan. Kutipan dan sumbernya diisi berpasangan.</p><div class="galat" id="lGalat"></div>' +
+    '<button id="lKirim" onclick="simpanLibur(\'' + x.id + '\',\'' + x.versi + '\')">Simpan</button> <button class="s" onclick="tutupDlg()">Batal</button>');
+}
+async function simpanLibur(id, versi) {
+  el('lKirim').disabled = true; el('lGalat').textContent = '';
+  var r = await tulisAman('kalender_ubah', {id: id, versi: versi, nama: el('lNama').value, kutipan: el('lKutipan').value, sumber_kutipan: el('lSumber').value, ucapan: el('lUcapan').value}), m = pesanHasil(r);
+  if (m.ok) { tutupDlg(); tampilKonfigurasi('kalender'); } else { el('lGalat').textContent = m.teks; el('lKirim').disabled = false; }
 }
 async function hapusLibur(id, versi) {
   if (!confirm(tt('Hapus hari libur ini?'))) return;
