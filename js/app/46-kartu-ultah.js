@@ -35,7 +35,7 @@ async function kuBuka(id, tanggal) {
     if (n !== KU.urut || !el('kuG')) { return; }
     KU.d = {nama: m.nama_lengkap || m.nama || '', sub: (m.tipe === 'STUDENT' || m.tipe === 'WM_STUDENT' || m.institusi) ? (m.institusi || '') : (m.jabatan || ''), tanggal: tanggal,
       perusahaan: String(pn.nama_perusahaan || '').replace(/^PT\.?\s+/i, ''), departemen: String(pn.departemen || '').replace(/\s+Department$|^Departemen\s+/i, ''), foto: im[0], logo: im[1], temps: im[2]};
-    var u = keAtasan ? KU_UCAPAN_ATASAN : KU_UCAPAN, c = kuLukis(KU.d, u), blob = await new Promise(function (ok) { c.toBlob(ok, 'image/png'); });
+    var u = keAtasan ? KU_UCAPAN_ATASAN : KU_UCAPAN, c = kuLukis(KU.d, u.replace(/\s*[\u{1F300}-\u{1FAFF}]/gu, '')), blob = await new Promise(function (ok) { c.toBlob(ok, 'image/png'); });
     if (n !== KU.urut || !el('kuG')) { return; }
     if (!blob) { throw new Error('kosong'); }
     var jam = rkgJam();
