@@ -3288,3 +3288,4 @@ html:has(body.tamu-mode){overflow:hidden;scrollbar-gutter:auto}
 
 /* Web 1285: peramban tidak boleh menggeser halaman sendiri saat isi diperbarui (mis. hitung mundur tiap detik) */
 html,body{overflow-anchor:none}
+table.tb-libur td:first-child{white-space:nowrap}table.tb-libur td.lb-t{min-width:200px}
