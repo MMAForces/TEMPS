@@ -303,3 +303,9 @@ html body.lp main #dfIsi>.kartu .m{color:color-mix(in srgb,var(--t) 78%,transpar
 #pnFab button.lg.fb-e.lg-ref{-webkit-backdrop-filter:var(--lg-f) blur(3px) saturate(1.9) brightness(1.08);backdrop-filter:var(--lg-f) blur(3px) saturate(1.9) brightness(1.08)}
 #pnFab button.lg>*{position:relative}
 body.lp aside#crKartu#crKartu.lg :is(.cr-j,.cr-s .m){color:color-mix(in srgb,var(--t) 86%,transparent);opacity:1}
+/* Web 1314: baris cerita alumni di HP (#crHp): kaca sama dengan kartu sapaan */
+body.lp aside#crHp#crHp.lg{border:0;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.07)),rgba(8,38,44,.30);-webkit-backdrop-filter:blur(12px) saturate(1.5) brightness(1.05);backdrop-filter:blur(12px) saturate(1.5) brightness(1.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.30),inset 0 1.5px 0 0 rgba(255,255,255,.5),0 10px 22px -8px rgba(0,30,40,.4)}
+:root[data-tema="terang"] body.lp aside#crHp#crHp.lg{background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,255,255,.46));box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 1.5px 0 0 rgba(255,255,255,.9),0 10px 22px -8px rgba(0,60,60,.3)}
+body.lp aside#crHp#crHp.lg.tindih{background:rgba(236,244,242,.97)}
+:root[data-tema="gelap"] body.lp aside#crHp#crHp.lg.tindih{background:rgba(8,38,44,.97)}
+body.lp aside#crHp#crHp.lg .cr-s .m{color:color-mix(in srgb,var(--t) 86%,transparent);opacity:1}
