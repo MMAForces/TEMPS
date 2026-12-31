@@ -1354,7 +1354,7 @@ async function pjBuatBuka() {
   var diri = o.saya ? [{id: o.saya.id, nama: tt('Saya') + ' (' + o.saya.nama + ')', tim_sendiri: true}] : [];   // CH-269: Staff boleh memimpin sendiri
   pjpMulai('lead', {opsi: diri.concat(ori), maks: 1, ph: tt('Ketik untuk mencari nama'), saat: function () { var l = PJPK.lead.ids[0]; if (l) { PJPK.ang.ids = PJPK.ang.ids.filter(function (x) { return x !== l; }); pjpGambar('ang'); } }});
   pjpMulai('ang', {opsi: ori, ph: tt('Ketik untuk mencari nama'), kecuali: function () { var k = {}; if (PJPK.lead.ids[0]) { k[PJPK.lead.ids[0]] = 1; } return k; }});
-  pjDlgMasuk('<h3>' + esc(tt('Buat Project')) + '</h3><label for="pjNama">' + esc(tt('Nama Project')) + ' <span>*</span></label><input id="pjNama" maxlength="80" autocomplete="off">' +
+  pjDlgMasuk('<h3>' + esc(tt('Buat Project')) + '</h3><label for="pjNama">' + esc(tt('Nama Project')) + ' <span>*</span></label><input id="pjNama" maxlength="200" autocomplete="off">' +
     pjTujuanHtml('') +
     '<label for="pjKat">' + esc(tt('Kategori')) + ' <span>*</span></label><select id="pjKat"><option value="">' + esc(tt('Pilih…')) + '</option>' + kat + '</select>' +
     pjpHtml('lead', 'Leader', true, diri.length ? tt('pilih Saya bila Anda yang memimpin') : '') + pjpHtml('ang', tt('Anggota lain'), false, tt('opsional, boleh lebih dari satu')) +
@@ -1383,7 +1383,7 @@ function pjCnt() { var t = el('pjTujuan'), c = el('pjCnt'); if (t && c) { c.text
 function pjInfoBuka() {
   var d = PJ.det; if (!d) { return; }
   PJ.ketukan = uuid();
-  dlg('<h3>' + esc(tt('Ubah judul dan tujuan')) + '</h3><p class="m">' + esc(tt('Perubahan tidak perlu approval. Anggota Project akan diberi tahu.')) + '</p><label for="pjNama">' + esc(tt('Nama Project')) + ' <span>*</span></label><input id="pjNama" maxlength="80" autocomplete="off" value="' + esc(d.nama) + '">' + pjTujuanHtml(d.tujuan) +
+  dlg('<h3>' + esc(tt('Ubah judul dan tujuan')) + '</h3><p class="m">' + esc(tt('Perubahan tidak perlu approval. Anggota Project akan diberi tahu.')) + '</p><label for="pjNama">' + esc(tt('Nama Project')) + ' <span>*</span></label><input id="pjNama" maxlength="200" autocomplete="off" value="' + esc(d.nama) + '">' + pjTujuanHtml(d.tujuan) +
     '<div class="galat" id="pjGalat" role="alert"></div><button id="pjKirim" onclick="pjInfoKirim()">' + esc(tt('Simpan')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
   var pn = el('pjNama'); if (pn) { pn.focus(); }
 }

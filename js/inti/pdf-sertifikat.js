@@ -137,8 +137,11 @@ function sertDaftarProject(d, daftar, x, lebar) {
   d.setFont('times', 'bold');
   if (l.length === 1) {
     var u = 20;
-    while (u > 11) { d.setFontSize(sertP(u)); if (d.getTextWidth(String(l[0])) / 0.75 <= lebar) { break; } u -= 0.5; }
-    sertT(d, l[0], x, 574, u, SRT_SERIF_B, SRT_HIJAU); return;
+    while (u > 14) { d.setFontSize(sertP(u)); if (d.getTextWidth(String(l[0])) / 0.75 <= lebar) { break; } u -= 0.5; }
+    d.setFontSize(sertP(u));
+    if (d.getTextWidth(String(l[0])) / 0.75 <= lebar) { sertT(d, l[0], x, 574, u, SRT_SERIF_B, SRT_HIJAU); return; }
+    var pot; while (true) { d.setFontSize(sertP(u)); pot = d.splitTextToSize(String(l[0]), sertP(lebar)); if (u <= 10 || pot.length * u * 1.3 <= 74) { break; } u -= 0.5; }   // judul panjang: pecah jadi beberapa baris
+    pot.forEach(function (t, i) { sertT(d, t, x, 568 + i * u * 1.3, u, SRT_SERIF_B, SRT_HIJAU); }); return;
   }
   var uk = 16, baris;
   var susun = function () { d.setFontSize(sertP(uk)); baris = []; l.forEach(function (n, i) { d.splitTextToSize(String(n), sertP(lebar - 18)).forEach(function (t, k) { baris.push([k ? '' : (i + 1) + '.', t]); }); }); };
