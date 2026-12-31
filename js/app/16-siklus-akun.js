@@ -82,7 +82,7 @@ function inaDokHtml() {
   if (!SRD.d && !SRS.r) { return inaGagalB('dok'); }
   inaBaris();   // mengisi SRD.tampil: sertifikat terbaru dulu, lalu raport
   var d = SRD.tampil.slice(0, 3); if (!d.length) { return inaKosong('Belum ada dokumen yang terbit.'); }
-  return d.map(function (x, i) { return '<div class="baris"><div class="grow"><b>' + esc(tt(x.jenis || '')) + '</b><div class="m">' + esc(inaPer(x)) + '</div></div><button type="button" class="s" onclick="inaBaris();inaUnduh(' + i + ')">' + esc(tt('Unduh')) + '</button></div>'; }).join('') +
+  return d.map(function (x, i) { return '<div class="baris"><div class="grow"><b>' + esc(tt(x.jenis || '')) + '</b><div class="m">' + esc(inaPer(x)) + '</div></div><button type="button" class="s" onclick="inaBaris();inaUnduh(' + i + ')">' + esc(tt(x.butuh_feedback ? 'Isi feedback' : 'Unduh')) + '</button></div>'; }).join('') +
     '<button type="button" class="s" onclick="menuKlik(\'sert_raport\')">' + esc(tt('Lihat semua')) + ' (' + SRD.tampil.length + ')</button>';
 }
 function inaProjectHtml() {
@@ -760,6 +760,7 @@ function inaKartu(x, i) {
   var sk = (x.skor !== null && x.skor !== undefined && x.skor !== '') ? String(x.skor).replace('.', ',') : '';
   var ket = x.raport ? ((x.peringkat ? (x.keterangan || '') + (x.ket_dari ? ' · ' + tt('dari') + ' ' + x.ket_dari : '') : '')) : (x.peringkat ? (x.keterangan || '') : sertKet(x));
   var img = INA_PV[x.id];
+  if (x.butuh_feedback) { return '<div class="ina-k"><div class="ina-bd"><div class="ina-r"><b>' + esc(tt(x.jenis || '')) + '</b><span class="pn-chip pn-k0">' + esc(inaPer(x)) + '</span></div><p class="m">' + esc(tt('Sertifikat sudah terbit. Isi feedback dulu untuk mengunduhnya.')) + '</p><button type="button" onclick="fbForm()">' + esc(tt('Isi feedback')) + '</button></div></div>'; }
   var info = [ket, x.tanggal_terbit ? tt('Tgl terbit') + ': ' + srdTgl3(x.tanggal_terbit) : ''].filter(Boolean).join(' · ');
   return '<div class="ina-k"><div class="ina-pw"><button type="button" class="ina-pv" data-pv="' + i + '" onclick="inaLihat(' + i + ')" aria-label="' + esc(tt('Pratinjau') + ' ' + tt(x.jenis || '')) + '">' + (img ? '<img src="' + img + '" alt="">' : skB('100%', 100, ';border-radius:0;margin:0;height:100%')) + '</button>' +
     '<button type="button" class="s ina-ud" onclick="inaUnduh(' + i + ')">' + esc(tt('Unduh')) + '</button></div>' +
@@ -865,3 +866,4 @@ Object.assign(KAMUS, {"Periode": "Period", "Performance": "Performance", "jenis"
 /* CH-241 */ Object.assign(KAMUS, {"Bulan tercatat": "Months recorded", "Dokumen terbit": "Documents issued", "Project diikuti": "Projects joined", "Tidak aktif sejak": "Inactive since", "Status Akun": "Account Status", "Kehadiran Selama Periode": "Attendance over the Period", "Project yang Masih Diikuti": "Projects You Are Still In", "Aktivitas per Bulan": "Monthly Activity", "Sertifikat dan Raport": "Certificates and Report Cards", "Riwayat Penilaian": "Assessment History", "Tidak aktif": "Inactive", "Data dan sertifikat kamu tetap tersimpan. Kamu dapat mengajukan aktivasi ulang kepada Administrator.": "Your data and certificates remain stored. You can request reactivation from the Administrator.", "Belum ada pengajuan aktivasi ulang.": "No reactivation request yet.", "Alasan": "Reason", "hadir": "present", "Tanpa keterangan": "Without notice", "hari kerja selama periode": "working days in the period", "Belum ada data kehadiran.": "No attendance data yet.", "Hari hadir": "Days present", "Buka Arsip Kerja": "Open Work Archive", "Belum ada skor bulanan yang final.": "No final monthly score yet.", "Skor bulanan yang sudah final": "Final monthly scores", "Lihat semua": "View all", "Buka Project": "Open Project", "Belum bisa dimuat. Muat ulang halaman untuk mencoba lagi.": "Could not load. Reload the page to try again."});
 
 /* CH-249 */ Object.assign(KAMUS, {"Terlibat sampai": "Involved until", "Anggota saat itu": "Members at that time", "Progress saat Anda keluar": "Progress when you left", "Keadaan setelah Anda keluar tidak ditampilkan.": "What happened after you left is not shown.", "Project Team saat itu": "Project Team at that time"});
+Object.assign(KAMUS, {'Sertifikat sudah terbit. Isi feedback dulu untuk mengunduhnya.': 'Your certificate is issued. Give feedback first to download it.'});

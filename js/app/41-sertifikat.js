@@ -311,6 +311,7 @@ function sertSubHtml() {   // pemilih dua bagian: Sertifikat Bulanan | Sertifika
 function sertSub(v) { SRT.sub = v; if (khStaff()) { sertGambar(); } else { sertSayaMuat(); } }
 async function sertSayaUnduh(j, ringkas) {
   var x = SRS.d.dokumen[j], r = null, kd = ringkas ? x.kode_ringkas : x.kode;
+  if (x.butuh_feedback) { fbForm(); return; }
   if (x.kode_ringkas && ringkas === undefined) { sertPilihUnduh('sertSayaUnduh(' + j); return; }
   sertPvBuka();
   try { r = await panggil('sertifikat_verifikasi', {kode: kd}); } catch (e) { r = null; }
@@ -576,8 +577,9 @@ function srdBln3(p) { var m = /^(\d{4})-(\d{2})$/.exec(String(p || '')); return 
 function srdTgl3(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? Number(m[3]) + ' ' + srdBlnNama()[Number(m[2]) - 1] + ' ' + m[1] : String(iso || '–'); }
 function srdAksi(x, i) {   // tombol aksi satu baris
   if (x.tunda) { return (x.bebas ? '<button type="button" class="s" onclick="sertBebasBuka(' + x.si + ')">' + esc(tt('Bebaskan…')) + '</button>' : pfIkon('utama', tt(x.ganti ? 'Terbitkan ulang' : 'Terbitkan'), 'sertForm(' + x.si + ')', SRD_IK.terbit) + (x.bebasBatal ? pfIkon('', tt('Batalkan pembebasan'), 'sertBebasBatalBuka(' + x.si + ')', SRD_IK.tarik) : '')); }
+  if (x.butuh_feedback) { return '<button type="button" class="s" onclick="fbForm()">' + esc(tt('Isi feedback')) + '</button>'; }
   if (x.raport) { return pfIkon('', tt('Pratinjau'), 'sertLihat(\'sertDaftarUnduh\',' + i + ')', SRD_IK.lihat) + pfIkon('utama', tt('Unduh'), 'SERT_LIHAT=false;sertDaftarUnduh(' + i + ')', SRD_IK.unduh); }
-  return pfIkon('', tt('Pratinjau'), 'sertLihat(\'sertDaftarUnduh\',' + i + ')', SRD_IK.lihat) + pfIkon('utama', tt('Unduh'), 'SERT_LIHAT=false;sertDaftarUnduh(' + i + ')', SRD_IK.unduh) + (khStaff() ? pfIkon('', tt('Riwayat'), 'sertRiwayatDlg(' + i + ')', SRD_IK.riwayat) : '') + (x.boleh_tarik ? pfIkon('bahaya', tt('Tarik'), 'sertDaftarTarikDlg(' + i + ')', SRD_IK.tarik) : '') + (x.boleh_tarik && sertDaftarKode(x) === 'STUDENT' && sertSudahSelesai(x) && !x.versi_final ? pfIkon('', tt('Perbarui skor'), 'sertPerbaruiDlg(' + i + ')', SRD_IK.terbit) : '');
+  return pfIkon('', tt('Pratinjau'), 'sertLihat(\'sertDaftarUnduh\',' + i + ')', SRD_IK.lihat) + pfIkon('utama', tt('Unduh'), 'SERT_LIHAT=false;sertDaftarUnduh(' + i + ')', SRD_IK.unduh) + (khStaff() ? pfIkon('', tt('Riwayat'), 'sertRiwayatDlg(' + i + ')', SRD_IK.riwayat) : '') + (khStaff() && x.feedback ? '<button type="button" class="s" onclick="fbLihat(' + i + ')">' + esc(tt('Feedback')) + '</button>' : '') + (x.boleh_tarik ? pfIkon('bahaya', tt('Tarik'), 'sertDaftarTarikDlg(' + i + ')', SRD_IK.tarik) : '') + (x.boleh_tarik && sertDaftarKode(x) === 'STUDENT' && sertSudahSelesai(x) && !x.versi_final ? pfIkon('', tt('Perbarui skor'), 'sertPerbaruiDlg(' + i + ')', SRD_IK.terbit) : '');
 }
 function srdPer(x) { return /^\d{4}-\d{2}$/.test(x.periode || '') ? srdBln3(x.periode) : (/^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/.test(x.periode || '') ? x.periode.split('..').map(srdTgl3).join(' – ') : (x.periode || '–')); }
 function sertDaftarTabel() {   // isi tbody
@@ -744,6 +746,7 @@ function sertDaftarGambar() {
 }
 async function sertDaftarUnduh(i, ringkas) {   // unduh PDF dari tabel: Student/Paklaring lewat jalur lengkap, bulanan lewat salinan beku di server
   var x = SRD.tampil[i]; if (!x || x.tunda) { return; }
+  if (x.butuh_feedback) { fbForm(); return; }
   if (x.kode_ringkas && ringkas === undefined) { sertPilihUnduh('sertDaftarUnduh(' + i); return; }   // Sertifikat Penelitian: pilih Lengkap/Ringkas dulu
   sertPvBuka();
   if (x.raport) { return sertRaportUnduh(x.rk); }
@@ -1218,3 +1221,86 @@ Object.assign(KAMUS, {'Atur ulang': 'Reset', 'Tampilkan': 'Show', 'Terbaru': 'Ne
 /* Web 1249 (CH-262): anggota Project Selesai sudah memenuhi syarat; Staff diberi tahu bila ia masih memimpin Project lain yang belum selesai. */
 function sertPimpinTeks(b) { var l = (b && b.pimpin_berjalan) || []; return l.length ? tt('Masih memimpin Project yang belum selesai') + ': ' + l.join(', ') + '. ' + tt('Boleh diterbitkan, atau minta ia menyelesaikannya dulu.') : ''; }
 Object.assign(KAMUS, {'Masih memimpin Project yang belum selesai': 'Still leading an unfinished Project', 'Boleh diterbitkan, atau minta ia menyelesaikannya dulu.': 'You can issue it, or ask them to finish it first.'});
+
+/* ---------- CH-279: feedback penyelesaian magang/riset (server: feedback_kirim, feedback_lihat) ---------- */
+var FB = {ketukan: ''};
+var FB_ISIAN = [
+  ['isian_1', 'Pengalaman atau pelajaran terbesar', true], ['isian_2', 'Hal yang paling membantu', true],
+  ['isian_3', 'Hal yang perlu diperbaiki', false], ['isian_4', 'Saran', false]
+];
+function fbForm() {
+  SERT_LIHAT = false; FB.ketukan = uuid();
+  dlg('<h3>' + esc(tt('Feedback magang/riset')) + '</h3><p class="m">' + esc(tt('Isi sekali saja, lalu sertifikat bisa diunduh. Jawaban tidak bisa diubah dan tidak memengaruhi nilai.')) + '</p>' +
+    FB_ISIAN.map(function (f) {
+      return '<label for="fb_' + f[0] + '">' + esc(tt(f[1])) + ' <span>*</span></label><p class="m" style="margin:0 0 4px">' + esc(tt(f[2] ? 'Dapat ditampilkan kepada anggota lain.' : 'Hanya dibaca Staff pengampu.')) + '</p>' +
+        '<textarea id="fb_' + f[0] + '" rows="3" maxlength="1000"></textarea><div class="galat" id="fbG_' + f[0] + '" role="alert"></div>';
+    }).join('') +
+    '<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="fbNama" style="width:auto"><span>' + esc(tt('Izinkan nama saya terlihat oleh yang satu periode dengan saya')) + '</span></label>' +
+    '<p class="m" style="margin:6px 0">' + esc(tt('Cerita tampil bersama nama institusi dan tahun. Staff pengampu melihat nama Anda.')) + '</p>' +
+    '<div class="galat" id="fbGalat" role="alert"></div><button type="button" id="fbKirimB" onclick="fbKirim()">' + esc(tt('Kirim feedback')) + '</button> <button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
+}
+async function fbKirim() {
+  var d = {kode_ketukan: FB.ketukan, centang_nama: el('fbNama').checked}, kurang = false, b = el('fbKirimB');
+  FB_ISIAN.forEach(function (f) { d[f[0]] = el('fb_' + f[0]).value.trim(); el('fbG_' + f[0]).textContent = d[f[0]] ? '' : tt('Wajib diisi'); if (!d[f[0]]) { kurang = true; } });
+  el('fbGalat').textContent = '';
+  if (kurang) { return; }
+  b.disabled = true;
+  var r = await tulisAman('feedback_kirim', d);
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') {
+    tutupDlg();
+    if (el('inaDok')) { inaDokMuat(); } else if (el('srdWadah')) { sertDaftarMuat(); } else if (HAL === 'beranda' && el('inaAngka')) { inaBerandaMuat(); }
+    pjInfoDlg(tt('Terima kasih'), tt('Feedback terkirim. Sertifikat sudah bisa diunduh.'));
+    return;
+  }
+  b.disabled = false; el('fbGalat').textContent = pesanHasil(r).teks;
+}
+async function fbLihat(i) {
+  var x = SRD.tampil[i]; if (!x || !x.person_id) { return; }
+  var r = await ambil('feedback_lihat', {person_id: x.person_id});
+  if (r.kode_hasil !== 'OK' || !r.data || !r.data.ada) { pjInfoDlg(tt('Feedback'), r.kode_hasil === 'OK' ? tt('Belum ada feedback.') : pesanHasil(r).teks); return; }
+  dlg('<h3>' + esc(tt('Feedback')) + ' · ' + esc(r.data.nama) + '</h3>' + FB_ISIAN.map(function (f) { return '<p style="margin:10px 0 2px"><b>' + esc(tt(f[1])) + '</b></p><p class="m" style="white-space:pre-wrap;margin:0">' + esc(r.data[f[0]]) + '</p>'; }).join('') +
+    '<button type="button" class="s" onclick="tutupDlg()" style="margin-top:12px">' + esc(tt('Tutup')) + '</button>');
+}
+Object.assign(KAMUS, {'Isi feedback': 'Give feedback', 'Feedback magang/riset': 'Internship/research feedback', 'Isi sekali saja, lalu sertifikat bisa diunduh. Jawaban tidak bisa diubah dan tidak memengaruhi nilai.': 'Fill in once, then the certificate can be downloaded. Answers cannot be changed and do not affect your score.',
+  'Pengalaman atau pelajaran terbesar': 'Biggest experience or lesson', 'Hal yang paling membantu': 'What helped the most', 'Hal yang perlu diperbaiki': 'What should be improved', 'Saran': 'Suggestions', 'Dapat ditampilkan kepada anggota lain.': 'May be shown to other members.', 'Hanya dibaca Staff pengampu.': 'Read only by your supervising Staff.',
+  'Izinkan nama saya terlihat oleh yang satu periode dengan saya': 'Allow people from my period to see my name', 'Kirim feedback': 'Send feedback', 'Terima kasih': 'Thank you', 'Feedback terkirim. Sertifikat sudah bisa diunduh.': 'Feedback sent. You can now download the certificate.', 'Belum ada feedback.': 'No feedback yet.'});
+
+/* CH-280: Cerita Pengalaman. Hanya isian yang boleh dibagikan; nama tampil sesuai izin dari server. */
+function crHtml(daftar) {
+  if (!daftar.length) { return '<p class="m">' + esc(tt('Belum ada cerita.')) + '</p>'; }
+  return daftar.map(function (c) {
+    var masa = c.mulai ? tglPendek(c.mulai) + ' – ' + tglPendek(c.akhir) : c.tahun;
+    return '<div class="kartu" style="margin:10px 0 0"><b>' + esc(c.nama || tt('Anonim')) + '</b><div class="cap">' + esc([c.institusi, masa].filter(Boolean).join(' · ')) + '</div>' +
+      [['Pengalaman atau pelajaran terbesar', c.isian_1], ['Hal yang paling membantu', c.isian_2]].map(function (f) { return '<p style="margin:10px 0 2px" class="cap">' + esc(tt(f[0])) + '</p><p style="white-space:pre-wrap;margin:0">' + esc(f[1]) + '</p>'; }).join('') + '</div>';
+  }).join('');
+}
+async function crBuka() {
+  var r = await ambil('cerita_daftar', {});
+  if (r.kode_hasil !== 'OK' || !r.data) { pjInfoDlg(tt('Cerita Pengalaman'), pesanHasil(r).teks); return; }
+  dlg('<h3>' + esc(tt('Cerita Pengalaman')) + '</h3>' + crHtml(r.data.cerita) + '<button type="button" class="s" onclick="tutupDlg()" style="margin-top:12px">' + esc(tt('Tutup')) + '</button>');
+}
+Object.assign(KAMUS, {'Cerita Pengalaman': 'Experience Stories', 'Belum ada cerita.': 'No stories yet.', 'Anonim': 'Anonymous'});
+
+/* CH-282: baris "Cerita saya" di Profil (hanya yang sudah mengirim feedback): tampil dengan nama, anonim, atau disembunyikan. */
+var CS = {pilihan: '', ketukan: ''};
+var CS_PILIHAN = [['NAMA', 'Tampilkan dengan nama (yang satu periode)'], ['ANONIM', 'Tampilkan anonim'], ['SEMBUNYI', 'Sembunyikan cerita saya']];
+async function csProfInit() {
+  var r = await ambil('cerita_saya', {}, {senyap: true});
+  var s = el('csProfBaris'); if (!s || r.kode_hasil !== 'OK' || !r.data || !r.data.ada) { return; }
+  CS.pilihan = r.data.pilihan;
+  s.innerHTML = barisMenu('Cerita saya', 'csBuka()');
+}
+function csBuka() {
+  CS.ketukan = uuid();
+  dlg('<h3>' + esc(tt('Cerita saya')) + '</h3><p class="m">' + esc(tt('Cerita tampil bersama nama institusi dan tahun. Staff pengampu melihat nama Anda.')) + '</p>' + CS_PILIHAN.map(function (p) {
+    return '<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0"><input type="radio" name="csP" value="' + p[0] + '" style="width:auto"' + (p[0] === CS.pilihan ? ' checked' : '') + '><span>' + esc(tt(p[1])) + '</span></label>';
+  }).join('') + '<div class="galat" id="csGalat" role="alert"></div><button type="button" id="csSimpanB" onclick="csSimpan()">' + esc(tt('Simpan')) + '</button> <button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
+}
+async function csSimpan() {
+  var c = document.querySelector('input[name="csP"]:checked'), b = el('csSimpanB'); if (!c) { return; }
+  b.disabled = true;
+  var r = await tulisAman('cerita_atur', {kode_ketukan: CS.ketukan, pilihan: c.value});
+  if (r.kode_hasil === 'OK' || r.kode_hasil === 'SUDAH_TERCATAT') { CS.pilihan = c.value; tutupDlg(); return; }
+  b.disabled = false; el('csGalat').textContent = pesanHasil(r).teks;
+}
+Object.assign(KAMUS, {'Cerita saya': 'My story', 'Cerita tampil bersama nama institusi dan tahun. Staff pengampu melihat nama Anda.': 'Stories show your institution and year. Your supervising Staff sees your name.', 'Tampilkan dengan nama (yang satu periode)': 'Show with my name (same period only)', 'Tampilkan anonim': 'Show anonymously', 'Sembunyikan cerita saya': 'Hide my story'});
