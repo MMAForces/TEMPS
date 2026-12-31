@@ -265,6 +265,16 @@ function pjLpHtml(lp) {
 }
 /* baris keterangan satu baris: bagian panjang (nama berkas/tautan) dipotong dengan …, sisanya tetap utuh */
 function pjSub(panjang, sisa, penuh) { return '<div class="pj-ln m"><span class="pj-fn" title="' + esc(penuh || '') + '">' + panjang.join('') + '</span><span class="pj-rs"> · ' + sisa + '</span></div>'; }
+// Link Drive yang seharusnya sudah disalin (CH-284..287) tetapi masih link asli.
+function pjLmBelumSalin(x, st) { return (st === 'COMPLETED' || st === 'READY_FOR_COMPLETION') && x.jenis === 'TAUTAN' && !x.dari_tautan && /^https:\/\/(drive|docs)\.google\.com\//i.test(x.alamat || ''); }
+async function pjLmSalin(b) {   // CH-288
+  var id = PJ.id, teks = b.textContent; b.disabled = true; b.textContent = tt('Menyalin… bisa sampai 2 menit');
+  var r = await tulisAman('proyek_lampiran_salin', {project_id: id});
+  if (r.kode_hasil !== 'OK' && r.kode_hasil !== 'SUDAH_TERCATAT') { b.disabled = false; b.textContent = teks; dlg('<h3>' + esc(tt('Lanjutkan salin')) + '</h3><p>' + esc(pesanHasil(r).teks) + '</p><button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>'); return; }
+  var d = r.data || {}, belum = d.belum || [];
+  PY = {id: '', lp: null, lm: null}; pjSesudah('proyek_lampiran_salin', {project_id: id}, r);
+  dlg('<h3 class="dlg-bisa-x">' + esc(tt('Hasil penyalinan')) + '</h3><p>' + (+d.disalin || 0) + ' ' + esc(tt('link tersalin.')) + '</p>' + (belum.length ? '<ul>' + belum.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + (d.lanjut ? '<p class="m">' + esc(tt('Sisanya dilanjutkan di belakang layar. Cek lagi beberapa menit.')) + '</p>' : ''));
+}
 function pjLmHtml(lm) {
   if (lm.hanya_lihat) { return pjLmRepoHtml(lm); }
   var k = lm.kuota || {}, ada = (lm.lampiran || []).length, st = (PJ.det || {}).status, h = '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Lampiran')) + '</h2><span class="grow"></span>' +
@@ -272,11 +282,14 @@ function pjLmHtml(lm) {
   if (lm.bisa_tambah || k.terpakai > 0) { h += '<div class="pj-kt' + (k.peringatan ? ' w' : '') + '"><i style="width:' + Math.min(100, +k.persen || 0) + '%"></i></div><p class="m">' + pjMb(k.terpakai) + ' / ' + pjMb(k.batas) + ' MB' + (k.peringatan ? ' · ' + esc(tt('Kuota hampir penuh.')) : '') + '</p>'; }
   if (!lm.bisa_tambah) { h += '<p class="m">' + esc(tt(st === 'COMPLETED' ? 'Project sudah selesai; lampiran tidak dapat ditambah.' : st === 'INACTIVE' ? 'Project nonaktif; lampiran tidak dapat ditambah.' : 'Hanya anggota Project Team dan Staff pemilik yang dapat menambah lampiran.')) + '</p>'; }
   if (!ada) { return h + '<p class="m">' + esc(tt('Belum ada lampiran.')) + '</p></div>'; }
+  var belum = lm.lampiran.filter(function (x) { return pjLmBelumSalin(x, st); }).length;
+  if (belum) { h += '<div class="pita" role="status">' + belum + ' ' + esc(tt('link Drive belum disalin ke folder Project.')) + (lm.bisa_salin ? ' <button type="button" id="pjSalinBtn" onclick="pjLmSalin(this)">' + esc(tt('Lanjutkan salin')) + '</button>' : '') + '</div>'; }
+  else if ((st === 'COMPLETED' || st === 'READY_FOR_COMPLETION') && lm.lampiran.some(function (x) { return x.dari_tautan; })) { h += '<p class="m" role="status">✓ ' + esc(tt('Semua link Drive sudah disalin ke folder Project.')) + '</p>'; }
   h += '<div class="pj-sc" onscroll="pjScUjung(this)"><div class="pj-lg">';
   (lm.lampiran || []).forEach(function (x) {
     var berkas = x.jenis === 'BERKAS', nama = berkas ? x.nama_berkas : x.alamat, ext = berkas ? (pjEkstensi(x.nama_berkas) || 'file').toUpperCase() : 'LINK', pg = ((x.pengunggah || {}).nama || '') + pjPeranTeks((x.pengunggah || {}).id), tg = pjTgl(x.dibuat_pada) + (x.activity ? ' · ' + x.activity : '');
     h += '<div class="pj-lt"><div class="pj-lth"><span class="pj-ex' + (berkas ? '' : ' l') + '">' + esc(ext) + '</span><span class="pn-chip pn-k0">' + esc(tt(x.kategori)) + '</span></div>' +
-      '<div class="pj-1" title="' + esc(x.judul) + '"><b>' + esc(x.judul) + '</b></div><div class="pj-1 m" title="' + esc(nama) + '">' + esc(nama) + '</div><div class="pj-1 m">' + esc((berkas ? pjUk(x.ukuran) + ' · ' : '') + pg) + '</div><div class="pj-1 m" title="' + esc(tg) + '">' + esc(tg) + '</div><div class="pj-a">' +
+      '<div class="pj-1" title="' + esc(x.judul) + '"><b>' + esc(x.judul) + '</b></div><div class="pj-1 m" title="' + esc(nama) + '">' + esc(nama) + '</div><div class="pj-1 m">' + esc((berkas ? pjUk(x.ukuran) + ' · ' : '') + pg) + '</div>' + (x.dari_tautan ? '<div class="m">✓ ' + esc(tt('Salinan dari link Drive. Pemilik asli boleh menutup lagi akses link-nya.')) + '</div>' : pjLmBelumSalin(x, st) ? '<div class="m" role="note"><b>⚠ ' + esc(tt('Belum disalin.')) + '</b> ' + esc(tt('Jangan tutup akses link-nya.')) + '</div>' : '') + '<div class="pj-1 m" title="' + esc(tg) + '">' + esc(tg) + '</div><div class="pj-a">' +
       (berkas ? pjIb('lihat', 'Lihat', 'pjLmLihat(' + pjQ(x.id) + ',this)') + pjIb('simpan', 'Unduh', 'pjLmUnduh(' + pjQ(x.id) + ',this)') : pjIb('lihat', 'Lihat', 'pjLmLihatTautan(' + pjQ(x.id) + ')') + pjIb('tautan', 'Buka tautan', 'pjLmTautan(' + pjQ(x.id) + ')')) +
       (x.bisa_hapus ? pjIb('hapus', 'Hapus lampiran', 'pjLmHapusBuka(' + pjQ(x.id) + ')') : '') + '</div></div>';
   });
@@ -502,7 +515,7 @@ function pjLmBuka(jenis) {
   var kat = (lm.kategori || ['Rancangan', 'Data', 'Dokumentasi', 'Lainnya']).map(function (k) { return '<option value="' + esc(k) + '">' + esc(tt(k)) + '</option>'; }).join('');
   var act = ((PJ.ren && PJ.ren.aktivitas) || []).filter(function (a) { return a.status !== 'CANCELLED'; }).map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.nama) + '</option>'; }).join('');
   dlg('<h3>' + esc(tt(ber ? 'Unggah berkas' : 'Tambah tautan')) + '</h3>' + (ber ? '<p class="m">' + esc(tt('pdf, docx, xlsx, pptx, csv, jpg, png. Maksimal 20 MB per berkas; kuota Project 50 MB.')) + '</p><label for="pjBerkas">' + esc(tt('Berkas')) + ' <span>*</span></label><input type="file" id="pjBerkas" accept=".pdf,.docx,.xlsx,.pptx,.csv,.jpg,.jpeg,.png">' :
-    '<label for="pjAlamat">' + esc(tt('Alamat tautan (https://)')) + ' <span>*</span></label><input id="pjAlamat" maxlength="500" autocomplete="off" inputmode="url">') +
+    '<label for="pjAlamat">' + esc(tt('Alamat tautan (https://)')) + ' <span>*</span></label><input id="pjAlamat" maxlength="500" autocomplete="off" inputmode="url"><div class="pita" role="note">' + esc(tt('File atau folder Google Drive: atur berbagi ke "Siapa saja yang memiliki link" (Pelihat). Siapa pun yang punya link ini bisa membuka dan meneruskan file. Jangan masukkan data pribadi yang tidak perlu. Saat Project diselesaikan, file atau folder disalin ke folder Project; folder besar dilanjutkan di belakang layar.')) + '</div>') +
     '<label for="pjJudul">' + esc(tt('Judul')) + ' <span>*</span></label><input id="pjJudul" maxlength="100" autocomplete="off"><label for="pjKat">' + esc(tt('Kategori')) + '</label><select id="pjKat">' + kat + '</select>' +
     '<label for="pjAct">' + esc(tt('Activity terkait')) + ' (' + esc(tt('opsional')) + ')</label><select id="pjAct"><option value="">–</option>' + act + '</select><div class="galat" id="pjGalat" role="alert"></div><button id="pjKirim" onclick="pjLmKirim(\'' + jenis + '\')">' + esc(tt(ber ? 'Unggah' : 'Tambah')) + '</button> <button class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
 }
