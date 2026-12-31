@@ -288,3 +288,103 @@ function modeAwal() {
   var t = SAYA.mode_terakhir || bacaLokal(kunciMode());   // server (semua perangkat) lebih dulu, lalu cadangan lokal
   return (t && SAYA.mode_boleh.indexOf(t) >= 0) ? t : SAYA.mode_awal;
 }
+
+/* CH-290: Cerita Pengalaman Alumni di halaman awal (server: cerita_publik, tanpa login).
+   Desktop: kartu di bawah tombol bahasa/tema, rata kanan kartu masuk, berganti seirama slide foto. HP: tautan di baris privasi, isinya di dalam kartu. */
+var CR = {d: [], i: 0, buka: false, tahan: false};
+var CR_JEDA = 5000;   // sama dengan jeda slide foto (heroTambah)
+Object.assign(KAMUS, {'Cerita Pengalaman Alumni': 'Alumni Stories', 'Cerita Pengalaman': 'Experience Stories', 'Selengkapnya': 'Read more', 'Tutup': 'Close', 'Anonim': 'Anonymous', 'Kembali': 'Back', 'cerita': 'stories'});
+function crCss() {
+  var s = document.createElement('style');
+  s.textContent = '#crKartu{display:none}' +
+    '@media(min-width:900px){body.split #crKartu.ada{display:block}body.split:has(#vDaftar:not([hidden])) #crKartu{display:none}}' +
+    '#crKartu{position:fixed;top:92px;right:46px;width:340px;max-width:calc(100vw - 80px);box-sizing:border-box;z-index:30;border-radius:24px;padding:16px 22px;overflow:auto;background:rgba(255,255,255,.76);border:1px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);color:var(--t);transition:width .35s cubic-bezier(.4,0,.2,1)}' +
+    ':root[data-tema="gelap"] #crKartu{background:rgba(8,38,44,.72);border-color:rgba(255,255,255,.22)}' +
+    '#crKartu.buka{width:560px}.cr-j{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.65}' +
+    '.cr-bb{position:relative;background:#fff;color:#12302f;border-radius:16px;padding:10px 14px;margin:9px 0 14px;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.08)}.cr-bb:after{content:"";position:absolute;left:14px;bottom:-9px;border-top:10px solid #fff;border-right:14px solid transparent}' +
+    ':root[data-tema="gelap"] .cr-bb{background:#163f46;color:#eef7f6}:root[data-tema="gelap"] .cr-bb:after{border-top-color:#163f46}' +
+    '.cr-s{display:flex;align-items:center;gap:10px}.cr-f{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover}' +
+    '#crKartu .cr-t{margin:0;font-size:14px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}' +
+    '#crKartu:not(.buka) .cr-t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}' +
+    '#crKartu .cr-l{border:0;background:none;padding:0;margin:0;min-height:0;width:auto;box-shadow:none;font:inherit;font-size:13px;font-weight:700;color:#0E7C7B;cursor:pointer}' +
+    ':root[data-tema="gelap"] #crKartu .cr-l{color:#6fd6d2}' +
+    '.cr-b{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:8px}' +
+    '#crKartu .cr-d{display:flex;align-items:center;gap:6px;font-size:12px}#crKartu .cr-d button{width:9px;height:9px;min-width:0;min-height:0;padding:0;margin:0;border-radius:50%;border:1px solid currentColor;background:transparent;box-shadow:none;cursor:pointer;opacity:.6}#crKartu .cr-d button.on{background:currentColor}' +
+    '@media(min-width:900px){.cr-tautan{display:none}}' +
+    '.pv-isi .cr-i{white-space:normal;margin:0 0 16px}.cr-i p{margin:0;white-space:pre-line;overflow-wrap:anywhere}';
+  document.head.appendChild(s);
+}
+function crTeks(c) { return [c.isian_1, c.isian_2].filter(Boolean).join('\n'); }
+function crFoto(c) {   // foto hanya dikirim server bila penulis mengizinkan; selain itu siluet (l, p = berhijab, n)
+  if (/^data:image\//.test(c.foto || '')) { return '<img class="cr-f" alt="" src="' + esc(c.foto) + '">'; }
+  var G = '#4f7f7d', T = '#33605e', B = '#cfe3e1', badan = '<path d="M8 39c1-7 7-9 11-9q3 3 6 0c4 0 10 2 11 9a22 22 0 0 1-28 0z" fill="' + G + '"/>';
+  var isi = c.siluet === 'p' ? '<path d="M22 6c-9 0-12 7-12 14 0 6-1 10-4 13 4 3 9 3 11 2h10c2 1 7 1 11-2-3-3-4-7-4-13 0-7-3-14-12-14z" fill="' + G + '"/><ellipse cx="22" cy="20" rx="6.6" ry="7.6" fill="' + B + '"/><ellipse cx="22" cy="20.5" rx="5.2" ry="6.4" fill="#8fb5b2"/><path d="M8 40c2-7 8-10 14-10s12 3 14 10a22 22 0 0 1-28 0z" fill="' + G + '"/>'
+    : c.siluet === 'n' ? '<path d="M22 6c-8 0-12 6-12 14 0 7-1 10-3 13 4 2 9 2 12 0h6c3 2 8 2 12 0-2-3-3-6-3-13 0-8-4-14-12-14z" fill="' + T + '"/><path d="M19 23h6v9h-6z" fill="' + G + '"/>' + badan + '<ellipse cx="22" cy="19" rx="7" ry="8" fill="' + G + '"/><path d="M14.5 18c4 0 10-3 12-6 1 3 2 5 3.5 6 0-6-3-9-8-9s-7.500 3-7.500 9z" fill="' + T + '"/>'
+    : '<circle cx="22" cy="18" r="8" fill="' + G + '"/>' + (c.siluet === 'l' ? '<path d="M14 16c0-9 16-10 16 0-3-1-6-2-9-4-2 2-5 3-7 4z" fill="' + T + '"/>' : '') + '<path d="M7 39c2-9 8-11 15-11s13 2 15 11a22 22 0 0 1-30 0z" fill="' + G + '"/>';
+  return '<svg class="cr-f" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="' + B + '"/>' + isi + '</svg>';
+}
+function crSiapa(c) { return '<div class="cr-s">' + crFoto(c) + '<div><b>' + esc(c.nama || tt('Anonim')) + '</b><div class="m">' + esc([c.institusi, c.tahun].filter(Boolean).join(' · ')) + '</div></div></div>'; }
+function crLetak() {   // rata kanan dengan kartu masuk/sapaan, dan tidak menimpanya
+  var k = el('crKartu'), c = el('statusIsi'); if (!k || !c || !k.classList.contains('ada')) { return; }
+  var r = c.getBoundingClientRect(); if (!r.width || el('vStatus').hidden) { k.style.maxHeight = ''; return; }
+  k.style.right = Math.max(12, document.documentElement.clientWidth - r.right) + 'px';
+  var ruang = r.top - 92 - 14;
+  k.style.visibility = ruang < 130 ? 'hidden' : ''; k.style.maxHeight = ruang + 'px';
+}
+function crGambar() {
+  var k = el('crKartu'), c = CR.d[CR.i]; if (!k || !c) { return; }
+  var n = CR.d.length, titik = '';
+  if (n > 1 && n <= 8) { titik = CR.d.map(function (x, i) { return '<button type="button" aria-label="' + (i + 1) + ' / ' + n + '"' + (i === CR.i ? ' class="on"' : '') + ' onclick="crPilih(' + i + ')"></button>'; }).join(''); }
+  else if (n > 8) { titik = '<span>' + (CR.i + 1) + ' / ' + n + '</span>'; }
+  k.classList.toggle('buka', CR.buka);
+  k.innerHTML = '<div class="cr-j">' + esc(tt('Cerita Pengalaman Alumni')) + '</div><div class="cr-bb"><p class="cr-t">' + esc(crTeks(c)) + '</p><button type="button" class="cr-l" onclick="crBesar()" hidden>' + esc(tt(CR.buka ? 'Tutup' : 'Selengkapnya')) + '</button></div><div class="cr-b"><div>' + crSiapa(c) + '</div><div class="cr-d">' + titik + '</div></div>';
+  crLetak();
+  var t = k.querySelector('.cr-t'); k.querySelector('.cr-l').hidden = !CR.buka && t.scrollHeight <= t.clientHeight + 1;
+}
+function crPilih(i) { CR.i = i; CR.buka = false; crGambar(); }
+function crBesar() { CR.buka = !CR.buka; crGambar(); }
+function crTautan() {   // HP: sisipkan tautan di sebelah kiri Kebijakan Privasi pada kartu masuk/sapaan
+  var k = el('statusIsi'); if (!k || !CR.d.length) { return; }
+  var f = k.querySelector('.sp-foot'); if (!f || f.querySelector('.cr-tautan')) { return; }
+  var w = document.createElement('span'); w.className = 'cr-tautan';
+  w.innerHTML = '<a href="#">' + esc(tt('Cerita Pengalaman Alumni')) + '</a> · ';
+  w.firstChild.onclick = function (e) { e.preventDefault(); crHpBuka(); };
+  f.insertBefore(w, f.firstChild);
+}
+function crHpBuka() {
+  var k = el('statusIsi'); if (!k || PRIVASI_BUKA || PRIVASI_SIBUK) { return; }
+  var pn = document.createElement('div'); pn.className = 'sp-pane';
+  pn.innerHTML = '<div class="pv"><div class="pv-h"><button type="button" class="s pv-back">&lsaquo; ' + esc(tt('Kembali')) + '</button><div><h3>' + esc(tt('Cerita Pengalaman Alumni')) + '</h3><div class="m">' + CR.d.length + ' ' + esc(tt('cerita')) + '</div></div></div><div class="pv-isi" tabindex="0">' +
+    CR.d.map(function (c) { return '<div class="cr-i"><div class="cr-bb"><p>' + esc(crTeks(c)) + '</p></div>' + crSiapa(c) + '</div>'; }).join('') + '</div></div>';
+  var kembali = pn.querySelector('.pv-back');
+  if (k.querySelector('.sp-pane')) {   // layar sapaan: sama persis dengan Kebijakan Privasi
+    SAPA_PANE = k.querySelector('.sp-pane'); PRIVASI_BUKA = true; PRIVASI_SIBUK = true; SAPA_TINGGI = k.offsetHeight;
+    kembali.onclick = privasiKembali;
+    sapaDorong(pn, 'maju', function () { PRIVASI_SIBUK = false; try { kembali.focus(); } catch (e) { /* abaikan */ } });
+    return;
+  }
+  var lama = Array.prototype.slice.call(k.children);   // kartu masuk: isi disembunyikan, isian tidak hilang
+  lama.forEach(function (x) { x.style.display = 'none'; });
+  kembali.onclick = function () { pn.remove(); lama.forEach(function (x) { x.style.display = ''; }); };
+  k.appendChild(pn);
+}
+async function crMuat() {
+  if (!URL_A) { return; }
+  var r; try { r = await panggil('cerita_publik', {}, {publik: true, senyap: true}); } catch (e) { return; }
+  if (!r || r.kode_hasil !== 'OK' || !r.data || !r.data.cerita || !r.data.cerita.length) { return; }
+  CR.d = r.data.cerita; CR.i = 0;
+  crCss();
+  var k = document.createElement('aside'); k.id = 'crKartu'; k.className = 'ada'; k.setAttribute('aria-label', tt('Cerita Pengalaman Alumni'));
+  k.addEventListener('mouseenter', function () { CR.tahan = true; }); k.addEventListener('mouseleave', function () { CR.tahan = false; });
+  document.body.appendChild(k);
+  crGambar(); crTautan();
+  var s = el('statusIsi'); new MutationObserver(function () { crTautan(); crLetak(); }).observe(s, {childList: true, subtree: true});
+  if (window.ResizeObserver) { new ResizeObserver(crLetak).observe(s); }
+  window.addEventListener('resize', crGambar);
+  setInterval(function () {
+    crLetak();
+    if (CR.buka || CR.tahan || CR.d.length < 2 || k.contains(document.activeElement) || !k.offsetParent && getComputedStyle(k).display === 'none') { return; }
+    CR.i = (CR.i + 1) % CR.d.length; crGambar();
+  }, CR_JEDA);
+}
+window.addEventListener('load', function () { setTimeout(crMuat, 300); });

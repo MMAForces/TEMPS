@@ -507,6 +507,7 @@ function sertDaftarThn(x) { var m = /^(\d{4})/.exec(String(x.periode || '')) || 
 function sertDaftarTahunList() { var t = {}; sertDaftarSemuaBaris().forEach(function (x) { var y = sertDaftarThn(x); if (y) { t[y] = 1; } }); return Object.keys(t).sort().reverse(); }
 function sertDaftarUnik(k) { var t = {}, o = []; sertDaftarSemuaBaris().forEach(function (x) { var v = x[k]; if (v && !t[v]) { t[v] = 1; o.push(v); } }); return o.sort(function (a, b) { return a.localeCompare(b, 'id'); }); }
 var SRD_IK = {
+  feedback: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
   lihat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   unduh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>',
   riwayat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
@@ -579,7 +580,7 @@ function srdAksi(x, i) {   // tombol aksi satu baris
   if (x.tunda) { return (x.bebas ? '<button type="button" class="s" onclick="sertBebasBuka(' + x.si + ')">' + esc(tt('Bebaskan…')) + '</button>' : pfIkon('utama', tt(x.ganti ? 'Terbitkan ulang' : 'Terbitkan'), 'sertForm(' + x.si + ')', SRD_IK.terbit) + (x.bebasBatal ? pfIkon('', tt('Batalkan pembebasan'), 'sertBebasBatalBuka(' + x.si + ')', SRD_IK.tarik) : '')); }
   if (x.butuh_feedback) { return '<button type="button" class="s" onclick="fbForm()">' + esc(tt('Isi feedback')) + '</button>'; }
   if (x.raport) { return pfIkon('', tt('Pratinjau'), 'sertLihat(\'sertDaftarUnduh\',' + i + ')', SRD_IK.lihat) + pfIkon('utama', tt('Unduh'), 'SERT_LIHAT=false;sertDaftarUnduh(' + i + ')', SRD_IK.unduh); }
-  return pfIkon('', tt('Pratinjau'), 'sertLihat(\'sertDaftarUnduh\',' + i + ')', SRD_IK.lihat) + pfIkon('utama', tt('Unduh'), 'SERT_LIHAT=false;sertDaftarUnduh(' + i + ')', SRD_IK.unduh) + (khStaff() ? pfIkon('', tt('Riwayat'), 'sertRiwayatDlg(' + i + ')', SRD_IK.riwayat) : '') + (khStaff() && x.feedback ? '<button type="button" class="s" onclick="fbLihat(' + i + ')">' + esc(tt('Feedback')) + '</button>' : '') + (x.boleh_tarik ? pfIkon('bahaya', tt('Tarik'), 'sertDaftarTarikDlg(' + i + ')', SRD_IK.tarik) : '') + (x.boleh_tarik && sertDaftarKode(x) === 'STUDENT' && sertSudahSelesai(x) && !x.versi_final ? pfIkon('', tt('Perbarui skor'), 'sertPerbaruiDlg(' + i + ')', SRD_IK.terbit) : '');
+  return pfIkon('', tt('Pratinjau'), 'sertLihat(\'sertDaftarUnduh\',' + i + ')', SRD_IK.lihat) + pfIkon('utama', tt('Unduh'), 'SERT_LIHAT=false;sertDaftarUnduh(' + i + ')', SRD_IK.unduh) + (khStaff() ? pfIkon('', tt('Riwayat'), 'sertRiwayatDlg(' + i + ')', SRD_IK.riwayat) : '') + (khStaff() && x.feedback ? pfIkon('', tt('Feedback'), 'fbLihat(' + i + ')', SRD_IK.feedback) : '') + (x.boleh_tarik ? pfIkon('bahaya', tt('Tarik'), 'sertDaftarTarikDlg(' + i + ')', SRD_IK.tarik) : '') + (x.boleh_tarik && sertDaftarKode(x) === 'STUDENT' && sertSudahSelesai(x) && !x.versi_final ? pfIkon('', tt('Perbarui skor'), 'sertPerbaruiDlg(' + i + ')', SRD_IK.terbit) : '');
 }
 function srdPer(x) { return /^\d{4}-\d{2}$/.test(x.periode || '') ? srdBln3(x.periode) : (/^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/.test(x.periode || '') ? x.periode.split('..').map(srdTgl3).join(' – ') : (x.periode || '–')); }
 function sertDaftarTabel() {   // isi tbody
@@ -607,7 +608,7 @@ function sertDaftarRingkas() { return (SRD.nBiasa || 0) + ' ' + tt('dari') + ' '
 var SRD_KOL = ['Nomor', 'Jenis', 'Periode', 'Penerima', 'Keterangan', 'Skor', 'Tgl terbit', 'Aksi'];
 var SRD_LEBAR = ['16%', '10%', '13%', '15%', '14%', '8%', '9%', '118px'];
 var SRD_FUNNEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V20l-4-2v-4.5z"/></svg>';
-function sertDaftarColgroup() { return '<colgroup>' + SRD_LEBAR.map(function (w) { return '<col style="width:' + w + '">'; }).join('') + '</colgroup>'; }
+function sertDaftarColgroup() { return '<colgroup>' + SRD_LEBAR.map(function (w, n) { if (n === 7 && khStaff()) { w = '224px'; } /* sampai 6 ikon aksi satu baris */ return '<col style="width:' + w + '">'; }).join('') + '</colgroup>'; }
 function sertDaftarKerangka() {   // kerangka seukuran tabel asli (judul, header kolom, 8 baris); hanya bila belum ada cache
   var tr = '', i, th = SRD_KOL.map(function (h, n) { return '<th class="' + (n === 5 ? '' : 'kiri') + '">' + esc(tt(h)) + '</th>'; }).join('');
   for (i = 0; i < 8; i++) { tr += '<tr><td colspan="8" style="padding:8px 12px">' + skB('100%', 38, ';margin:0;border-radius:8px') + '</td></tr>'; }
@@ -1235,12 +1236,12 @@ function fbForm() {
       return '<label for="fb_' + f[0] + '">' + esc(tt(f[1])) + ' <span>*</span></label><p class="m" style="margin:0 0 4px">' + esc(tt(f[2] ? 'Dapat ditampilkan kepada anggota lain.' : 'Hanya dibaca Staff pengampu.')) + '</p>' +
         '<textarea id="fb_' + f[0] + '" rows="3" maxlength="1000"></textarea><div class="galat" id="fbG_' + f[0] + '" role="alert"></div>';
     }).join('') +
-    '<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="fbNama" style="width:auto"><span>' + esc(tt('Izinkan nama saya terlihat oleh yang satu periode dengan saya')) + '</span></label>' +
-    '<p class="m" style="margin:6px 0">' + esc(tt('Cerita tampil bersama nama institusi dan tahun. Staff pengampu melihat nama Anda.')) + '</p>' +
+    '<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="fbNama" style="width:auto"><span>' + esc(tt('Izinkan nama dan foto saya tampil di feedback')) + '</span></label>' +
+    '<p class="m" style="margin:6px 0">' + esc(tt('Cerita tampil di halaman awal dan bisa dilihat siapa saja, bersama nama institusi dan tahun. Staff pengampu melihat nama Anda.')) + '</p>' +
     '<div class="galat" id="fbGalat" role="alert"></div><button type="button" id="fbKirimB" onclick="fbKirim()">' + esc(tt('Kirim feedback')) + '</button> <button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
 }
 async function fbKirim() {
-  var d = {kode_ketukan: FB.ketukan, centang_nama: el('fbNama').checked}, kurang = false, b = el('fbKirimB');
+  var d = {kode_ketukan: FB.ketukan, centang_nama: el('fbNama').checked, centang_publik: el('fbNama').checked}, kurang = false, b = el('fbKirimB');
   FB_ISIAN.forEach(function (f) { d[f[0]] = el('fb_' + f[0]).value.trim(); el('fbG_' + f[0]).textContent = d[f[0]] ? '' : tt('Wajib diisi'); if (!d[f[0]]) { kurang = true; } });
   el('fbGalat').textContent = '';
   if (kurang) { return; }
@@ -1283,7 +1284,7 @@ Object.assign(KAMUS, {'Cerita Pengalaman': 'Experience Stories', 'Belum ada ceri
 
 /* CH-282: baris "Cerita saya" di Profil (hanya yang sudah mengirim feedback): tampil dengan nama, anonim, atau disembunyikan. */
 var CS = {pilihan: '', ketukan: ''};
-var CS_PILIHAN = [['NAMA', 'Tampilkan dengan nama (yang satu periode)'], ['ANONIM', 'Tampilkan anonim'], ['SEMBUNYI', 'Sembunyikan cerita saya']];
+var CS_PILIHAN = [['PUBLIK', 'Tampilkan dengan nama dan foto (bisa dilihat siapa saja)'], ['NAMA', 'Tampilkan nama hanya ke yang satu periode'], ['ANONIM', 'Tampilkan anonim'], ['SEMBUNYI', 'Sembunyikan cerita saya']];
 async function csProfInit() {
   var r = await ambil('cerita_saya', {}, {senyap: true});
   var s = el('csProfBaris'); if (!s || r.kode_hasil !== 'OK' || !r.data || !r.data.ada) { return; }
@@ -1292,7 +1293,7 @@ async function csProfInit() {
 }
 function csBuka() {
   CS.ketukan = uuid();
-  dlg('<h3>' + esc(tt('Cerita saya')) + '</h3><p class="m">' + esc(tt('Cerita tampil bersama nama institusi dan tahun. Staff pengampu melihat nama Anda.')) + '</p>' + CS_PILIHAN.map(function (p) {
+  dlg('<h3>' + esc(tt('Cerita saya')) + '</h3><p class="m">' + esc(tt('Cerita tampil di halaman awal dan bisa dilihat siapa saja, bersama nama institusi dan tahun. Staff pengampu melihat nama Anda.')) + '</p>' + CS_PILIHAN.map(function (p) {
     return '<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0"><input type="radio" name="csP" value="' + p[0] + '" style="width:auto"' + (p[0] === CS.pilihan ? ' checked' : '') + '><span>' + esc(tt(p[1])) + '</span></label>';
   }).join('') + '<div class="galat" id="csGalat" role="alert"></div><button type="button" id="csSimpanB" onclick="csSimpan()">' + esc(tt('Simpan')) + '</button> <button type="button" class="s" onclick="tutupDlg()">' + esc(tt('Batal')) + '</button>');
 }
@@ -1304,3 +1305,4 @@ async function csSimpan() {
   b.disabled = false; el('csGalat').textContent = pesanHasil(r).teks;
 }
 Object.assign(KAMUS, {'Cerita saya': 'My story', 'Cerita tampil bersama nama institusi dan tahun. Staff pengampu melihat nama Anda.': 'Stories show your institution and year. Your supervising Staff sees your name.', 'Tampilkan dengan nama (yang satu periode)': 'Show with my name (same period only)', 'Tampilkan anonim': 'Show anonymously', 'Sembunyikan cerita saya': 'Hide my story'});
+Object.assign(KAMUS, {'Izinkan nama dan foto saya tampil di feedback': 'Show my name and photo on my story', 'Cerita tampil di halaman awal dan bisa dilihat siapa saja, bersama nama institusi dan tahun. Staff pengampu melihat nama Anda.': 'Stories appear on the front page, visible to anyone, with your institution and year. Your supervising Staff sees your name.', 'Tampilkan dengan nama dan foto (bisa dilihat siapa saja)': 'Show with my name and photo (visible to anyone)', 'Tampilkan nama hanya ke yang satu periode': 'Show my name to my period only'});
