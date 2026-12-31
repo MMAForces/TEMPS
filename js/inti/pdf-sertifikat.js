@@ -118,7 +118,7 @@ function sertBlokQrDesain(d, o, xPx, yPx) {   // kotak QR 88 px + teks verifikas
   sertT(d, 'Kode : ' + (o.kode || '—'), x, yPx + 60, 10.5, SRT_SANS, SRT_BADAN);
 }
 function sertBlokTtdDesain(d, o) {   // kota + tanggal, ruang tanda tangan, garis, nama, jabatan (pusat x 650 px)
-  var p = (o.penanda && o.penanda[0]) || {}, tengah = o.isi && o.isi.project_cetak && o.isi.project_cetak.length > 1 ? 760 : 650;   // CH-253: bergeser ke kanan bila daftar Project lebih dari satu
+  var p = (o.penanda && o.penanda[0]) || {}, tengah = o.isi && o.isi.project_cetak && o.isi.project_cetak.length > 1 ? 700 : 650;   // CH-253: bergeser ke kanan bila daftar Project lebih dari satu
   sertT(d, (o.kota ? o.kota + ', ' : '') + sertTgl(o.tanggal_terbit), tengah, 628, 12, SRT_SANS, SRT_BADAN, {align: 'center'});
   sertT(d, p.nama || '', tengah, 731, 17, SRT_SERIF_B, SRT_TINTA, {align: 'center'});
   sertKotak(d, tengah - 130, 738, 260, 2, SRT_EMAS_GARIS);
