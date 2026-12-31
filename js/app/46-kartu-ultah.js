@@ -1,15 +1,9 @@
 /* Kartu ucapan ulang tahun (Web 1266). Tombol "Kirim" di Beranda > Acara Mendatang > Ulang tahun, Mode Staff untuk anggota timnya, dan anggota untuk Staff-nya (CH-268), pada hari ulang tahunnya.
    Data: tim_saya (nama lengkap, jabatan, institusi), foto_kecil, aset_dok_lihat (logo dan nama perusahaan, department). Kartu digambar di peramban (PNG 1080x1350).
-   Tidak ada yang terkirim otomatis: di HP membuka menu Bagikan, di laptop mengunduh gambarnya. */
-Object.assign(KAMUS, {'Kirim ucapan': 'Send wishes', 'Kirim': 'Send', 'Kartu ucapan ulang tahun': 'Birthday greeting card', 'Ucapan': 'Greeting', 'Hangat': 'Warm', 'Akrab': 'Casual', 'Formal': 'Formal', 'Unduh': 'Download', 'Membuat kartu…': 'Creating card…', 'Kartu gagal dibuat. Coba lagi.': 'Card could not be created. Try again.', 'Anggota tidak ditemukan di tim Anda.': 'Member not found in your team.'});
-var KU_UCAPAN = [
-  ['Hangat', 'Terima kasih atas dedikasi dan semangat yang Anda bawa setiap hari. Semoga di usia yang baru, Anda selalu sehat, bahagia, dan dilapangkan jalan untuk terus bertumbuh.'],
-  ['Akrab', 'Kehadiranmu membuat tim ini lebih kuat. Terima kasih untuk setiap usahamu, termasuk yang tidak selalu terlihat. Semoga tahun ini membawamu sehat, bahagia, dan makin dekat dengan cita-citamu.'],
-  ['Formal', 'Selamat bertambah usia. Semoga senantiasa sehat, sukses dalam setiap langkah, dan bahagia bersama keluarga. Terima kasih atas kontribusi Anda bagi tim.']];
-var KU_UCAPAN_ATASAN = [   // CH-268: ucapan dari anggota untuk Staff-nya
-  ['Hangat', 'Terima kasih atas bimbingan, kesabaran, dan teladan yang Anda berikan. Semoga di usia yang baru, Anda selalu sehat, bahagia, dan dimudahkan dalam setiap langkah.'],
-  ['Akrab', 'Terima kasih sudah membimbing kami dan selalu memberi ruang untuk belajar. Semoga tahun ini membawa banyak kabar baik, kesehatan, dan semangat baru.'],
-  ['Formal', 'Selamat bertambah usia. Semoga senantiasa diberikan kesehatan, kebahagiaan, dan kesuksesan. Terima kasih atas arahan dan dukungan Anda bagi kami.']];
+   Tidak ada yang terkirim otomatis: di HP membuka menu Bagikan, di laptop menyalin gambar dan membuka wa.me dengan teks terisi. Tampilan dialog mengikuti Kirim RKH. */
+Object.assign(KAMUS, {'Kirim ucapan': 'Send wishes', 'Kirim': 'Send', 'Kartu ucapan ulang tahun': 'Birthday greeting card', 'Ucapan': 'Greeting', 'Unduh': 'Download', 'Kartu gagal dibuat. Coba lagi.': 'Card could not be created. Try again.', 'Anggota tidak ditemukan di tim Anda.': 'Member not found in your team.', 'Pratinjau pesan di WhatsApp. Pilih tujuan pada langkah berikutnya.': 'Message preview in WhatsApp. Choose the recipient in the next step.', 'Caption juga disalin. Kalau tidak ikut terisi, tempel di WhatsApp.': 'The caption is also copied. If it does not appear, paste it in WhatsApp.', 'Teks sudah terisi. Gambar disimpan ke perangkat, lampirkan di WhatsApp.': 'The text is filled in. The image was saved to your device, attach it in WhatsApp.'});
+var KU_UCAPAN = 'Terima kasih atas dedikasi dan semangat yang Anda bawa setiap hari. Semoga di usia yang baru, Anda selalu sehat, bahagia, dan dilapangkan jalan untuk terus bertumbuh.';
+var KU_UCAPAN_ATASAN = 'Terima kasih sudah membimbing kami dan selalu memberi ruang untuk belajar. Semoga tahun ini membawa banyak kabar baik, kesehatan, dan semangat baru.';   // CH-268: ucapan dari anggota untuk Staff-nya
 var KU_ATASAN = {};
 var KU = {d: null, blob: null, urut: 0, tunda: null};
 function kuTombol(x, t) {   // dipakai bdUltahBaris: pada harinya, bukan diri sendiri; Mode Staff untuk anggota tim, anggota untuk Staff-nya (x.atasan dari server)
@@ -20,44 +14,65 @@ function kuTombol(x, t) {   // dipakai bdUltahBaris: pada harinya, bukan diri se
 }
 async function kuBuka(id, tanggal) {
   var n = ++KU.urut; KU.d = null; KU.blob = null;
-  var keAtasan = !khStaff(); KU.pilihan = keAtasan ? KU_UCAPAN_ATASAN : KU_UCAPAN;
-  dlg('<h3>' + esc(tt('Kartu ucapan ulang tahun')) + '</h3><div id="kuIsi"><p class="m">' + esc(tt('Membuat kartu…')) + '</p></div><button type="button" class="s" onclick="tutupDlg()">Tutup</button>');
+  var keAtasan = !khStaff();
+  dlg('<h3>' + esc(tt('Kirim ucapan')) + '</h3><p class="m">' + esc(tt('Pratinjau pesan di WhatsApp. Pilih tujuan pada langkah berikutnya.')) + '</p>' +
+    '<div class="wa" id="kuWa"><div class="wa-h"><div class="wa-av">' + WA_IK.orang + '</div><div class="wa-hn"><b id="kuNm">WhatsApp</b><span>' + esc(tt('Pratinjau pesan')) + '</span></div><div class="wa-hi">' + WA_IK.cari + WA_IK.menu + '</div></div>' +
+    '<div class="wa-b"><div class="wa-tgl">' + esc(tt('HARI INI')) + '</div><div class="wa-m wa-g" id="kuG"><div class="wa-gs"></div></div><div class="wa-m wa-t" id="kuT" hidden></div></div>' +
+    '<div class="wa-f">' + WA_IK.plus + WA_IK.emoji + '<div class="wa-in">' + esc(tt('Ketik pesan')) + '</div>' + WA_IK.mik + '</div></div>' +
+    '<p class="m" id="kuKet" role="status" hidden></p><div class="rk-wbs dlg-bisa-x" style="flex-wrap:nowrap">' +
+    '<button type="button" class="s rk-wb" id="kuSalin" style="flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap" onclick="kuSalinGambar()" disabled>' + IK_SALIN + '<span>' + esc(tt('Copy gambar')) + '</span></button>' +
+    '<button type="button" class="rk-wb" id="kuKirim" style="flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap" onclick="kuKirim()" disabled>' + IK_KIRIM + esc(tt('Kirim ucapan')) + '</button></div>');
   try {
     var hs = await Promise.all([keAtasan ? {kode_hasil: 'OK', data: {}} : ambil('tim_saya', {}, {cache: true}), ambil('aset_dok_lihat', {})]);
-    if (n !== KU.urut || !el('kuIsi')) { return; }
-    if (hs[0].kode_hasil !== 'OK') { el('kuIsi').innerHTML = '<p class="m">' + esc(pesanHasil(hs[0]).teks) + '</p>'; return; }
+    if (n !== KU.urut || !el('kuG')) { return; }
+    if (hs[0].kode_hasil !== 'OK') { kuGagal(pesanHasil(hs[0]).teks); return; }
     var a0 = KU_ATASAN[id], m = keAtasan ? (a0 && {nama_lengkap: a0.nama_lengkap, jabatan: a0.jabatan, ada_foto: true}) : (hs[0].data.anggota || []).filter(function (a) { return a.id === id; })[0];
-    if (!m) { el('kuIsi').innerHTML = '<p class="m">' + esc(tt('Anggota tidak ditemukan di tim Anda.')) + '</p>'; return; }
+    if (!m) { kuGagal(tt('Anggota tidak ditemukan di tim Anda.')); return; }
     if (m.ada_foto && !FOTO_KECIL[id]) { var f = await ambil('foto_kecil', {ids: [id]}); if (f.kode_hasil === 'OK' && f.data) { fotoTerima(f.data); } }
     var ad = hs[1].kode_hasil === 'OK' ? hs[1].data : {}, pn = ad.penerbit || {};
     var im = await Promise.all([FOTO_KECIL[id] || '', ad.logo ? ad.logo.gambar : '', '/img/ikon-512.png'].map(psjGambarMuat));
     if (document.fonts && document.fonts.load) { await Promise.all(['800 24px Montserrat', '900 80px Montserrat', '400 28px "DM Sans"', '700 27px "DM Sans"'].map(function (x) { return document.fonts.load(x).catch(function () {}); })); }
-    if (n !== KU.urut || !el('kuIsi')) { return; }
+    if (n !== KU.urut || !el('kuG')) { return; }
     KU.d = {nama: m.nama_lengkap || m.nama || '', sub: (m.tipe === 'STUDENT' || m.tipe === 'WM_STUDENT' || m.institusi) ? (m.institusi || '') : (m.jabatan || ''), tanggal: tanggal,
       perusahaan: String(pn.nama_perusahaan || '').replace(/^PT\.?\s+/i, ''), departemen: String(pn.departemen || '').replace(/\s+Department$|^Departemen\s+/i, ''), foto: im[0], logo: im[1], temps: im[2]};
-    el('kuIsi').innerHTML = '<img id="kuImg" class="ku-img" alt="' + esc(tt('Kartu ucapan ulang tahun')) + '"><div class="ku-op">' + KU.pilihan.map(function (u, i) { return '<button type="button" class="ku-o' + (i ? '' : ' on') + '" onclick="kuPilih(' + i + ')">' + esc(tt(u[0])) + '</button>'; }).join('') + '</div><textarea id="kuTeks" rows="4" maxlength="240" aria-label="' + esc(tt('Ucapan')) + '" oninput="kuTunda()"></textarea><div class="ku-aksi"><button type="button" id="kuKirim" onclick="kuKirim()">' + esc(tt('Kirim ucapan')) + '</button><button type="button" class="s" onclick="kuUnduh()">' + esc(tt('Unduh')) + '</button></div>';
-    el('kuTeks').value = KU.pilihan[0][1]; kuGambar();
-  } catch (e) { console.error(e); if (n === KU.urut && el('kuIsi')) { el('kuIsi').innerHTML = '<p class="m">' + esc(tt('Kartu gagal dibuat. Coba lagi.')) + '</p>'; } }
+    var u = keAtasan ? KU_UCAPAN_ATASAN : KU_UCAPAN, c = kuLukis(KU.d, u), blob = await new Promise(function (ok) { c.toBlob(ok, 'image/png'); });
+    if (n !== KU.urut || !el('kuG')) { return; }
+    if (!blob) { throw new Error('kosong'); }
+    var jam = rkgJam();
+    KU.blob = blob; KU.caption = 'Selamat ulang tahun, ' + KU.d.nama + '! \uD83C\uDF89\n\n' + u;
+    el('kuNm').textContent = KU.d.nama;
+    el('kuG').innerHTML = '<div class="wa-gi"><img alt="' + esc(tt('Kartu ucapan ulang tahun')) + '" src="' + c.toDataURL('image/png') + '" width="' + c.width + '" height="' + c.height + '"><div class="wa-gw">' + jam + ' ' + WA_TICK + '</div></div>';
+    el('kuT').innerHTML = '<div class="wa-tx">' + esc(KU.caption) + '</div><div class="wa-w">' + jam + ' ' + WA_TICK + '</div>'; el('kuT').hidden = false;
+    el('kuSalin').disabled = false; el('kuKirim').disabled = false;
+  } catch (e) { console.error(e); if (n === KU.urut && el('kuG')) { kuGagal(tt('Kartu gagal dibuat. Coba lagi.')); } }
 }
-function kuPilih(i) { var t = el('kuTeks'); if (!t) { return; } t.value = KU.pilihan[i][1]; document.querySelectorAll('.ku-o').forEach(function (b, j) { b.classList.toggle('on', i === j); }); kuGambar(); }
-function kuTunda() { KU.blob = null; clearTimeout(KU.tunda); KU.tunda = setTimeout(kuGambar, 300); }
-function kuGambar() {
-  var t = el('kuTeks'), img = el('kuImg'); if (!t || !img || !KU.d) { return; }
-  var c = kuLukis(KU.d, t.value), n = KU.urut; KU.blob = null; img.src = c.toDataURL('image/png');
-  c.toBlob(function (b) { if (n === KU.urut) { KU.blob = b; } }, 'image/png');
-}
+function kuGagal(teks) { var w = el('kuWa'); if (w) { w.remove(); } kuKet(teks); }
 function kuNamaBerkas() { return 'Kartu Ulang Tahun ' + String(KU.d.nama).replace(/[^\p{L}\p{N} .\-]/gu, '') + '.png'; }
 function kuUnduh() {
   if (!KU.blob || !KU.d) { return; }
   var a = document.createElement('a'); a.href = URL.createObjectURL(KU.blob); a.download = kuNamaBerkas(); document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function () { URL.revokeObjectURL(a.href); }, 30000);
 }
-function kuKirim() {   // gambar sudah disiapkan, sehingga menu Bagikan dipanggil langsung dari ketukan
+function kuKet(teks) { var p = el('kuKet'); if (p) { p.textContent = teks; p.hidden = false; p.scrollIntoView({block: 'nearest'}); } }
+async function kuSalinGambar() {
   if (!KU.blob || !KU.d) { return; }
-  var f = null; try { f = new File([KU.blob], kuNamaBerkas(), {type: 'image/png'}); } catch (e) { f = null; }
-  if (f && window.matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({files: [f]})) {
-    navigator.share({files: [f]}).catch(function (e) { if (!e || e.name !== 'AbortError') { kuUnduh(); } });
-  } else { kuUnduh(); }
+  if (!(await rkTulisPapan(KU.blob))) { kuUnduh(); kuKet(tt('Gambar tidak bisa disalin di peramban ini, jadi disimpan ke perangkat.')); return; }
+  var b = el('kuSalin'); if (b) { b.innerHTML = IK_CEK + '<span>' + esc(tt('Tersalin')) + '</span>'; clearTimeout(KU.tunda); KU.tunda = setTimeout(function () { var x = el('kuSalin'); if (x) { x.innerHTML = IK_SALIN + '<span>' + esc(tt('Copy gambar')) + '</span>'; } }, 1800); }
+}
+async function kuKirim() {   // gambar sudah disiapkan, sehingga menu Bagikan dipanggil langsung dari ketukan
+  if (!KU.blob || !KU.d) { return; }
+  var cap = KU.caption, f = null; try { f = new File([KU.blob], kuNamaBerkas(), {type: 'image/png'}); } catch (e) { f = null; }
+  if (rkHp() && f && navigator.canShare && navigator.canShare({files: [f]})) {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(cap).then(function () { kuKet(tt('Caption juga disalin. Kalau tidak ikut terisi, tempel di WhatsApp.')); }, function () {}); }   // sebagian HP membuang teks saat berbagi gambar
+    navigator.share({files: [f], text: cap}).catch(function (e) { if (!e || e.name !== 'AbortError') { kuUnduh(); } });
+    return;
+  }
+  var disalin = await rkTulisPapan(KU.blob);
+  if (!disalin) { kuUnduh(); }
+  var w = window.open('https://wa.me/?text=' + encodeURIComponent(cap), '_blank');
+  if (!w) { kuKet(tt('Peramban menahan jendela baru. Izinkan pop-up untuk TEMPS, lalu tekan lagi.')); return; }
+  try { w.opener = null; } catch (e) { /* abaikan */ }
+  kuKet(tt(disalin ? 'Teks sudah terisi dan gambar tersalin. Pilih grup, tempel gambar (Ctrl+V), lalu kirim.' : 'Teks sudah terisi. Gambar disimpan ke perangkat, lampirkan di WhatsApp.'));
 }
 
 // ---------- Lukisan ----------
