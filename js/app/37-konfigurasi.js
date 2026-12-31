@@ -126,12 +126,12 @@ async function tampilKalender(tahun) {
       return '<tr><td>' + esc(x.tanggal) + '</td><td>' + esc(x.nama) + '</td><td>' + esc(x.sumber) + '</td><td>' + (x.terkunci ? '<span class="m">terkunci</span>' : '<button class="k s" onclick="hapusLibur(\'' + x.id + '\',\'' + x.versi + '\')">Hapus</button>') + '</td></tr>'; }).join('') + '</table></div>' : '<p class="m">Belum ada hari libur pada tahun ini.</p>') +
     '<p class="m">Senin sampai Sabtu hari kerja; Minggu libur. Tanggal yang sudah lewat tidak dapat diubah.</p></div>' +
     '<div class="kartu"><b>Tambah satu hari libur</b>' + tglF('kTgl', '') + '<input id="kNama" maxlength="100" placeholder="Nama libur"><div class="galat" id="kGalat"></div><button onclick="tambahLibur()">Tambah</button></div>' +
-    '<div class="kartu"><b>Impor dari CSV</b><p class="m">Kolom: tanggal (AAAA-BB-HH), nama_libur. Pemisah koma, UTF-8.</p>' +
+    '<div class="kartu"><b>Impor dari CSV</b><p class="m">Kolom: tanggal (AAAA-BB-HH), nama_libur, dan opsional kutipan, sumber, ucapan untuk kartu ucapan (kosong = teks bawaan). Pemisah koma, UTF-8.</p>' +
     '<button class="s" onclick="unduhTemplat()">Unduh templat CSV</button><input type="file" id="kFile" accept=".csv,text/csv" onchange="bacaBerkas(this)"><div id="kPrat"></div></div>';
   el('konf').innerHTML = h;
 }
 function unduhTemplat() {
-  var b = new Blob(['﻿tanggal,nama_libur\r\n2027-08-17,Hari Kemerdekaan RI\r\n'], {type: 'text/csv;charset=utf-8'});
+  var b = new Blob(['﻿tanggal,nama_libur,kutipan,sumber,ucapan\r\n2027-08-17,Hari Kemerdekaan RI,,,\r\n'], {type: 'text/csv;charset=utf-8'});
   var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'TEMPS_Template_Impor_Hari_Libur.csv'; document.body.appendChild(a); a.click(); a.remove();
 }
 async function tambahLibur() {
@@ -152,10 +152,10 @@ function bacaBerkas(inp) {
     el('kPrat').innerHTML = 'Memeriksa…';
     var r = await ambil('kalender_pratinjau', {csv: CSV_TEKS});
     if (r.kode_hasil !== 'OK') { el('kPrat').innerHTML = '<div class="galat">' + esc((r.data && r.data.alasan) || r.kode_hasil) + '</div>'; return; }
-    var rs = r.data.ringkas, warna = {BARU: 'ok', SUDAH_ADA: '', TIDAK_VALID: 'e'};
-    el('kPrat').innerHTML = '<p>Baru: <b>' + rs.BARU + '</b> | Sudah ada: ' + rs.SUDAH_ADA + ' | Tidak valid: ' + rs.TIDAK_VALID + '</p><div class="gulir"><table><tr><th>Baris</th><th>Tanggal</th><th>Nama</th><th>Status</th></tr>' +
-      r.data.baris.map(function (x) { return '<tr><td>' + x.no + '</td><td>' + esc(x.tanggal) + '</td><td>' + esc(x.nama) + '</td><td><span class="pil ' + warna[x.status] + '">' + x.status + '</span> ' + esc(x.alasan) + '</td></tr>'; }).join('') + '</table></div>' +
-      (rs.BARU > 0 ? '<button id="kSimpan" onclick="simpanCsv()">Simpan ' + rs.BARU + ' baris baru</button>' : '<p class="m">Tidak ada baris baru untuk disimpan.</p>') + '<div class="galat" id="kGalat2"></div>';
+    var rs = r.data.ringkas, warna = {BARU: 'ok', PERBARUI: 'w', SUDAH_ADA: '', TIDAK_VALID: 'e'}, ubah = rs.PERBARUI || 0;
+    el('kPrat').innerHTML = '<p>Baru: <b>' + rs.BARU + '</b> | Teks diperbarui: <b>' + ubah + '</b> | Sudah ada: ' + rs.SUDAH_ADA + ' | Tidak valid: ' + rs.TIDAK_VALID + '</p><div class="gulir"><table><tr><th>Baris</th><th>Tanggal</th><th>Nama</th><th>Ucapan</th><th>Status</th></tr>' +
+      r.data.baris.map(function (x) { return '<tr><td>' + x.no + '</td><td>' + esc(x.tanggal) + '</td><td>' + esc(x.nama) + '</td><td>' + esc(x.ucapan || '') + '</td><td><span class="pil ' + warna[x.status] + '">' + x.status + '</span> ' + esc(x.alasan) + '</td></tr>'; }).join('') + '</table></div>' +
+      (rs.BARU + ubah > 0 ? '<button id="kSimpan" onclick="simpanCsv()">Simpan ' + (rs.BARU + ubah) + ' baris</button>' : '<p class="m">Tidak ada baris baru untuk disimpan.</p>') + '<div class="galat" id="kGalat2"></div>';
   };
   fr.readAsText(f, 'UTF-8');
 }

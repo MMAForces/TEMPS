@@ -47,7 +47,7 @@ async function kuBuka(id, tanggal) {
   } catch (e) { console.error(e); if (n === KU.urut && el('kuG')) { kuGagal(tt('Kartu gagal dibuat. Coba lagi.')); } }
 }
 function kuGagal(teks) { var w = el('kuWa'); if (w) { w.remove(); } kuKet(teks); }
-function kuNamaBerkas() { return 'Kartu Ulang Tahun ' + String(KU.d.nama).replace(/[^\p{L}\p{N} .\-]/gu, '') + '.png'; }
+function kuNamaBerkas() { return String(KU.d.berkas || 'Kartu Ulang Tahun ' + KU.d.nama).replace(/[^\p{L}\p{N} .\-]/gu, '') + '.png'; }
 function kuUnduh() {
   if (!KU.blob || !KU.d) { return; }
   var a = document.createElement('a'); a.href = URL.createObjectURL(KU.blob); a.download = kuNamaBerkas(); document.body.appendChild(a); a.click(); a.remove();
