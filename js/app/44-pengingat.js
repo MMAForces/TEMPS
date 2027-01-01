@@ -116,20 +116,31 @@ function pgQr(c, teks, x, y, sisi) {
 function pgFont(w, px, serif) { return w + ' ' + px + 'px ' + (serif ? '"DM Serif Display",serif' : '"DM Sans",sans-serif'); }
 function pgTulis(c, s, x, y, font, warna, rata) { c.font = font; c.fillStyle = warna; c.textAlign = rata || 'left'; c.fillText(s, x, y); }
 function pgBaris(c, s, x, y, lebar, lh, font, warna, rata) { c.font = font; rkgWrap(c, s, lebar).forEach(function (b, i) { pgTulis(c, b, x, y + i * lh, font, warna, rata); }); return y + rkgWrap(c, s, lebar).length * lh; }
-function pgKaki(c, W, H, logo, pt) {   // WEB 1323: kiri logo + nama perusahaan, kanan TEMPS + logo; tulisan rata atas-bawah dengan logo
-  var y = H - 96, lt = H - 76, lb = H - 16;
-  c.save(); c.shadowColor = 'rgba(11,79,77,.35)'; c.shadowBlur = 14; c.shadowOffsetY = -6; c.fillStyle = '#D3EAE5'; c.fillRect(0, y, W, 96); c.restore();
-  c.fillStyle = '#0E7C7B'; c.fillRect(0, y, W, 5);
-  function pas(t1, f1, k1, t2, f2, k2, x, rata) {
-    var m; c.textAlign = rata; c.textBaseline = 'alphabetic';
-    if (t1) { c.font = f1; m = c.measureText(t1); c.fillStyle = k1; c.fillText(t1, x, lt + (m.actualBoundingBoxAscent || 27), 430); }
-    if (t2) { c.font = f2; m = c.measureText(t2); c.fillStyle = k2; c.fillText(t2, x, lb - (m.actualBoundingBoxDescent || 0), 430); }
+function pgKaki(c, W, H, logo, pt) {   // WEB 1323: kiri logo + nama perusahaan, kanan TEMPS + logo
+  var y = H - 64;   // WEB 1324: garis kaki sejajar dengan kartu RKH, logo ringkas
+  c.save(); c.shadowColor = 'rgba(11,79,77,.35)'; c.shadowBlur = 14; c.shadowOffsetY = -6; c.fillStyle = '#D3EAE5'; c.fillRect(0, y, W, 64); c.restore();
+  c.fillStyle = '#0E7C7B'; c.fillRect(0, y, W, 4);
+  pgKakiIsi(c, W, H, logo, pt, {ukuran: 40});
+}
+// WEB 1324: posisi dan ukuran logo, nama, dan kepanjangan/departemen, dipakai semua gambar. Latar dan warna tetap milik tiap gambar (g).
+function pgKakiIsi(c, W, H, logo, pt, g) {
+  g = g || {}; var S = g.ukuran || 60, k = S / 60, mx = g.ukuran ? 28 : 44, lt = H - (g.ukuran ? S + 12 : 76);   // ukuran 40 = kaki ringkas (dari kartu RKH)
+  var wNama = g.nama || '#12312D', wSub = g.sub || '#4F6B67', wTemps = g.temps || '#0E7C7B';
+  function pas(t1, f1, k1, t2, f2, k2, x, rata, spasi) {   // dua baris rapat (jarak 8px), ditengahkan pada tinggi logo
+    var a1 = 0, a2 = 0; c.textAlign = rata; c.textBaseline = 'alphabetic';
+    if (t1) { c.font = f1; a1 = c.measureText(t1).actualBoundingBoxAscent || 20; }
+    if (t2) { c.font = f2; a2 = c.measureText(t2).actualBoundingBoxAscent || 13; }
+    var atas = lt + S / 2 - (a1 + (t1 && t2 ? 8 * k : 0) + a2) / 2;   // ekor huruf (g, y) tidak dihitung agar jarak atas = bawah
+    if (t1) { c.font = f1; c.fillStyle = k1; if (spasi && 'letterSpacing' in c) { c.letterSpacing = spasi; } c.fillText(t1, x, atas + a1, 430); if (spasi && 'letterSpacing' in c) { c.letterSpacing = '0px'; } }
+    if (t2) { c.font = f2; c.fillStyle = k2; c.fillText(t2, x, atas + a1 + (t1 ? 8 * k : 0) + a2, 430); }
   }
-  if (logo) { c.save(); rkgRR(c, W - 104, lt, 60, 60, 15); c.clip(); c.drawImage(logo, W - 104, lt, 60, 60); c.restore(); }
-  pas('TEMPS', pgFont(400, 39, true), '#0E7C7B', 'Team Management & Performance System', pgFont(400, 17), '#4F6B67', W - 119, 'right');
-  var tx = 44; pt = pt || {};
-  if (pt.logo) { c.fillStyle = '#ffffff'; rkgRR(c, 44, lt, 60, 60, 15); c.fill(); var sk = Math.min(48 / pt.logo.width, 48 / pt.logo.height); c.drawImage(pt.logo, 74 - pt.logo.width * sk / 2, lt + 30 - pt.logo.height * sk / 2, pt.logo.width * sk, pt.logo.height * sk); tx = 119; }
-  pas(pt.nama, '800 27px Montserrat,sans-serif', '#12312D', pt.departemen, pgFont(400, 19), '#4F6B67', tx, 'left');
+  if (logo) { c.save(); rkgRR(c, W - mx - S, lt, S, S, 15 * k); c.clip(); c.drawImage(logo, W - mx - S, lt, S, S); c.restore(); }
+  pas('TEMPS', (g.fontTemps || pgFont(400, 30, true)).replace('30px', 30 * k + 'px'), wTemps, 'Team Management & Performance System', pgFont(400, 17 * k), wSub, W - mx - S - 15 * k, 'right', g.spasiTemps);
+  var tx = mx; pt = pt || {};
+  if (pt.logo) { c.fillStyle = '#ffffff'; rkgRR(c, mx, lt, S, S, 15 * k); c.fill(); var sk = Math.min(48 * k / pt.logo.width, 48 * k / pt.logo.height); c.drawImage(pt.logo, mx + S / 2 - pt.logo.width * sk / 2, lt + S / 2 - pt.logo.height * sk / 2, pt.logo.width * sk, pt.logo.height * sk); tx = mx + 75 * k; }
+  c.font = pgFont(400, 17 * k); var wk = c.measureText('Team Management & Performance System').width, px = 27 * k;   // nama perusahaan selebar tulisan sisi kanan agar simetris
+  for (; px > 16 * k; px--) { c.font = '800 ' + px + 'px Montserrat,sans-serif'; if (c.measureText(pt.nama || '').width <= wk) { break; } }
+  pas(pt.nama, '800 ' + px + 'px Montserrat,sans-serif', wNama, pt.departemen, pgFont(400, 17 * k), wSub, tx, 'left');
 }
 function pgKartu(c, y, h) { c.save(); c.shadowColor = 'rgba(11,79,77,.12)'; c.shadowBlur = 24; c.shadowOffsetY = 10; c.fillStyle = '#ffffff'; rkgRR(c, 44, y, 992, h, 30); c.fill(); c.restore(); c.strokeStyle = '#D7ECE7'; c.lineWidth = 2; rkgRR(c, 44, y, 992, h, 30); c.stroke(); }
 function pgIkon(c, n, x, y, warna) {   // ikon kecil: 0 daftar centang, 1 layar presentasi
@@ -171,12 +182,12 @@ function pgGambar(o, logo) {   // WEB 1323: tanpa ikon di kepala kartu
   if (dua) {
     [['Asesmen', 'Nilai setiap rekan setim Anda.', 'Jujur, berdasarkan kejadian minggu ini.', pgTautanAs(), 'Pindai untuk menilai', '#0E7C7B'],
       [pgRep(o.jenis), 'Isi slide bagian Anda.', lapIsi, o.link, 'Pindai untuk mengisi', '#E0962B']].forEach(function (s, n) {
-      pgKartu(c, y, 404); c.save(); rkgRR(c, 44, y, W - 88, 404, 30); c.clip(); c.fillStyle = s[5]; c.fillRect(44, y, 16, 404); c.restore();
+      pgKartu(c, y, 418); c.save(); rkgRR(c, 44, y, W - 88, 418, 30); c.clip(); c.fillStyle = s[5]; c.fillRect(44, y, 16, 418); c.restore();
       pgIkon(c, n, 94, y + 64, s[5]); pgTulis(c, s[0], 190, y + 119, pgFont(400, 54, true), '#12312D');
       var t = pgBaris(c, s[1], 94, y + 220, 550, 44, pgFont(400, 33), '#12312D'); pgBaris(c, s[2], 94, t + 18, 550, 36, pgFont(400, 26), '#4F6B67');
-      c.strokeStyle = '#D7ECE7'; c.lineWidth = 2; rkgRR(c, 686, y + 24, 314, 314, 20); c.stroke(); pgQr(c, s[3], 688, y + 26, 310); pgTulis(c, s[4], 843, y + 378, pgFont(700, 24), s[5], 'center'); y += 428;
+      c.strokeStyle = '#D7ECE7'; c.lineWidth = 2; rkgRR(c, 686, y + 24, 314, 314, 20); c.stroke(); pgQr(c, s[3], 688, y + 26, 310); pgTulis(c, s[4], 843, y + 378, pgFont(700, 24), s[5], 'center'); y += 442;
     });
-    pgDeadline(c, W, 1082, 146, 'Deadline', i);
+    pgDeadline(c, W, 1104, 150, 'Deadline', i);
     pgKaki(c, W, H, logo, o.pt);
   } else {
     var langkah = o.asesmen ? [['Buka menu Asesmen di TEMPS', 'Lewat tautan atau kode QR di bawah'], ['Nilai setiap rekan di daftar', 'Jujur, berdasarkan kejadian minggu ini'], ['Pastikan statusnya lengkap', 'Sebelum deadline di atas']]
@@ -186,8 +197,8 @@ function pgGambar(o, logo) {   // WEB 1323: tanpa ikon di kepala kartu
       c.fillStyle = '#0E7C7B'; c.beginPath(); c.arc(97, y + 48, 27, 0, Math.PI * 2); c.fill(); pgTulis(c, String(n + 1), 97, y + 57, pgFont(700, 25), '#ffffff', 'center');
       pgTulis(c, l[0], 146, y + 43, pgFont(700, 28), '#12312D'); pgTulis(c, l[1], 146, y + 75, pgFont(400, 22), '#4F6B67'); y += 112;
     });
-    pgTulis(c, 'Pindai untuk mengisi', 44, H - 244, pgFont(400, 42, true), '#12312D'); pgTulis(c, o.asesmen ? pgTautanAs().replace('https://', '') : 'PPT ' + pgRep(o.jenis) + ' di Canva', 44, H - 196, pgFont(400, 24), '#4F6B67');
-    pgQr(c, o.asesmen ? pgTautanAs() : o.link, W - 284, H - 350, 240);
+    pgTulis(c, 'Pindai untuk mengisi', 44, H - 212, pgFont(400, 42, true), '#12312D'); pgTulis(c, o.asesmen ? pgTautanAs().replace('https://', '') : 'PPT ' + pgRep(o.jenis) + ' di Canva', 44, H - 164, pgFont(400, 24), '#4F6B67');
+    pgQr(c, o.asesmen ? pgTautanAs() : o.link, W - 284, H - 318, 240);
     pgKaki(c, W, H, logo, o.pt);
   }
   return cv;

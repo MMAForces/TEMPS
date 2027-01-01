@@ -105,7 +105,7 @@ function kuLukis(d, ucapan) {   // Web 1321: polaroid "Papan kenangan", latar te
   teks('Selamat Ulang Tahun!', 540, 135, '700 100px ' + HURUF, '#0B4F4D', 'center', 940);
   // polaroid utama berisi foto dan tanggal
   var p = String(d.tanggal).split('-'), tgl = Number(p[2]) + ' ' + ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][Number(p[1]) - 1] + ' ' + p[0];
-  x.save(); x.translate(540, 500); x.rotate(.03);
+  x.save(); x.translate(540, 538); x.scale(1.12, 1.12); x.rotate(.03);   // WEB 1324: isi diturunkan agar tidak kosong di atas kaki
   x.save(); bayang('rgba(11,79,77,.25)', 40, 18); x.fillStyle = '#fff'; x.fillRect(-232, -272, 464, 562); x.restore();
   x.save(); x.beginPath(); x.rect(-204, -244, 408, 408); x.clip(); x.fillStyle = '#CFE6E0'; x.fillRect(-204, -244, 408, 408);
   if (d.foto) { var si = Math.min(d.foto.width, d.foto.height); x.imageSmoothingQuality = 'high'; x.drawImage(d.foto, (d.foto.width - si) / 2, (d.foto.height - si) / 2, si, si, -204, -244, 408, 408); }
@@ -115,23 +115,15 @@ function kuLukis(d, ucapan) {   // Web 1321: polaroid "Papan kenangan", latar te
   x.rotate(.05); x.fillStyle = EMAS; x.fillRect(-92, -304, 184, 56); x.restore();
   // nama lengkap (maksimal 2 baris) dan jabatan/institusi
   var fs = 48, br; for (;;) { x.font = '800 ' + fs + 'px Montserrat, sans-serif'; br = kuBaris(x, d.nama, 820); if ((br.length <= 2 && br.every(function (z) { return x.measureText(z).width <= 820; })) || fs <= 28) { break; } fs -= 2; }
-  var y = 862; br.slice(0, 2).forEach(function (z) { teks(z, 540, y, '800 ' + fs + 'px Montserrat, sans-serif', '#0B4F4D', 'center', 900); y += fs * 1.15; });
+  var y = 945; br.slice(0, 2).forEach(function (z) { teks(z, 540, y, '800 ' + fs + 'px Montserrat, sans-serif', '#0B4F4D', 'center', 900); y += fs * 1.15; });
   y += fs / 2 + 22 - fs * 1.15;
   if (d.sub) { teks(d.sub, 540, y + 2, '700 27px "DM Sans", sans-serif', '#0E7C7B', 'center', 800); y += 40; }
   // ucapan: huruf dikecilkan bila panjang agar tidak menabrak penutup
-  var fu = 28, bu, atas = y + 10, batas = 1128; for (;;) { x.font = '400 ' + fu + 'px "DM Sans", sans-serif'; bu = kuBaris(x, ucapan, 850); if (atas + bu.length * fu * 1.5 <= batas || fu <= 18) { break; } fu -= 1; }
+  var fu = 28, bu, atas = y + 10, batas = 1206; for (;;) { x.font = '400 ' + fu + 'px "DM Sans", sans-serif'; bu = kuBaris(x, ucapan, 850); if (atas + bu.length * fu * 1.5 <= batas || fu <= 18) { break; } fu -= 1; }
   bu.forEach(function (z, n) { teks(z, 540, atas + fu * .8 + n * fu * 1.5, '400 ' + fu + 'px "DM Sans", sans-serif', '#33524E', 'center', 940); });
-  var ttd = Math.min(atas + bu.length * fu * 1.5 + 32, 1160);
+  var ttd = Math.min(atas + bu.length * fu * 1.5 + 36, 1232);
   teks('Salam hangat,', 540, ttd, '400 25px "DM Sans", sans-serif', '#4F6B67'); teks('Segenap Tim', 540, ttd + 35, '700 31px "DM Sans", sans-serif', '#0B4F4D');
   // pojok bawah: perusahaan (kiri) dan TEMPS (kanan)
-  var tx = 40;
-  if (d.logo) { x.fillStyle = '#fff'; kotak(40, 1268, 42, 42, 10); x.fill(); var sk = Math.min(34 / d.logo.width, 34 / d.logo.height); x.drawImage(d.logo, 61 - d.logo.width * sk / 2, 1289 - d.logo.height * sk / 2, d.logo.width * sk, d.logo.height * sk); tx = 93; }
-  if (d.perusahaan) { teks(d.perusahaan, tx, 1278, '800 19px Montserrat, sans-serif', '#0B4F4D', 'left', 420); }
-  if (d.departemen) { teks(d.departemen, tx, 1301, '400 14px "DM Sans", sans-serif', '#4F6B67', 'left', 420); }
-  if (d.temps) { x.save(); kotak(998, 1268, 42, 42, 10); x.clip(); x.drawImage(d.temps, 998, 1268, 42, 42); x.restore(); }
-  if ('letterSpacing' in x) { x.letterSpacing = '1.5px'; }
-  teks('TEMPS', 987, 1278, '800 21px Montserrat, sans-serif', '#0B4F4D', 'right');
-  if ('letterSpacing' in x) { x.letterSpacing = '0px'; }
-  teks('Team Management & Performance System', 987, 1301, '400 14px "DM Sans", sans-serif', '#4F6B67', 'right');
+  pgKakiIsi(x, W, H, d.temps, {logo: d.logo, nama: d.perusahaan, departemen: d.departemen}, {nama: '#0B4F4D', sub: '#4F6B67', temps: '#0B4F4D', fontTemps: '800 30px Montserrat, sans-serif', spasiTemps: '1px', ukuran: 40});   // WEB 1324
   return c;
 }

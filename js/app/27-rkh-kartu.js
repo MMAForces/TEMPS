@@ -467,12 +467,10 @@ async function rkgKartuGambar(d, kop) {   // satu gambar kartu HD: tata letak 10
   c.save(); c.shadowColor = 'rgba(11,79,77,.35)'; c.shadowBlur = 14 * SK; c.shadowOffsetY = -6 * SK; c.fillStyle = '#D3EAE5'; c.fillRect(0, H - FT, W, FT); c.restore();
   c.fillStyle = '#D3EAE5'; c.fillRect(0, H - FT, W, FT); c.fillStyle = '#0E7C7B'; c.fillRect(0, H - FT, W, 4);
   if (d.total_tim !== 0 || d.rencana.length) {   // Staff tanpa anggota: tanpa Total Tim dan Danton, sama dengan teks salinan
-  c.textAlign = 'left'; c.fillStyle = '#12312D'; c.font = '600 17px ' + RKG_SANS; c.fillText('Total Tim = ' + (d.total_tim || 0) + ' Orang', 28, H - FT + 4 + 20);
-  c.fillStyle = '#4F6B67'; c.font = '400 14px ' + RKG_SANS; c.fillText('Danton Harian : ' + ((d.danton && d.danton.nama) || '-'), 28, H - FT + 4 + 40);
+  c.textAlign = 'left'; c.fillStyle = '#12312D'; c.font = '600 17px ' + RKG_SANS; c.fillText('Total Tim = ' + (d.total_tim || 0) + ' Orang', 28, H - 36);
+  c.fillStyle = '#4F6B67'; c.font = '400 14px ' + RKG_SANS; c.fillText('Danton Harian : ' + ((d.danton && d.danton.nama) || '-'), 28, H - 16);
   }
-  var xi = W - 28 - 40; if (gTemps) { c.save(); rkgRR(c, xi, H - FT + 4 + 8, 40, 40, 10); c.clip(); c.drawImage(gTemps, xi, H - FT + 4 + 8, 40, 40); c.restore(); }
-  c.textAlign = 'right'; c.fillStyle = '#0E7C7B'; c.font = '26px ' + RKG_SERIF; c.fillText('TEMPS', xi - 10, H - FT + 4 + 19);
-  c.fillStyle = '#4F6B67'; c.font = '400 11.5px ' + RKG_SANS; sp(0.46); c.fillText('Team Management & Performance System', xi - 10, H - FT + 4 + 40); sp(0);
+  pgKakiIsi(c, W, H, gTemps, {}, {ukuran: 40});   // WEB 1324: sisi TEMPS seposisi dan seukuran dengan kartu pengingat
   return cv;
 }
 function rkgJam() { var t = new Date(); return ('0' + t.getHours()).slice(-2) + '.' + ('0' + t.getMinutes()).slice(-2); }
