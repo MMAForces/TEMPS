@@ -48,12 +48,50 @@ function klTanggal(x, daftar) {   // hari libur bernama sama yang berurutan ditu
   if (a.join() === b.join()) { return Number(a[2]) + ' ' + bln(a) + ' ' + a[0]; }
   return (a[1] === b[1] ? Number(a[2]) : Number(a[2]) + ' ' + bln(a)) + '–' + Number(b[2]) + ' ' + bln(b) + ' ' + b[0];
 }
+// Web 1319: teks English untuk mode English. Kutipan, ucapan, dan sapaan di Kalender Kerja berbahasa Indonesia, jadi mode English memakai teks bawaan ini.
+var KL_EN = {
+  '01': ['Happy New Year {th}!', 'New year, new spirit. Thank you for working hard together. May every step in {th} bring great results, good health, and happiness to all of us.'],
+  '02': ['Wishing you a blessed Isra and Mi’raj!', 'May every act of worship and every bit of our work bring goodness and blessings.'],
+  '03': ['Gong Xi Fa Cai!', 'May the Year of the {unsur} {shio} bring prosperity, good health, and harmony to your family.'],
+  '04': ['Happy Day of Silence (Nyepi)!', 'May the stillness of Nyepi clear the mind and the heart.'],
+  '05': ['Happy Eid al-Fitr{h}!', 'Taqabbalallahu minna wa minkum. Please forgive us for any wrongs. May we return with a clean heart and new energy.'],
+  '06': ['Remembering Good Friday.', 'May the sacrifice of Christ on the cross strengthen love, forgiveness, and hope.'],
+  '07': ['Happy Easter!', 'May the joy of the resurrection bring new hope and a renewed spirit.'],
+  '08': ['Happy Labour Day!', 'Thank you for your hard work every day. May every worker be safe and prosper.'],
+  '09': ['Happy Ascension Day!', 'May this day strengthen faith and the spirit of service.'],
+  '10': ['Happy Eid al-Adha{h}!', 'May the spirit of Prophet Ibrahim’s sacrifice grow sincerity and care for others.'],
+  '11': ['Happy Vesak Day!', 'May Vesak bring inner peace to all.'],
+  '12': ['Happy Pancasila Day!', 'Let us live the five principles in our teamwork: respect each other, decide together, and be fair.'],
+  '13': ['Happy Islamic New Year{h}!', 'May the spirit of hijrah help us become better.'],
+  '14': ['Remembering the birth of Prophet Muhammad (PBUH).', 'May his honesty and trustworthiness be our example at work.'],
+  '15': ['Happy {ke} Independence Day, Indonesia!', 'Let us fill our independence with our best work and a spirit of togetherness.'],
+  '16': ['Merry Christmas!', 'May the joy of Christmas bring peace and warmth to your family.'],
+  '18': ['Happy holiday!', 'May this break restore your energy, and may we return to work refreshed.']
+};
+var KL_NAMA_EN = {'01': "New Year's Day", '02': 'Isra and Mi’raj', '03': 'Chinese New Year', '04': 'Day of Silence (Nyepi)', '05': 'Eid al-Fitr', '06': 'Good Friday', '07': 'Easter Sunday', '08': 'Labour Day', '09': 'Ascension Day', '10': 'Eid al-Adha', '11': 'Vesak Day', '12': 'Pancasila Day', '13': 'Islamic New Year', '14': 'Prophet Muhammad’s Birthday', '15': 'Independence Day', '16': 'Christmas Day'};
+function klInggris(nama, tanggal) {
+  var th = Number(String(tanggal).split('-')[0]), k = klPilih(nama, tanggal).k, h = /^(05|10|13|14)$/.test(k) ? klTahunH(nama, tanggal) : '';
+  var shio = (th - 4) % 12, ke = th - 1945, akhiran = ke % 100 > 10 && ke % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][ke % 10] || 'th';
+  var isi = {th: th, ke: ke + akhiran, h: h ? ' ' + h + ' AH' : '', shio: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'][shio], unsur: ['Wood', 'Fire', 'Earth', 'Metal', 'Water'][Math.floor(((th - 4) % 10) / 2)]};
+  var pasang = function (t) { return t.replace(/\{(\w+)\}/g, function (s, n) { return isi[n]; }); };
+  return {s: pasang(KL_EN[k][0]), u: pasang(KL_EN[k][1])};
+}
+// Nama hari libur untuk ditampilkan: mode English menerjemahkan nama yang dikenal, selain itu apa adanya.
+function klNama(nama, tanggal) {
+  if (BAHASA !== 'en' || !nama) { return nama; }
+  var bersama = /^cuti bersama\s*/i, inti = String(nama).replace(bersama, ''), en = KL_NAMA_EN[klPilih(inti, tanggal).k];
+  if (!en) { return nama; }
+  var th = inti.match(/\b\d{4}(\s*H\b)?/);
+  if (th) { en += ' ' + th[0].replace(/\s*H$/, ' AH'); }
+  return bersama.test(nama) ? 'Collective leave: ' + en : en;
+}
 function klData(x, daftar) {
   var th = Number(String(x.tanggal).split('-')[0]), k = klPilih(x.nama, x.tanggal), h = /^(05|10|13|14)$/.test(k.k) ? klTahunH(x.nama, x.tanggal) : '';
   var shio = (th - 4) % 12, isi = {th: th, ke: th - 1945, shio: KL_SHIO[shio], unsur: ['Kayu', 'Api', 'Tanah', 'Logam', 'Air'][Math.floor(((th - 4) % 10) / 2)], h: h ? ' ' + h + ' H' : '', di: h ? ' di tahun ' + h + ' H' : ''};
   var pasang = function (t) { return t.replace(/\{(\w+)\}/g, function (s, n) { return isi[n]; }); };
+  var inggris = BAHASA === 'en' ? klInggris(x.nama, x.tanggal) : null;
   var ucapan = x.ucapan || pasang(k.u), sapa = x.sapaan || pasang(k.s), q = x.kutipan && x.sumber ? [x.kutipan.replace(/^["“]+|["”]+$/g, ''), x.sumber] : k.q;   // teks dari impor CSV; kosong = teks bawaan
-  return {kartu: k, q: q, kustom: q !== k.q, nama: x.nama, th: th, h: h, shio: shio, tanggal: klTanggal(x, daftar), ucapan: ucapan, caption: '*' + sapa + '*\n\n_“' + q[0] + '”_ — ' + q[1] + '\n\n' + ucapan + KU_SALAM};
+  return {kartu: k, q: q, kustom: q !== k.q, nama: x.nama, th: th, h: h, shio: shio, tanggal: klTanggal(x, daftar), ucapan: ucapan, caption: inggris ? '*' + inggris.s + '*\n\n' + inggris.u + '\n\nWarm regards,\n*The Whole Team*' : '*' + sapa + '*\n\n_“' + q[0] + '”_ — ' + q[1] + '\n\n' + ucapan + KU_SALAM};
 }
 
 // ---------- Lukisan (kanvas 1080x1350) ----------

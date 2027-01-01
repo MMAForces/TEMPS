@@ -226,7 +226,7 @@ function mbKartuMinggu(ws) {
       var lbl = NAMA_HARI_PENDEK[k] + ' ' + (+tg.substring(8, 10)), luar = tg.substring(0, 7) !== JBLN.bln, kl = 'jb-c' + (luar ? ' jb-luar' : '') + (tg === hariIni ? ' jb-td' : '');
       var kecil = tg === hariIni ? '<small>hari ini</small>' : (luar ? '<small>' + NAMA_BLN_PDK[+tg.substring(5, 7) - 1] + '</small>' : '');
       if (idx[tg] === undefined) {
-        sel += '<div class="' + kl + ' jb-lb"><div class="jb-d"><span>' + esc(lbl) + '</span>' + kecil + '</div><div class="jb-r jb-ad">' + esc(libur[tg] || (k === 6 ? 'Minggu' : 'Libur')) + '</div></div>';
+        sel += '<div class="' + kl + ' jb-lb"><div class="jb-d"><span>' + esc(lbl) + '</span>' + kecil + '</div><div class="jb-r jb-ad">' + esc(libur[tg] ? klNama(libur[tg], tg) : (k === 6 ? (BAHASA === 'en' ? 'Sunday' : 'Minggu') : (BAHASA === 'en' ? 'Day off' : 'Libur'))) + '</div></div>';
         continue;
       }
       var i = idx[tg], x = hari[i], dn = mbNilai(tg), ad = mbAdmin(tg), sama = !!(dn && ad && dn === ad), edit = ubah && mbBisaUbah(tg);

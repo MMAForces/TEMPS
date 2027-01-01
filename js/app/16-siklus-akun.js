@@ -588,7 +588,7 @@ function arKalender(d, pisah, sisi) {   // sisi (Web 1049): menu Log Aktivitas W
   var peta = {}, c = {ok: 0, tl: 0, ab: 0, iz: 0}, lb = {}, kc = {};
   var ss = {};
   if (sisi) { ((AR.d && AR.d.kegiatan_semua) || []).forEach(function (k) { var tk = String(k.tanggal).substring(0, 10); kc[tk] = (kc[tk] || 0) + 1; }); ((AR.d && AR.d.skor_sub) || []).forEach(function (z) { if (z.skor !== null && z.skor !== undefined && z.skor !== '') { ss[String(z.tanggal).substring(0, 10)] = Number(z.skor); } }); }   // Web 1052: sel memakai skor harian (Attendance + Submission)
-  ((AR.d && AR.d.libur) || []).forEach(function (l) { lb[String(l.tanggal).substring(0, 10)] = l.nama || 'Libur'; });
+  ((AR.d && AR.d.libur) || []).forEach(function (l) { var tg = String(l.tanggal).substring(0, 10); lb[tg] = klNama(l.nama, tg) || (BAHASA === 'en' ? 'Day off' : 'Libur'); });
   (d.kehadiran || []).forEach(function (x) { peta[String(x.tanggal).substring(0, 10)] = x; var k = arSt(x)[0]; if (c[k] !== undefined) { c[k]++; } });
   var rg = (AR.d && AR.d.rentang) || {}, pr0 = sisi && AR.d && AR.d.periode ? AR.d.periode : null, hariIni = rkIsoHariIni();   // Web 1069: redup hanya di luar periode mulai–selesai
   if (pr0) { rg = {awal: pr0.awal || '', akhir: pr0.selesai || '9999-12-31'}; }

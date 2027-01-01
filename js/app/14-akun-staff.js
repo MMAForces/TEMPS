@@ -304,7 +304,7 @@ function bdUltahBaris(g) {
   return '<div class="' + acKelas(g.t, 'ul') + '">' + bdTglKotak(g.t, 'ul', bdSelisih(g.t) <= 0 ? 'kue' : 'kado') + '<div class="ac-n">' + g.o.map(function (x) { return '<div class="ac-o">' + fotoAvt(awalNama(x.nama), x) + '<span>' + esc(x.nama) + '</span>' + kuTombol(x, g.t) + '</div>'; }).join('') + '</div><span class="ac-k">' + esc(bdRel(g.t)) + '</span></div>';
 }
 function bdLiburBaris(x) {
-  return '<div class="' + acKelas(x.tanggal, 'lb') + '">' + bdTglKotak(x.tanggal, 'lb', acIkLibur(x.nama)) + '<div class="ac-n">' + esc(x.nama) + klTombol(x) + '</div><span class="ac-k">' + esc(bdRel(x.tanggal)) + '</span></div>';
+  return '<div class="' + acKelas(x.tanggal, 'lb') + '">' + bdTglKotak(x.tanggal, 'lb', acIkLibur(x.nama)) + '<div class="ac-n">' + esc(klNama(x.nama, x.tanggal)) + klTombol(x) + '</div><span class="ac-k">' + esc(bdRel(x.tanggal)) + '</span></div>';
 }
 function bdAcara(ac) {
   ac = ac || {}; var ul = ac.ultah || [], lb = ac.daftar || [], grup = [], pg = {};

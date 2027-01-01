@@ -174,12 +174,17 @@ function sapaLiburBuat(tgl, nama) {
   }
   if (khusus) { s.push(khusus); }
   var en = BAHASA === 'en';
-  var judul = nama ? (en ? 'Happy holiday · ' : 'Selamat berlibur · ') + nama : (dow === 0 ? (en ? 'Happy Sunday' : 'Selamat hari Minggu') : (en ? 'Happy holiday' : 'Selamat berlibur'));
+  var judul = nama ? (en ? 'Happy holiday · ' : 'Selamat berlibur · ') + (en && typeof klNama === 'function' ? klNama(nama, tgl) : nama) : (dow === 0 ? (en ? 'Happy Sunday' : 'Selamat hari Minggu') : (en ? 'Happy holiday' : 'Selamat berlibur'));
   return {judul: liburKalender(tgl).sapaan || judul, teks: s.join(' ')};   // Web 1318: sapaan dari Kalender Kerja menjadi judul kartu libur
 }
 
 /* Web 1316: ucapan hari libur mengikuti Kalender Kerja (kutipan, sumber, ucapan); yang kosong memakai teks bawaan */
-function liburKalender(tgl, daftar) { return (daftar || SAPA_LIB || []).filter(function (z) { return z.tanggal === tgl; })[0] || {}; }
+function liburKalender(tgl, daftar) {
+  var x = (daftar || SAPA_LIB || []).filter(function (z) { return z.tanggal === tgl; })[0] || {};
+  if (BAHASA !== 'en' || !x.nama || typeof klInggris !== 'function') { return x; }
+  var e = klInggris(x.nama, tgl);   // mode English: teks Indonesia dari Kalender Kerja diganti teks English bawaan
+  return {tanggal: x.tanggal, nama: klNama(x.nama, tgl), sapaan: e.s, ucapan: e.u};
+}
 function liburIsi(tgl, teks, daftar) {
   var x = liburKalender(tgl, daftar), k = x.kutipan && x.sumber ? '<p class="ci-lp" style="margin-bottom:8px"><i>“' + esc(x.kutipan.replace(/^["“]+|["”]+$/g, '')) + '”</i> — ' + esc(x.sumber) + '</p>' : '';
   return k + '<p class="ci-lp">' + esc(x.ucapan || teks) + '</p>';

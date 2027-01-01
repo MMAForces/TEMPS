@@ -260,7 +260,7 @@ function ltKalender(d) {   // Web 1069: Kalender Kerja Tim: sel = skor harian ti
   var l = d.kegiatan || [], b = LT.bulan, y = +b.substring(0, 4), m = +b.substring(5, 7), hari = new Date(Date.UTC(y, m, 0)).getUTCDate(), awal = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, kc = {}, sk = {}, lb = {}, i, h = '', nHari = 0, nLibur = 0;
   l.forEach(function (x) { var t = String(x.tanggal).substring(0, 10); kc[t] = (kc[t] || 0) + 1; });
   (d.skor_hari || []).forEach(function (z) { sk[String(z.tanggal).substring(0, 10)] = Number(z.skor); });
-  (d.libur || []).forEach(function (z) { lb[String(z.tanggal).substring(0, 10)] = z.nama || 'Libur'; });
+  (d.libur || []).forEach(function (z) { var tg = String(z.tanggal).substring(0, 10); lb[tg] = klNama(z.nama, tg) || (BAHASA === 'en' ? 'Day off' : 'Libur'); });
   var nm = BAHASA === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'], hariIni = rkIsoHariIni();
   var wk = '<div class="ar-kal ar-wk" role="row">' + nm.map(function (x, k) { return '<div class="ar-hd' + (k === 6 ? ' ar-mrh' : '') + '" role="columnheader">' + x + '</div>'; }).join('') + '</div>';
   for (i = 0; i < awal; i++) { h += '<div class="ar-sel ar-kos"></div>'; }
