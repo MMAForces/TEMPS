@@ -52,7 +52,7 @@ function klData(x, daftar) {
   var th = Number(String(x.tanggal).split('-')[0]), k = klPilih(x.nama, x.tanggal), h = /^(05|10|13|14)$/.test(k.k) ? klTahunH(x.nama, x.tanggal) : '';
   var shio = (th - 4) % 12, isi = {th: th, ke: th - 1945, shio: KL_SHIO[shio], unsur: ['Kayu', 'Api', 'Tanah', 'Logam', 'Air'][Math.floor(((th - 4) % 10) / 2)], h: h ? ' ' + h + ' H' : '', di: h ? ' di tahun ' + h + ' H' : ''};
   var pasang = function (t) { return t.replace(/\{(\w+)\}/g, function (s, n) { return isi[n]; }); };
-  var ucapan = x.ucapan || pasang(k.u), sapa = pasang(k.s), q = x.kutipan && x.sumber ? [x.kutipan.replace(/^["“]+|["”]+$/g, ''), x.sumber] : k.q;   // teks dari impor CSV; kosong = teks bawaan
+  var ucapan = x.ucapan || pasang(k.u), sapa = x.sapaan || pasang(k.s), q = x.kutipan && x.sumber ? [x.kutipan.replace(/^["“]+|["”]+$/g, ''), x.sumber] : k.q;   // teks dari impor CSV; kosong = teks bawaan
   return {kartu: k, q: q, kustom: q !== k.q, nama: x.nama, th: th, h: h, shio: shio, tanggal: klTanggal(x, daftar), ucapan: ucapan, caption: '*' + sapa + '*\n\n_“' + q[0] + '”_ — ' + q[1] + '\n\n' + ucapan + KU_SALAM};
 }
 
