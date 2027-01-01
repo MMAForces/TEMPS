@@ -96,16 +96,14 @@ function pgInfo(now, siklus, periode) {
 }
 function pgTautanAs() { return location.origin + '/assessment'; }
 
-/* Pesan grup selalu berbahasa Indonesia */
+/* Pesan grup selalu berbahasa Indonesia. Web 1320: gaya pesan tim; sapaan mengikuti pengirim (Staff "guys", Working Member "teman-teman"); Weekly/Monthly mengikuti jadwal. */
 function pgTeks(o) {
-  var i = o.info, dua = o.asesmen && o.laporan, per = o.laporan && o.jenis === 'Bulanan' && !o.asesmen ? i.bulan : (dua ? i.minggu : 'Minggu ' + i.minggu);
-  var lap = pgRep(o.jenis), batas = '*' + i.batas + ' pukul ' + i.jam + '*';
-  var judul = dua ? 'REMINDER!' : (o.asesmen ? 'PENGINGAT ASESMEN' : 'PENGINGAT ' + lap.toUpperCase());
-  var t = '*' + judul + '*\n' + per + '\n\n';
-  if (dua) { t += 'Teman-teman, mohon diselesaikan sebelum ' + batas + ':\n\n*1. Asesmen rekan setim*\n' + pgTautanAs() + '\n\n*2. ' + lap + '*\n' + o.link; }
-  else if (o.asesmen) { t += 'Teman-teman, Asesmen rekan setim sudah dibuka.\nMohon diisi sebelum ' + batas + '.\n\nIsi di sini:\n' + pgTautanAs(); }
-  else { t += 'Teman-teman, jangan lupa update ' + lap + ' masing-masing ya.\nMohon diisi sebelum ' + batas + '.\n\nIsi di sini:\n' + o.link; }
-  return t + '\n\nAbaikan jika sudah mengisinya.\nTerima kasih.';
+  var i = o.info, dua = o.asesmen && o.laporan, lap = pgRep(o.jenis), waktu = o.jenis === 'Bulanan' ? 'bulan' : 'pekan';
+  var isi = dua ? 'isi *Asesmen rekan setim* dan update *' + lap + '* masing-masing' : (o.asesmen ? 'isi *Asesmen rekan setim*' : 'update *' + lap + '* masing-masing');
+  var t = 'Halo, ' + (khStaff() ? 'guys' : 'teman-teman') + '!\n\nJangan lupa ' + isi + ', ya. Ditunggu sampai *' + i.batas + ' pukul ' + i.jam + '* lewat link berikut:\n\n';
+  if (o.asesmen) { t += '📝 Asesmen: ' + pgTautanAs() + (dua ? '\n' : ''); }
+  if (o.laporan) { t += '🔗 ' + lap + ': ' + o.link; }
+  return t + '\n\nAkhirnyaaa selesai juga ' + waktu + ' ini yaaa 🙌\nTerima kasih, semangat terus semuanya!';
 }
 function pgQr(c, teks, x, y, sisi) {
   var q = window.qrcode(0, 'M'); q.addData(teks); q.make();
