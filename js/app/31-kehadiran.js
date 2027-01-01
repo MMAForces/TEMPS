@@ -178,6 +178,12 @@ function sapaLiburBuat(tgl, nama) {
   return {judul: judul, teks: s.join(' ')};
 }
 
+/* Web 1316: ucapan hari libur mengikuti Kalender Kerja (kutipan, sumber, ucapan); yang kosong memakai teks bawaan */
+function liburKalender(tgl, daftar) { return (daftar || SAPA_LIB || []).filter(function (z) { return z.tanggal === tgl; })[0] || {}; }
+function liburIsi(tgl, teks, daftar) {
+  var x = liburKalender(tgl, daftar), k = x.kutipan && x.sumber ? '<p class="ci-lp" style="margin-bottom:8px"><i>“' + esc(x.kutipan.replace(/^["“]+|["”]+$/g, '')) + '”</i> — ' + esc(x.sumber) + '</p>' : '';
+  return k + '<p class="ci-lp">' + esc(x.ucapan || teks) + '</p>';
+}
 var CI_LIBUR_ID = {
   min: ['Selamat hari Minggu! Waktunya mengisi tenaga: istirahat cukup, kumpul bersama keluarga, atau sekadar menikmati kopi tanpa terburu-buru.',
     'Hari Minggu adalah jeda yang baik. Biarkan ponsel tenang, kerja keras minggu ini sudah cukup. Sampai bertemu besok pagi!',
@@ -203,7 +209,7 @@ function ciLibur(d) {
   var lbl = (BAHASA === 'en' ? 'Day off' : 'Hari libur') + ' · ' + khTgl(d.tanggal);
   w.innerHTML = '<div class="kartu ci-k ci-lb"><div class="ci-at"><span class="ci-lbl">' + CI_IK_JAM + esc(lbl) + '</span>' +
     (d.riwayat && d.riwayat.length ? '<button type="button" class="ci-rl" onclick="ciBukaRiwayat()" aria-expanded="false">' + esc(tt('7 hari terakhir')) + ' <i class="ci-pa">›</i></button>' : '') + '</div>' +
-    '<div class="ci-lt">' + esc(judul) + '</div><p class="ci-lp">' + esc(teks) + '</p><div class="ci-rw" id="ciRw"></div></div>';
+    '<div class="ci-lt">' + esc(judul) + '</div>' + (SAPA_D && SAPA_D.siap === false ? '<p class="ci-lp">' + esc(teks) + '</p>' : liburIsi(d.tanggal, teks)) + '<div class="ci-rw" id="ciRw"></div></div>';
   ciRwPulih(); khKartuIzin();   // v271: kartu "Tidak dapat hadir?" tetap ada di hari libur (izin untuk tanggal lain), tidak hilang sesudah pemuatan
 }
 function ciGambar() {

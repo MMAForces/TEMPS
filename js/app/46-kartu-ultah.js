@@ -1,6 +1,9 @@
 /* Kartu ucapan ulang tahun (Web 1266). Tombol "Kirim" di Beranda > Acara Mendatang > Ulang tahun, Mode Staff untuk anggota timnya, dan anggota untuk Staff-nya (CH-268), pada hari ulang tahunnya.
    Data: tim_saya (nama lengkap, jabatan, institusi), foto_kecil, aset_dok_lihat (logo dan nama perusahaan, department). Kartu digambar di peramban (PNG 1080x1350).
    Tidak ada yang terkirim otomatis: di HP membuka menu Bagikan, di laptop menyalin gambar dan membuka wa.me dengan teks terisi. Tampilan dialog mengikuti Kirim RKH. */
+/* Web 1316: teks WhatsApp ucapan (ultah dan hari libur): judul tebal dan salam penutup; pratinjau meniru tebal *...* dan miring _..._ WhatsApp */
+var KU_SALAM = '\n\nSalam hangat,\n*Segenap Tim*';
+function kuTampil(t) { return esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/(^|\n)_([^\n]+?)_(?= |\n|$)/g, '$1<i>$2</i>'); }
 Object.assign(KAMUS, {'Hari libur': 'Holidays', 'Ubah hari libur': 'Edit holiday', 'Kutipan': 'Quote', 'Sumber kutipan': 'Quote source', 'Kirim ucapan': 'Send wishes', 'Kirim': 'Send', 'Kartu ucapan ulang tahun': 'Birthday greeting card', 'Ucapan': 'Greeting', 'Unduh': 'Download', 'Kartu gagal dibuat. Coba lagi.': 'Card could not be created. Try again.', 'Anggota tidak ditemukan di tim Anda.': 'Member not found in your team.', 'Pratinjau pesan di WhatsApp. Pilih tujuan pada langkah berikutnya.': 'Message preview in WhatsApp. Choose the recipient in the next step.', 'Caption juga disalin. Kalau tidak ikut terisi, tempel di WhatsApp.': 'The caption is also copied. If it does not appear, paste it in WhatsApp.', 'Teks sudah terisi. Gambar disimpan ke perangkat, lampirkan di WhatsApp.': 'The text is filled in. The image was saved to your device, attach it in WhatsApp.'});
 var KU_UCAPAN = 'Terima kasih atas dedikasi dan semangat setiap hari. Semoga di usia yang baru, selalu diberikan kesehatan, kebahagiaan, dan dilapangkan jalan untuk terus bertumbuh. \uD83D\uDCAA\uD83C\uDFFC';
 var KU_UCAPAN_ATASAN = 'Terima kasih sudah membimbing kami dan selalu memberi ruang untuk belajar. Semoga tahun ini membawa banyak kabar baik, kesehatan, dan semangat baru.';   // CH-268: ucapan dari anggota untuk Staff-nya
@@ -39,10 +42,10 @@ async function kuBuka(id, tanggal) {
     if (n !== KU.urut || !el('kuG')) { return; }
     if (!blob) { throw new Error('kosong'); }
     var jam = rkgJam();
-    KU.blob = blob; KU.caption = 'Selamat ulang tahun, ' + KU.d.nama + '! \uD83C\uDF89\n\n' + u;
+    KU.blob = blob; KU.caption = '*Selamat ulang tahun, ' + KU.d.nama + '!* \uD83C\uDF89\n\n' + u + KU_SALAM;
     el('kuNm').textContent = KU.d.nama;
     el('kuG').innerHTML = '<div class="wa-gi"><img alt="' + esc(tt('Kartu ucapan ulang tahun')) + '" src="' + c.toDataURL('image/png') + '" width="' + c.width + '" height="' + c.height + '"><div class="wa-gw">' + jam + ' ' + WA_TICK + '</div></div>';
-    el('kuT').innerHTML = '<div class="wa-tx">' + esc(KU.caption) + '</div><div class="wa-w">' + jam + ' ' + WA_TICK + '</div>'; el('kuT').hidden = false;
+    el('kuT').innerHTML = '<div class="wa-tx">' + kuTampil(KU.caption) + '</div><div class="wa-w">' + jam + ' ' + WA_TICK + '</div>'; el('kuT').hidden = false;
     el('kuSalin').disabled = false; el('kuKirim').disabled = false;
   } catch (e) { console.error(e); if (n === KU.urut && el('kuG')) { kuGagal(tt('Kartu gagal dibuat. Coba lagi.')); } }
 }

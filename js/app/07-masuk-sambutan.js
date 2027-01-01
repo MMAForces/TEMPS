@@ -147,7 +147,7 @@ function sapaLandingLibur() {
   (SAPA_LIB || []).forEach(function (x) { if (x.tanggal === t) { nama = x.nama; } });
   if (!minggu && !nama) { return null; }
   var en = BAHASA === 'en';
-  return {judul: nama && !minggu ? (en ? 'Happy holiday' : 'Selamat berlibur') : (en ? 'Happy Sunday' : 'Selamat hari Minggu'), teks: sapaLiburBuat(t, nama).teks, nama: nama};
+  return {judul: nama && !minggu ? (en ? 'Happy holiday' : 'Selamat berlibur') : (en ? 'Happy Sunday' : 'Selamat hari Minggu'), teks: liburKalender(t).ucapan || sapaLiburBuat(t, nama).teks, nama: nama};
 }
 var SAPA_SEGAR = false;
 async function sapaLandingSegar() {   // nama hari libur belum diketahui di layar sambutan: ambil diam-diam, lalu perbarui sapaan bila memang hari libur
@@ -332,9 +332,13 @@ function crFoto(c) {   // foto hanya dikirim server bila penulis mengizinkan; se
   return '<svg class="cr-f" viewBox="0 0 44 44" aria-hidden="true" style="clip-path:circle(50%)"><circle cx="22" cy="22" r="22" fill="' + B + '"/>' + isi + '</svg>';
 }
 function crSiapa(c) { return '<div class="cr-s">' + crFoto(c) + '<div><b>' + esc(c.nama || tt('Anonim')) + '</b><div class="m">' + esc([c.institusi, c.tahun].filter(Boolean).join(' · ')) + '</div></div></div>'; }
+function crWadah() {   // kartu yang sedang tampil: memuat, atau masuk/sapaan
+  var m = el('vMuat'); if (m && !m.hidden) { return m; }
+  return el('vStatus').hidden ? null : el('statusIsi');
+}
 function crLetak() {   // rata kanan dengan kartu masuk/sapaan, dan tidak menimpanya
-  var k = el('crKartu'), c = el('statusIsi'); if (!k || !c || !k.classList.contains('ada')) { return; }
-  var r = c.getBoundingClientRect(); if (!r.width || el('vStatus').hidden) { k.style.maxHeight = ''; return; }
+  var k = el('crKartu'), c = crWadah(); if (!k || !k.classList.contains('ada')) { return; }
+  var r = c && c.getBoundingClientRect(); if (!r || !r.width) { k.style.maxHeight = ''; return; }
   k.style.right = Math.max(12, document.documentElement.clientWidth - r.right) + 'px';
   var ruang = r.top - 92 - 14;
   k.style.visibility = ruang < 130 ? 'hidden' : ''; k.style.maxHeight = ruang + 'px';
@@ -380,9 +384,9 @@ function crHpIsi() {
     (n > 1 ? '<div class="cr-nav"><button type="button" data-g="-1" aria-label="&lsaquo;">‹</button><span>' + (CR.i + 1) + ' / ' + n + '</span><button type="button" data-g="1" aria-label="&rsaquo;">›</button></div>' : '');
 }
 function crHpLetak() {
-  var h = el('crHp'), c = el('statusIsi'); if (!h || !c) { return; }
-  var r = c.getBoundingClientRect(), d = el('vDaftar'), t = document.querySelector('#hero .hero-t');
-  var ada = window.innerWidth < 900 && document.body.classList.contains('split') && !el('vStatus').hidden && (!d || d.hidden) && r.width > 0;
+  var h = el('crHp'), c = crWadah(); if (!h) { return; }
+  var r = c ? c.getBoundingClientRect() : {width: 0}, d = el('vDaftar'), t = document.querySelector('#hero .hero-t');
+  var ada = window.innerWidth < 900 && document.body.classList.contains('split') && (!d || d.hidden) && r.width > 0;
   var atas = (t && t.getBoundingClientRect().height ? t.getBoundingClientRect().bottom : 70) + 8, ruang = r.top - 8 - atas, bawah = window.innerHeight - r.bottom;
   if (ada && !CR_HP.buka && ruang < 36 && bawah < 50) { ada = false; }
   h.style.display = ada ? '' : 'none';
@@ -422,22 +426,26 @@ function crHpPasang() {
   document.body.appendChild(h);
   crHpIsi(); crHpLetak();
   window.addEventListener('resize', crHpLetak); window.addEventListener('scroll', crHpLetak, {passive: true});
-  setInterval(crHpLetak, 400);
+  setInterval(crHpLetak, 250);
 }
-async function crMuat() {
-  if (!URL_A) { return; }
-  var r; try { r = await panggil('cerita_publik', {}, {publik: true, senyap: true}); } catch (e) { return; }
-  if (!r || r.kode_hasil !== 'OK' || !r.data || !r.data.cerita || !r.data.cerita.length) { return; }
-  CR.d = r.data.cerita; CR.i = 0;
+/* Web 1316: cerita tersimpan di peramban, jadi sudah tampil sejak layar memuat; daftar terbaru dari server menggantikannya. */
+var CR_SIMPAN = 'temps_cerita';
+function crPasang(daftar) {
+  if (el('crKartu')) { CR.d = daftar; if (CR.i >= daftar.length) { CR.i = 0; } if (!CR.buka) { crGambar(); } if (!CR_HP.buka) { crHpIsi(); } return; }
+  CR.d = daftar; CR.i = 0;
   crCss();
   var k = document.createElement('aside'); k.id = 'crKartu'; k.className = 'ada'; k.setAttribute('aria-label', tt('Cerita Pengalaman Alumni'));
   k.addEventListener('mouseenter', function () { CR.tahan = true; }); k.addEventListener('mouseleave', function () { CR.tahan = false; });
   document.body.appendChild(k);
   crGambar(); crHpPasang();
-  var s = el('statusIsi'); new MutationObserver(function () { crLetak(); crHpLetak(); }).observe(s, {childList: true, subtree: true});
-  if (window.ResizeObserver) { new ResizeObserver(crLetak).observe(s); }
+  var atur = function () { crLetak(); crHpLetak(); };
+  new MutationObserver(atur).observe(el('statusIsi'), {childList: true, subtree: true});
+  [el('vMuat'), el('vStatus')].forEach(function (x) { new MutationObserver(atur).observe(x, {attributes: true, attributeFilter: ['hidden']}); });
+  new MutationObserver(atur).observe(document.body, {attributes: true, attributeFilter: ['class']});
+  if (window.ResizeObserver) { var ro = new ResizeObserver(atur); ro.observe(el('statusIsi')); ro.observe(el('vMuat')); }
   window.addEventListener('resize', crGambar);
-  setInterval(function () {
+  CR.putar = setInterval(function () {
+    var k = el('crKartu'); if (!k) { return; }
     crLetak();
     if (CR.buka || CR.tahan || CR_HP.buka || CR.d.length < 2 || k.contains(document.activeElement)) { return; }
     CR.i = (CR.i + 1) % CR.d.length;
@@ -445,4 +453,17 @@ async function crMuat() {
     crGanti(el('crHp'), '.cr-q,.cr-strip .cr-f', crHpIsi, 0, 14);
   }, CR_JEDA);
 }
-window.addEventListener('load', function () { setTimeout(crMuat, 300); });
+async function crMuat() {
+  if (!URL_A) { return; }
+  var r; try { r = await panggil('cerita_publik', {}, {publik: true, senyap: true}); } catch (e) { return; }
+  if (!r || r.kode_hasil !== 'OK' || !r.data || !r.data.cerita) { return; }
+  var d = r.data.cerita;
+  try { if (d.length) { localStorage.setItem(CR_SIMPAN, JSON.stringify(d)); } else { localStorage.removeItem(CR_SIMPAN); } } catch (e) { /* penuh atau diblokir */ }
+  if (d.length) { crPasang(d); return; }
+  ['crKartu', 'crHp'].forEach(function (id) { var x = el(id); if (x) { x.remove(); } }); clearInterval(CR.putar);
+}
+function crAwal() {
+  try { var d = JSON.parse(localStorage.getItem(CR_SIMPAN) || '[]'); if (URL_A && d.length) { crPasang(d); } } catch (e) { /* abaikan */ }
+  crMuat();
+}
+if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', crAwal); } else { crAwal(); }

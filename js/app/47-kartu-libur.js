@@ -53,7 +53,7 @@ function klData(x, daftar) {
   var shio = (th - 4) % 12, isi = {th: th, ke: th - 1945, shio: KL_SHIO[shio], unsur: ['Kayu', 'Api', 'Tanah', 'Logam', 'Air'][Math.floor(((th - 4) % 10) / 2)], h: h ? ' ' + h + ' H' : '', di: h ? ' di tahun ' + h + ' H' : ''};
   var pasang = function (t) { return t.replace(/\{(\w+)\}/g, function (s, n) { return isi[n]; }); };
   var ucapan = x.ucapan || pasang(k.u), sapa = pasang(k.s), q = x.kutipan && x.sumber ? [x.kutipan.replace(/^["“]+|["”]+$/g, ''), x.sumber] : k.q;   // teks dari impor CSV; kosong = teks bawaan
-  return {kartu: k, q: q, kustom: q !== k.q, nama: x.nama, th: th, h: h, shio: shio, tanggal: klTanggal(x, daftar), ucapan: ucapan, caption: '“' + q[0] + '”\n— ' + q[1] + '\n\n' + sapa + ' ' + ucapan};
+  return {kartu: k, q: q, kustom: q !== k.q, nama: x.nama, th: th, h: h, shio: shio, tanggal: klTanggal(x, daftar), ucapan: ucapan, caption: '*' + sapa + '*\n\n_“' + q[0] + '”_ — ' + q[1] + '\n\n' + ucapan + KU_SALAM};
 }
 
 // ---------- Lukisan (kanvas 1080x1350) ----------
@@ -310,7 +310,7 @@ async function klBuka(tanggal) {
     var jam = rkgJam();
     KU.d = {nama: x.nama, berkas: 'Kartu Ucapan ' + x.nama}; KU.blob = blob; KU.caption = o.caption;
     el('kuG').innerHTML = '<div class="wa-gi"><img alt="' + esc(tt('Kartu ucapan hari libur')) + '" src="' + c.toDataURL('image/png') + '" width="' + c.width + '" height="' + c.height + '"><div class="wa-gw">' + jam + ' ' + WA_TICK + '</div></div>';
-    el('kuT').innerHTML = '<div class="wa-tx">' + esc(KU.caption) + '</div><div class="wa-w">' + jam + ' ' + WA_TICK + '</div>'; el('kuT').hidden = false;
+    el('kuT').innerHTML = '<div class="wa-tx">' + kuTampil(KU.caption) + '</div><div class="wa-w">' + jam + ' ' + WA_TICK + '</div>'; el('kuT').hidden = false;
     el('kuSalin').disabled = false; el('kuKirim').disabled = false;
   } catch (e) { console.error(e); if (n === KU.urut && el('kuG')) { kuGagal(tt('Kartu gagal dibuat. Coba lagi.')); } }
 }

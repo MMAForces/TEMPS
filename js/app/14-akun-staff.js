@@ -510,7 +510,7 @@ function bdSapaLibur(d) {   // v266/v272: ucapan hari Minggu/libur untuk semua p
   if (!minggu && !nama) { return ''; }
   if (d.sapa && d.sapa.siap === false) { return ''; }   // v272: tunggu pekerjaan submission hari kerja sebelumnya selesai
   var u = sapaLiburBuat(t, nama);
-  return '<div class="kartu ci-k ci-lb"><div class="ci-at"><span class="ci-lbl">' + CI_IK_JAM + esc((BAHASA === 'en' ? 'Day off' : 'Hari libur') + ' · ' + khTgl(t)) + '</span></div><div class="ci-lt">' + esc(u.judul) + '</div><p class="ci-lp">' + esc(u.teks) + '</p></div>';
+  return '<div class="kartu ci-k ci-lb"><div class="ci-at"><span class="ci-lbl">' + CI_IK_JAM + esc((BAHASA === 'en' ? 'Day off' : 'Hari libur') + ' · ' + khTgl(t)) + '</span></div><div class="ci-lt">' + esc(u.judul) + '</div>' + liburIsi(t, u.teks, lb) + '</div>';
 }
 function bdKolom(d) {
   var col2 = '', col3 = '', kartu = {}; d.kartu.forEach(function (c) { kartu[c.kode] = c; });
