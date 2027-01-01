@@ -175,7 +175,7 @@ function sapaLiburBuat(tgl, nama) {
   if (khusus) { s.push(khusus); }
   var en = BAHASA === 'en';
   var judul = nama ? (en ? 'Happy holiday · ' : 'Selamat berlibur · ') + nama : (dow === 0 ? (en ? 'Happy Sunday' : 'Selamat hari Minggu') : (en ? 'Happy holiday' : 'Selamat berlibur'));
-  return {judul: judul, teks: s.join(' ')};
+  return {judul: liburKalender(tgl).sapaan || judul, teks: s.join(' ')};   // Web 1318: sapaan dari Kalender Kerja menjadi judul kartu libur
 }
 
 /* Web 1316: ucapan hari libur mengikuti Kalender Kerja (kutipan, sumber, ucapan); yang kosong memakai teks bawaan */

@@ -147,7 +147,8 @@ function sapaLandingLibur() {
   (SAPA_LIB || []).forEach(function (x) { if (x.tanggal === t) { nama = x.nama; } });
   if (!minggu && !nama) { return null; }
   var en = BAHASA === 'en';
-  return {judul: nama && !minggu ? (en ? 'Happy holiday' : 'Selamat berlibur') : (en ? 'Happy Sunday' : 'Selamat hari Minggu'), teks: liburKalender(t).ucapan || sapaLiburBuat(t, nama).teks, nama: nama};
+  var sapa = String(liburKalender(t).sapaan || '').replace(/[\s.!,]+$/, '');   // Web 1318: sapaan dari Kalender Kerja; tanda baca akhir dibuang karena disusul ", nama"
+  return {judul: sapa ? sapa : nama && !minggu ? (en ? 'Happy holiday' : 'Selamat berlibur') : (en ? 'Happy Sunday' : 'Selamat hari Minggu'), teks: liburKalender(t).ucapan || sapaLiburBuat(t, nama).teks, nama: nama};
 }
 var SAPA_SEGAR = false;
 async function sapaLandingSegar() {   // nama hari libur belum diketahui di layar sambutan: ambil diam-diam, lalu perbarui sapaan bila memang hari libur
