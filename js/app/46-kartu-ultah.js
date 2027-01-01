@@ -72,7 +72,7 @@ async function kuKirim() {   // gambar sudah disiapkan, sehingga menu Bagikan di
   }
   var disalin = await rkTulisPapan(KU.blob);
   if (!disalin) { kuUnduh(); }
-  var w = window.open('https://wa.me/?text=' + encodeURIComponent(cap), '_blank');
+  var w = window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(cap), '_blank');
   if (!w) { kuKet(tt('Peramban menahan jendela baru. Izinkan pop-up untuk TEMPS, lalu tekan lagi.')); return; }
   try { w.opener = null; } catch (e) { /* abaikan */ }
   kuKet(tt(disalin ? 'Teks sudah terisi dan gambar tersalin. Pilih grup, tempel gambar (Ctrl+V), lalu kirim.' : 'Teks sudah terisi. Gambar disimpan ke perangkat, lampirkan di WhatsApp.'));

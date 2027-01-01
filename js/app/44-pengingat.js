@@ -232,7 +232,7 @@ async function pgBagikan() {   // WEB 1222: gambar disalin; HP: lembar bagikan (
     if (!data) { data = {text: S.teks}; }
     navigator.share(data).then(function () { tutupDlg(); }, function () {}); return;
   }
-  var disalin = await salin, w = window.open('https://wa.me/?text=' + encodeURIComponent(S.teks), '_blank');
+  var disalin = await salin, w = window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(S.teks), '_blank');
   if (!w) { rkKirimKet(tt('Peramban menahan jendela baru. Izinkan pop-up untuk TEMPS, lalu tekan lagi.')); return; }
   try { w.opener = null; } catch (e) { /* abaikan */ }
   rkKirimKet(tt(disalin ? 'Teks sudah terisi dan gambar tersalin. Pilih grup, tempel gambar (Ctrl+V), lalu kirim.' : 'Teks sudah terisi. Gambar tidak tersalin: tekan Copy gambar, lalu tempel di grup.'));
