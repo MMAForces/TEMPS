@@ -3296,6 +3296,7 @@ html,body{overflow-anchor:none}
 table.tb-libur td:first-child{white-space:nowrap}table.tb-libur td.lb-t{min-width:200px}
 table.tb-libur td:last-child{white-space:nowrap}
 /* Web 1329: label Sementara kuning, Tidak menilai merah */
-.lb-kuning.lb-kuning{color:var(--lbk);font-weight:700}
-.lb-merah.lb-merah{color:var(--lbm);font-weight:700}
+/* !important: harus menang atas warna tabel (.pk-t td.pt-c i) */
+.lb-kuning{color:var(--lbk)!important;font-weight:700}
+.lb-merah{color:var(--lbm)!important;font-weight:700}
 .pn-kr{background:var(--badbg)}
