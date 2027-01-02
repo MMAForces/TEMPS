@@ -9,6 +9,6 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', l.ok ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400' : 'no-store');
   res.status(200).send(JSON.stringify({
     name: 'TEMPS - Team Management & Performance System', short_name: 'TEMPS', start_url: '/', scope: '/', display: 'standalone', orientation: 'portrait',
-    background_color: '#f5f5f7', theme_color: '#1d1d1f', lang: 'id', icons: [ikon('192'), ikon('512')]
+    background_color: '#DDF1EE', lang: 'id', icons: [ikon('192'), ikon('512')]
   }));
 };
