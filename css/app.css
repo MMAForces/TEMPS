@@ -1233,7 +1233,7 @@ body.ul-aktif .cap-ul::after,body.ul-aktif .cap-ul .cap-t,body.ul-aktif .cap-ul 
 /* CH-090: panel rencana kegiatan (masuk dari kanan, di bawah header), pemilih rentang jam (garis waktu, hanya di dalam panel), gantt ketersediaan */
 .rp{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;flex-direction:column;overflow:hidden;background:var(--solid);color:var(--t);border:1px solid var(--fline);border-radius:26px 26px 0 0;box-shadow:0 -10px 40px var(--shadow2);animation:rpMasuk .4s cubic-bezier(.22,1,.36,1) both}
 @media(min-width:900px){.rp{left:auto;right:20px;bottom:16px;width:min(540px,calc(100vw - 40px));border-radius:26px;box-shadow:0 20px 50px var(--shadow2)}}
-.rp-k{overflow-y:auto;flex:1;min-height:0;padding:0 18px 10px;overscroll-behavior:contain}.rp-f{flex:none;padding:10px 18px 14px;border-top:1px solid var(--line);background:var(--solid)}
+.rp-k{overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;padding:0 18px 10px;overscroll-behavior:contain}.rp-f{flex:none;padding:10px 18px 14px;border-top:1px solid var(--line);background:var(--solid)}
 @keyframes rpMasuk{from{opacity:0;transform:translateX(56px)}to{opacity:1;transform:none}}@keyframes rpKeluar{to{opacity:0;transform:translateX(56px)}}
 .rp.keluar{animation:rpKeluar .2s cubic-bezier(.4,0,1,1) both;pointer-events:none}
 .rf-h{position:sticky;top:0;z-index:4;display:flex;gap:12px;align-items:flex-start;margin:0 -18px 6px;padding:16px 18px 10px;background:var(--solid);border-bottom:1px solid var(--line)}
@@ -1299,7 +1299,7 @@ body.ul-aktif .cap-ul::after,body.ul-aktif .cap-ul .cap-t,body.ul-aktif .cap-ul 
 .gt-ax{position:relative;height:14px;font-size:9.5px;letter-spacing:-.2px;color:var(--m);margin:6px 0 2px}.gt-ax span{position:absolute;transform:translateX(-50%)}.gt-ax span:first-child{transform:none}.gt-ax span:last-child{transform:translateX(-100%)}
 .rf-axr{display:grid;grid-template-columns:minmax(110px,36%) 1fr;column-gap:12px;padding:0 10px}.rf-axr .gt-ax{margin-right:38px}
 .gt-lg{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:12px;color:var(--m);margin:8px 0 4px}.gt-lg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-2px}.gt-lg .nm{padding:1px 10px;font-size:12px}
-.gt-lg.gt-lg1{flex-wrap:nowrap;gap:clamp(6px,2.4vw,14px);font-size:clamp(9.5px,2.7vw,12px);white-space:nowrap}.gt-lg.gt-lg1 i{width:.8em;height:.8em;border-radius:3px;margin-right:4px;vertical-align:-.05em}.gt-lg.gt-orang{gap:6px;margin:8px 0 0}.gt-lg.gt-orang .nm{padding:0 8px;font-size:10.5px}
+.gt-lg.gt-lg1{flex-wrap:wrap;gap:clamp(6px,2.4vw,14px);font-size:clamp(9.5px,2.7vw,12px);white-space:nowrap}.gt-lg.gt-lg1 i{width:.8em;height:.8em;border-radius:3px;margin-right:4px;vertical-align:-.05em}.gt-lg.gt-orang{gap:6px;margin:8px 0 0}.gt-lg.gt-orang .nm{padding:0 8px;font-size:10.5px}
 .rjs{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;background:rgba(8,28,26,.5);border-radius:inherit;animation:dlgLatar .2s ease both}
 .rj-c{width:100%;max-height:100%;overflow-y:auto;background:var(--solid);border-radius:22px 22px 0 0;animation:rjNaik .34s cubic-bezier(.22,1,.36,1) both}
 @keyframes rjNaik{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
