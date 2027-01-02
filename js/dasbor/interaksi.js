@@ -50,12 +50,12 @@ const fokus=(semua,satu)=>semua.forEach(x=>tandai(x,satu.includes(x)?'hl':'dm'))
 const titik=(svg,c,warna)=>{const d=c.cloneNode(false);d.removeAttribute('data-tip');d.setAttribute('r',6);d.setAttribute('fill',warna);d.setAttribute('stroke','#fff');d.setAttribute('stroke-width',2);d.style.pointerEvents='none';svg.appendChild(d);bersih.push(()=>d.remove())};
 document.addEventListener('mouseover',e=>{
  bersih.forEach(f=>f());bersih=[];const t=e.target;if(!t.closest||t.closest('#md2'))return;let x;
- if(x=t.closest('.dn svg circle'))fokus($$('circle',x.parentNode),[x]);
+ if(x=t.closest('.dn svg circle')){fokus($$('circle',x.parentNode),[x]);x.setAttribute('stroke-width',31);bersih.push(()=>x.setAttribute('stroke-width',24))}
  else if(x=t.closest('.cols>div'))fokus($$(':scope>div',x.parentNode),[x]);
  else if(x=t.closest('.gn u'))fokus($$('.gn u'),$$('.gn u').filter(u=>u.style.background===x.style.background));
  else if(x=t.closest('.pb'))fokus($$('.pb',x.parentNode),[x]);
  else if(x=t.closest('table.h td')){const tr=x.parentNode,tb=tr.closest('table');tandai(x,'sel');tandai(tr.cells[0],'kepala');tandai(tb.rows[0].cells[x.cellIndex],'kepala')}
- else if(x=t.closest('svg circle, svg polyline')){const svg=x.closest('svg'),garis=$$('polyline',svg);if(!garis.length)return;
+ else if(x=t.closest('svg polyline')){const svg=x.closest('svg'),garis=$$('polyline',svg);if(!garis.length)return;
   const tip=x.getAttribute('data-tip')||'',nama=tip.slice(0,2),warna=x.tagName==='polyline'?x.getAttribute('stroke'):({EK:'#00928A',ES:'#C2620A',EP:'#5B4BA8'})[nama]||x.getAttribute('fill');
   const g=garis.filter(p=>p.getAttribute('stroke')===warna);if(!g.length)return;fokus(garis,g);
   $$('circle',svg).filter(c=>c.getAttribute('fill')!=='transparent'&&c.getAttribute('fill')!==warna).forEach(c=>tandai(c,'dm'));
@@ -104,8 +104,7 @@ window.DASBOR_PASANG = function (r, acuan) {
   $('prev').onclick = () => { h--; gambar(); }; $('next').onclick = () => { h++; gambar(); }; $('go').onchange = e => { h = +e.target.value || 1; gambar(); };
   document.querySelectorAll('.al').forEach(x => {
     x.onclick = () => { f = f === x.dataset.f ? '' : x.dataset.f; h = 1; document.querySelectorAll('.al').forEach(y => y.classList.toggle('pil', y.dataset.f === f)); gambar(); };
-    const k = x.querySelector('.a1>span small'); if (k) x.setAttribute('data-tip', k.textContent.charAt(0).toUpperCase() + k.textContent.slice(1));
-  });
+      });
   $('rst').onclick = () => { f = ''; document.querySelectorAll('.al').forEach(y => y.classList.remove('pil')); gambar(); };
   $('bd').onclick = e => { const t = e.target.closest('tr'); if (!t) return; const c = G.data.find(x => x.k === +t.dataset.k); if (c) { bukaCup(Object.assign({}, c, { as: E(c.as), pa: E(c.pa), w: E(c.w), id: E(c.id) })); } };
   document.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const k = b.closest('.c'); k.querySelectorAll('[data-b]').forEach(y => y.classList.toggle('on', y === b)); k.querySelectorAll('.tm').forEach(t => t.hidden = t.dataset.m !== b.dataset.b); akhir(); });
@@ -113,6 +112,7 @@ window.DASBOR_PASANG = function (r, acuan) {
   document.querySelectorAll('.hd>span,.kh').forEach(e => {
     if (e.closest('#md2')) return; const a = ARTI[e.textContent.trim().toLowerCase()]; if (!a) return;
     const kartu = e.closest('.c.k');
+    if (e.classList.contains('kh') && kartu && kartu.hasAttribute('data-tip')) return;
     if (e.classList.contains('kh') && kartu) { const rc = kartu.getAttribute('title') || ''; kartu.removeAttribute('title'); kartu.setAttribute('data-tip', a + (rc ? '\n' + rc : '')); kartu.setAttribute('data-arti', ''); }
     else { e.setAttribute('data-tip', a); e.setAttribute('data-arti', ''); }
   });
@@ -121,11 +121,31 @@ window.DASBOR_PASANG = function (r, acuan) {
 function akhir() { requestAnimationFrame(() => document.querySelectorAll('.geser').forEach(g => g.scrollLeft = g.scrollWidth)); }
 bukaCup = siapkanModal();
 sorot();
-(()=>{const T=document.createElement('div');T.id='tip';
-const isi=e=>{const a=e.closest('[data-tip]');if(a)return[a,a.getAttribute('data-tip')];
+function tip(){return $('tip')}
+/* Grafik garis: kursor di mana saja pada plot menampilkan semua seri di titik x terdekat. */
+(()=>{let jejak=[],kini='';
+const bersih=()=>{jejak.forEach(f=>f());jejak=[];kini=''};
+document.addEventListener('mousemove',e=>{
+ const svg=e.target.closest&&e.target.closest('svg'),titik=svg?[...svg.querySelectorAll('circle[data-j]')]:[];
+ if(!titik.length){if(kini){bersih();const T=tip();if(T)T.className=''}return}
+ const m=svg.getScreenCTM();if(!m)return;const px=(e.clientX-m.e)/m.a;
+ let dekat=titik[0];titik.forEach(c=>{if(Math.abs(+c.getAttribute('cx')-px)<Math.abs(+dekat.getAttribute('cx')-px))dekat=c});
+ const cx=dekat.getAttribute('cx'),sekolom=titik.filter(c=>c.getAttribute('cx')===cx),T=tip();if(!T)return;
+ if(kini!==svg.dataset.u+'|'+cx){bersih();kini=(svg.dataset.u||(svg.dataset.u=String(Math.random())))+'|'+cx;
+  const ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'line'),ys=sekolom.map(c=>+c.getAttribute('cy'));
+  g.setAttribute('x1',cx);g.setAttribute('x2',cx);g.setAttribute('y1',Math.min(...ys)-10);g.setAttribute('y2',Math.max(...ys)+10);g.setAttribute('stroke','#8AA8A4');g.setAttribute('stroke-dasharray','3 3');g.style.pointerEvents='none';svg.insertBefore(g,svg.firstChild);jejak.push(()=>g.remove());
+  sekolom.forEach(c=>{const d=c.cloneNode(false);['data-j','data-s','data-v'].forEach(a=>d.removeAttribute(a));d.setAttribute('r',5.5);const w=c.getAttribute('fill');d.setAttribute('fill',w==='transparent'?(({EK:'#00928A',ES:'#C2620A',EP:'#5B4BA8'})[c.dataset.s]||'#12312D'):w);d.setAttribute('stroke','#fff');d.setAttribute('stroke-width',2);d.style.pointerEvents='none';svg.appendChild(d);jejak.push(()=>d.remove())});}
+ const unik=[];sekolom.forEach(c=>{const b=c.dataset.s+': '+c.dataset.v;if(!unik.includes(b))unik.push(b)});
+ T.textContent=dekat.dataset.j+'\n'+unik.join('\n');T.className='on';
+ const w=T.offsetWidth,h=T.offsetHeight;T.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX+14))+'px';T.style.top=Math.max(8,Math.min(innerHeight-h-8,e.clientY-h/2))+'px';
+});
+document.addEventListener('scroll',bersih,true);
+})();
+(()=>{const T=document.createElement('div');T.id='tip';document.body.appendChild(T);
+const isi=e=>{const a=e.closest('[data-tip]');if(a&&a.getAttribute('data-tip'))return[a,a.getAttribute('data-tip')];
  const td=e.closest('table.h td');if(td){const tr=td.parentNode,h=tr.closest('table').rows[0].cells[td.cellIndex].textContent,v=td.textContent.trim();return[td,tr.cells[0].textContent+' · '+(isNaN(+h)?h:'mulai H'+h)+'\n'+(v||'0')+' cup']}
  const p=e.closest('.pb');if(p)return[p,p.querySelector('.pn').textContent.replace(/^\d+\. /,'')+'\n'+p.querySelector('b').textContent+' imago per betina\ndari '+p.querySelector('small').textContent];
  const r=e.closest('.rk>*:not(.hd)');if(r){const t=r.textContent;const m=[['Success','Cup berimago ÷ cup dinilai (Selesai atau sudah muncul imago), tanpa trial'],['Avg Emergence','Rata-rata hari kemunculan imago pertama per spesies'],['Avg Pop','Total imago ÷ cup yang berimago'],['Top 5','Total imago terbanyak per parental'],['Best','Parental dengan Success Rate dan volume terbaik (minimal 3 cup)'],['Worst','Parental dengan Success Rate dan volume terendah (minimal 3 cup)']].find(x=>t.includes(x[0]));if(m)return[r,m[1]]}
  return[null,null]};
-document.addEventListener('mouseover',ev=>{if(!T.isConnected)document.body.appendChild(T);const[a,t]=isi(ev.target);if(!a){T.className='';return}T.textContent=t;const b=a.getBoundingClientRect(),w=T.offsetWidth,h=T.offsetHeight;T.style.left=Math.max(8,Math.min(innerWidth-w-8,b.left+b.width/2-w/2))+'px';T.style.top=(b.top-h-8<8?b.bottom+8:b.top-h-8)+'px';T.className='on'});})();
+document.addEventListener('mouseover',ev=>{if(!T.isConnected)document.body.appendChild(T);const s=ev.target.closest&&ev.target.closest('svg');if(s&&s.querySelector('circle[data-j]'))return;const[a,t]=isi(ev.target);if(!a){T.className='';return}T.textContent=t;const b=a.getBoundingClientRect(),w=T.offsetWidth,h=T.offsetHeight;T.style.left=Math.max(8,Math.min(innerWidth-w-8,b.left+b.width/2-w/2))+'px';T.style.top=(b.top-h-8<8?b.bottom+8:b.top-h-8)+'px';T.className='on'});})();
 })();

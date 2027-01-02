@@ -24,3 +24,16 @@ button.rs{font-weight:500}button.rs:disabled{opacity:.45;cursor:default}button.r
 .kr i.l{grid-column:1/-1;height:46px}.kr i.t{height:280px}.kr i.p{grid-column:span 2;height:260px}
 @keyframes kilau{from{background-position:100% 0}to{background-position:0 0}}
 .kecil aside .lo div,.kecil aside .lo img,.kecil aside .nv span,.kecil .ft{display:none}.kecil aside{width:68px}
+/* Menempel saat digulir: menu samping, judul + filter */
+aside{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto}
+.atas{position:sticky;top:0;z-index:30;display:flex;flex-direction:column;gap:10px;margin:-14px -14px 0;padding:14px 14px 8px;background:#E7F5F2;box-shadow:0 8px 14px -12px rgba(15,80,76,.45)}
+#pil{position:fixed!important}
+.al:hover,.c.k:hover{filter:brightness(.97);transform:translateY(-1px)}.al,.c.k{transition:transform .12s,filter .12s}
+.cols>div:hover u,.pb:hover .pt i,.gn u:hover{filter:brightness(1.12)}table.h td:hover{outline:2px solid #0B4F4D}
+.dn svg circle{transition:stroke-width .15s}
+.fg .tgl.on{border-color:#0E7C7B;background:#E6F5F3;font-weight:700}
+#kal{position:fixed;z-index:60;width:264px;background:#fff;border:1px solid #CFE3E0;border-radius:12px;box-shadow:0 14px 34px rgba(11,79,77,.22);padding:10px}
+#kal .kb2{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:800}
+#kal .gr7{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}#kal .gr7 span{font-size:10px;color:#56706C;font-weight:700;padding:2px 0}
+#kal .gr7 button{padding:5px 0;border:0;background:transparent;border-radius:7px}#kal .gr7 button:hover{background:#E6F5F3}#kal .gr7 button.kini{box-shadow:inset 0 0 0 1px #0E7C7B}#kal .gr7 button.on{background:#0E7C7B;color:#fff;font-weight:700}
+#kal .ki{width:100%;margin-top:8px}
