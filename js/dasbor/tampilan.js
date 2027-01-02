@@ -95,7 +95,7 @@ function grafik(mode){
   const f=kunciG[mode], tot={}; mg.forEach(w=>(imagoMg[w]||[]).forEach(([c,v])=>tot[f(c)]=(tot[f(c)]||0)+v));
   const nama=mode==='Spesies'?sp.filter(k=>tot[k]):Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).slice(0,5);
   const seri=[['Total','#12312D',mg.map(w=>(imagoMg[w]||[]).reduce((t,x)=>t+x[1],0))],...nama.map((g,i)=>[g,mode==='Spesies'?W[g]:PAL[i],mg.map(w=>(imagoMg[w]||[]).filter(x=>f(x[0])===g).reduce((t,x)=>t+x[1],0))])];
-  const mx=Math.max(1,...seri[0][2])*1.12, X=i=>62+i*(820/11), VW=Math.max(940,X(mg.length-1)+58), Y=v=>228-v/mx*216, lb=82;
+  const mx=Math.max(1,...seri[0][2])*1.12, X=i=>74+i*(808/11), VW=Math.max(940,X(mg.length-1)+58), Y=v=>228-v/mx*216, lb=82;
   const sumbuY=[0,.5,1].map(t=>`<text x="44" y="${232-t*216}" text-anchor="end">${t?n(mx*t):0}</text>`).join('');
   let g=[0,.5,1].map(t=>`<line x1="0" x2="${VW-20}" y1="${228-t*216}" y2="${228-t*216}" stroke="#E3EFED"/>`).join('');
   g+=seri.map(([k,c,v])=>`<polyline points="${v.map((y,i)=>X(i)+','+Y(y)).join(' ')}" fill="none" stroke="${c}" stroke-width="${k==='Total'?2:2.5}"${k==='Total'?' stroke-dasharray="6 4"':''}/>`+v.map((y,i)=>`<circle cx="${X(i)}" cy="${Y(y)}" r="3.5" fill="${c}" stroke="#fff" stroke-width="1.5" data-j="Minggu: ${mg[i].slice(5)} (${blnW(mg[i])})" data-s="${k}" data-v="${n(y)}"></circle>`+((k==='Total'||mode==='Spesies')&&y?`<text x="${X(i)}" y="${Y(y)+(k==='EK'?16:k==='Total'?-13:-6)}" text-anchor="middle" class="v">${n(y)}</text>`:'')).join('')).join('');
@@ -123,7 +123,7 @@ function stokG(mode){
   const f=kunciG[mode],tot={};isiBln.forEach(l=>l.forEach(c=>tot[f(c)]=(tot[f(c)]||0)+jml([c])));
   const nama=mode==='Spesies'?sp.filter(k=>tot[k]):Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).slice(0,5);
   const seri=[['Total','#12312D',isiBln.map(jml)],...nama.map((g,i)=>[g,mode==='Spesies'?W[g]:PAL[i],isiBln.map(l=>jml(l.filter(c=>f(c)===g)))])];
-  const N=bln.length,step=860/(Math.max(2,Math.min(N,12))-1),mx=Math.max(1,...seri[0][2])*1.12,X=i=>66+i*step,Y=v=>258-v/mx*244,VW=Math.max(960,X(N-1)+40);
+  const N=bln.length,step=844/(Math.max(2,Math.min(N,12))-1),mx=Math.max(1,...seri[0][2])*1.12,X=i=>80+i*step,Y=v=>258-v/mx*244,VW=Math.max(960,X(N-1)+40);
   const sumbuY=[0,.5,1].map(t=>`<text x="44" y="${262-t*244}" text-anchor="end">${t?n(mx*t):0}</text>`).join('');
   let g=[0,.5,1].map(t=>`<line x1="0" x2="${VW-14}" y1="${258-t*244}" y2="${258-t*244}" stroke="#E3EFED"/>`).join('');
   g+=seri.map(([k,c,v])=>`<polyline points="${v.map((y,i)=>X(i)+','+Y(y)).join(' ')}" fill="none" stroke="${c}" stroke-width="${k==='Total'?2:2.5}"${k==='Total'?' stroke-dasharray="6 4"':''}/>`+v.map((y,i)=>`<circle cx="${X(i)}" cy="${Y(y)}" r="3.5" fill="${c}" stroke="#fff" stroke-width="1.5" data-j="Bulan: ${bln[i].b} ${bln[i].y}" data-s="${k}" data-v="${n(y)} ekor"></circle>`+((k==='Total'||mode==='Spesies')&&y&&(k==='Total'||y!==seri[0][2][i])?`<text x="${X(i)}" y="${Y(y)+(k==='Total'?-12:y===Math.max(...seri.slice(1).map(q=>q[2][i]))?-7:15)}" text-anchor="middle" class="v">${n(y)}</text>`:'')).join('')).join('');
