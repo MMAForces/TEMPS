@@ -124,8 +124,8 @@ function pjKartu(p) {
   if (p.butuh_leader && !lain) { tanda += '<span class="pn-chip pn-k1">' + esc(tt('Butuh Leader')) + '</span>'; }
   if (p.menunggu && !lain) { tanda += '<span class="pn-chip pn-k1">' + p.menunggu + ' ' + esc(tt('menunggu persetujuan')) + '</span>'; }
   if (p.peran_saya) { tanda += '<span class="pn-chip pn-k0">' + esc(p.peran_saya === 'LEADER' ? 'Leader' : 'Member') + '</span>'; }
-  return '<button type="button" class="kartu pj-k' + (p.status === 'INACTIVE' ? ' pj-nonaktif' : '') + '" data-pjt="' + esc(p.id) + '" onclick="pjBuka(\'' + esc(p.id) + '\')"><div class="pn-st"><h2>' + esc(p.nama) + '</h2><span class="grow"></span>' + pjChip(p.status) + '</div>' +
-    '<p class="m pj-s">' + sub.join(' · ') + '</p>' + (p.tujuan ? '<p class="pj-t">' + esc(p.tujuan) + '</p>' : '') + (tanda ? '<div class="skp-ch" style="margin-top:8px">' + tanda + '</div>' : '') + pjKProg(p.progress) + pjKTim(p.tim_ringkas) + '</button>';
+  return '<button type="button" class="kartu pj-k' + (p.status === 'INACTIVE' ? ' pj-nonaktif' : '') + '" data-pjt="' + esc(p.id) + '" onclick="pjBuka(\'' + esc(p.id) + '\')"><div class="pn-st"><h2>' + esc(p.nama) + '</h2></div>' +
+    '<p class="m pj-s">' + sub.join(' · ') + '</p>' + (p.tujuan ? '<p class="pj-t">' + esc(p.tujuan) + '</p>' : '') + (tanda ? '<div class="skp-ch" style="margin-top:8px">' + tanda + '</div>' : '') + pjKProg(p.progress) + '<div class="pj-kaki">' + pjKTim(p.tim_ringkas) + '<span class="pj-kp">' + pjChip(p.status) + '</span></div></button>';
 }
 function pjDaftarGambar() {
   var w = el('pjWadah'); if (!w || PJ.id) { return; }

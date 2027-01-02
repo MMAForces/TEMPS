@@ -74,7 +74,7 @@ function pjTandaTindakan() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-pjt]'), function (c) {
     var n = (TND_P || {})[c.getAttribute('data-pjt')] || 0, t = c.querySelector('.pj-tn');
     c.classList.toggle('pj-perlu', n > 0);
-    if (n > 0 && !t) { t = document.createElement('span'); t.className = 'pn-chip pj-tn'; var tuju = c.querySelector('.pj-ha, .pn-st'); if (tuju) { tuju.insertBefore(t, tuju.classList.contains('pn-st') ? tuju.lastElementChild : tuju.firstChild); }   /* di kiri pil status: daftar = sebelum chip status (elemen terakhir), detail = awal kelompok status */ }
+    if (n > 0 && !t) { t = document.createElement('span'); t.className = 'pn-chip pj-tn'; var tuju = c.querySelector('.pj-kp') || c.querySelector('.pj-ha, .pn-st'); if (tuju) { tuju.insertBefore(t, tuju.classList.contains('pn-st') ? tuju.lastElementChild : tuju.firstChild); }   /* di kiri pil status: daftar = sebelum chip status (elemen terakhir), detail = awal kelompok status */ }
     if (t) { if (n > 0) { t.textContent = tt('Perlu tindakan') + ' · ' + n; } else { t.remove(); } }
   });
 }

@@ -1765,6 +1765,8 @@ button.pj-k{display:block;width:100%;text-align:left;font:inherit;color:inherit;
 
 /* Index 766: kartu daftar lebih ringkas: pil kecil, tidak turun baris; ikon bulat untuk Lengkap/Terlambat di HP */
 button.pj-k .pn-st{flex-wrap:nowrap;gap:6px}button.pj-k .pn-st h2{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}button.pj-k .pn-st .grow{flex:1 1 0;min-width:0}
+/* Web 1328: kartu Project: pil status di kanan bawah, sejajar foto anggota, supaya judul memakai lebar penuh */
+.pj-kaki{display:flex;align-items:flex-end;gap:8px;margin-top:12px}.pj-kaki .dk-kf{margin-top:0;flex:1 1 auto;min-width:0}.pj-kp{display:flex;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-left:auto}
 button.pj-k .pn-chip{flex:none;font-size:11px;padding:2px 8px;line-height:1.35}
 button.pj-k .tk-jb .pn-chip{font-size:11px;padding:2px 8px}
 .pn-ik{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;border-radius:50%;font-size:11px;font-weight:800;line-height:1;cursor:pointer}
