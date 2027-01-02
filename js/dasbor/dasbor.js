@@ -1,10 +1,10 @@
 /* TEMPS-Web | js/dasbor/dasbor.js | TEMPS Dashboard: masuk, ambil data, filter
    Data diambil sekali (aksi dasbor_data); filter dan semua hitungan berjalan di peramban. */
-var VERSI_ANTARMUKA = 1329;
+var VERSI_ANTARMUKA = 1330;
 (function () {
 'use strict';
 var HARI = 864e5, BATAS = 45;
-var akar = document.getElementById('akar'), baris = [], mentah = [], info = {}, acuan = 0, tanggal = null, sedang = false;   // tanggal null = hari ini
+var akar = document.getElementById('akar'), baris = [], mentah = [], info = {}, acuan = 0, tanggal = null, dari = null, sedang = false;   // tanggal null = hari ini; dari terisi = rentang dari..tanggal
 var FILTER = [['spesies', 'Spesies'], ['asal', 'Asal'], ['parental', 'Parental'], ['filial', 'Filial'], ['status', 'Status']];
 var pilih = {spesies: null, asal: null, parental: null, filial: null, status: null};   // null = semua
 var NAMA = {spesies: {EK: 'EK (E. kamerunicus)', ES: 'ES (E. subvittatus)', EP: 'EP (E. plagiatus)'}, status: {'1': 'Feeding', '2': 'Pengamatan', '3': 'Selesai'}};
@@ -58,7 +58,7 @@ function filterHtml() {
     var k = f[0], s = pilih[k], teks = !s ? 'Semua' : s.size === 1 ? label(k, Array.from(s)[0]) : s.size + ' dipilih';
     return '<div class="fg"><label>' + f[1] + '</label><button class="pilih' + (s ? ' on' : '') + '" data-filter="' + k + '" aria-haspopup="listbox"><span>' + teks + '</span>' + ic('chevron-down', '#4F6B67', 10) + '</button></div>';
   }).join('') + '<button class="rs" id="reset"' + (ada ? '' : ' disabled') + '>' + ic('rotate-left', 'currentColor', 11) + ' Reset</button>' +
-    '<div class="fg"><label>Tanggal</label><button class="pilih tgl' + (tanggal !== null ? ' on' : '') + '" data-tanggal aria-haspopup="dialog"><span>' + (tanggal === null ? 'Hari ini' : teksTgl(tanggal)) + '</span>' + ic('calendar', '#0E7C7B', 11) + '</button></div>';
+    '<div class="fg"><label>Tanggal</label><button class="pilih tgl' + (tanggal !== null ? ' on' : '') + '" data-tanggal aria-haspopup="dialog"><span>' + (dari !== null ? teksTgl(dari) + ' – ' + teksTgl(acuan) : tanggal === null ? 'Hari ini' : teksTgl(tanggal)) + '</span>' + ic('calendar', '#0E7C7B', 11) + '</button></div>';
 }
 
 function dua(n) { return ('0' + n).slice(-2); }
@@ -73,17 +73,28 @@ function bukaKal(tombol) {
   el.id = 'kal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Pilih tanggal');
   document.body.appendChild(el);
   el.style.left = Math.max(8, Math.min(r.left, innerWidth - 272)) + 'px'; el.style.top = (r.bottom + 6) + 'px';
-  kal = {el: el, y: d.getUTCFullYear(), m: d.getUTCMonth()};
+  kal = {el: el, y: d.getUTCFullYear(), m: d.getUTCMonth(), awal: null};   // awal = klik pertama, menunggu klik kedua
   isiKal();
 }
 function isiKal() {
   var awal = (new Date(Date.UTC(kal.y, kal.m, 1)).getUTCDay() + 6) % 7, n = new Date(Date.UTC(kal.y, kal.m + 1, 0)).getUTCDate(), ini = hariIniWIB(), h = '';
   ['Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb', 'Mg'].forEach(function (x) { h += '<span>' + x + '</span>'; });
   for (var i = 0; i < awal; i++) { h += '<span></span>'; }
-  for (var t = 1; t <= n; t++) { var v = Date.UTC(kal.y, kal.m, t); h += '<button data-hari="' + v + '" class="' + (v === acuan ? 'on' : v === ini ? 'kini' : '') + '">' + t + '</button>'; }
-  kal.el.innerHTML = '<div class="kb2"><button data-geser="-1" aria-label="Bulan sebelumnya">‹</button><span>' + BULAN[kal.m] + ' ' + kal.y + '</span><button data-geser="1" aria-label="Bulan berikutnya">›</button></div><div class="gr7">' + h + '</div><button class="ki" data-hari="">Hari ini</button>';
+  for (var t = 1; t <= n; t++) { var v = Date.UTC(kal.y, kal.m, t); h += '<button data-hari="' + v + '" class="' + (v === acuan || v === dari ? 'on' : dari !== null && v > dari && v < acuan ? 'antara' : v === ini ? 'kini' : '') + '">' + t + '</button>'; }
+  kal.el.innerHTML = '<div class="kb2"><button data-geser="-1" aria-label="Bulan sebelumnya">‹</button><span>' + BULAN[kal.m] + ' ' + kal.y + '</span><button data-geser="1" aria-label="Bulan berikutnya">›</button></div><div class="gr7">' + h + '</div><div class="ptj">' + (kal.awal === null ? 'Klik satu tanggal, atau dua tanggal untuk rentang.' : 'Klik tanggal lain untuk membuat rentang.') + '</div><button class="ki" data-hari="">Hari ini</button>';
 }
-function pakaiTanggal(v) { tanggal = v === null || v === hariIniWIB() ? null : v; tutupKal(); hitungBaris(); ubahFilter(); }
+function pakaiTanggal(akhir, mulai) {
+  dari = mulai === undefined ? null : mulai;
+  tanggal = akhir === null || (akhir === hariIniWIB() && dari === null) ? null : akhir;
+  hitungBaris(); ubahFilter();
+}
+/* Klik pertama memilih satu tanggal; klik tanggal lain sesudahnya membentuk rentang. */
+function pilihHari(v) {
+  if (v === null) { tutupKal(); pakaiTanggal(null); return; }
+  if (kal.awal !== null && kal.awal !== v) { var a = kal.awal; tutupKal(); pakaiTanggal(Math.max(a, v), Math.min(a, v)); return; }
+  if (kal.awal === v) { tutupKal(); return; }
+  kal.awal = v; pakaiTanggal(v); isiKal();
+}
 
 /* ---------- dropdown yang bisa diketik ---------- */
 var pop = null;
@@ -125,7 +136,7 @@ document.addEventListener('click', function (e) {
   }
   if (kal && t.closest('#kal')) {
     if ((x = t.closest('[data-geser]'))) { var dt = new Date(Date.UTC(kal.y, kal.m + +x.dataset.geser, 1)); kal.y = dt.getUTCFullYear(); kal.m = dt.getUTCMonth(); isiKal(); }
-    else if ((x = t.closest('[data-hari]'))) { pakaiTanggal(x.dataset.hari ? +x.dataset.hari : null); }
+    else if ((x = t.closest('[data-hari]'))) { pilihHari(x.dataset.hari ? +x.dataset.hari : null); }
     return;
   }
   if ((x = t.closest('[data-tanggal]'))) { bukaKal(x); return; }
@@ -150,8 +161,10 @@ function gambar() {
   var lNS = pilih.status ? baris.filter(function (b) { return FILTER.every(function (f) { return f[0] === 'status' || lolos(b, f[0]); }); }) : l;
   var tgl = new Date(acuan), s = window.HITUNG.ringkasan(l, tgl), sNS = lNS === l ? s : window.HITUNG.ringkasan(lNS, tgl);
   var pr = info.profil || {}, dv = info.developer || {};
+  // Dalam rentang, Summary dan Insight hanya menghitung cup yang diintroduksi sejak tanggal awal.
+  var sP = dari === null ? sNS : window.HITUNG.ringkasan(lNS.filter(function (b) { return +b.intro >= dari; }), tgl);
   var r = window.DASBOR_SUSUN({
-    s: s, sNS: sNS, acuan: acuan, logo: LOGO, lingkungan: window.TEMPS_CONFIG.MODE_WEB === 'PRODUKSI' ? 'TEMPS' : 'lingkungan uji',
+    s: s, sNS: sNS, sP: sP, dari: dari, acuan: acuan, logo: LOGO, lingkungan: window.TEMPS_CONFIG.MODE_WEB === 'PRODUKSI' ? 'TEMPS' : 'lingkungan uji',
     tanggal: teksTgl(acuan), tgl: tanggal, depan: acuan > hariIniWIB(),
     profil: '<span><b>' + E(pr.panggilan || pr.nama) + '</b><small>' + E(pr.jabatan) + '</small></span><span class="av">' + E(inisial(pr.nama)) + '</span>',
     kaki: 'Developed by:<b>' + E(dv.nama) + '</b>' + [dv.jabatan, dv.departemen, dv.group, dv.perusahaan].filter(Boolean).map(E).join('<br>')

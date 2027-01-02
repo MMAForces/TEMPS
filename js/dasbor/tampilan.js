@@ -6,14 +6,14 @@ var IKON = {"circle-exclamation": "<svg xmlns=\"http://www.w3.org/2000/svg\" vie
 var ic = function (n, c, z) { z = z || 14; return (IKON[n] || '').replace('<svg', '<svg width="' + z + '" height="' + z + '" fill="' + c + '" style="color:' + c + ';flex:none;vertical-align:-2px"'); };
 window.DASBOR_IKON = ic;
 window.DASBOR_SUSUN = function (ctx) {
-const H = window.HITUNG, s = ctx.s, sNS = ctx.sNS, acuan = ctx.acuan, logo = ctx.logo, kaki = ctx.kaki, profil = ctx.profil, tanggal = ctx.tanggal, lingkungan = ctx.lingkungan;
+const H = window.HITUNG, s = ctx.s, sNS = ctx.sNS, sP = ctx.sP || ctx.sNS, dari = ctx.dari || null, acuan = ctx.acuan, logo = ctx.logo, kaki = ctx.kaki, profil = ctx.profil, tanggal = ctx.tanggal, lingkungan = ctx.lingkungan;
 const W={EK:'#00928A',ES:'#C2620A',EP:'#5B4BA8'}, ST={'1':['Feeding','#2A78D6'],'2':['Pengamatan','#B98900'],'3':['Selesai','#5C7A75']};
 const n=x=>Math.round(x).toLocaleString('id-ID'), pc=x=>(x*100).toFixed(1).replace('.',',')+'%', nm=k=>k.replace('|',' · ');
-const sp=['EK','ES','EP'], cups=s.cup, akt=cups.filter(c=>c.aktif), p=sNS.performa, a=Object.assign({},s.alert,{parentalKritis:sNS.alert.parentalKritis});
+const sp=['EK','ES','EP'], cups=s.cup, akt=cups.filter(c=>c.aktif), p=sP.performa, a=Object.assign({},s.alert,{parentalKritis:sNS.alert.parentalKritis});
 const head=(i,t,c='#0E7C7B',r='')=>`<div class="hd">${ic(i,c,13)}<span>${t}</span><em>${r}</em></div>`;
 
 const baris5=(()=>{
-  const W={EK:'#00928A',ES:'#C2620A',EP:'#5B4BA8'}, sah=sNS.cup.filter(c=>!c.te), selesai=sah.filter(c=>c.nStatus==='3');
+  const W={EK:'#00928A',ES:'#C2620A',EP:'#5B4BA8'}, sah=sP.cup.filter(c=>!c.te), selesai=sah.filter(c=>c.nStatus==='3');
   const angka=v=>Math.round(v).toLocaleString('id-ID'), pct=v=>Math.round(v*100)+'%', SP=['EK','ES','EP'].filter(sp=>selesai.some(c=>c.spesies===sp&&c.total>0));
   // 1 kurva kumulatif
   const X0=46,X1=860,Y0=272,Y1=22, x=d=>X0+(d-8)/37*(X1-X0), y=p=>Y0-p*(Y0-Y1), batas={};
@@ -87,7 +87,7 @@ const wf=f=>['#D6E2E0','#B9D6F7','#FCDDAA','#AEE3D6','#F7C6D8','#D3EBAE','#D8C9F
 const gen=`<div style="margin-bottom:8px">${legend(fil.map((f,i)=>['F'+f,wf(f)]))}</div><div class="isi">`+sp.map(k=>{const l=akt.filter(c=>c.spesies===k);return `<div class="gn"><span>${k}</span><div>${l.length?fil.map((f,i)=>{const v=l.filter(c=>(+c.filial||0)===f).length;if(!v)return'';const q=v/l.length*100;return `<u data-tip="${k}&#10;F${f}: ${v} Cup (${q.toFixed(1)}%)" style="width:${q}%;background:${wf(f)};color:${f%10===9?'#fff':'#14302D'}">${q>=9?Math.round(q)+'%':''}</u>`}).join(''):'<s>tidak ada cup aktif</s>'}</div><em>${n(l.length)}</em></div>`}).join('')+'</div>';
 // tren
 const BL=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
-const mg=Object.keys(s.tren).sort(), PAL=['#00928A','#C2620A','#5B4BA8','#2A78D6','#B0307A'];
+const mg=Object.keys(s.tren).filter(w=>!dari||w>=H.mingguISO(new Date(dari))).sort(), PAL=['#00928A','#C2620A','#5B4BA8','#2A78D6','#B0307A'];
 const imagoMg={}; cups.forEach(c=>{if(c.te||!c.intro)return;for(const d in c.imago){const w=H.mingguISO(new Date(+c.intro+(d-1)*864e5));if(!mg.includes(w))continue;(imagoMg[w]=imagoMg[w]||[]).push([c,c.imago[d]])}});
 const kunciG={Spesies:c=>c.spesies,Asal:c=>c.asal,Parental:c=>c.parental,Filial:c=>'F'+c.filial};
 const blnW=w=>{const [y,k]=w.split('-W').map(Number),j=new Date(Date.UTC(y,0,4)),t=new Date(+j+((k-1)*7-((j.getUTCDay()||7)-1)+3)*864e5);return BL[t.getUTCMonth()]+" '"+String(t.getUTCFullYear()).slice(2)};
@@ -95,7 +95,7 @@ function grafik(mode){
   const f=kunciG[mode], tot={}; mg.forEach(w=>(imagoMg[w]||[]).forEach(([c,v])=>tot[f(c)]=(tot[f(c)]||0)+v));
   const nama=mode==='Spesies'?sp.filter(k=>tot[k]):Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).slice(0,5);
   const seri=[['Total','#12312D',mg.map(w=>(imagoMg[w]||[]).reduce((t,x)=>t+x[1],0))],...nama.map((g,i)=>[g,mode==='Spesies'?W[g]:PAL[i],mg.map(w=>(imagoMg[w]||[]).filter(x=>f(x[0])===g).reduce((t,x)=>t+x[1],0))])];
-  const mx=Math.max(...seri[0][2])*1.12, X=i=>62+i*(820/11), VW=Math.max(940,X(mg.length-1)+58), Y=v=>228-v/mx*216, lb=82;
+  const mx=Math.max(1,...seri[0][2])*1.12, X=i=>62+i*(820/11), VW=Math.max(940,X(mg.length-1)+58), Y=v=>228-v/mx*216, lb=82;
   const sumbuY=[0,.5,1].map(t=>`<text x="44" y="${232-t*216}" text-anchor="end">${t?n(mx*t):0}</text>`).join('');
   let g=[0,.5,1].map(t=>`<line x1="0" x2="${VW-20}" y1="${228-t*216}" y2="${228-t*216}" stroke="#E3EFED"/>`).join('');
   g+=seri.map(([k,c,v])=>`<polyline points="${v.map((y,i)=>X(i)+','+Y(y)).join(' ')}" fill="none" stroke="${c}" stroke-width="${k==='Total'?2:2.5}"${k==='Total'?' stroke-dasharray="6 4"':''}/>`+v.map((y,i)=>`<circle cx="${X(i)}" cy="${Y(y)}" r="3.5" fill="${c}" stroke="#fff" stroke-width="1.5" data-j="Minggu: ${mg[i].slice(5)} (${blnW(mg[i])})" data-s="${k}" data-v="${n(y)}"></circle>`+((k==='Total'||mode==='Spesies')&&y?`<text x="${X(i)}" y="${Y(y)+(k==='EK'?16:k==='Total'?-13:-6)}" text-anchor="middle" class="v">${n(y)}</text>`:'')).join('')).join('');
@@ -104,7 +104,8 @@ function grafik(mode){
   g+=mg.map((w,i)=>`<text x="${X(i)}" y="246" text-anchor="middle" class="v">${w.slice(5)}</text>`).join('');
   g+=grup.map(o=>`<rect x="${X(o.a)-sel/2+2}" y="252" width="${(o.k-o.a+1)*sel-4}" height="18" rx="5" fill="#E0F2EF"/><text x="${(X(o.a)+X(o.k))/2}" y="265" text-anchor="middle" class="v">${o.b}</text>`).join('');
   const info=Object.keys(tot).length>5&&mode!=='Spesies'?`Menampilkan Top 5 dari ${Object.keys(tot).length} ${mode.toLowerCase()} (plus Total)`:`Perbandingan ${mode.toLowerCase()} (plus Total)`;
-  return `<div class="tm" data-m="${mode}" ${mode==='Spesies'?'':'hidden'}><div class="tl"><span class="note">${info}</span><span>${legend(seri.map(x=>[x[0],x[1]]))}</span></div><div class="sc"><div class="geser"><svg viewBox="0 0 ${VW} 274" style="width:${VW/940*100}%">${g}</svg></div><svg class="sy" viewBox="0 0 48 274">${sumbuY}</svg></div></div>`;
+  const ket=mg.length?info:'Belum ada minggu penuh dalam rentang ini. Minggu berjalan belum ikut.';
+  return `<div class="tm" data-m="${mode}" ${mode==='Spesies'?'':'hidden'}><div class="tl"><span class="note">${ket}</span><span>${legend(seri.map(x=>[x[0],x[1]]))}</span></div><div class="sc"><div class="geser"><svg viewBox="0 0 ${VW} 274" style="width:${VW/940*100}%">${g}</svg></div><svg class="sy" viewBox="0 0 48 274">${sumbuY}</svg></div></div>`;
 }
 const trenTombol=`<div class="tb">${Object.keys(kunciG).map((m,i)=>`<button data-b="${m}" class="${i?'':'on'}">${m}</button>`).join('')}</div>`, tren=Object.keys(kunciG).map(grafik).join('');
 // heatmap feeding 7 hari
@@ -115,14 +116,14 @@ const hf=`<div class="isi"><table class="h"><tr><th></th>${hari.map((d,i)=>`<th>
 const pn=s.panas, px=Math.max(...Object.values(pn).flatMap(o=>Object.values(o.sel).map(v=>v/o.cup)));
 const he=`<div class="isi"><table class="h"><tr><th></th>${[...Array(13)].map((_,i)=>`<th>${8+i*3}</th>`).join('')}</tr>${sp.map(k=>`<tr><th>${k}</th>${[...Array(13)].map((_,i)=>{const o=pn[k],v=o?(o.sel[i]||0)/o.cup:0;return cell(v,px,v?Math.ceil(v):'',`Sp: ${k}, Rentang H${8+i*3}-${Math.min(45,10+i*3)}: Rata-rata ${v?Math.ceil(v):0} ekor/cup (Total ${o?o.sel[i]||0:0} ekor dari ${o?o.cup:0} cup)`)}).join('')}</tr>`).join('')}</table></div><div class="note">Kolom = hari awal tiap rentang 3 hari (H8–H45)</div>`;
 // stok akhir bulan (gaya sama dengan trend produksi)
-const awal=new Date(Math.min(acuan,...cups.filter(c=>c.intro).map(c=>+c.intro)));const bln=[];for(let y=awal.getUTCFullYear(),m=awal.getUTCMonth();;){const e=Date.UTC(y,m+1,0);const kini=e>=acuan;bln.push({e:kini?acuan:e,b:BL[m],y:String(y),s:kini});if(kini)break;m++;if(m>11){m=0;y++}}
+const awal=new Date(dari||Math.min(acuan,...cups.filter(c=>c.intro).map(c=>+c.intro)));const bln=[];for(let y=awal.getUTCFullYear(),m=awal.getUTCMonth();;){const e=Date.UTC(y,m+1,0);const kini=e>=acuan;bln.push({e:kini?acuan:e,b:BL[m],y:String(y),s:kini});if(kini)break;m++;if(m>11){m=0;y++}}
 const isiBln=bln.map(o=>cups.filter(c=>c.intro&&(o.e-+c.intro)/864e5>=0&&(o.e-+c.intro)/864e5<=7&&!(o.s&&c.pindah)));
 const jml=l=>l.reduce((t,c)=>t+(c.betina||0)+(c.jantan||0),0);
 function stokG(mode){
   const f=kunciG[mode],tot={};isiBln.forEach(l=>l.forEach(c=>tot[f(c)]=(tot[f(c)]||0)+jml([c])));
   const nama=mode==='Spesies'?sp.filter(k=>tot[k]):Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).slice(0,5);
   const seri=[['Total','#12312D',isiBln.map(jml)],...nama.map((g,i)=>[g,mode==='Spesies'?W[g]:PAL[i],isiBln.map(l=>jml(l.filter(c=>f(c)===g)))])];
-  const N=bln.length,step=860/(Math.max(2,Math.min(N,12))-1),mx=Math.max(...seri[0][2])*1.12,X=i=>66+i*step,Y=v=>258-v/mx*244,VW=Math.max(960,X(N-1)+40);
+  const N=bln.length,step=860/(Math.max(2,Math.min(N,12))-1),mx=Math.max(1,...seri[0][2])*1.12,X=i=>66+i*step,Y=v=>258-v/mx*244,VW=Math.max(960,X(N-1)+40);
   const sumbuY=[0,.5,1].map(t=>`<text x="44" y="${262-t*244}" text-anchor="end">${t?n(mx*t):0}</text>`).join('');
   let g=[0,.5,1].map(t=>`<line x1="0" x2="${VW-14}" y1="${258-t*244}" y2="${258-t*244}" stroke="#E3EFED"/>`).join('');
   g+=seri.map(([k,c,v])=>`<polyline points="${v.map((y,i)=>X(i)+','+Y(y)).join(' ')}" fill="none" stroke="${c}" stroke-width="${k==='Total'?2:2.5}"${k==='Total'?' stroke-dasharray="6 4"':''}/>`+v.map((y,i)=>`<circle cx="${X(i)}" cy="${Y(y)}" r="3.5" fill="${c}" stroke="#fff" stroke-width="1.5" data-j="Bulan: ${bln[i].b} ${bln[i].y}" data-s="${k}" data-v="${n(y)} ekor"></circle>`+((k==='Total'||mode==='Spesies')&&y&&(k==='Total'||y!==seri[0][2][i])?`<text x="${X(i)}" y="${Y(y)+(k==='Total'?-12:y===Math.max(...seri.slice(1).map(q=>q[2][i]))?-7:15)}" text-anchor="middle" class="v">${n(y)}</text>`:'')).join('')).join('');
@@ -139,7 +140,7 @@ const mpx=Math.max(1,...mp.flatMap(r=>r.slice(1))), ovx=Math.max(1,...mp.map(r=>
 const sel=(v,m,rgb,kosong)=>{const q=v/m;return `<td style="background:${v?`rgba(${rgb},${(.1+q*.9).toFixed(2)})`:kosong};color:${q>.45?'#fff':'#12312D'}">${v||''}</td>`};
 const hp=()=>`<div class="isi"><table class="h"><tr><th></th><th>Lewat</th>${hari.map((d,i)=>`<th>${i||ctx.tgl?d.getUTCDate()+'/'+(d.getUTCMonth()+1):'Hari ini'}</th>`).join('')}</tr>${sp.map((k,j)=>`<tr><th>${k}</th>${sel(mp[j][0],ovx,'185,28,28','#FBF1F1')}${mp[j].slice(1).map(v=>sel(v,mpx,'91,75,168','#F4F2FA')).join('')}</tr>`).join('')}</table></div>`;
 const row=(l,v)=>`<div class="pr"><span>${l}</span><b>${v}</b></div>`;
-const sum=row('Success Rate',`<span style="color:#14633B;font-size:18px">${p.sr===null?'-':pc(p.sr)}</span>`)+row('Avg Emergence',sp.filter(k=>sNS.spesies[k]).map(k=>{const h=sNS.cup.filter(c=>c.spesies===k&&!c.te&&c.total>0);return h.length?`${k} H${Math.floor(h.reduce((t,c)=>t+c.pertama,0)/h.length)}`:''}).filter(Boolean).join(' · '))+row('Avg Populasi/Cup',p.rataImago??'-')+`<div class="pr col"><span>Top 5 Producing Parental</span>${sNS.peringkat.top5.map((t,i)=>`<div class="tp"><i>${i+1}</i>${nm(t.kunci)}<b>${n(t.imago)}</b></div>`).join('')}</div>`+row('Best Parental',`<span style="color:#14633B">${sNS.peringkat.terbaik?nm(sNS.peringkat.terbaik.kunci):'-'}</span>`)+row('Worst Parental',`<span style="color:#9B2C22">${sNS.peringkat.terburuk?nm(sNS.peringkat.terburuk.kunci):'-'}</span>`);
+const sum=row('Success Rate',`<span style="color:#14633B;font-size:18px">${p.sr===null?'-':pc(p.sr)}</span>`)+row('Avg Emergence',sp.filter(k=>sP.spesies[k]).map(k=>{const h=sP.cup.filter(c=>c.spesies===k&&!c.te&&c.total>0);return h.length?`${k} H${Math.floor(h.reduce((t,c)=>t+c.pertama,0)/h.length)}`:''}).filter(Boolean).join(' · '))+row('Avg Populasi/Cup',p.rataImago??'-')+`<div class="pr col"><span>Top 5 Producing Parental</span>${sP.peringkat.top5.map((t,i)=>`<div class="tp"><i>${i+1}</i>${nm(t.kunci)}<b>${n(t.imago)}</b></div>`).join('')}</div>`+row('Best Parental',`<span style="color:#14633B">${sP.peringkat.terbaik?nm(sP.peringkat.terbaik.kunci):'-'}</span>`)+row('Worst Parental',`<span style="color:#9B2C22">${sP.peringkat.terburuk?nm(sP.peringkat.terburuk.kunci):'-'}</span>`);
 const per=f=>sp.map(k=>`<i><b>${k}</b> ${f(cups.filter(c=>c.spesies===k))}</i>`).join('');
 const diH8=cups.filter(c=>c.aktif&&c.h===8), fT=a.feedingHariIni, fS=a.feedingSelesai, daftar=k=>{const l=cups.filter(c=>c.spesies===k&&c.feedingTerlewat).map(c=>c.id+' ('+c.feeding.slice(0,Math.min(c.h-1,7)).map((x,i)=>x?null:'H'+(i+1)).filter(Boolean).join(', ')+')');return l.length?l.slice(0,8).join(', ')+(l.length>8?', +'+(l.length-8)+' lagi':''):'-'};
 const sisaSp=f=>['EK','ES','EP'].map(k=>{const l=cups.filter(c=>c.spesies===k&&f[0](c));return `• ${k}: ${l.length} (sisa ${l.filter(c=>!f[1](c)).length})`}).join('\n');
