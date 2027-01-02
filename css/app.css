@@ -8,7 +8,7 @@
  --ban1:#6F9A97;--ban2:#0B4F4D;--pita:#FFF4D6;--pitaline:#E0B100;
  --okbg:#DDF5E7;--okfg:#14633B;--waitbg:#FFF1D6;--waitfg:#7A4B00;--badbg:#FDE4E1;--badfg:#9B2C22;--offbg:#E8EEEC;--offfg:#3E5551;--infobg:#E0F0FA;--infofg:#1D5A85;
  --mintbg:#DDF3EF;--mintfg:#0E7C7B;--bluebg:#DCEFF9;--bluefg:#1D5A85;--yelbg:#FDF0CF;--yelfg:#8A5A00;--purbg:#E8E3F8;--purfg:#5B4BA8;--pinkbg:#FBE3E6;--pinkfg:#9B2C4A;
- --btns:#fff;--btnsline:#CFE3E0}
+ --btns:#fff;--btnsline:#CFE3E0;--lbk:#A16207;--lbm:#C62828}
 :root[data-tema="gelap"]{color-scheme:dark;
  --bg1:#0A1B1A;--bg2:#0E2624;--glow1:#15403C;--glow2:#0C3A37;
  --t:#E6F4F1;--m:#9DBDB8;--b:#2BB3AB;--onb:#04211F;--e:#FF9C92;--ok:#7AE0A5;
@@ -17,7 +17,7 @@
  --ban1:#2F6B67;--ban2:#0B3B38;--pita:rgba(255,200,87,.14);--pitaline:#B8892A;
  --okbg:rgba(122,224,165,.16);--okfg:#7AE0A5;--waitbg:rgba(255,200,87,.16);--waitfg:#FFC857;--badbg:rgba(255,156,146,.16);--badfg:#FF9C92;--offbg:rgba(157,189,184,.16);--offfg:#B7D1CC;--infobg:rgba(120,190,235,.16);--infofg:#8CCBF2;
  --mintbg:rgba(43,179,171,.18);--mintfg:#5FD6CE;--bluebg:rgba(120,190,235,.18);--bluefg:#8CCBF2;--yelbg:rgba(255,200,87,.18);--yelfg:#FFC857;--purbg:rgba(170,150,240,.2);--purfg:#C3B3FF;--pinkbg:rgba(255,140,170,.18);--pinkfg:#FF9DB8;
- --btns:#12302D;--btnsline:#335955}
+ --btns:#12302D;--btnsline:#335955;--lbk:#FFC857;--lbm:#FF8A80}
 *{box-sizing:border-box}
 html{background-color:var(--bg2);background-image:radial-gradient(520px 420px at 95% 0%,var(--glow1) 0%,transparent 70%),radial-gradient(520px 460px at 5% 85%,var(--glow2) 0%,transparent 70%),linear-gradient(180deg,var(--bg1),var(--bg2));background-attachment:fixed}
 body{margin:0;font-family:'DM Sans',system-ui,sans-serif;font-size:13.5px;line-height:1.35;color:var(--t);min-height:100vh;
@@ -3295,3 +3295,7 @@ html:has(body.tamu-mode){overflow:hidden;scrollbar-gutter:auto}
 html,body{overflow-anchor:none}
 table.tb-libur td:first-child{white-space:nowrap}table.tb-libur td.lb-t{min-width:200px}
 table.tb-libur td:last-child{white-space:nowrap}
+/* Web 1329: label Sementara kuning, Tidak menilai merah */
+.lb-kuning.lb-kuning{color:var(--lbk);font-weight:700}
+.lb-merah.lb-merah{color:var(--lbm);font-weight:700}
+.pn-kr{background:var(--badbg)}

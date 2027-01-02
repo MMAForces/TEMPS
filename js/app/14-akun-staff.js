@@ -620,7 +620,7 @@ function bsPos(a, dalam) {
   var d = a[0], s = d && d.saya, isi = '';
   if (!s) { isi = '<p class="bd-t">' + esc(tt('Belum ada peserta yang diperingkat.')) + '</p>'; }
   else if (s.nomor) { isi = '<div class="skp-bx"><span class="skp-big">#' + s.nomor + '</span><span class="skp-ch"><span class="pn-chip pn-k0">' + esc(tt('dari')) + ' ' + s.dari + '</span></span></div>'; }
-  else { isi = '<p class="bd-t">' + esc(tt('Anda belum diperingkat')) + ': ' + esc(s.alasan === 'TIDAK_MENILAI' ? tt('Tidak menilai') : tt('Belum cukup data')) + '</p>'; }
+  else { isi = '<p class="bd-t">' + esc(tt('Anda belum diperingkat')) + ': ' + (s.alasan === 'TIDAK_MENILAI' ? '<span class="lb-merah">' + esc(tt('Tidak menilai')) + '</span>' : esc(tt('Belum cukup data'))) + '</p>'; }
   return dalam ? isi : bsKartu('tim', 't-blue', 'Peringkat Saya', isi, "bsBuka('pos')");
 }
 function bsBaris(teks, kanan, klik) {
@@ -796,7 +796,7 @@ function bsPerf(a) {   // Index 687: tiga teratas peringkat Minggu ini (sementar
   var d = a[0], l = ((d && d.diperingkat) || []).slice(0, 3), isi;
   if (!l.length) { isi = '<p class="bd-t">' + esc(tt('Belum ada peserta yang diperingkat.')) + '</p>'; }
   else {
-    isi = l.map(function (x) { return bsBaris('<b>#' + x.nomor + '</b> ' + esc(x.nama) + ' <span class="m">' + esc(x.tipe === 'STUDENT' ? 'Student' : 'Employee') + '</span>', '<span class="pn-chip pn-k0">' + skpAngka(x.skor) + '</span>' + (x.sementara ? '<span class="pn-chip pn-k1">' + esc(tt('Sementara')) + '</span>' : ''), "bsBuka('pos')"); }).join('');
+    isi = l.map(function (x) { return bsBaris('<b>#' + x.nomor + '</b> ' + esc(x.nama) + ' <span class="m">' + esc(x.tipe === 'STUDENT' ? 'Student' : 'Employee') + '</span>', '<span class="pn-chip pn-k0">' + skpAngka(x.skor) + '</span>' + (x.sementara ? '<span class="pn-chip pn-k1 lb-kuning">' + esc(tt('Sementara')) + '</span>' : ''), "bsBuka('pos')"); }).join('');
   }
   return bsKartu('nilai', 't-yellow', 'Performer Terbaik', isi, '');
 }

@@ -515,7 +515,7 @@ var TK_ASES_KET = {TIDAK_MENILAI: 'Tidak menilai', DIKECUALIKAN: 'Dikecualikan'}
 /* Index 531: Pengingat otomatis asesmen yang jam tutupnya sudah lewat TIDAK bisa dibuka lagi (server menolak simpan): tidak ada Terlambat, Mendesak, hitung maju, atau bar merah; tampil 'Ditutup' sampai sistem menyelesaikan siklus (Selesai / Dibatalkan) */
 function tkAsTutup(t) { return !!(t && t.asesmen && tkTerbuka(t) && t.deadline && tkDlMs(t.deadline) <= Date.now()); }
 function tkOtoTombol(t) { return t && t.asesmen ? (tkAsTutup(t) || !tkTerbuka(t) ? 'Lihat asesmen' : 'Buka asesmen') : ''; }
-function tkChipT(t) { return tkAsTutup(t) ? '<span class="pn-chip pn-k0">' + esc(tt('Ditutup')) + '</span>' : t.asesmen && t.asesmen.ket ? '<span class="pn-chip pn-k0">' + esc(tt(TK_ASES_KET[t.asesmen.ket] || 'Tidak menilai')) + '</span>' : (KT_GRUP && KT_GRUP === t.status ? '' : tkChip(t.status)); }   // Index 766: pil status yang sama dengan judul grup disembunyikan
+function tkChipT(t) { return tkAsTutup(t) ? '<span class="pn-chip pn-k0">' + esc(tt('Ditutup')) + '</span>' : t.asesmen && t.asesmen.ket ? '<span class="pn-chip ' + (t.asesmen.ket === 'DIKECUALIKAN' ? 'pn-k0' : 'pn-kr lb-merah') + '">' + esc(tt(TK_ASES_KET[t.asesmen.ket] || 'Tidak menilai')) + '</span>' : (KT_GRUP && KT_GRUP === t.status ? '' : tkChip(t.status)); }   // Index 766: pil status yang sama dengan judul grup disembunyikan
 function tkOtoChip(t) { return t.asesmen ? '<span class="pn-chip pn-k0 tk-oto">' + esc(tt('Otomatis dari sistem')) + '</span>' : ''; }
 function tkOtoTerbuka(t) { return !!(t && t.asesmen && (t.status === 'ON_PROGRESS' || t.status === 'NOT_STARTED')); }
 function tkBukaNilai() { buka('nilai'); }

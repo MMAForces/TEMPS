@@ -161,7 +161,7 @@ function skpData() { var o = {jenis: SKP.jenis}; if (SKP.periode) { o.periode = 
 function skpAngka(x) { if (x === null || x === undefined || x === '') { return '–'; } var s = (Math.round(Number(x) * 10) / 10).toFixed(1); return BAHASA === 'en' ? s : s.replace('.', ','); }
 function skpPeriodeTeks(jenis, p) {   // MINGGU: kunci = Sabtu, tampil 'Senin - Sabtu'; BULAN: 'Oktober 2026'
   if (jenis === 'BULAN') { return SKP_BLN[Number(p.substring(5, 7)) - 1] + ' ' + p.substring(0, 4); }
-  return pnTglPendek(pnTambah(p, -5)) + ' – ' + pnTglPendek(p) + ' ' + p.substring(0, 4);
+  return pfMinggu(p) + ' ' + p.substring(0, 4);
 }
 function skpTab(j) { if (SKP.jenis !== j) { SKP.jenis = j; SKP.periode = ''; SKP.d = null; tampilPerforma(); } }
 /* T3.4: tab Peringkat di menu Performance (peringkat_lihat). Enam tampilan: Overall / Employee / Student x lintas tim / per tim; Minggu ini dan Bulanan. */
@@ -206,7 +206,8 @@ function pkSel(c, ini, sub) {   // satu sel: lencana/angka peringkat, skor, dan 
   var s = c.skor === null || c.skor === undefined ? '–' : skpAngka(c.skor), ket = '';
   if (!c.nomor) { ket = c.alasan === 'INACTIVE' ? tt('Sudah tidak aktif') : c.alasan === 'TIDAK_MENILAI' ? tt('Tidak menilai') : tt('Belum cukup data'); }
   else if (c.sementara) { ket = tt('Sementara'); }
-  return '<td class="' + cls + '">' + (c.nomor ? pkLencana(c.nomor) : '') + '<span class="pt-s">' + s + '</span>' + (ket ? '<i class="pt-al">' + esc(ket) + '</i>' : '') + '</td>';
+  var wk = !c.nomor && c.alasan === 'TIDAK_MENILAI' ? ' lb-merah' : c.nomor && c.sementara ? ' lb-kuning' : '';   // Web 1329: Sementara kuning, Tidak menilai merah
+  return '<td class="' + cls + '">' + (c.nomor ? pkLencana(c.nomor) : '') + '<span class="pt-s">' + s + '</span>' + (ket ? '<i class="pt-al' + wk + '">' + esc(ket) + '</i>' : '') + '</td>';
 }
 function pkAksi(x, ym) {   // hanya baris sendiri (Working Member): Raport + Sertifikat 3 besar bulan ini
   var h = '', r = SRS.r && SRS.r.bulan || [], dk = SRS.d && SRS.d.dokumen || [], k = -1, j = -1, i;
@@ -281,7 +282,7 @@ async function fnlMuat() {   // aturan preload: dari cache seketika, kerangka ha
 function fnlStatus(a) {
   if (a.status === 'FINAL') { return '<span class="pn-chip pn-k2">FINAL' + (a.versi > 1 ? ' v' + a.versi : '') + '</span>'; }
   if (a.status === 'SEDANG_DIKOREKSI') { return '<span class="pn-chip pn-k1">' + esc(tt('Sedang dikoreksi')) + '</span>'; }
-  return '<span class="pn-chip pn-k0">' + esc(tt('Sementara')) + '</span>';
+  return '<span class="pn-chip pn-k1 lb-kuning">' + esc(tt('Sementara')) + '</span>';
 }
 function fnlBaris(a, bulan) {
   var h = '<div class="fn-r"><div class="fn-m"><div class="pk-nm">' + esc(a.nama) + '</div><div class="m skp-k">' + esc(tt('Skor akhir')) + ' ' + skpAngka(a.skor) + (a.penanda.indexOf('BELUM_CUKUP_DATA') >= 0 ? ' · ' + esc(tt('Belum cukup data')) : '') + '</div>';
@@ -1328,7 +1329,7 @@ function lcnSementaraHtml(d, hanya) {
   var l = (sm.daftar || []).filter(function (x) { return !hanya || x.id === hanya; }); if (!l.length) { return ''; }
   var g = {}, urut = [];
   l.forEach(function (x) { if (!g[x.id]) { g[x.id] = {nama: x.nama, b: []}; urut.push(x.id); } g[x.id].b.push(x); });
-  return '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Lencana minggu ini')) + '</h2><span class="grow"></span><span class="pn-chip pn-k1">' + esc(tt('Sementara')) + '</span></div>' +
+  return '<div class="kartu"><div class="pn-st"><h2>' + esc(tt('Lencana minggu ini')) + '</h2><span class="grow"></span><span class="pn-chip pn-k1 lb-kuning">' + esc(tt('Sementara')) + '</span></div>' +
     '<p class="m lc-cap">' + esc(tt('Masih bisa berubah sampai semua Submission minggu ini disetujui, paling lambat Senin 12:00.')) + '</p>' +
     urut.map(function (id) { return g[id].b.map(function (x) { return '<div class="lc-rw"><span class="lc-bn">' + lcnLogo(x.kode, x.tier, 30, false) + '</span><div class="grow"><b>' + esc(x.badge) + '</b><div class="m">' + esc(g[id].nama) + '</div></div>' + lcnTier(x.tier) + '</div>'; }).join(''); }).join('') + '</div>';
 }
@@ -1403,7 +1404,7 @@ function skpChips(r) {
   if (r.status === 'SEDANG_DIKOREKSI') { h += '<span class="pn-chip pn-k1" title="' + esc(tt('Staff pengampu sedang mengoreksi. Yang tampil adalah nilai FINAL terakhir.')) + '">' + esc(tt('Sedang dikoreksi')) + '</span>'; }
   else if (r.status === 'FINAL' && r.jenis === 'BULAN') { h += '<span class="pn-chip pn-k2">FINAL</span>'; }
   if (r.tersembunyi) { h += '<span class="pn-chip pn-k0">' + esc(tt('Dibuka setelah pengumuman')) + '</span>'; }
-  if (r.penanda.indexOf('SEMENTARA') >= 0) { h += '<span class="pn-chip pn-k1" title="' + esc(tt('Angka masih bisa berubah sampai periode selesai dan semua laporan disetujui.')) + '">' + esc(tt('Sementara')) + '</span>'; }
+  if (r.penanda.indexOf('SEMENTARA') >= 0) { h += '<span class="pn-chip pn-k1 lb-kuning" title="' + esc(tt('Angka masih bisa berubah sampai periode selesai dan semua laporan disetujui.')) + '">' + esc(tt('Sementara')) + '</span>'; }
   if (r.penanda.indexOf('BELUM_CUKUP_DATA') >= 0) { h += '<span class="pn-chip pn-k0">' + esc(tt('Belum cukup data')) + '</span>'; }
   return h;
 }
@@ -1496,7 +1497,19 @@ function pfRangka() {   // kerangka seukuran asli: kartu berisi judul, dua baris
   for (i = 0; i < 20; i++) { b += skB('100%', i % 5 === 4 ? 36 : 40, ';margin:0 0 ' + (i % 5 === 4 ? 14 : 4) + 'px;border-radius:10px'); }
   return skKartu('<div class="sk-hd" style="margin-bottom:12px">' + skB('30%', 24) + '<span class="sk-sp"></span>' + skB('170px', 34, ';border-radius:17px') + '</div>' + skB('100%', 64, ';border-radius:12px;margin:0 0 8px') + b) + '<span class="sr-only" role="status">' + esc(tt('Memuat…')) + '</span>';
 }
-function pfMinggu(p) { return pnTglPendek(pnTambah(p, -5)) + ' – ' + pnTglPendek(p); }
+/* Web 1329: sama dengan skmRentang_ server (A_117 1.13): batas minggu mengikuti Hari Rapat (Sabtu terakhir bulan), mulai rapat 26 Des 2026; minggu sebelumnya tetap Senin-Sabtu. Hari Rapat khusus (P-99) belum dibaca di sini. */
+function pfRentang(p) {
+  var awal = pnTambah(p, -5), akhir = p, senin = awal, th = Number(p.substring(0, 4)), bl = Number(p.substring(5, 7));
+  [bl - 1, bl].forEach(function (b) {
+    var r = new Date(Date.UTC(th, b, 0)).toISOString().substring(0, 10);
+    while (new Date(r + 'T00:00:00Z').getUTCDay() !== 6) { r = pnTambah(r, -1); }
+    if (r < '2026-12-26') { return; }
+    if (r > senin && r <= p) { akhir = pnTambah(r, -1); }
+    else if (r >= pnTambah(p, -12) && r < senin) { awal = r; }
+  });
+  return [awal, akhir];
+}
+function pfMinggu(p) { var r = pfRentang(p); return pnTglPendek(r[0]) + ' – ' + pnTglPendek(r[1]); }
 function pfSel(v, kls) { return '<td' + (kls ? ' class="' + kls + '"' : '') + '>' + (v === null || v === undefined || v === '' ? '–' : skpAngka(v)) + '</td>'; }
 function pfIkon(kls, judul, onclick, ikon) { return '<button type="button" class="pf-ik ' + kls + '" title="' + esc(judul) + '" aria-label="' + esc(judul) + '" onclick="' + onclick + '">' + ikon + '</button>'; }
 function pfAksi(ym) {   // Raport: bulan yang sudah dibuka (raport_bulanan_saya). Sertifikat: bila bulan itu masuk 3 besar dan dokumennya terbit (sertifikat_saya)
@@ -1514,8 +1527,8 @@ function pfNilaiBaris(b, kls, skor) {   // sel nilai berurutan: Attendance, RKH,
 function pfSkorBulan(b) {
   if (!b) { return '–'; }
   if (b.tersembunyi) { return '<span class="pn-chip pn-k0">' + esc(tt('Dibuka setelah pengumuman')) + '</span>'; }
-  if (b.skor === null || b.skor === undefined) { return (b.penanda || []).indexOf('SEMENTARA') >= 0 ? esc(tt('Sementara')) : '–'; }
-  return skpAngka(b.skor) + ((b.penanda || []).indexOf('SEMENTARA') >= 0 ? ' <span class="pf-sm">' + esc(tt('sementara')) + '</span>' : '');
+  if (b.skor === null || b.skor === undefined) { return (b.penanda || []).indexOf('SEMENTARA') >= 0 ? '<span class="lb-kuning">' + esc(tt('Sementara')) + '</span>' : '–'; }
+  return skpAngka(b.skor) + ((b.penanda || []).indexOf('SEMENTARA') >= 0 ? ' <span class="pf-sm lb-kuning">' + esc(tt('sementara')) + '</span>' : '');
 }
 function pfGambar() {
   var w = el('skpWadah'); if (!w || !PF.d) { return; }
